@@ -1,0 +1,4177 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/search/CompensationBusinessRules_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.search.CompensationBusinessRules" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CompensationBusinessRulesBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CompensationBusinessRulesBackingBean" value="#{CompensationBusinessRulesBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CompensationBusinessRulesBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CompensationBusinessRulesBackingBean.scrollOffset}" />
+		<h:inputHidden id="selectedPanelIndex" value="#{CompensationBusinessRulesBackingBean.selectedPanelIndex}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		<tr>
+			<td>
+			<p:accordionPanel  activeIndex="#{CompensationBusinessRulesBackingBean.selectedPanelIndex}" >
+				<p:tab title=" #{msg.oBACompensationPolicyPlanGroup} " id="oBACompensationPolicyPlan" rendered="#{CompensationBusinessRulesBackingBean.obaRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobaoModelDiv" width="100%">
+		<a name="obaRulesGroup"/>
+        <a:dataTable id="TobaoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobaoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobaoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelCompanyCodeHeaderText" value="#{msg.tobaoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobaoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelProductCodeHeaderText" value="#{msg.tobaoModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobaoModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelBasePlanCodeHeaderText" value="#{msg.tobaoModelBasePlanCode}" />
+					</f:facet>
+					<s:inputText id="tobaoModelBasePlanCode" styleClass="text" value="#{row.basePlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobaoModelEffectiveDateHeaderText" value="#{msg.tobaoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelUserAreaHeaderText" value="#{msg.tobaoModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobaoModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelBandingDefHeaderText" value="#{msg.tobaoModelBandingDef}" />
+					</f:facet>
+					<s:inputText id="tobaoModelBandingDef" styleClass="text" value="#{row.bandingDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelBandingMethodHeaderText" value="#{msg.tobaoModelBandingMethod}" />
+					</f:facet>
+					<s:inputText id="tobaoModelBandingMethod" styleClass="text" value="#{row.bandingMethod}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelCommRateDurDefHeaderText" value="#{msg.tobaoModelCommRateDurDef}" />
+					</f:facet>
+					<s:inputText id="tobaoModelCommRateDurDef" styleClass="text" value="#{row.commRateDurDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelCoverageIndHeaderText" value="#{msg.tobaoModelCoverageInd}" />
+					</f:facet>
+					<s:inputText id="tobaoModelCoverageInd" styleClass="text" value="#{row.coverageInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelPremiumIndHeaderText" value="#{msg.tobaoModelPremiumInd}" />
+					</f:facet>
+					<s:inputText id="tobaoModelPremiumInd" styleClass="text" value="#{row.premiumInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelMinPremEndDurHeaderText" value="#{msg.tobaoModelMinPremEndDur}" />
+					</f:facet>
+					<s:inputText id="tobaoModelMinPremEndDur" styleClass="text" value="#{row.minPremEndDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelCoiBegDurHeaderText" value="#{msg.tobaoModelCoiBegDur}" />
+					</f:facet>
+					<s:inputText id="tobaoModelCoiBegDur" styleClass="text" value="#{row.coiBegDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelCoiEndDurHeaderText" value="#{msg.tobaoModelCoiEndDur}" />
+					</f:facet>
+					<s:inputText id="tobaoModelCoiEndDur" styleClass="text" value="#{row.coiEndDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelTableSubsetHeaderText" value="#{msg.tobaoModelTableSubset}" />
+					</f:facet>
+					<s:inputText id="tobaoModelTableSubset" styleClass="text" value="#{row.tableSubset}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelChrbkIndHeaderText" value="#{msg.tobaoModelChrbkInd}" />
+					</f:facet>
+					<s:inputText id="tobaoModelChrbkInd" styleClass="text" value="#{row.chrbkInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelChrbkMaxDurHeaderText" value="#{msg.tobaoModelChrbkMaxDur}" />
+					</f:facet>
+					<s:inputText id="tobaoModelChrbkMaxDur" styleClass="text" value="#{row.chrbkMaxDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelChrbkBasisHeaderText" value="#{msg.tobaoModelChrbkBasis}" />
+					</f:facet>
+					<s:inputText id="tobaoModelChrbkBasis" styleClass="text" value="#{row.chrbkBasis}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelChrbkCntrlHeaderText" value="#{msg.tobaoModelChrbkCntrl}" />
+					</f:facet>
+					<s:inputText id="tobaoModelChrbkCntrl" styleClass="text" value="#{row.chrbkCntrl}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelChrbkDurDefHeaderText" value="#{msg.tobaoModelChrbkDurDef}" />
+					</f:facet>
+					<s:inputText id="tobaoModelChrbkDurDef" styleClass="text" value="#{row.chrbkDurDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelAgeDefHeaderText" value="#{msg.tobaoModelAgeDef}" />
+					</f:facet>
+					<s:inputText id="tobaoModelAgeDef" styleClass="text" value="#{row.ageDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelHighWaterIndHeaderText" value="#{msg.tobaoModelHighWaterInd}" />
+					</f:facet>
+					<s:inputText id="tobaoModelHighWaterInd" styleClass="text" value="#{row.highWaterInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelProductLineHeaderText" value="#{msg.tobaoModelProductLine}" />
+					</f:facet>
+					<s:inputText id="tobaoModelProductLine" styleClass="text" value="#{row.productLine}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelBusinessCodeHeaderText" value="#{msg.tobaoModelBusinessCode}" />
+					</f:facet>
+					<s:inputText id="tobaoModelBusinessCode" styleClass="text" value="#{row.businessCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelProductGroupHeaderText" value="#{msg.tobaoModelProductGroup}" />
+					</f:facet>
+					<s:inputText id="tobaoModelProductGroup" styleClass="text" value="#{row.productGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelCusipHeaderText" value="#{msg.tobaoModelCusip}" />
+					</f:facet>
+					<s:inputText id="tobaoModelCusip" styleClass="text" value="#{row.cusip}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelProductTypeCodeHeaderText" value="#{msg.tobaoModelProductTypeCode}" />
+					</f:facet>
+					<s:inputText id="tobaoModelProductTypeCode" styleClass="text" value="#{row.productTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobaoModelRiaIndHeaderText" value="#{msg.tobaoModelRiaInd}" />
+					</f:facet>
+					<s:inputText id="tobaoModelRiaInd" styleClass="text" value="#{row.riaInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB9NASDStateRequirementGroup} " id="oB9NASDStateRequirement" rendered="#{CompensationBusinessRulesBackingBean.ob9RulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Tob9oModelDiv" width="100%">
+		<a name="ob9RulesGroup"/>
+        <a:dataTable id="Tob9oModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tob9oModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tob9oModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelCompanyCodeHeaderText" value="#{msg.tob9oModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tob9oModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelStateCodeHeaderText" value="#{msg.tob9oModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tob9oModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelProductCodeHeaderText" value="#{msg.tob9oModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tob9oModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelCovPlanCodeHeaderText" value="#{msg.tob9oModelCovPlanCode}" />
+					</f:facet>
+					<s:inputText id="tob9oModelCovPlanCode" styleClass="text" value="#{row.covPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tob9oModelEffectiveDateHeaderText" value="#{msg.tob9oModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelUserAreaHeaderText" value="#{msg.tob9oModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tob9oModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode1HeaderText" value="#{msg.tob9oModelFinraCode1}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode1" styleClass="text" value="#{row.finraCode1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode2HeaderText" value="#{msg.tob9oModelFinraCode2}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode2" styleClass="text" value="#{row.finraCode2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode3HeaderText" value="#{msg.tob9oModelFinraCode3}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode3" styleClass="text" value="#{row.finraCode3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode4HeaderText" value="#{msg.tob9oModelFinraCode4}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode4" styleClass="text" value="#{row.finraCode4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode5HeaderText" value="#{msg.tob9oModelFinraCode5}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode5" styleClass="text" value="#{row.finraCode5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode6HeaderText" value="#{msg.tob9oModelFinraCode6}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode6" styleClass="text" value="#{row.finraCode6}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode7HeaderText" value="#{msg.tob9oModelFinraCode7}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode7" styleClass="text" value="#{row.finraCode7}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode8HeaderText" value="#{msg.tob9oModelFinraCode8}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode8" styleClass="text" value="#{row.finraCode8}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode9HeaderText" value="#{msg.tob9oModelFinraCode9}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode9" styleClass="text" value="#{row.finraCode9}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob9oModelFinraCode10HeaderText" value="#{msg.tob9oModelFinraCode10}" />
+					</f:facet>
+					<s:inputText id="tob9oModelFinraCode10" styleClass="text" value="#{row.finraCode10}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBQCompensationElementDistributionGroup} " id="oBQCompensationElementDistribution" rendered="#{CompensationBusinessRulesBackingBean.obqRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobqoModelDiv" width="100%">
+		<a name="obQRulesGroup"/>
+        <a:dataTable id="TobqoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobqoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobqoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelCompanyCodeHeaderText" value="#{msg.tobqoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobqoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelProductCodeHeaderText" value="#{msg.tobqoModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobqoModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelTrxTypeHeaderText" value="#{msg.tobqoModelTrxType}" />
+					</f:facet>
+					<s:inputText id="tobqoModelTrxType" styleClass="text" value="#{row.trxType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelPayCodeHeaderText" value="#{msg.tobqoModelPayCode}" />
+					</f:facet>
+					<s:inputText id="tobqoModelPayCode" styleClass="text" value="#{row.payCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelDurationHeaderText" value="#{msg.tobqoModelDuration}" />
+					</f:facet>
+					<s:inputText id="tobqoModelDuration" styleClass="text" value="#{row.duration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelAgentRoleCodeHeaderText" value="#{msg.tobqoModelAgentRoleCode}" />
+					</f:facet>
+					<s:inputText id="tobqoModelAgentRoleCode" styleClass="text" value="#{row.agentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelLevelIndicatorHeaderText" value="#{msg.tobqoModelLevelIndicator}" />
+					</f:facet>
+					<s:inputText id="tobqoModelLevelIndicator" styleClass="text" value="#{row.levelIndicator}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelPremiumCategoryHeaderText" value="#{msg.tobqoModelPremiumCategory}" />
+					</f:facet>
+					<s:inputText id="tobqoModelPremiumCategory" styleClass="text" value="#{row.premiumCategory}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobqoModelEffectiveDateHeaderText" value="#{msg.tobqoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelUserAreaHeaderText" value="#{msg.tobqoModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobqoModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobqoModelDetailCompElemntHeaderText" value="#{msg.tobqoModelDetailCompElemnt}" />
+					</f:facet>
+					<s:inputText id="tobqoModelDetailCompElemnt" styleClass="text" value="#{row.detailCompElemnt}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBBSubstandardRulesGroup} " id="oBBSubstandardRules" rendered="#{CompensationBusinessRulesBackingBean.obbRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobboModelDiv" width="100%">
+		<a name="obBRulesGroup"/>
+        <a:dataTable id="TobboModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobboModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobboModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelCompanyCodeHeaderText" value="#{msg.tobboModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobboModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelTableSubsetHeaderText" value="#{msg.tobboModelTableSubset}" />
+					</f:facet>
+					<s:inputText id="tobboModelTableSubset" styleClass="text" value="#{row.tableSubset}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelVariationCode1HeaderText" value="#{msg.tobboModelVariationCode1}" />
+					</f:facet>
+					<s:inputText id="tobboModelVariationCode1" styleClass="text" value="#{row.variationCode1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelVariationCode2HeaderText" value="#{msg.tobboModelVariationCode2}" />
+					</f:facet>
+					<s:inputText id="tobboModelVariationCode2" styleClass="text" value="#{row.variationCode2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelBasePlanCodeHeaderText" value="#{msg.tobboModelBasePlanCode}" />
+					</f:facet>
+					<s:inputText id="tobboModelBasePlanCode" styleClass="text" value="#{row.basePlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelCoveragePlanCdHeaderText" value="#{msg.tobboModelCoveragePlanCd}" />
+					</f:facet>
+					<s:inputText id="tobboModelCoveragePlanCd" styleClass="text" value="#{row.coveragePlanCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobboModelEffectiveDateHeaderText" value="#{msg.tobboModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelUserAreaHeaderText" value="#{msg.tobboModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobboModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelSpClsCommCodeHeaderText" value="#{msg.tobboModelSpClsCommCode}" />
+					</f:facet>
+					<s:inputText id="tobboModelSpClsCommCode" styleClass="text" value="#{row.spClsCommCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelSpClsDurationHeaderText" value="#{msg.tobboModelSpClsDuration}" />
+					</f:facet>
+					<s:inputText id="tobboModelSpClsDuration" styleClass="text" value="#{row.spClsDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelSpClsLimitIndHeaderText" value="#{msg.tobboModelSpClsLimitInd}" />
+					</f:facet>
+					<s:inputText id="tobboModelSpClsLimitInd" styleClass="text" value="#{row.spClsLimitInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelRatFctrCommCodeHeaderText" value="#{msg.tobboModelRatFctrCommCode}" />
+					</f:facet>
+					<s:inputText id="tobboModelRatFctrCommCode" styleClass="text" value="#{row.ratFctrCommCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelRatFctrDurationHeaderText" value="#{msg.tobboModelRatFctrDuration}" />
+					</f:facet>
+					<s:inputText id="tobboModelRatFctrDuration" styleClass="text" value="#{row.ratFctrDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelRatFctrDurLimIHeaderText" value="#{msg.tobboModelRatFctrDurLimI}" />
+					</f:facet>
+					<s:inputText id="tobboModelRatFctrDurLimI" styleClass="text" value="#{row.ratFctrDurLimI}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelRatFctrAmtIndHeaderText" value="#{msg.tobboModelRatFctrAmtInd}" />
+					</f:facet>
+					<s:inputText id="tobboModelRatFctrAmtInd" styleClass="text" value="#{row.ratFctrAmtInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelRatFctrAmtPctHeaderText" value="#{msg.tobboModelRatFctrAmtPct}" />
+					</f:facet>
+					<s:inputText id="tobboModelRatFctrAmtPct" styleClass="text" value="#{row.ratFctrAmtPct}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelRatFctrAmtLimIHeaderText" value="#{msg.tobboModelRatFctrAmtLimI}" />
+					</f:facet>
+					<s:inputText id="tobboModelRatFctrAmtLimI" styleClass="text" value="#{row.ratFctrAmtLimI}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelFlatExCommCodeHeaderText" value="#{msg.tobboModelFlatExCommCode}" />
+					</f:facet>
+					<s:inputText id="tobboModelFlatExCommCode" styleClass="text" value="#{row.flatExCommCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelFlatExDurHeaderText" value="#{msg.tobboModelFlatExDur}" />
+					</f:facet>
+					<s:inputText id="tobboModelFlatExDur" styleClass="text" value="#{row.flatExDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelFlatExDurLimIHeaderText" value="#{msg.tobboModelFlatExDurLimI}" />
+					</f:facet>
+					<s:inputText id="tobboModelFlatExDurLimI" styleClass="text" value="#{row.flatExDurLimI}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelFlatExAccumIndHeaderText" value="#{msg.tobboModelFlatExAccumInd}" />
+					</f:facet>
+					<s:inputText id="tobboModelFlatExAccumInd" styleClass="text" value="#{row.flatExAccumInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelFlatExAmountHeaderText" value="#{msg.tobboModelFlatExAmount}" />
+					</f:facet>
+					<s:inputText id="tobboModelFlatExAmount" styleClass="text" value="#{row.flatExAmount}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobboModelFlatExAmtLimIHeaderText" value="#{msg.tobboModelFlatExAmtLimI}" />
+					</f:facet>
+					<s:inputText id="tobboModelFlatExAmtLimI" styleClass="text" value="#{row.flatExAmtLimI}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB2CommissionSpecificationGroup} " id="oB2CommissionSpecification" rendered="#{CompensationBusinessRulesBackingBean.ob2RulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Tob2oModelDiv" width="100%">
+		<a name="ob2RulesGroup"/>
+        <a:dataTable id="Tob2oModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tob2oModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tob2oModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelCompanyCodeHeaderText" value="#{msg.tob2oModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tob2oModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelProductCodeHeaderText" value="#{msg.tob2oModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tob2oModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelBaseCovPlanCdHeaderText" value="#{msg.tob2oModelBaseCovPlanCd}" />
+					</f:facet>
+					<s:inputText id="tob2oModelBaseCovPlanCd" styleClass="text" value="#{row.baseCovPlanCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelContractTypeHeaderText" value="#{msg.tob2oModelContractType}" />
+					</f:facet>
+					<s:inputText id="tob2oModelContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelLevelIndicatorHeaderText" value="#{msg.tob2oModelLevelIndicator}" />
+					</f:facet>
+					<s:inputText id="tob2oModelLevelIndicator" styleClass="text" value="#{row.levelIndicator}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelCommOptionHeaderText" value="#{msg.tob2oModelCommOption}" />
+					</f:facet>
+					<s:inputText id="tob2oModelCommOption" styleClass="text" value="#{row.commOption}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelAgentRoleCodeHeaderText" value="#{msg.tob2oModelAgentRoleCode}" />
+					</f:facet>
+					<s:inputText id="tob2oModelAgentRoleCode" styleClass="text" value="#{row.agentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelIssueStateHeaderText" value="#{msg.tob2oModelIssueState}" />
+					</f:facet>
+					<s:inputText id="tob2oModelIssueState" styleClass="text" value="#{row.issueState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tob2oModelEffectiveDateHeaderText" value="#{msg.tob2oModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelUserAreaHeaderText" value="#{msg.tob2oModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tob2oModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelCommRateTbl1HeaderText" value="#{msg.tob2oModelCommRateTbl1}" />
+					</f:facet>
+					<s:inputText id="tob2oModelCommRateTbl1" styleClass="text" value="#{row.commRateTbl1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelCommRateTbl2HeaderText" value="#{msg.tob2oModelCommRateTbl2}" />
+					</f:facet>
+					<s:inputText id="tob2oModelCommRateTbl2" styleClass="text" value="#{row.commRateTbl2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelCommRateTbl3HeaderText" value="#{msg.tob2oModelCommRateTbl3}" />
+					</f:facet>
+					<s:inputText id="tob2oModelCommRateTbl3" styleClass="text" value="#{row.commRateTbl3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelCommCalcRuleHeaderText" value="#{msg.tob2oModelCommCalcRule}" />
+					</f:facet>
+					<s:inputText id="tob2oModelCommCalcRule" styleClass="text" value="#{row.commCalcRule}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelReferralFeeHeaderText" value="#{msg.tob2oModelReferralFee}" />
+					</f:facet>
+					<s:inputText id="tob2oModelReferralFee" styleClass="text" value="#{row.referralFee}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelCommMaxDurationHeaderText" value="#{msg.tob2oModelCommMaxDuration}" />
+					</f:facet>
+					<s:inputText id="tob2oModelCommMaxDuration" styleClass="text" value="#{row.commMaxDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelExpAllowRuleHeaderText" value="#{msg.tob2oModelExpAllowRule}" />
+					</f:facet>
+					<s:inputText id="tob2oModelExpAllowRule" styleClass="text" value="#{row.expAllowRule}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelExpAllowDurHeaderText" value="#{msg.tob2oModelExpAllowDur}" />
+					</f:facet>
+					<s:inputText id="tob2oModelExpAllowDur" styleClass="text" value="#{row.expAllowDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelExpAllowTblHeaderText" value="#{msg.tob2oModelExpAllowTbl}" />
+					</f:facet>
+					<s:inputText id="tob2oModelExpAllowTbl" styleClass="text" value="#{row.expAllowTbl}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelSerFeeMaxDurHeaderText" value="#{msg.tob2oModelSerFeeMaxDur}" />
+					</f:facet>
+					<s:inputText id="tob2oModelSerFeeMaxDur" styleClass="text" value="#{row.serFeeMaxDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelRiaAllowTblHeaderText" value="#{msg.tob2oModelRiaAllowTbl}" />
+					</f:facet>
+					<s:inputText id="tob2oModelRiaAllowTbl" styleClass="text" value="#{row.riaAllowTbl}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob2oModelRiaAllowDurHeaderText" value="#{msg.tob2oModelRiaAllowDur}" />
+					</f:facet>
+					<s:inputText id="tob2oModelRiaAllowDur" styleClass="text" value="#{row.riaAllowDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ob2RulesMessageGroup"/>
+		<table  id="ob2RulesMessageGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="1" >
+			<tr>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="ob2RulesMessage" styleClass="text" value="#{CompensationBusinessRulesBackingBean.ob2RulesMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="ob2RulesMessage" id="ob2RulesMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ob2RulesMessageLabel"
+					  value="#{msg.ob2RulesMessage}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBCCoverageSpecificationGroup} " id="oBCCoverageSpecification" rendered="#{CompensationBusinessRulesBackingBean.obcRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobcoModelDiv" width="100%">
+		<a name="obcRulesGroup"/>
+        <a:dataTable id="TobcoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobcoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobcoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelCompanyCodeHeaderText" value="#{msg.tobcoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobcoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelProductCodeHeaderText" value="#{msg.tobcoModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobcoModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelBaseCovPlanCdHeaderText" value="#{msg.tobcoModelBaseCovPlanCd}" />
+					</f:facet>
+					<s:inputText id="tobcoModelBaseCovPlanCd" styleClass="text" value="#{row.baseCovPlanCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelContractTypeHeaderText" value="#{msg.tobcoModelContractType}" />
+					</f:facet>
+					<s:inputText id="tobcoModelContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelLevelIndicatorHeaderText" value="#{msg.tobcoModelLevelIndicator}" />
+					</f:facet>
+					<s:inputText id="tobcoModelLevelIndicator" styleClass="text" value="#{row.levelIndicator}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelCommOptionHeaderText" value="#{msg.tobcoModelCommOption}" />
+					</f:facet>
+					<s:inputText id="tobcoModelCommOption" styleClass="text" value="#{row.commOption}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelAgentRoleCodeHeaderText" value="#{msg.tobcoModelAgentRoleCode}" />
+					</f:facet>
+					<s:inputText id="tobcoModelAgentRoleCode" styleClass="text" value="#{row.agentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelIssueStateHeaderText" value="#{msg.tobcoModelIssueState}" />
+					</f:facet>
+					<s:inputText id="tobcoModelIssueState" styleClass="text" value="#{row.issueState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobcoModelEffectiveDateHeaderText" value="#{msg.tobcoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelUserAreaHeaderText" value="#{msg.tobcoModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobcoModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelCommRateTbl1HeaderText" value="#{msg.tobcoModelCommRateTbl1}" />
+					</f:facet>
+					<s:inputText id="tobcoModelCommRateTbl1" styleClass="text" value="#{row.commRateTbl1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelCommRateTbl2HeaderText" value="#{msg.tobcoModelCommRateTbl2}" />
+					</f:facet>
+					<s:inputText id="tobcoModelCommRateTbl2" styleClass="text" value="#{row.commRateTbl2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobcoModelCommRateTbl3HeaderText" value="#{msg.tobcoModelCommRateTbl3}" />
+					</f:facet>
+					<s:inputText id="tobcoModelCommRateTbl3" styleClass="text" value="#{row.commRateTbl3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB3CommissionRatesGroup} " id="oB3CommissionRates" rendered="#{CompensationBusinessRulesBackingBean.ob3RulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Tob3oModelDiv" width="100%">
+		<a name="ob3RulesGroup"/>
+        <a:dataTable id="Tob3oModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tob3oModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tob3oModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelCompanyCode}" fieldName="companyCode" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelTableSubset}" fieldName="tableSubset" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelTableSubset" styleClass="text" value="#{row.tableSubset}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelStatCompCode}" fieldName="statCompCode" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelStatCompCode" styleClass="text" value="#{row.statCompCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelNumberOfLives}" fieldName="numberOfLives" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelNumberOfLives" styleClass="text" value="#{row.numberOfLives}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.tob3oModelEffectiveDate}" fieldName="effectiveDate" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelIssueAge}" fieldName="issueAge" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelIssueAge" styleClass="text" value="#{row.issueAge}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelDuration}" fieldName="duration" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelDuration" styleClass="text" value="#{row.duration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelBusinessType}" fieldName="businessType" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelBusinessType" styleClass="text" value="#{row.businessType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelInsuredSex}" fieldName="insuredSex" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelInsuredSex" styleClass="text" value="#{row.insuredSex}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelTrxType}" fieldName="trxType" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelTrxType" styleClass="text" value="#{row.trxType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelPremiumClassCode}" fieldName="premiumClassCode" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelPremiumClassCode" styleClass="text" value="#{row.premiumClassCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelSpecialClassCode}" fieldName="specialClassCode" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelSpecialClassCode" styleClass="text" value="#{row.specialClassCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelFundNumber}" fieldName="fundNumber" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelFundNumber" styleClass="text" value="#{row.fundNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelCommRteVarCdes}" fieldName="commRteVarCdes" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelCommRteVarCdes" styleClass="text" value="#{row.commRteVarCdes}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.tob3oModelCcpaAmount}" fieldName="ccpaAmount" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelCcpaAmount" value="#{row.ccpaAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelUserArea}" fieldName="userArea" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelLegendCode}" fieldName="legendCode" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelLegendCode" styleClass="text" value="#{row.legendCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelEntryDef}" fieldName="entryDef" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelEntryDef" styleClass="text" value="#{row.entryDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelCommRateAmount}" fieldName="commRateAmount" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelCommRateAmount" styleClass="text" value="#{row.commRateAmount}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelCommRateCode}" fieldName="commRateCode" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelCommRateCode" styleClass="text" value="#{row.commRateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelCommRteVarCdeA}" fieldName="commRteVarCdeA" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelCommRteVarCdeA" styleClass="text" value="#{row.commRteVarCdeA}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelCommRteVarCdeB}" fieldName="commRteVarCdeB" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelCommRteVarCdeB" styleClass="text" value="#{row.commRteVarCdeB}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tob3oModelCommRteVarCdeC}" fieldName="commRteVarCdeC" tableId="Tob3oModel" sorter="#{CompensationBusinessRulesBackingBean.tob3oModelSorter}"/>
+					</f:facet>
+					<s:inputText id="tob3oModelCommRteVarCdeC" styleClass="text" value="#{row.commRteVarCdeC}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{CompensationBusinessRulesBackingBean.ob3RulesTableMessageFound}">
+
+		<a name="ob3RulesMessageGroup"/>
+		<table  id="ob3RulesMessageGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="1" >
+			<tr>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="ob3RulesMessage" styleClass="text" value="#{CompensationBusinessRulesBackingBean.ob3RulesMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="ob3RulesMessage" id="ob3RulesMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ob3RulesMessageLabel"
+					  value="#{msg.ob3RulesMessage}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB4AdvancePlanGroup} " id="oB4AdvancePlan" rendered="#{CompensationBusinessRulesBackingBean.ob4RulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Tob4oModelDiv" width="100%">
+		<a name="ob4RulesGroup"/>
+        <a:dataTable id="Tob4oModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tob4oModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tob4oModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelCompanyCodeHeaderText" value="#{msg.tob4oModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tob4oModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelProductCodeHeaderText" value="#{msg.tob4oModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tob4oModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelAdvPlanCodeHeaderText" value="#{msg.tob4oModelAdvPlanCode}" />
+					</f:facet>
+					<s:inputText id="tob4oModelAdvPlanCode" styleClass="text" value="#{row.advPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tob4oModelEffectiveDateHeaderText" value="#{msg.tob4oModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelCovPlanCodeHeaderText" value="#{msg.tob4oModelCovPlanCode}" />
+					</f:facet>
+					<s:inputText id="tob4oModelCovPlanCode" styleClass="text" value="#{row.covPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelProducerTypeHeaderText" value="#{msg.tob4oModelProducerType}" />
+					</f:facet>
+					<s:inputText id="tob4oModelProducerType" styleClass="text" value="#{row.producerType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelTrxTypeHeaderText" value="#{msg.tob4oModelTrxType}" />
+					</f:facet>
+					<s:inputText id="tob4oModelTrxType" styleClass="text" value="#{row.trxType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelDurationHeaderText" value="#{msg.tob4oModelDuration}" />
+					</f:facet>
+					<s:inputText id="tob4oModelDuration" styleClass="text" value="#{row.duration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelLevelCodeHeaderText" value="#{msg.tob4oModelLevelCode}" />
+					</f:facet>
+					<s:inputText id="tob4oModelLevelCode" styleClass="text" value="#{row.levelCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelAgentRoleCodeHeaderText" value="#{msg.tob4oModelAgentRoleCode}" />
+					</f:facet>
+					<s:inputText id="tob4oModelAgentRoleCode" styleClass="text" value="#{row.agentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelUserAreaHeaderText" value="#{msg.tob4oModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tob4oModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelAdvanceBasisHeaderText" value="#{msg.tob4oModelAdvanceBasis}" />
+					</f:facet>
+					<s:inputText id="tob4oModelAdvanceBasis" styleClass="text" value="#{row.advanceBasis}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelBillOptCd1HeaderText" value="#{msg.tob4oModelBillOptCd1}" />
+					</f:facet>
+					<s:inputText id="tob4oModelBillOptCd1" styleClass="text" value="#{row.billOptCd1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelBillOptCd2HeaderText" value="#{msg.tob4oModelBillOptCd2}" />
+					</f:facet>
+					<s:inputText id="tob4oModelBillOptCd2" styleClass="text" value="#{row.billOptCd2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelBillOptCd3HeaderText" value="#{msg.tob4oModelBillOptCd3}" />
+					</f:facet>
+					<s:inputText id="tob4oModelBillOptCd3" styleClass="text" value="#{row.billOptCd3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelBillOptCd4HeaderText" value="#{msg.tob4oModelBillOptCd4}" />
+					</f:facet>
+					<s:inputText id="tob4oModelBillOptCd4" styleClass="text" value="#{row.billOptCd4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelBillOptCd5HeaderText" value="#{msg.tob4oModelBillOptCd5}" />
+					</f:facet>
+					<s:inputText id="tob4oModelBillOptCd5" styleClass="text" value="#{row.billOptCd5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelBillOptCd6HeaderText" value="#{msg.tob4oModelBillOptCd6}" />
+					</f:facet>
+					<s:inputText id="tob4oModelBillOptCd6" styleClass="text" value="#{row.billOptCd6}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelPctMonUseCodeHeaderText" value="#{msg.tob4oModelPctMonUseCode}" />
+					</f:facet>
+					<s:inputText id="tob4oModelPctMonUseCode" styleClass="text" value="#{row.pctMonUseCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+						>
+					<f:facet name="header">
+						<h:outputText id="tob4oModelAdvancePctHeaderText" value="#{msg.tob4oModelAdvancePct}" />
+					</f:facet>
+					<s:inputText id="tob4oModelAdvancePct" value="#{row.advancePct}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:percentConverter scale="2" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelAdvanceMonHeaderText" value="#{msg.tob4oModelAdvanceMon}" />
+					</f:facet>
+					<s:inputText id="tob4oModelAdvanceMon" styleClass="text" value="#{row.advanceMon}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelInterimRecDaysHeaderText" value="#{msg.tob4oModelInterimRecDays}" />
+					</f:facet>
+					<s:inputText id="tob4oModelInterimRecDays" styleClass="text" value="#{row.interimRecDays}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelUltimateRecDaysHeaderText" value="#{msg.tob4oModelUltimateRecDays}" />
+					</f:facet>
+					<s:inputText id="tob4oModelUltimateRecDays" styleClass="text" value="#{row.ultimateRecDays}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelAsEarnedIndHeaderText" value="#{msg.tob4oModelAsEarnedInd}" />
+					</f:facet>
+					<s:inputText id="tob4oModelAsEarnedInd" styleClass="text" value="#{row.asEarnedInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob4oModelSkipAdvCalcHeaderText" value="#{msg.tob4oModelSkipAdvCalc}" />
+					</f:facet>
+					<s:inputText id="tob4oModelSkipAdvCalc" styleClass="text" value="#{row.skipAdvCalc}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{CompensationBusinessRulesBackingBean.ob4RulesTableMessageFound}">
+
+		<a name="ob4RulesMessageGroup"/>
+		<table  id="ob4RulesMessageGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="1" >
+			<tr>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="ob4RulesMessage" styleClass="text" value="#{CompensationBusinessRulesBackingBean.ob4RulesMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="ob4RulesMessage" id="ob4RulesMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ob4RulesMessageLabel"
+					  value="#{msg.ob4RulesMessage}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB5ChargebackProcessingGroup} " id="oB5ChargebackProcessing" rendered="#{CompensationBusinessRulesBackingBean.ob5RulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Tob5oModelDiv" width="100%">
+		<a name="ob5RulesGroup"/>
+        <a:dataTable id="Tob5oModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tob5oModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tob5oModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelCompanyCodeHeaderText" value="#{msg.tob5oModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tob5oModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelProductCodeHeaderText" value="#{msg.tob5oModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tob5oModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelBaseCovPlanCdHeaderText" value="#{msg.tob5oModelBaseCovPlanCd}" />
+					</f:facet>
+					<s:inputText id="tob5oModelBaseCovPlanCd" styleClass="text" value="#{row.baseCovPlanCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelContractTypeHeaderText" value="#{msg.tob5oModelContractType}" />
+					</f:facet>
+					<s:inputText id="tob5oModelContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelLevelIndicatorHeaderText" value="#{msg.tob5oModelLevelIndicator}" />
+					</f:facet>
+					<s:inputText id="tob5oModelLevelIndicator" styleClass="text" value="#{row.levelIndicator}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tob5oModelEffectiveDateHeaderText" value="#{msg.tob5oModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelChgbkEventHeaderText" value="#{msg.tob5oModelChgbkEvent}" />
+					</f:facet>
+					<s:inputText id="tob5oModelChgbkEvent" styleClass="text" value="#{row.chgbkEvent}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelTrxCodeHeaderText" value="#{msg.tob5oModelTrxCode}" />
+					</f:facet>
+					<s:inputText id="tob5oModelTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelIssueAgeHeaderText" value="#{msg.tob5oModelIssueAge}" />
+					</f:facet>
+					<s:inputText id="tob5oModelIssueAge" styleClass="text" value="#{row.issueAge}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelDurationHeaderText" value="#{msg.tob5oModelDuration}" />
+					</f:facet>
+					<s:inputText id="tob5oModelDuration" styleClass="text" value="#{row.duration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelPaidToDurationHeaderText" value="#{msg.tob5oModelPaidToDuration}" />
+					</f:facet>
+					<s:inputText id="tob5oModelPaidToDuration" styleClass="text" value="#{row.paidToDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob5oModelUserAreaHeaderText" value="#{msg.tob5oModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tob5oModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+						>
+					<f:facet name="header">
+						<h:outputText id="tob5oModelChgbkPercentHeaderText" value="#{msg.tob5oModelChgbkPercent}" />
+					</f:facet>
+					<s:inputText id="tob5oModelChgbkPercent" value="#{row.chgbkPercent}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:percentConverter scale="4" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBEAssetBasedCommissionsGroup} " id="oBEAssetBasedCommissions" rendered="#{CompensationBusinessRulesBackingBean.obeRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobeoModelDiv" width="100%">
+		<a name="obeRulesGroup"/>
+        <a:dataTable id="TobeoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobeoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobeoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelCompanyCodeHeaderText" value="#{msg.tobeoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobeoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelStatCoCodeHeaderText" value="#{msg.tobeoModelStatCoCode}" />
+					</f:facet>
+					<s:inputText id="tobeoModelStatCoCode" styleClass="text" value="#{row.statCoCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelProductCodeHeaderText" value="#{msg.tobeoModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobeoModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelCovPlanCodeHeaderText" value="#{msg.tobeoModelCovPlanCode}" />
+					</f:facet>
+					<s:inputText id="tobeoModelCovPlanCode" styleClass="text" value="#{row.covPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobeoModelEffectiveDateHeaderText" value="#{msg.tobeoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelCommOptionHeaderText" value="#{msg.tobeoModelCommOption}" />
+					</f:facet>
+					<s:inputText id="tobeoModelCommOption" styleClass="text" value="#{row.commOption}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelUserAreaHeaderText" value="#{msg.tobeoModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobeoModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelAbcValFreqHeaderText" value="#{msg.tobeoModelAbcValFreq}" />
+					</f:facet>
+					<s:inputText id="tobeoModelAbcValFreq" styleClass="text" value="#{row.abcValFreq}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelAbcValMethodHeaderText" value="#{msg.tobeoModelAbcValMethod}" />
+					</f:facet>
+					<s:inputText id="tobeoModelAbcValMethod" styleClass="text" value="#{row.abcValMethod}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelWaitingPeriodHeaderText" value="#{msg.tobeoModelWaitingPeriod}" />
+					</f:facet>
+					<s:inputText id="tobeoModelWaitingPeriod" styleClass="text" value="#{row.waitingPeriod}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="tobeoModelMinAssetValueHeaderText" value="#{msg.tobeoModelMinAssetValue}" />
+					</f:facet>
+					<s:inputText id="tobeoModelMinAssetValue" value="#{row.minAssetValue}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBVVestingGroup} " id="oBVVesting" rendered="#{CompensationBusinessRulesBackingBean.obvRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobvrModelDiv" width="100%">
+		<a name="obvRulesGroup"/>
+        <a:dataTable id="TobvrModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobvrModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobvrModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelCompanyCodeHeaderText" value="#{msg.tobvrModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobvrModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelStatutoryCompanyHeaderText" value="#{msg.tobvrModelStatutoryCompany}" />
+					</f:facet>
+					<s:inputText id="tobvrModelStatutoryCompany" styleClass="text" value="#{row.statutoryCompany}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelProductCodeHeaderText" value="#{msg.tobvrModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobvrModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelLobHeaderText" value="#{msg.tobvrModelLob}" />
+					</f:facet>
+					<s:inputText id="tobvrModelLob" styleClass="text" value="#{row.lob}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelPlanCodeHeaderText" value="#{msg.tobvrModelPlanCode}" />
+					</f:facet>
+					<s:inputText id="tobvrModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelContractTypeHeaderText" value="#{msg.tobvrModelContractType}" />
+					</f:facet>
+					<s:inputText id="tobvrModelContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelLevelHeaderText" value="#{msg.tobvrModelLevel}" />
+					</f:facet>
+					<s:inputText id="tobvrModelLevel" styleClass="text" value="#{row.level}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelRoleHeaderText" value="#{msg.tobvrModelRole}" />
+					</f:facet>
+					<s:inputText id="tobvrModelRole" styleClass="text" value="#{row.role}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelPayTypeHeaderText" value="#{msg.tobvrModelPayType}" />
+					</f:facet>
+					<s:inputText id="tobvrModelPayType" styleClass="text" value="#{row.payType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelTermReasonHeaderText" value="#{msg.tobvrModelTermReason}" />
+					</f:facet>
+					<s:inputText id="tobvrModelTermReason" styleClass="text" value="#{row.termReason}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelDurOfServiceHeaderText" value="#{msg.tobvrModelDurOfService}" />
+					</f:facet>
+					<s:inputText id="tobvrModelDurOfService" styleClass="text" value="#{row.durOfService}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobvrModelEffectiveDateHeaderText" value="#{msg.tobvrModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelUserAreaHeaderText" value="#{msg.tobvrModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobvrModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelVestDurTypeHeaderText" value="#{msg.tobvrModelVestDurType}" />
+					</f:facet>
+					<s:inputText id="tobvrModelVestDurType" styleClass="text" value="#{row.vestDurType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelVestDurHeaderText" value="#{msg.tobvrModelVestDur}" />
+					</f:facet>
+					<s:inputText id="tobvrModelVestDur" styleClass="text" value="#{row.vestDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+						>
+					<f:facet name="header">
+						<h:outputText id="tobvrModelVestPctHeaderText" value="#{msg.tobvrModelVestPct}" />
+					</f:facet>
+					<s:inputText id="tobvrModelVestPct" value="#{row.vestPct}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:percentConverter scale="3" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobvrModelReverDateRuleHeaderText" value="#{msg.tobvrModelReverDateRule}" />
+					</f:facet>
+					<s:inputText id="tobvrModelReverDateRule" styleClass="text" value="#{row.reverDateRule}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBHValidationGroup} " id="oBHValidation" rendered="#{CompensationBusinessRulesBackingBean.obhRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobhoModelDiv" width="100%">
+		<a name="obHRulesGroup"/>
+        <a:dataTable id="TobhoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobhoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobhoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelCompanyCodeHeaderText" value="#{msg.tobhoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobhoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelStatCompanyCodeHeaderText" value="#{msg.tobhoModelStatCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobhoModelStatCompanyCode" styleClass="text" value="#{row.statCompanyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelIssueStateHeaderText" value="#{msg.tobhoModelIssueState}" />
+					</f:facet>
+					<s:inputText id="tobhoModelIssueState" styleClass="text" value="#{row.issueState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelProductCodeHeaderText" value="#{msg.tobhoModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobhoModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelPlanCodeHeaderText" value="#{msg.tobhoModelPlanCode}" />
+					</f:facet>
+					<s:inputText id="tobhoModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelBusinessEventHeaderText" value="#{msg.tobhoModelBusinessEvent}" />
+					</f:facet>
+					<s:inputText id="tobhoModelBusinessEvent" styleClass="text" value="#{row.businessEvent}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelInitialPaidIndHeaderText" value="#{msg.tobhoModelInitialPaidInd}" />
+					</f:facet>
+					<s:inputText id="tobhoModelInitialPaidInd" styleClass="text" value="#{row.initialPaidInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelHierLevelHeaderText" value="#{msg.tobhoModelHierLevel}" />
+					</f:facet>
+					<s:inputText id="tobhoModelHierLevel" styleClass="text" value="#{row.hierLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelRoleCodeHeaderText" value="#{msg.tobhoModelRoleCode}" />
+					</f:facet>
+					<s:inputText id="tobhoModelRoleCode" styleClass="text" value="#{row.roleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelPayNameTypeHeaderText" value="#{msg.tobhoModelPayNameType}" />
+					</f:facet>
+					<s:inputText id="tobhoModelPayNameType" styleClass="text" value="#{row.payNameType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobhoModelEffectiveDateHeaderText" value="#{msg.tobhoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelIssueStateVrHeaderText" value="#{msg.tobhoModelIssueStateVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelIssueStateVr" styleClass="text" value="#{row.issueStateVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelResidentStateVrHeaderText" value="#{msg.tobhoModelResidentStateVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelResidentStateVr" styleClass="text" value="#{row.residentStateVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelAppSignStateVrHeaderText" value="#{msg.tobhoModelAppSignStateVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelAppSignStateVr" styleClass="text" value="#{row.appSignStateVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelPolDelStateVrHeaderText" value="#{msg.tobhoModelPolDelStateVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelPolDelStateVr" styleClass="text" value="#{row.polDelStateVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelRsdntCountyVrHeaderText" value="#{msg.tobhoModelRsdntCountyVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelRsdntCountyVr" styleClass="text" value="#{row.rsdntCountyVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelNonRsdntCtyVrHeaderText" value="#{msg.tobhoModelNonRsdntCtyVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelNonRsdntCtyVr" styleClass="text" value="#{row.nonRsdntCtyVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelTrainingVrHeaderText" value="#{msg.tobhoModelTrainingVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelTrainingVr" styleClass="text" value="#{row.trainingVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelFinraVrHeaderText" value="#{msg.tobhoModelFinraVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelFinraVr" styleClass="text" value="#{row.finraVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelAmlVrHeaderText" value="#{msg.tobhoModelAmlVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelAmlVr" styleClass="text" value="#{row.amlVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelGenProdTrngVrHeaderText" value="#{msg.tobhoModelGenProdTrngVr}" />
+					</f:facet>
+					<s:inputText id="tobhoModelGenProdTrngVr" styleClass="text" value="#{row.genProdTrngVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelNationalRegLicHeaderText" value="#{msg.tobhoModelNationalRegLic}" />
+					</f:facet>
+					<s:inputText id="tobhoModelNationalRegLic" styleClass="text" value="#{row.nationalRegLic}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobhoModelNationalRegGptHeaderText" value="#{msg.tobhoModelNationalRegGpt}" />
+					</f:facet>
+					<s:inputText id="tobhoModelNationalRegGpt" styleClass="text" value="#{row.nationalRegGpt}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBILicenseAppointmentDateValidationGroup} " id="oBILicenseAppointmentDateValidation" rendered="#{CompensationBusinessRulesBackingBean.obiRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobioModelDiv" width="100%">
+		<a name="obIRulesGroup"/>
+        <a:dataTable id="TobioModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobioModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobioModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobioModelCompanyCodeHeaderText" value="#{msg.tobioModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobioModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobioModelStateCodeHeaderText" value="#{msg.tobioModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tobioModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobioModelProductCodeHeaderText" value="#{msg.tobioModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobioModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobioModelPlanCodeHeaderText" value="#{msg.tobioModelPlanCode}" />
+					</f:facet>
+					<s:inputText id="tobioModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobioModelEffectiveDateHeaderText" value="#{msg.tobioModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobioModelAppSignedDateVrHeaderText" value="#{msg.tobioModelAppSignedDateVr}" />
+					</f:facet>
+					<s:inputText id="tobioModelAppSignedDateVr" styleClass="text" value="#{row.appSignedDateVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobioModelPolicyEffDateVrHeaderText" value="#{msg.tobioModelPolicyEffDateVr}" />
+					</f:facet>
+					<s:inputText id="tobioModelPolicyEffDateVr" styleClass="text" value="#{row.policyEffDateVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobioModelHoRecvdDateVrHeaderText" value="#{msg.tobioModelHoRecvdDateVr}" />
+					</f:facet>
+					<s:inputText id="tobioModelHoRecvdDateVr" styleClass="text" value="#{row.hoRecvdDateVr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBDStateRequirementsGroup} " id="oBDStateRequirements" rendered="#{CompensationBusinessRulesBackingBean.obdRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobdoModelDiv" width="100%">
+		<a name="obdRulesGroup"/>
+        <a:dataTable id="TobdoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobdoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobdoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobdoModelCompanyCodeHeaderText" value="#{msg.tobdoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobdoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobdoModelStateCodeHeaderText" value="#{msg.tobdoModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tobdoModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobdoModelPayNameCodeHeaderText" value="#{msg.tobdoModelPayNameCode}" />
+					</f:facet>
+					<s:inputText id="tobdoModelPayNameCode" styleClass="text" value="#{row.payNameCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobdoModelEffectiveDateHeaderText" value="#{msg.tobdoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobdoModelUserAreaHeaderText" value="#{msg.tobdoModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobdoModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobdoModelApptReqmtsIndHeaderText" value="#{msg.tobdoModelApptReqmtsInd}" />
+					</f:facet>
+					<s:inputText id="tobdoModelApptReqmtsInd" styleClass="text" value="#{row.apptReqmtsInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobdoModelLicWindowsDaysHeaderText" value="#{msg.tobdoModelLicWindowsDays}" />
+					</f:facet>
+					<s:inputText id="tobdoModelLicWindowsDays" styleClass="text" value="#{row.licWindowsDays}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobdoModelValSeverityHeaderText" value="#{msg.tobdoModelValSeverity}" />
+					</f:facet>
+					<s:inputText id="tobdoModelValSeverity" styleClass="text" value="#{row.valSeverity}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB8LicenseLineOfAuthorityGroup} " id="oB8LicenseLineOfAuthority" rendered="#{CompensationBusinessRulesBackingBean.ob8RulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Tob8oModelDiv" width="100%">
+		<a name="ob8RulesGroup"/>
+        <a:dataTable id="Tob8oModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tob8oModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tob8oModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelCompanyCodeHeaderText" value="#{msg.tob8oModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tob8oModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelStateCodeHeaderText" value="#{msg.tob8oModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tob8oModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelProductCodeHeaderText" value="#{msg.tob8oModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tob8oModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelPlanCodeHeaderText" value="#{msg.tob8oModelPlanCode}" />
+					</f:facet>
+					<s:inputText id="tob8oModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tob8oModelEffectiveDateHeaderText" value="#{msg.tob8oModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelUserAreaHeaderText" value="#{msg.tob8oModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tob8oModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelLicenseLloa1CodeHeaderText" value="#{msg.tob8oModelLicenseLloa1Code}" />
+					</f:facet>
+					<s:inputText id="tob8oModelLicenseLloa1Code" styleClass="text" value="#{row.licenseLloa1Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelLicenseLloa2CodeHeaderText" value="#{msg.tob8oModelLicenseLloa2Code}" />
+					</f:facet>
+					<s:inputText id="tob8oModelLicenseLloa2Code" styleClass="text" value="#{row.licenseLloa2Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelLicenseLloa3CodeHeaderText" value="#{msg.tob8oModelLicenseLloa3Code}" />
+					</f:facet>
+					<s:inputText id="tob8oModelLicenseLloa3Code" styleClass="text" value="#{row.licenseLloa3Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelLicenseLloa4CodeHeaderText" value="#{msg.tob8oModelLicenseLloa4Code}" />
+					</f:facet>
+					<s:inputText id="tob8oModelLicenseLloa4Code" styleClass="text" value="#{row.licenseLloa4Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tob8oModelLicenseLloa5CodeHeaderText" value="#{msg.tob8oModelLicenseLloa5Code}" />
+					</f:facet>
+					<s:inputText id="tob8oModelLicenseLloa5Code" styleClass="text" value="#{row.licenseLloa5Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBJAppointmentLineOfAuthorityGroup} " id="oBJAppointmentLineOfAuthority" rendered="#{CompensationBusinessRulesBackingBean.objRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobjoModelDiv" width="100%">
+		<a name="obJRulesGroup"/>
+        <a:dataTable id="TobjoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobjoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobjoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelCompanyCodeHeaderText" value="#{msg.tobjoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobjoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelStateCodeHeaderText" value="#{msg.tobjoModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tobjoModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelProductCodeHeaderText" value="#{msg.tobjoModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobjoModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelPlanCodeHeaderText" value="#{msg.tobjoModelPlanCode}" />
+					</f:facet>
+					<s:inputText id="tobjoModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobjoModelEffectiveDateHeaderText" value="#{msg.tobjoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelLicenseAloa1CodeHeaderText" value="#{msg.tobjoModelLicenseAloa1Code}" />
+					</f:facet>
+					<s:inputText id="tobjoModelLicenseAloa1Code" styleClass="text" value="#{row.licenseAloa1Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelLicenseAloa2CodeHeaderText" value="#{msg.tobjoModelLicenseAloa2Code}" />
+					</f:facet>
+					<s:inputText id="tobjoModelLicenseAloa2Code" styleClass="text" value="#{row.licenseAloa2Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelLicenseAloa3CodeHeaderText" value="#{msg.tobjoModelLicenseAloa3Code}" />
+					</f:facet>
+					<s:inputText id="tobjoModelLicenseAloa3Code" styleClass="text" value="#{row.licenseAloa3Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelLicenseAloa4CodeHeaderText" value="#{msg.tobjoModelLicenseAloa4Code}" />
+					</f:facet>
+					<s:inputText id="tobjoModelLicenseAloa4Code" styleClass="text" value="#{row.licenseAloa4Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobjoModelLicenseAloa5CodeHeaderText" value="#{msg.tobjoModelLicenseAloa5Code}" />
+					</f:facet>
+					<s:inputText id="tobjoModelLicenseAloa5Code" styleClass="text" value="#{row.licenseAloa5Code}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBFStateLineOfAuthorityGroup} " id="oBFStateLineOfAuthority" rendered="#{CompensationBusinessRulesBackingBean.obfRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobfoModelDiv" width="100%">
+		<a name="obFRulesGroup"/>
+        <a:dataTable id="TobfoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobfoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobfoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobfoModelCompanyCodeHeaderText" value="#{msg.tobfoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobfoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobfoModelStateCodeHeaderText" value="#{msg.tobfoModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tobfoModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobfoModelTableSubsetHeaderText" value="#{msg.tobfoModelTableSubset}" />
+					</f:facet>
+					<s:inputText id="tobfoModelTableSubset" styleClass="text" value="#{row.tableSubset}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobfoModelEffectiveDateHeaderText" value="#{msg.tobfoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobfoModelLicenseLoaHeaderText" value="#{msg.tobfoModelLicenseLoa}" />
+					</f:facet>
+					<s:inputText id="tobfoModelLicenseLoa" styleClass="text" value="#{row.licenseLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBNStateRegulatoryRequirementsGroup} " id="oBNStateRegulatoryRequirements" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobnoModelDiv" width="100%">
+		<a name="obNRulesGroup"/>
+        <a:dataTable id="TobnoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobnoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobnoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobnoModelCompanyCodeHeaderText" value="#{msg.tobnoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobnoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobnoModelStateCodeHeaderText" value="#{msg.tobnoModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tobnoModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobnoModelPayNameCodeHeaderText" value="#{msg.tobnoModelPayNameCode}" />
+					</f:facet>
+					<s:inputText id="tobnoModelPayNameCode" styleClass="text" value="#{row.payNameCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobnoModelEffectiveDateHeaderText" value="#{msg.tobnoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobnoModelRegulationHeaderText" value="#{msg.tobnoModelRegulation}" />
+					</f:facet>
+					<s:inputText id="tobnoModelRegulation" styleClass="text" value="#{row.regulation}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobnoModelUserAreaHeaderText" value="#{msg.tobnoModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobnoModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobnoModelParticipationHeaderText" value="#{msg.tobnoModelParticipation}" />
+					</f:facet>
+					<s:inputText id="tobnoModelParticipation" styleClass="text" value="#{row.participation}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobnoModelParticipationEffDteHeaderText" value="#{msg.tobnoModelParticipationEffDte}" />
+					</f:facet>
+					<s:inputText value="#{row.participationEffDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobnoModelWindowsDaysHeaderText" value="#{msg.tobnoModelWindowsDays}" />
+					</f:facet>
+					<s:inputText id="tobnoModelWindowsDays" styleClass="text" value="#{row.windowsDays}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobnoModelStateReciprocity1HeaderText" value="#{msg.tobnoModelStateReciprocity1}" />
+					</f:facet>
+					<s:inputText id="tobnoModelStateReciprocity1" styleClass="text" value="#{row.stateReciprocity1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBPCETrainingRequirementPointersGroup} " id="oBPCETrainingRequirementPointers" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobpoModelDiv" width="100%">
+		<a name="obPRulesGroup"/>
+        <a:dataTable id="TobpoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobpoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobpoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelCompanyCodeHeaderText" value="#{msg.tobpoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobpoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelStateCodeHeaderText" value="#{msg.tobpoModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tobpoModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelVariationCode1HeaderText" value="#{msg.tobpoModelVariationCode1}" />
+					</f:facet>
+					<s:inputText id="tobpoModelVariationCode1" styleClass="text" value="#{row.variationCode1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelVariationCode2HeaderText" value="#{msg.tobpoModelVariationCode2}" />
+					</f:facet>
+					<s:inputText id="tobpoModelVariationCode2" styleClass="text" value="#{row.variationCode2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelPlanCodeHeaderText" value="#{msg.tobpoModelPlanCode}" />
+					</f:facet>
+					<s:inputText id="tobpoModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelProductLineHeaderText" value="#{msg.tobpoModelProductLine}" />
+					</f:facet>
+					<s:inputText id="tobpoModelProductLine" styleClass="text" value="#{row.productLine}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelTrainingTypeHeaderText" value="#{msg.tobpoModelTrainingType}" />
+					</f:facet>
+					<s:inputText id="tobpoModelTrainingType" styleClass="text" value="#{row.trainingType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobpoModelEffectiveDateHeaderText" value="#{msg.tobpoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelUserAreaHeaderText" value="#{msg.tobpoModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobpoModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelCoursePointer1HeaderText" value="#{msg.tobpoModelCoursePointer1}" />
+					</f:facet>
+					<s:inputText id="tobpoModelCoursePointer1" styleClass="text" value="#{row.coursePointer1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelCoursePointer2HeaderText" value="#{msg.tobpoModelCoursePointer2}" />
+					</f:facet>
+					<s:inputText id="tobpoModelCoursePointer2" styleClass="text" value="#{row.coursePointer2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelCoursePointer3HeaderText" value="#{msg.tobpoModelCoursePointer3}" />
+					</f:facet>
+					<s:inputText id="tobpoModelCoursePointer3" styleClass="text" value="#{row.coursePointer3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelCoursePointer4HeaderText" value="#{msg.tobpoModelCoursePointer4}" />
+					</f:facet>
+					<s:inputText id="tobpoModelCoursePointer4" styleClass="text" value="#{row.coursePointer4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobpoModelCoursePointer5HeaderText" value="#{msg.tobpoModelCoursePointer5}" />
+					</f:facet>
+					<s:inputText id="tobpoModelCoursePointer5" styleClass="text" value="#{row.coursePointer5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBGCETrainingRequirementsGroup} " id="oBGCETrainingRequirements" rendered="#{CompensationBusinessRulesBackingBean.obgRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobgoModelDiv" width="100%">
+		<a name="obGRulesGroup"/>
+        <a:dataTable id="TobgoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobgoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobgoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelCompanyCodeHeaderText" value="#{msg.tobgoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobgoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelStateCodeHeaderText" value="#{msg.tobgoModelStateCode}" />
+					</f:facet>
+					<s:inputText id="tobgoModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobgoModelEffectiveDateHeaderText" value="#{msg.tobgoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelTableSubsetHeaderText" value="#{msg.tobgoModelTableSubset}" />
+					</f:facet>
+					<s:inputText id="tobgoModelTableSubset" styleClass="text" value="#{row.tableSubset}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelProductTraining1HeaderText" value="#{msg.tobgoModelProductTraining1}" />
+					</f:facet>
+					<s:inputText id="tobgoModelProductTraining1" styleClass="text" value="#{row.productTraining1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelCourseHours1HeaderText" value="#{msg.tobgoModelCourseHours1}" />
+					</f:facet>
+					<s:inputText id="tobgoModelCourseHours1" styleClass="text" value="#{row.courseHours1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelProductTraining2HeaderText" value="#{msg.tobgoModelProductTraining2}" />
+					</f:facet>
+					<s:inputText id="tobgoModelProductTraining2" styleClass="text" value="#{row.productTraining2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelCourseHours2HeaderText" value="#{msg.tobgoModelCourseHours2}" />
+					</f:facet>
+					<s:inputText id="tobgoModelCourseHours2" styleClass="text" value="#{row.courseHours2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelProductTraining3HeaderText" value="#{msg.tobgoModelProductTraining3}" />
+					</f:facet>
+					<s:inputText id="tobgoModelProductTraining3" styleClass="text" value="#{row.productTraining3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelCourseHours3HeaderText" value="#{msg.tobgoModelCourseHours3}" />
+					</f:facet>
+					<s:inputText id="tobgoModelCourseHours3" styleClass="text" value="#{row.courseHours3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelProductTraining4HeaderText" value="#{msg.tobgoModelProductTraining4}" />
+					</f:facet>
+					<s:inputText id="tobgoModelProductTraining4" styleClass="text" value="#{row.productTraining4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelCourseHours4HeaderText" value="#{msg.tobgoModelCourseHours4}" />
+					</f:facet>
+					<s:inputText id="tobgoModelCourseHours4" styleClass="text" value="#{row.courseHours4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelProductTraining5HeaderText" value="#{msg.tobgoModelProductTraining5}" />
+					</f:facet>
+					<s:inputText id="tobgoModelProductTraining5" styleClass="text" value="#{row.productTraining5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobgoModelCourseHours5HeaderText" value="#{msg.tobgoModelCourseHours5}" />
+					</f:facet>
+					<s:inputText id="tobgoModelCourseHours5" styleClass="text" value="#{row.courseHours5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBXAdvanceRecoupmentGroup} " id="oBXAdvanceRecoupment" rendered="#{CompensationBusinessRulesBackingBean.obxRulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TobxoModelDiv" width="100%">
+		<a name="obXRulesGroup"/>
+        <a:dataTable id="TobxoModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.tobxoModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.tobxoModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelCompanyCodeHeaderText" value="#{msg.tobxoModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="tobxoModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelProductCodeHeaderText" value="#{msg.tobxoModelProductCode}" />
+					</f:facet>
+					<s:inputText id="tobxoModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelAdvancePlanCodeHeaderText" value="#{msg.tobxoModelAdvancePlanCode}" />
+					</f:facet>
+					<s:inputText id="tobxoModelAdvancePlanCode" styleClass="text" value="#{row.advancePlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="tobxoModelEffectiveDateHeaderText" value="#{msg.tobxoModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelCovPlanCodeHeaderText" value="#{msg.tobxoModelCovPlanCode}" />
+					</f:facet>
+					<s:inputText id="tobxoModelCovPlanCode" styleClass="text" value="#{row.covPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelTrxTypeHeaderText" value="#{msg.tobxoModelTrxType}" />
+					</f:facet>
+					<s:inputText id="tobxoModelTrxType" styleClass="text" value="#{row.trxType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelTermDurationHeaderText" value="#{msg.tobxoModelTermDuration}" />
+					</f:facet>
+					<s:inputText id="tobxoModelTermDuration" styleClass="text" value="#{row.termDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelPaidToDurationHeaderText" value="#{msg.tobxoModelPaidToDuration}" />
+					</f:facet>
+					<s:inputText id="tobxoModelPaidToDuration" styleClass="text" value="#{row.paidToDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelUserAreaHeaderText" value="#{msg.tobxoModelUserArea}" />
+					</f:facet>
+					<s:inputText id="tobxoModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelTermRecoupRuleHeaderText" value="#{msg.tobxoModelTermRecoupRule}" />
+					</f:facet>
+					<s:inputText id="tobxoModelTermRecoupRule" styleClass="text" value="#{row.termRecoupRule}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="tobxoModelRecoupPctHeaderText" value="#{msg.tobxoModelRecoupPct}" />
+					</f:facet>
+					<s:inputText id="tobxoModelRecoupPct" value="#{row.recoupPct}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="4" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oC2CommissionBasisReasonCodeGroup} " id="oC2CommissionBasisReasonCode" rendered="#{CompensationBusinessRulesBackingBean.oc2RulesTableModelRendered}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Toc2oModelDiv" width="100%">
+		<a name="oc2RulesGroup"/>
+        <a:dataTable id="Toc2oModel" 
+           width="100%"
+           columnClasses="#{CompensationBusinessRulesBackingBean.toc2oModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationBusinessRulesBackingBean.toc2oModelTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelCompanyCodeHeaderText" value="#{msg.toc2oModelCompanyCode}" />
+					</f:facet>
+					<s:inputText id="toc2oModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelProductCodeHeaderText" value="#{msg.toc2oModelProductCode}" />
+					</f:facet>
+					<s:inputText id="toc2oModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelPlanCodeHeaderText" value="#{msg.toc2oModelPlanCode}" />
+					</f:facet>
+					<s:inputText id="toc2oModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelPayEventHeaderText" value="#{msg.toc2oModelPayEvent}" />
+					</f:facet>
+					<s:inputText id="toc2oModelPayEvent" styleClass="text" value="#{row.payEvent}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelRevarsalIndHeaderText" value="#{msg.toc2oModelRevarsalInd}" />
+					</f:facet>
+					<s:inputText id="toc2oModelRevarsalInd" styleClass="text" value="#{row.revarsalInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelOriginatingTrxHeaderText" value="#{msg.toc2oModelOriginatingTrx}" />
+					</f:facet>
+					<s:inputText id="toc2oModelOriginatingTrx" styleClass="text" value="#{row.originatingTrx}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelTen35IndHeaderText" value="#{msg.toc2oModelTen35Ind}" />
+					</f:facet>
+					<s:inputText id="toc2oModelTen35Ind" styleClass="text" value="#{row.ten35Ind}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelPremCategoryHeaderText" value="#{msg.toc2oModelPremCategory}" />
+					</f:facet>
+					<s:inputText id="toc2oModelPremCategory" styleClass="text" value="#{row.premCategory}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelCbrcDurationHeaderText" value="#{msg.toc2oModelCbrcDuration}" />
+					</f:facet>
+					<s:inputText id="toc2oModelCbrcDuration" value="#{row.cbrcDuration}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="-1" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelInitialPaidIndHeaderText" value="#{msg.toc2oModelInitialPaidInd}" />
+					</f:facet>
+					<s:inputText id="toc2oModelInitialPaidInd" styleClass="text" value="#{row.initialPaidInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelPaidAgentLevelHeaderText" value="#{msg.toc2oModelPaidAgentLevel}" />
+					</f:facet>
+					<s:inputText id="toc2oModelPaidAgentLevel" value="#{row.paidAgentLevel}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="-1" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelPositionTypeHeaderText" value="#{msg.toc2oModelPositionType}" />
+					</f:facet>
+					<s:inputText id="toc2oModelPositionType" value="#{row.positionType}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="-1" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelPaymentSourceHeaderText" value="#{msg.toc2oModelPaymentSource}" />
+					</f:facet>
+					<s:inputText id="toc2oModelPaymentSource" value="#{row.paymentSource}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="-1" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="toc2oModelEffectiveDateHeaderText" value="#{msg.toc2oModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelUserAreaHeaderText" value="#{msg.toc2oModelUserArea}" />
+					</f:facet>
+					<s:inputText id="toc2oModelUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelCbrcCodeHeaderText" value="#{msg.toc2oModelCbrcCode}" />
+					</f:facet>
+					<s:inputText id="toc2oModelCbrcCode" styleClass="text" value="#{row.cbrcCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="toc2oModelCbrcDescriptionHeaderText" value="#{msg.toc2oModelCbrcDescription}" />
+					</f:facet>
+					<s:inputText id="toc2oModelCbrcDescription" styleClass="text" value="#{row.cbrcDescription}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+			</p:accordionPanel>
+			</td>
+		</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CompensationBusinessRulesBackingBean.submit}" 
+           actionListener="#{CompensationBusinessRulesBackingBean.validateSubmitEvent}" 
+           rendered="#{CompensationBusinessRulesBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{CompensationBusinessRulesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CompensationBusinessRulesBackingBean.delete}" 
+           actionListener="#{CompensationBusinessRulesBackingBean.validateDeleteEvent}" 
+           rendered="#{CompensationBusinessRulesBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CompensationBusinessRulesBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

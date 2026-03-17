@@ -1,0 +1,225 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+	  if(getById("NameSearchSearchReturn_SelectedRows")!=null)	
+          onLoadSelect("NameSearchSearchReturn");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/search/NameSearch_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.search.NameSearch" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{NameSearchBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="NameSearchBackingBean" value="#{NameSearchBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{NameSearchBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{NameSearchBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageGroup"/>
+		<table  id="pageGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+					<p:spacer width="1" height="18" rendered="#{NameSearchBackingBean.renderDropDown}" style="vertical-align: middle;" />
+					<s:outputLabel id="pageNameLabel"
+					  value="#{msg.pageName}"
+					  rendered="#{NameSearchBackingBean.renderDropDown}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="pageName" styleClass="textInput"   immediate="true" valueChangeListener="#{NameSearchBackingBean.onPageSelectionChange}"  value="#{NameSearchBackingBean.pageName}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();" rendered="#{NameSearchBackingBean.renderDropDown}">
+						<f:selectItems id="pageNameSelectItems" value="#{NameSearchBackingBean.pageNameOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="pageName" id="pageNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="NameSearchSearchReturnDiv" width="75%">
+		<a name="NameRecords"/>
+		<div style="visibility: hidden">
+           <h:inputText id="NameSearchSearchReturn_SelectedRows" 
+                        value="#{NameSearchBackingBean.nameSearchSearchReturnSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{NameSearchBackingBean.nameSearchSearchReturnSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="NameSearchSearchReturn" 
+           width="75%"
+           columnClasses="#{NameSearchBackingBean.nameSearchSearchReturnColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{NameSearchBackingBean.nameSearchSearchReturnTableModel}"
+		   page="#{NameSearchBackingBean.nameSearchSearchReturnDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'NameSearchSearchReturn', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nameSearchNameSearchSearchReturnCompanyCode}" fieldName="companyCode" tableId="NameSearchSearchReturn" sorter="#{NameSearchBackingBean.nameSearchSearchReturnSorter}"/>
+					</f:facet>
+					<s:inputText id="nameSearchNameSearchSearchReturnCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nameSearchNameSearchSearchReturnAgentId}" fieldName="agentId" tableId="NameSearchSearchReturn" sorter="#{NameSearchBackingBean.nameSearchSearchReturnSorter}"/>
+					</f:facet>
+					<s:inputText id="nameSearchNameSearchSearchReturnAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nameSearchNameSearchSearchReturnCorporateName}" fieldName="corporateName" tableId="NameSearchSearchReturn" sorter="#{NameSearchBackingBean.nameSearchSearchReturnSorter}"/>
+					</f:facet>
+					<s:inputText id="nameSearchNameSearchSearchReturnCorporateName" styleClass="text" value="#{row.corporateName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nameSearchNameSearchSearchReturnAprNameType}" fieldName="aprNameType" tableId="NameSearchSearchReturn" sorter="#{NameSearchBackingBean.nameSearchSearchReturnSorter}"/>
+					</f:facet>
+					<s:inputText id="nameSearchNameSearchSearchReturnAprNameType" styleClass="text" value="#{row.aprNameType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nameSearchNameSearchSearchReturnTaxNumber}" fieldName="taxNumber" tableId="NameSearchSearchReturn" sorter="#{NameSearchBackingBean.nameSearchSearchReturnSorter}"/>
+					</f:facet>
+					<s:inputText id="nameSearchNameSearchSearchReturnTaxNumber" styleClass="text" value="#{row.taxNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nameSearchNameSearchSearchReturnOfficeId}" fieldName="officeId" tableId="NameSearchSearchReturn" sorter="#{NameSearchBackingBean.nameSearchSearchReturnSorter}"/>
+					</f:facet>
+					<s:inputText id="nameSearchNameSearchSearchReturnOfficeId" styleClass="text" value="#{row.officeId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nameSearchNameSearchSearchReturnCity}" fieldName="city" tableId="NameSearchSearchReturn" sorter="#{NameSearchBackingBean.nameSearchSearchReturnSorter}"/>
+					</f:facet>
+					<s:inputText id="nameSearchNameSearchSearchReturnCity" styleClass="text" value="#{row.city}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="NameSearchSearchReturnScroller"
+								tableId="NameSearchSearchReturn"
+								tableComponent="#{NameSearchBackingBean.nameSearchSearchReturnTableComponent}"
+								rendered="#{NameSearchBackingBean.nameSearchSearchReturnTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{NameSearchBackingBean.submit}" 
+           actionListener="#{NameSearchBackingBean.validateSubmitEvent}" 
+           rendered="#{NameSearchBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{NameSearchBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{NameSearchBackingBean.delete}" 
+           actionListener="#{NameSearchBackingBean.validateDeleteEvent}" 
+           rendered="#{NameSearchBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{NameSearchBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

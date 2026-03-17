@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1220P, T0217, PPLUS-61 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+       
+        xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:task="http://www.springframework.org/schema/task"
+       xmlns:config="http://www.csc.com/schema/config"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd 
+                           
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+                           http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd
+                           http://www.csc.com/schema/config http://www.csc.com/schema/config/config.xsd">
+
+   <bean class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
+	     <property name="properties">
+	       <value>
+	         applicationId=BW
+	         isLdapOff=false
+	         securityCacheRefreshInterval=300000
+	         customPermissionClass=com.csc.fsg.life.security.authorization.permissions.AccessPermission
+	         additionalCustomPermissionClass=
+	       </value>
+	     </property>
+  </bean>
+
+  
+  
+	<!-- Allowable Values Configuration -->
+  <config:avm applicationId="PPLUS" 
+			  environmentId="BASE" 
+			  serverLink="http://cscbseehc001:9090/avm/login.jsf"
+			  jndiName="java:comp/env/jdbc/avmDataSource" />
+	
+	<context:component-scan base-package="com.csc.fsg.life.avm.api,
+										  com.csc.fsg.life.rest.cognito,
+										  com.csc.fsg.life.cognito.authentication,
+										  com.csc.fsg.life.cognito.authorization"/>
+
+	<!-- Commented the below configuration as BW is not using AVM right now.  -->
+	<!-- <task:scheduled-tasks>
+	   <task:scheduled ref="avmCacheHandler" method="refresh" initial-delay="30000" fixed-delay="30000"/>
+	</task:scheduled-tasks> -->
+	   <config:performanceLog level="3"  
+                         minimumElapsedTime="0"
+                         jndiName="java:comp/env/jdbc/avmDataSource" 
+                         performanceSchema="UILOGGING" />
+	  <context:property-placeholder
+	location="file:${workspace.dir:}/cognito.properties"
+	ignore-resource-not-found="true" ignore-unresolvable="true"
+	trim-values="true" order="10" />
+
+	<context:property-placeholder
+		location="file:${workspace.dir:}/external.properties"
+		ignore-resource-not-found="true" ignore-unresolvable="true"
+		trim-values="true" order="15" />
+
+    <bean id="groupToRolesManager"
+  		class="com.csc.fsg.life.security.authentication.GroupToRoleManager">
+	  	<constructor-arg>
+	  		<map>
+	  			<entry key="BW">
+	  				<props>
+	  					<prop key="ppBWUpdate">BWUPDATE</prop>
+	  					<prop key="ppBWInquiry">BWINQUIRY</prop>
+	  				</props>
+	  			</entry>
+	  		</map>
+	  	</constructor-arg>
+  	</bean>
+ 
+</beans>

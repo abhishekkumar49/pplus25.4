@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+
+<project name="cd-common Timestamp Builder" default="build" basedir="..">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="cd-common.timestamp.class.file" location="${cd-common.root}/src/main/java/com/csc/fsg/life/pw/common/util/ProductWizardVersion.java" />
+	<property name="cd-common.timestamp.class.tmpl.file" location="${cd-common.root}/src/main/java/com/csc/fsg/life/pw/common/util/ProductWizardVersion.java.tmpl" />
+
+	<target name="build">
+		<echo message="[cd-common] Building timestamp..." />
+		<tstamp />
+		<delete file="${cd-common.timestamp.class.file}"/>
+		<copy file="${cd-common.timestamp.class.tmpl.file}" tofile="${cd-common.timestamp.class.file}" />
+		<replace file="${cd-common.timestamp.class.file}" token="BUILD_TIMESTAMP" value="${TODAY} @ ${TSTAMP}" />
+		<replace file="${cd-common.timestamp.class.file}" token="BUILD_VERSION" value="${version}" />
+		<antcall target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<echo message="[cd-common] Cleaning timestamp..." />
+		<delete file="${cd-common.timestamp.class.file}" />
+		<antcall target="eclipse.refresh" />
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="cd-common/src/main/java/com/csc/fsg/life/pw/common/util" depth="infinite" />
+	</target>
+</project>

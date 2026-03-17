@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0234 -->
+<project name="bw-web Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="bw-ear.target.workspace" location="${bw-ear.root}/target/workspace" />
+	<mkdir dir="${bw-ear.target.workspace}" />
+	<property name="bw-web.zip.file" location="${bw-ear.target.workspace}/bw-web-jdbc-config.zip" />
+	<property name="bw-web.path.file" location="${bw-ear.target.workspace}/bw-web-jdbc-config-path.txt" />
+	<available property="bw-web.root" file="${workspace.root.dir}/bw-web" value="${workspace.root.dir}/bw-web" type="dir" />
+
+	<target name="build">
+		<antcall target="get.bw-web.from.dir" />
+		<antcall target="get.bw-web.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${bw-ear.target.workspace}/bw-web" type="dir" />
+				<available file="${bw-web.zip.file}" type="file" />
+				<available file="${bw-web.path.file}" type="file" />
+			</or>
+			<then>
+				<echo level="info" message="[bw-ear] Cleaning staged bw-web jdbc config file..." />
+				<antcall target="delete.bw-ear.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.bw-ear.target.workspace">
+		<delete dir="${bw-ear.target.workspace}/bw-web" failonerror="false" />
+		<delete file="${bw-web.zip.file}" failonerror="false" />
+		<delete file="${bw-web.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.bw-web.from.dir" if="bw-web.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.bw-web.from.zip" unless="bw-web.root">
+		<if>
+			<available file="${bw-web.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${bw-web.path.file}" property="bw-web.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${bw-web.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[bw-ear] Staging bw-web jdbc config file from zip..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="bw-web.location" from="${project.pom.properties.bw-web.groupId}:bw-web:zip:jdbc-config" />
+				<echo level="info" message="${bw-web.location}" file="${bw-web.path.file}" />
+				<var name="bw-web.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${bw-web.path.file}" property="bw-web.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${bw-web.zip.file.from.repos}" />
+			<targetfiles path="${bw-web.zip.file}" />
+			<sequential>
+				<echo level="info" message="[bw-ear] Staging bw-web jdbc config file from zip..." />
+				<copy file="${bw-web.zip.file.from.repos}" tofile="${bw-web.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${bw-ear.target.workspace}/bw-web" failonerror="false" />
+				<unzip src="${bw-web.zip.file}" dest="${bw-ear.target.workspace}/bw-web" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="bw-ear/target/workspace" depth="infinite" />
+	</target>
+</project>

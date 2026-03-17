@@ -1,0 +1,1274 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="FormulaBuilderGeneral.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          onFormulaCodingChange(this, event);
+	  if(getById("FormulaVariableData_SelectedRows")!=null)	
+          onLoadSelect("FormulaVariableData");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/formulabuilder/FormulaBuilderGeneral_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderGeneral" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{FormulaBuilderGeneralBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="FormulaBuilderGeneralBackingBean" value="#{FormulaBuilderGeneralBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{FormulaBuilderGeneralBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{FormulaBuilderGeneralBackingBean.scrollOffset}" />
+
+        <h:inputHidden id="operation" value="#{FormulaBuilderGeneralBackingBean.operation}" />
+        <h:inputHidden id="mainFormula" value="#{FormulaBuilderGeneralBackingBean.mainFormula}" />
+        <h:inputHidden id="codingChangedManually" value="#{FormulaBuilderGeneralBackingBean.codingChangedManually}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="55%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.fORMULABUILDER}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+				</td>
+			</tr>			
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+				</td>
+			</tr>			
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="61%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="9" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="idLabel"
+					  value="#{msg.id}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="id" styleClass="text" value="#{FormulaBuilderGeneralBackingBean.id}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="id" id="idMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="labelLabel"
+					  value="#{msg.label}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="label" styleClass="textInput" immediate="true" valueChangeListener="#{FormulaBuilderGeneralBackingBean.onFormulaNameChange}" value="#{FormulaBuilderGeneralBackingBean.label}"  required="false"  maxlength="100" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);;this.form.onsubmit();this.form.submit();">
+ 
+					</s:inputText>
+
+					<p:message for="label" id="labelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="55%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.formulaCoding}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="codingLabel"
+					  value="#{msg.coding}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputTextarea id="coding" rows="16" cols="109" value="#{FormulaBuilderGeneralBackingBean.coding}" required="false" styleClass="textInput" immediate="true" valueChangeListener="#{FormulaBuilderGeneralBackingBean.onFormulaCodingChange}" 
+						onchange="setFieldChange(true);;onFormulaCodingChange(this, event);this.form.onsubmit();this.form.submit();"
+					>
+					</s:inputTextarea>
+
+					<p:message for="coding" id="codingMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="4" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="47%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.formulaVariable}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px; float:left;" align="left" id="FormulaVariableDataDiv" width="95%">
+		<a name="FormulaVariableGroup"/>
+        <div style="visibility: hidden">
+           <h:inputText id="FormulaVariableData_SelectedRows" 
+                        value="#{FormulaBuilderGeneralBackingBean.formulaVariableDataSelectedRows}"
+                        immediate="true" 
+                        valueChangeListener="#{FormulaBuilderGeneralBackingBean.formulaVariableDataSelectedRowChanged}" >
+           		 <p:ajax id="formulaVariableGroupAjaxSupport" event="change" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); onAjaxComplete();setFieldChange(true);" />
+            </h:inputText>                                         
+        </div>
+        <a:dataTable id="FormulaVariableData" 
+           width="95%"
+           columnClasses="#{FormulaBuilderGeneralBackingBean.formulaVariableDataColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+           rowClasses="#{FormulaBuilderGeneralBackingBean.formulaVariableDataRowClasses}"
+		   styleClass="complexTable"
+		   value="#{FormulaBuilderGeneralBackingBean.formulaVariableDataTableModel}"
+		   page="#{FormulaBuilderGeneralBackingBean.formulaVariableDataDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'FormulaVariableData', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="formulaVariableDataResolvedHeaderText" value="#{msg.formulaVariableDataResolved}" />
+					</f:facet>
+					<s:inputText id="formulaVariableDataResolved" styleClass="text" value="#{row.resolved}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="formulaVariableDataIdHeaderText" value="#{msg.formulaVariableDataId}" />
+					</f:facet>
+					<s:inputText id="formulaVariableDataId" styleClass="text" value="#{row.id}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="formulaVariableDataTypeHeaderText" value="#{msg.formulaVariableDataType}" />
+					</f:facet>
+					<s:inputText id="formulaVariableDataType" styleClass="text" value="#{row.type}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="formulaVariableDataFlow_typeHeaderText" value="#{msg.formulaVariableDataFlow_type}" />
+					</f:facet>
+					<s:inputText id="formulaVariableDataFlow_type" styleClass="text" value="#{row.flow_type}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="formulaVariableDataDescriptionHeaderText" value="#{msg.formulaVariableDataDescription}" />
+					</f:facet>
+					<s:inputText id="formulaVariableDataDescription" styleClass="text" value="#{row.description}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="FormulaVariableDataScroller"
+								tableId="FormulaVariableData"
+								tableComponent="#{FormulaBuilderGeneralBackingBean.formulaVariableDataTableComponent}"
+								rendered="#{FormulaBuilderGeneralBackingBean.formulaVariableDataTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<p:commandButton id="addVariable" widgetVar="addVariable_ButtonWidget" styleClass="button"   action="#{FormulaBuilderGeneralBackingBean.processAddVariable}" value="#{msg.addVariable}"  immediate="false"  update="@form,:errorMessages" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<p:commandButton id="refreshVariable" widgetVar="refreshVariable_ButtonWidget" styleClass="button"   action="#{FormulaBuilderGeneralBackingBean.processRefreshVariable}" value="#{msg.refreshVariable}"  immediate="false"  update="@form,:errorMessages" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<p:commandButton id="removeVariable" widgetVar="removeVariable_ButtonWidget" styleClass="button"   action="#{FormulaBuilderGeneralBackingBean.processRemoveVariable}" value="#{msg.removeVariable}"  immediate="false"  update="@form,:errorMessages" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="assignTable" styleClass="button"  action="#{FormulaBuilderGeneralBackingBean.assignTable}" value="#{msg.assignTable}" immediate="false"  disabled="#{FormulaBuilderGeneralBackingBean.assignTableDisabled}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="assignFormula" styleClass="button"  action="#{FormulaBuilderGeneralBackingBean.assignFormula}" value="#{msg.assignFormula}" immediate="false"  disabled="#{FormulaBuilderGeneralBackingBean.assignFormulaDisabled}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.variableDetails}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="9" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="variableLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.variable}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="variable" styleClass="textInput"  value="#{FormulaBuilderGeneralBackingBean.variable}"  required="#{!empty param['mainform:Submit']}"  maxlength="15" size="19" 
+ disabled="#{FormulaBuilderGeneralBackingBean.variableIdDisabled}"
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="variable" id="variableMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="varLabelLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.varLabel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="varLabel" styleClass="textInput"  value="#{FormulaBuilderGeneralBackingBean.varLabel}"  required="#{!empty param['mainform:Submit']}"  maxlength="15" size="19" 
+ disabled="#{FormulaBuilderGeneralBackingBean.variableLabelDisabled}"
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="varLabel" id="varLabelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="typeLabel"
+					  value="#{msg.type}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="type" styleClass="textInput"   value="#{FormulaBuilderGeneralBackingBean.type}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="typeSelectItems" value="#{FormulaBuilderGeneralBackingBean.typeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="type" id="typeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="restypeLabel"
+					  value="#{msg.restype}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="restype" styleClass="textInput"   value="#{FormulaBuilderGeneralBackingBean.restype}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="restypeSelectItems" value="#{FormulaBuilderGeneralBackingBean.restypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="restype" id="restypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="flowTypeLabel"
+					  value="#{msg.flowType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="flowType" styleClass="textInput"   value="#{FormulaBuilderGeneralBackingBean.flowType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="flowTypeSelectItems" value="#{FormulaBuilderGeneralBackingBean.flowTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="flowType" id="flowTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="descriptionLabel"
+					  value="#{msg.description}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="description" styleClass="textInput"  value="#{FormulaBuilderGeneralBackingBean.description}"  required="false"  maxlength="15" size="19" 
+ disabled="#{FormulaBuilderGeneralBackingBean.descriptionDisabled}"
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="description" id="descriptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="save" styleClass="button"  action="#{FormulaBuilderGeneralBackingBean.saveFormula}" value="#{msg.save}" immediate="false"  disabled="#{FormulaBuilderGeneralBackingBean.saveBtnDisabled}" rendered="#{FormulaBuilderGeneralBackingBean.saveBtnRendered}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="close" styleClass="button"  action="#{FormulaBuilderGeneralBackingBean.closeFormula}" value="#{msg.close}" immediate="true"  onclick="return confirmCancel()" rendered="#{FormulaBuilderGeneralBackingBean.closeBtnRendered}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{FormulaBuilderGeneralBackingBean.processSubmit}" 
+           rendered="#{FormulaBuilderGeneralBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{FormulaBuilderGeneralBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{FormulaBuilderGeneralBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return onCancel()" 
+           rendered="#{FormulaBuilderGeneralBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{FormulaBuilderGeneralBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

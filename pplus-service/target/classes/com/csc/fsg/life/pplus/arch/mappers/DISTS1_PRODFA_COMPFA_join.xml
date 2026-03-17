@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH0784 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="DISTS1_PRODFA_COMPFA">
+
+	<resultMap id="Dists1ProdfacompfaResult" type="Prodfacompfa">
+		<result property="agentAccountId" column="AGT_ACCT_ID" />
+		<result property="accountDescription" column="ACCT_DESCRIP"/>
+		<result property="accountAbbrDescription" column="ACCT_ABREV_DESCRIP" />
+		<result property="statusCode" column="STATUS_CD" />
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="producerID" column="PRODUCER_ID" />
+		<result property="distTableId" column="DIST_TABLE_ID" />
+		<result property="credtAgtAcctId" column ="CREDT_AGT_ACCT_ID" />
+		<result property="credtPyeeAgtId" column = "CREDT_PYEE_AGT_ID"/>
+	</resultMap>
+	
+	
+<select id="selectListFromDistProdfaCompfa" resultMap="Dists1ProdfacompfaResult" parameterType="Prodfacompfa">
+      Select distinct
+        C.ACCT_ABREV_DESCRIP, C.ACCT_DESCRIP, D.DIST_TABLE_ID, D.CREDT_PYEE_AGT_ID,D.CREDT_AGT_ACCT_ID, C.AGT_ACCT_ID
+      FROM
+         ${schema}.COMPFA as C,
+         ${schema}.DISTS1 as D
+      where
+         C.COMPANY_CODE = D.COMPANY_CODE and
+         D.CREDT_AGT_ACCT_ID = C.AGT_ACCT_ID and
+         D.COMPANY_CODE = #{companyCode} and
+         D.CREDT_PYEE_AGT_ID = #{credtPyeeAgtId} and
+         D.DIST_TABLE_ID = #{distTableId}
+   </select>
+   
+  <select id="selectListFromProdfacompfaForDistribution" resultMap="Dists1ProdfacompfaResult" parameterType="Prodfacompfa">
+      Select distinct
+         P.AGT_ACCT_ID, C.ACCT_ABREV_DESCRIP, C.ACCT_DESCRIP, P.STATUS_CD, P.COMPANY_CODE, P.PRODUCER_ID
+      FROM
+         ${schema}.PRODFA as P,
+         ${schema}.COMPFA as C
+      where
+         P.COMPANY_CODE = C.COMPANY_CODE and
+         P.COMPANY_CODE = #{companyCode} and
+         P.PRODUCER_ID = #{producerID} and
+         P.AGT_ACCT_ID = C.AGT_ACCT_ID
+   </select>
+</mapper>

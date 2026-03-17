@@ -1,0 +1,1140 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerTemplateAdd.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          netCommissionInd_changed();
+          enableButtons();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/template/ProducerTemplateAdd_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function netCommissionInd_changed()
+    {
+        if (getById("netCommissionInd") == null)
+            return;
+        var fieldValue;
+		if (getById("netCommissionInd").checked)
+		    fieldValue = "Y";
+	    else
+		    fieldValue = "N";
+        if (fieldValue == "N")
+        {
+            var obj = getById("agentTemplateNetCommEligibilityDate");
+            if (obj != null) {
+               disableDate("agentTemplateNetCommEligibilityDate");
+            }
+        }
+		else {
+			var obj = getById("agentTemplateNetCommEligibilityDate");
+            if (obj != null) {
+                enableDate("agentTemplateNetCommEligibilityDate");
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.template.ProducerTemplateAdd" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerTemplateAddBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerTemplateAddBackingBean" value="#{ProducerTemplateAddBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerTemplateAddBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerTemplateAddBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="generalGroup"/>
+		<table  id="generalGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.generalInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateEffectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.agentTemplateEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentTemplateEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentTemplateEffectiveDate_DateWidget"
+                                value="#{ProducerTemplateAddBackingBean.agentTemplate.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButtons();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButtons();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentTemplateEffectiveDate" id="agentTemplateEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateAgentTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentTemplateAgentType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplateAgentType" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplate.agentType}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplateAgentTypeSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplateAgentTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplateAgentType" id="agentTemplateAgentTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="podExclusionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.podExclusion}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="podExclusion" value="#{ProducerTemplateAddBackingBean.podExclusion}" onclick="setFieldChange(true);;enableButtons();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="podExclusion" id="podExclusionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateOverCtrNumberLabel"
+					  value="#{msg.agentTemplateOverCtrNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentTemplateOverCtrNumber" styleClass="text" value="#{ProducerTemplateAddBackingBean.agentTemplate.overCtrNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentTemplateOverCtrNumber" id="agentTemplateOverCtrNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateAgencyNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.agentTemplateAgencyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateAgencyNumber" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.agencyNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateAgencyNumber" id="agentTemplateAgencyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateRegionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentTemplateRegionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplateRegionCode" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplate.regionCode}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplateRegionCodeSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplateRegionCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplateRegionCode" id="agentTemplateRegionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#generalGroup" onclick="scrollContent('generalGroup'); return false;">
+						<h:outputText escape="false" value="General Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#addressGroup" onclick="scrollContent('addressGroup'); return false;">
+						<h:outputText escape="false" value="Address Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#payInformationDetailGroup" onclick="scrollContent('payInformationDetailGroup'); return false;">
+						<h:outputText escape="false" value="Payment Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#miscellaneousGroup" onclick="scrollContent('miscellaneousGroup'); return false;">
+						<h:outputText escape="false" value="Miscellaneous Information"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="addressGroup"/>
+		<table  id="addressGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.addressInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.primaryAddress}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateCompNameLabel"
+					  value="#{msg.agentTemplateCompName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateCompName" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.compName}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateCompName" id="agentTemplateCompNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateAddressLine1Label"
+                      styleClass="textLabelRequired"
+					  value="#{msg.agentTemplateAddressLine1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateAddressLine1" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.addressLine1}"  required="#{!empty param['mainform:Submit']}"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateAddressLine1" id="agentTemplateAddressLine1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateAddressLine2Label"
+					  value="#{msg.agentTemplateAddressLine2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateAddressLine2" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.addressLine2}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateAddressLine2" id="agentTemplateAddressLine2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateAddressLine3Label"
+					  value="#{msg.agentTemplateAddressLine3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateAddressLine3" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.addressLine3}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateAddressLine3" id="agentTemplateAddressLine3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateAddressLine4Label"
+					  value="#{msg.agentTemplateAddressLine4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateAddressLine4" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.addressLine4}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateAddressLine4" id="agentTemplateAddressLine4Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="zipCodeGroup"/>
+		<table  id="zipCodeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="113" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateZipPrefixLabel"
+					  value="#{msg.agentTemplateZipPrefix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateZipPrefix" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.zipPrefix}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateZipPrefix" id="agentTemplateZipPrefixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="agentTemplateZipSuffix" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.zipSuffix}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateZipSuffix" id="agentTemplateZipSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateZipSuffixLabel"
+					  value="#{msg.agentTemplateZipSuffix}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateCityCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.agentTemplateCityCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateCityCode" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.cityCode}"  required="#{!empty param['mainform:Submit']}"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateCityCode" id="agentTemplateCityCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateStateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentTemplateStateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplateStateCode" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplate.stateCode}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplateStateCodeSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplateStateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplateStateCode" id="agentTemplateStateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateCountryCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentTemplateCountryCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplateCountryCode" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplate.countryCode}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplateCountryCodeSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplateCountryCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplateCountryCode" id="agentTemplateCountryCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="doNotMailLabel"
+					  value="#{msg.doNotMail}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="doNotMail" value="#{ProducerTemplateAddBackingBean.doNotMail}" onclick="setFieldChange(true);;enableButtons();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="doNotMail" id="doNotMailMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#generalGroup" onclick="scrollContent('generalGroup'); return false;">
+						<h:outputText escape="false" value="General Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#addressGroup" onclick="scrollContent('addressGroup'); return false;">
+						<h:outputText escape="false" value="Address Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#payInformationDetailGroup" onclick="scrollContent('payInformationDetailGroup'); return false;">
+						<h:outputText escape="false" value="Payment Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#miscellaneousGroup" onclick="scrollContent('miscellaneousGroup'); return false;">
+						<h:outputText escape="false" value="Miscellaneous Information"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="payInformationDetailGroup"/>
+		<table  id="payInformationDetailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.payInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplatePayInformationPaymentMethodLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentTemplatePayInformationPaymentMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplatePayInformationPaymentMethod" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplatePayInformation.paymentMethod}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplatePayInformationPaymentMethodSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplatePayInformationPaymentMethodOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplatePayInformationPaymentMethod" id="agentTemplatePayInformationPaymentMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplatePayInformationStatementMethodLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentTemplatePayInformationStatementMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplatePayInformationStatementMethod" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplatePayInformation.statementMethod}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplatePayInformationStatementMethodSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplatePayInformationStatementMethodOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplatePayInformationStatementMethod" id="agentTemplatePayInformationStatementMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplatePayInformationFrequencyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentTemplatePayInformationFrequencyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplatePayInformationFrequencyCode" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplatePayInformation.frequencyCode}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplatePayInformationFrequencyCodeSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplatePayInformationFrequencyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplatePayInformationFrequencyCode" id="agentTemplatePayInformationFrequencyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#generalGroup" onclick="scrollContent('generalGroup'); return false;">
+						<h:outputText escape="false" value="General Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#addressGroup" onclick="scrollContent('addressGroup'); return false;">
+						<h:outputText escape="false" value="Address Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#payInformationDetailGroup" onclick="scrollContent('payInformationDetailGroup'); return false;">
+						<h:outputText escape="false" value="Payment Information"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#miscellaneousGroup" onclick="scrollContent('miscellaneousGroup'); return false;">
+						<h:outputText escape="false" value="Miscellaneous Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="miscellaneousGroup"/>
+		<table  id="miscellaneousGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.miscellaneousInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateMaximumAdvanceBalanceLabel"
+					  value="#{msg.agentTemplateMaximumAdvanceBalance}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateMaximumAdvanceBalance" styleClass="textInput numberText" value="#{ProducerTemplateAddBackingBean.agentTemplate.maximumAdvanceBalance}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButtons();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentTemplateMaximumAdvanceBalance" id="agentTemplateMaximumAdvanceBalanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateMaxPolAdvAmtLabel"
+					  value="#{msg.agentTemplateMaxPolAdvAmt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateMaxPolAdvAmt" styleClass="textInput numberText" value="#{ProducerTemplateAddBackingBean.agentTemplate.maxPolAdvAmt}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButtons();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentTemplateMaxPolAdvAmt" id="agentTemplateMaxPolAdvAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateAdvanceInterestRateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentTemplateAdvanceInterestRateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplateAdvanceInterestRateCode" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplate.advanceInterestRateCode}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplateAdvanceInterestRateCodeSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplateAdvanceInterestRateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplateAdvanceInterestRateCode" id="agentTemplateAdvanceInterestRateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="netCommissionInd" value="#{ProducerTemplateAddBackingBean.netCommissionInd}" onclick="setFieldChange(true);netCommissionInd_changed();enableButtons();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="netCommissionInd" id="netCommissionIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="netCommissionIndLabel"
+					  value="#{msg.netCommissionInd}"
+					/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateNetCommEligibilityDateLabel"
+					  value="#{msg.agentTemplateNetCommEligibilityDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentTemplateNetCommEligibilityDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentTemplateNetCommEligibilityDate_DateWidget"
+                                value="#{ProducerTemplateAddBackingBean.agentTemplate.netCommEligibilityDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButtons();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButtons();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentTemplateNetCommEligibilityDate" id="agentTemplateNetCommEligibilityDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateProtectedCommissionLimitLabel"
+					  value="#{msg.agentTemplateProtectedCommissionLimit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateProtectedCommissionLimit" styleClass="textInput numberText" value="#{ProducerTemplateAddBackingBean.agentTemplate.protectedCommissionLimit}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButtons();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentTemplateProtectedCommissionLimit" id="agentTemplateProtectedCommissionLimitMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateMinCheckOverrideLabel"
+					  value="#{msg.agentTemplateMinCheckOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateMinCheckOverride" styleClass="textInput numberText" value="#{ProducerTemplateAddBackingBean.agentTemplate.minCheckOverride}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButtons();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentTemplateMinCheckOverride" id="agentTemplateMinCheckOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateMinEftOverrideLabel"
+					  value="#{msg.agentTemplateMinEftOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateMinEftOverride" styleClass="textInput numberText" value="#{ProducerTemplateAddBackingBean.agentTemplate.minEftOverride}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButtons();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentTemplateMinEftOverride" id="agentTemplateMinEftOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateHoldCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentTemplateHoldCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplateHoldCode" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplate.holdCode}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplateHoldCodeSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplateHoldCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplateHoldCode" id="agentTemplateHoldCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="employeeInd" value="#{ProducerTemplateAddBackingBean.employeeInd}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="employeeInd" id="employeeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="employeeIndLabel"
+					  value="#{msg.employeeInd}"
+					/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateUserArea1Label"
+					  value="#{msg.agentTemplateUserArea1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateUserArea1" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.userArea1}"  required="false"  maxlength="60" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateUserArea1" id="agentTemplateUserArea1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateUserArea2Label"
+					  value="#{msg.agentTemplateUserArea2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentTemplateUserArea2" styleClass="textInput"  value="#{ProducerTemplateAddBackingBean.agentTemplate.userArea2}"  required="false"  maxlength="60" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentTemplateUserArea2" id="agentTemplateUserArea2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateStatementIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentTemplateStatementInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplateStatementInd" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplate.statementInd}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplateStatementIndSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplateStatementIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplateStatementInd" id="agentTemplateStatementIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentTemplateOriginalCompCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentTemplateOriginalCompCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentTemplateOriginalCompCode" styleClass="textInput"   value="#{ProducerTemplateAddBackingBean.agentTemplate.originalCompCode}" 
+onchange="setFieldChange(true);;enableButtons();
+;">
+						<f:selectItems id="agentTemplateOriginalCompCodeSelectItems" value="#{ProducerTemplateAddBackingBean.agentTemplateOriginalCompCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentTemplateOriginalCompCode" id="agentTemplateOriginalCompCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#generalGroup" onclick="scrollContent('generalGroup'); return false;">
+						<h:outputText escape="false" value="General Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#addressGroup" onclick="scrollContent('addressGroup'); return false;">
+						<h:outputText escape="false" value="Address Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#payInformationDetailGroup" onclick="scrollContent('payInformationDetailGroup'); return false;">
+						<h:outputText escape="false" value="Payment Information"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#miscellaneousGroup" onclick="scrollContent('miscellaneousGroup'); return false;">
+						<h:outputText escape="false" value="Miscellaneous Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerTemplateAddBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProducerTemplateAddBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerTemplateAddBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerTemplateAddBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{ProducerTemplateAddBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerTemplateAddBackingBean.delete}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProducerTemplateAddBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerTemplateAddBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerTemplateAddBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

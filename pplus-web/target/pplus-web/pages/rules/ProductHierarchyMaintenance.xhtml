@@ -1,0 +1,375 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProductHierarchyIndex.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          detailGroupInd_changed();
+	  if(getById("Prhis1Model_SelectedRows")!=null)	
+          onLoadSelect("Prhis1Model");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/ProductHierarchyMaintenance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.ProductHierarchyMaintenance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProductHierarchyIndexBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProductHierarchyIndexBackingBean" value="#{ProductHierarchyIndexBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProductHierarchyIndexBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProductHierarchyIndexBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="page" value="#{ProductHierarchyIndexBackingBean.page}" />
+        <h:inputHidden id="prhiOperation" value="#{ProductHierarchyIndexBackingBean.prhiOperation}" />
+        <h:inputHidden id="prhis1Operation" value="#{ProductHierarchyIndexBackingBean.prhis1Operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageNavigation"/>
+		<table  id="pageNavigation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.productCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productCode" styleClass="textInput"   value="#{ProductHierarchyIndexBackingBean.productCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="productCodeSelectItems" value="#{ProductHierarchyIndexBackingBean.productCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productCode" id="productCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="prhiModelPlanCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.prhiModelPlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="prhiModelPlanCode" styleClass="textInput"   value="#{ProductHierarchyIndexBackingBean.prhiModel.planCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="prhiModelPlanCodeSelectItems" value="#{ProductHierarchyIndexBackingBean.prhiModelPlanCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="prhiModelPlanCode" id="prhiModelPlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.groupCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="groupCode" styleClass="textInput"   value="#{ProductHierarchyIndexBackingBean.groupCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="groupCodeSelectItems" value="#{ProductHierarchyIndexBackingBean.groupCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="groupCode" id="groupCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="detailGroupIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.detailGroupInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="detailGroupInd" value="#{ProductHierarchyIndexBackingBean.detailGroupInd}" styleClass="radioLabel"
+						onclick="setFieldChange(true); enableButton();
+detailGroupInd_changed();
+; "
+						>
+						<f:selectItems value="#{ProductHierarchyIndexBackingBean.detailGroupIndOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="detailGroupInd" id="detailGroupIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.productHierarchyDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="prhiModelProdOrGrpDscLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.prhiModelProdOrGrpDsc}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="prhiModelProdOrGrpDsc" styleClass="textInput"  value="#{ProductHierarchyIndexBackingBean.prhiModel.prodOrGrpDsc}"  required="false"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="prhiModelProdOrGrpDsc" id="prhiModelProdOrGrpDscMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="Prhis1ModelDiv" width="75%">
+		<a name="ProductHierarchyMaintenanceDetailTable"/>
+        <h:inputHidden id="Prhis1Model_SelectedRows" 
+                       value="#{ProductHierarchyIndexBackingBean.prhis1ModelSelectedRows}" />
+        <a:dataTable id="Prhis1Model" 
+           width="75%"
+           columnClasses="#{ProductHierarchyIndexBackingBean.prhis1ModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProductHierarchyIndexBackingBean.prhis1ModelTableModel}"
+		   page="#{ProductHierarchyIndexBackingBean.prhis1ModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'Prhis1Model', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="prhis1ModelProdGroupHeaderText" value="#{msg.prhis1ModelProdGroup}" />
+					</f:facet>
+					<s:inputText id="prhis1ModelProdGroup" styleClass="text" value="#{row.prodGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="prhis1ModelGroupPriorityHeaderText" value="#{msg.prhis1ModelGroupPriority}" />
+					</f:facet>
+					<s:inputText id="prhis1ModelGroupPriority" styleClass="text" value="#{row.groupPriority}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="Prhis1ModelScroller"
+								tableId="Prhis1Model"
+								tableComponent="#{ProductHierarchyIndexBackingBean.prhis1ModelTableComponent}"
+								rendered="#{ProductHierarchyIndexBackingBean.prhis1ModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="mainAdd" styleClass="button"  action="#{ProductHierarchyIndexBackingBean.processAdd}" value="#{msg.mainAdd}" immediate="false"  onclick="return viewProcessClick()"   />
+						<p:tooltip for="mainAdd" value="#{msg.mainAdd__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="mainMaintain" styleClass="button"  action="#{ProductHierarchyIndexBackingBean.processMaintain}" value="#{msg.mainMaintain}" immediate="false"  onclick="return viewProcessClick()"   />
+						<p:tooltip for="mainMaintain" value="#{msg.mainMaintain__tooltip}" />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="10">
+					<div class="compositeGroupTitle"> #{msg.lastChangedDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="prhiModelLastChgOperatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.prhiModelLastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="prhiModelLastChgOperator" styleClass="text" value="#{ProductHierarchyIndexBackingBean.prhiModel.lastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="prhiModelLastChgOperator" id="prhiModelLastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="prhiModelLastChangeDteLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.prhiModelLastChangeDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="prhiModelLastChangeDte" value="#{ProductHierarchyIndexBackingBean.prhiModel.lastChangeDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="prhiModelLastChangeDte" id="prhiModelLastChangeDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="4" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="10">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="mainBack" styleClass="button"  action="#{ProductHierarchyIndexBackingBean.processBackButton}" value="#{msg.mainBack}" immediate="true"  onclick="return onBackToIndex()"   />
+						<p:tooltip for="mainBack" value="#{msg.mainBack__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProductHierarchyIndexBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProductHierarchyIndexBackingBean.validateSubmitEvent}" 
+           rendered="#{ProductHierarchyIndexBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProductHierarchyIndexBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{ProductHierarchyIndexBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProductHierarchyIndexBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProductHierarchyIndexBackingBean.validateDeleteEvent}" 
+           rendered="#{ProductHierarchyIndexBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProductHierarchyIndexBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

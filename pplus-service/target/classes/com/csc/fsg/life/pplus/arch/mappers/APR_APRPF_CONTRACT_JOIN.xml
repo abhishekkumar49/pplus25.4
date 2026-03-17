@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1290, PPLUSDEV-7050 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="APR_APRPF_CONTRACT">
+	
+	<resultMap id="APR_APRPF_CONTRACT_Result" type="APR_APRPF_CONTRACT_ACR_ADDR">
+		<result property="producerId" column="AGENT_ID" />
+		<result property="firstName" column="FIRST_NAME" />
+		<result property="middleName" column="MIDDLE_NAME" />
+		<result property="lastName" column="LAST_NAME" />
+		<result property="corporateName" column="CORPORATE_NAME" />
+		<result property="taxId" column="MSTR_AGENT_ID" />
+		<result property="effectiveDte" column="EFFECTIVE_DTE" />
+		<result property="agentStatus" column="AGENT_STATUS" />
+		<result property="producerType" column="AGENT_TYPE" />
+		<result property="officeId" column="AGENCY_NUMBER" />
+		<result property="contractType" column="CONTRACT_TYPE" />
+	</resultMap>
+	
+	<resultMap id="APR_APRPF_CONTRACT_ADD_Result" type="APR_APRPF_CONTRACT_ACR_ADDR">
+		<result property="producerId" column="AGENT_ID" />
+		<result property="firstName" column="FIRST_NAME" />
+		<result property="middleName" column="MIDDLE_NAME" />
+		<result property="lastName" column="LAST_NAME" />
+		<result property="corporateName" column="CORPORATE_NAME" />
+		<result property="taxId" column="MSTR_AGENT_ID" />
+		<result property="effectiveDte" column="EFFECTIVE_DTE" />
+		<result property="agentStatus" column="AGENT_STATUS" />
+		<result property="producerType" column="AGENT_TYPE" />
+		<result property="officeId" column="AGENCY_NUMBER" />
+		<result property="contractType" column="CONTRACT_TYPE" />
+		<result property="templateId" column="TEMPLATE_ID" />
+		<result property="companyCode" column="COMPANY_CODE" />
+	</resultMap>
+	
+	
+	<select id="selectListFromAprAprpfContract" resultMap="APR_APRPF_CONTRACT_Result" parameterType="APR_APRPF_CONTRACT_ACR_ADDR">
+		SELECT DISTINCT 
+			APR.AGENT_ID,
+			APR.EFFECTIVE_DTE,
+			APR.FIRST_NAME,
+			APR.MIDDLE_NAME,
+			APR.LAST_NAME,
+			APR.CORPORATE_NAME,
+			APR.MSTR_AGENT_ID,
+			APR.AGENT_STATUS,
+			APR.AGENT_TYPE,
+			APR.AGENCY_NUMBER,
+			CONT.CONTRACT_TYPE
+			
+			FROM ${schema}.APR AS APR,${schema}.CONTRACT AS CONT,${schema}.APRPF AS APRPF
+				WHERE    APR.COMPANY_CODE = CONT.COMPANY_CODE
+				         AND APR.AGENT_ID = CONT.AGENT_ID
+						 AND APR.COMPANY_CODE = APRPF.COMPANY_CODE
+				         AND APR.AGENT_ID = APRPF.AGENT_ID
+				         AND APR.TEMPLATE_ID = CONT.TEMPLATE_ID
+						 AND APR.COMPANY_CODE = #{companyCode}
+						 AND APR.TEMPLATE_ID = #{templateId}
+						 AND APR.TEMPLATE_IND = 'N'
+						
+					<if test="producerIdFrom != null and producerIdTo != null">
+		              	AND (<![CDATA[APR.AGENT_ID >= #{producerIdFrom}]]>
+		              	AND <![CDATA[APR.AGENT_ID <= #{producerIdTo}]]>)
+		            </if>
+		    		<if test="effectiveDteFrom != null and effectiveDteTo != null">
+		              	AND (<![CDATA[APR.EFFECTIVE_DTE >= #{effectiveDteFrom}]]>
+		              	AND <![CDATA[APR.EFFECTIVE_DTE <= #{effectiveDteTo}]]>)
+		            </if>
+		    		<if test="region != null and region != ''">
+		        		AND APR.REGION_CODE = #{region}
+		    		</if>
+		   	 		<if test="agentStatus != null and agentStatus != ''">
+		        		AND APR.AGENT_STATUS = #{agentStatus}
+		    		</if>    		
+		    		<if test="producerType != null and producerType != ''">
+		        	 	AND APR.AGENT_TYPE = #{producerType}
+		    		</if>
+					<if test="officeId != null and officeId != ''">
+		        		AND APR.AGENCY_NUMBER = #{officeId}
+		    		</if>
+					<if test="paymentMethod != null and paymentMethod != ''">
+		        	 	AND APRPF.PAYMENT_METHOD = #{paymentMethod}
+		    		</if>
+                    <if test="contractType != null and contractType != ''">
+		        	 	AND CONT.CONTRACT_TYPE = #{contractType}
+		    		</if>	
+		    		ORDER BY AGENT_ID			    
+	</select>
+
+	<select id="selectListFromAprAprpfContractAdd" resultMap="APR_APRPF_CONTRACT_ADD_Result" parameterType="APR_APRPF_CONTRACT_ACR_ADDR">
+		SELECT DISTINCT 
+		    APR.AGENT_ID,
+			APR.MSTR_AGENT_ID,
+			APR.EFFECTIVE_DTE,
+			APR.LAST_NAME,
+			APR.FIRST_NAME,
+			APR.MIDDLE_NAME,
+			APR.CORPORATE_NAME,
+			APR.AGENT_STATUS,
+			APR.AGENT_TYPE,
+			APR.AGENCY_NUMBER,
+			APR.TEMPLATE_ID,
+			APR.COMPANY_CODE,
+			CONT.CONTRACT_TYPE
+			
+			FROM 
+				${schema}.APR AS APR 
+				INNER JOIN 
+				${schema}.APRPF AS APRPF
+    				ON APR.COMPANY_CODE = APRPF.COMPANY_CODE
+    				AND APR.AGENT_ID = APRPF.AGENT_ID
+				LEFT OUTER JOIN 
+				${schema}.CONTRACT AS CONT 
+    				ON APR.COMPANY_CODE = CONT.COMPANY_CODE
+    				AND APR.AGENT_ID = CONT.AGENT_ID
+    				
+				WHERE APR.COMPANY_CODE = #{companyCode}
+      				AND APR.TEMPLATE_ID = #{templateId} 
+      				AND APR.TEMPLATE_IND = 'N'
+      						
+					<if test="producerIdFrom != null and producerIdTo != null">
+		              	AND (<![CDATA[APR.AGENT_ID >= #{producerIdFrom}]]>
+		              	AND <![CDATA[APR.AGENT_ID <= #{producerIdTo}]]>)
+		            </if>
+		    		<if test="effectiveDteFrom != null and effectiveDteTo != null">
+		              	AND (<![CDATA[APR.EFFECTIVE_DTE >= #{effectiveDteFrom}]]>
+		              	AND <![CDATA[APR.EFFECTIVE_DTE <= #{effectiveDteTo}]]>)
+		            </if>
+		    		<if test="region != null and region != ''">
+		        		AND APR.REGION_CODE = #{region}
+		    		</if>
+		   	 		<if test="agentStatus != null and agentStatus != ''">
+		        		AND APR.AGENT_STATUS = #{agentStatus}
+		    		</if>    		
+		    		<if test="producerType != null and producerType != ''">
+		        	 	AND APR.AGENT_TYPE = #{producerType}
+		    		</if>
+					<if test="officeId != null and officeId != ''">
+		        		AND APR.AGENCY_NUMBER = #{officeId}
+		    		</if>
+					<if test="paymentMethod != null and paymentMethod != ''">
+		        	 	AND APRPF.PAYMENT_METHOD = #{paymentMethod}
+		    		</if>
+		    		ORDER BY AGENT_ID			    
+	</select>
+</mapper>

@@ -1,0 +1,259 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerList.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+	  if(getById("ProducerListAgtList_SelectedRows")!=null)	
+          onLoadSelect("ProducerListAgtList");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/search/ProducerList_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.search.ProducerList" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerListBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerListBackingBean" value="#{ProducerListBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerListBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerListBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="pageSelection"/>
+		<table  id="pageSelection"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="pageNameLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.pageName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="pageName" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerListBackingBean.onPageSelectionChange}"  value="#{ProducerListBackingBean.pageName}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="pageNameSelectItems" value="#{ProducerListBackingBean.pageNameOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="pageName" id="pageNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ProducerListAgtListDiv" width="100%">
+		<a name="producerIndexTableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ProducerListAgtList_SelectedRows" 
+                        value="#{ProducerListBackingBean.producerListAgtListSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerListBackingBean.producerListAgtListSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ProducerListAgtList" 
+           width="100%"
+           columnClasses="#{ProducerListBackingBean.producerListAgtListColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerListBackingBean.producerListAgtListTableModel}"
+		   page="#{ProducerListBackingBean.producerListAgtListDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ProducerListAgtList', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerListProducerListAgtListCompanyCode}" fieldName="companyCode" tableId="ProducerListAgtList" sorter="#{ProducerListBackingBean.producerListAgtListSorter}"/>
+					</f:facet>
+					<s:inputText id="producerListProducerListAgtListCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerListProducerListAgtListAgentId}" fieldName="agentId" tableId="ProducerListAgtList" sorter="#{ProducerListBackingBean.producerListAgtListSorter}"/>
+					</f:facet>
+					<s:inputText id="producerListProducerListAgtListAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerListProducerListAgtListName}" fieldName="name" tableId="ProducerListAgtList" sorter="#{ProducerListBackingBean.producerListAgtListSorter}"/>
+					</f:facet>
+					<s:inputText id="producerListProducerListAgtListName" styleClass="text" value="#{row.name}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerListProducerListAgtListAgencyNumber}" fieldName="agencyNumber" tableId="ProducerListAgtList" sorter="#{ProducerListBackingBean.producerListAgtListSorter}"/>
+					</f:facet>
+					<s:inputText id="producerListProducerListAgtListAgencyNumber" styleClass="text" value="#{row.agencyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerListProducerListAgtListAgentStatus}" fieldName="agentStatus" tableId="ProducerListAgtList" sorter="#{ProducerListBackingBean.producerListAgtListSorter}"/>
+					</f:facet>
+					<s:inputText id="producerListProducerListAgtListAgentStatus" styleClass="text" value="#{row.agentStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.producerListProducerListAgtListEffectiveDate}" fieldName="effectiveDate" tableId="ProducerListAgtList" sorter="#{ProducerListBackingBean.producerListAgtListSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.producerListProducerListAgtListTerminationDate}" fieldName="terminationDate" tableId="ProducerListAgtList" sorter="#{ProducerListBackingBean.producerListAgtListSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.terminationDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerListProducerListAgtListTerminationReasonCode}" fieldName="terminationReasonCode" tableId="ProducerListAgtList" sorter="#{ProducerListBackingBean.producerListAgtListSorter}"/>
+					</f:facet>
+					<s:inputText id="producerListProducerListAgtListTerminationReasonCode" styleClass="text" value="#{row.terminationReasonCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProducerListAgtListScroller"
+								tableId="ProducerListAgtList"
+								tableComponent="#{ProducerListBackingBean.producerListAgtListTableComponent}"
+								rendered="#{ProducerListBackingBean.producerListAgtListTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerListBackingBean.submit}" 
+           actionListener="#{ProducerListBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerListBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{ProducerListBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerListBackingBean.delete}" 
+           actionListener="#{ProducerListBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerListBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerListBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

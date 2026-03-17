@@ -1,0 +1,678 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="AddressTemplateMaintenance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          onChangeSelectAll(this);
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/template/AddressTemplateProducerFilter_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.template.AddressTemplateProducerFilter" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{AddressTemplateMaintenanceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="AddressTemplateMaintenanceBackingBean" value="#{AddressTemplateMaintenanceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{AddressTemplateMaintenanceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{AddressTemplateMaintenanceBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="statusMessage" value="#{AddressTemplateMaintenanceBackingBean.statusMessage}" />
+        <h:inputHidden id="isCascadingDialogVisible" value="#{AddressTemplateMaintenanceBackingBean.isCascadingDialogVisible}" />
+        <h:inputHidden id="operation" value="#{AddressTemplateMaintenanceBackingBean.operation}" />
+        <h:inputHidden id="isCascadingUpdateReportDialogVisible" value="#{AddressTemplateMaintenanceBackingBean.isCascadingUpdateReportDialogVisible}" />
+        <h:inputHidden id="successfulRecords" value="#{AddressTemplateMaintenanceBackingBean.successfulRecords}" />
+        <h:inputHidden id="totalErrCount" value="#{AddressTemplateMaintenanceBackingBean.totalErrCount}" />
+        <h:inputHidden id="currentPage" value="#{AddressTemplateMaintenanceBackingBean.currentPage}" />
+        <h:inputHidden id="selectedRecordsCount" value="#{AddressTemplateMaintenanceBackingBean.selectedRecordsCount}" />
+        <h:inputHidden id="selectAllClicked" value="#{AddressTemplateMaintenanceBackingBean.selectAllClicked}" />
+        <h:inputHidden id="totalRecordCount" value="#{AddressTemplateMaintenanceBackingBean.totalRecordCount}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchType"/>
+		<table  id="searchType"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{AddressTemplateMaintenanceBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{AddressTemplateMaintenanceBackingBean.searchTypeChanged}"						onclick="setFieldChange(true); ;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{AddressTemplateMaintenanceBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchCriteria"/>
+		<table  id="searchCriteria"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerIdFromLabel"
+					  value="#{msg.producerIdFrom}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerIdFrom" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.producerIdFrom}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerIdFrom" id="producerIdFromMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerIdToLabel"
+					  value="#{msg.producerIdTo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerIdTo" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.producerIdTo}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerIdTo" id="producerIdToMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="regionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.region}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="region" styleClass="textInput"   value="#{AddressTemplateMaintenanceBackingBean.region}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="regionSelectItems" value="#{AddressTemplateMaintenanceBackingBean.regionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="region" id="regionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effDateFromLabel"
+					  value="#{msg.effDateFrom}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effDateFrom"
+                                style="white-space:nowrap"
+                                widgetVar="effDateFrom_DateWidget"
+                                value="#{AddressTemplateMaintenanceBackingBean.effDateFrom}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="effDateFrom" id="effDateFromMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effDateToLabel"
+					  value="#{msg.effDateTo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effDateTo"
+                                style="white-space:nowrap"
+                                widgetVar="effDateTo_DateWidget"
+                                value="#{AddressTemplateMaintenanceBackingBean.effDateTo}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="effDateTo" id="effDateToMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="paymentModeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.paymentMode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="paymentMode" styleClass="textInput"   value="#{AddressTemplateMaintenanceBackingBean.paymentMode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="paymentModeSelectItems" value="#{AddressTemplateMaintenanceBackingBean.paymentModeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="paymentMode" id="paymentModeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentStatus" styleClass="textInput"   value="#{AddressTemplateMaintenanceBackingBean.agentStatus}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentStatusSelectItems" value="#{AddressTemplateMaintenanceBackingBean.agentStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentStatus" id="agentStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerType" styleClass="textInput"   value="#{AddressTemplateMaintenanceBackingBean.producerType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerTypeSelectItems" value="#{AddressTemplateMaintenanceBackingBean.producerTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerType" id="producerTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="officeIdLabel"
+					  value="#{msg.officeId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="officeId" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.officeId}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="officeId" id="officeIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTypeLabel"
+					  value="#{msg.contractType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="contractType" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.contractType}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="contractType" id="contractTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="hierarchyLevelLabel"
+					  value="#{msg.hierarchyLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="hierarchyLevel" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.hierarchyLevel}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="hierarchyLevel" id="hierarchyLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{AddressTemplateMaintenanceBackingBean.search}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="95%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="selectAllGroup"/>
+		<table  id="selectAllGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="20%" >
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="selectAll" value="#{AddressTemplateMaintenanceBackingBean.selectAll}" immediate="true" valueChangeListener="#{AddressTemplateMaintenanceBackingBean.selectAllCheckBoxChanged}"  onclick="setFieldChange(true);;onChangeSelectAll(this);
+;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAll" id="selectAllMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectAllLabel"
+					  value="#{msg.selectAll}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="35%" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="30%" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="90%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AprAprPfContractAcrAddrModelDiv" width="100%">
+		<a name="ProducerListIndex"/>
+        <a:dataTable id="AprAprPfContractAcrAddrModel" 
+           width="100%"
+           columnClasses="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelTableModel}"
+		   page="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerListIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{AddressTemplateMaintenanceBackingBean.generateExcelFileToExportAprAprPfContractAcrAddrModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelProducerSelected}" fieldName="producerSelected" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="aprAprPfContractAcrAddrModelProducerSelected" value="#{row.producerSelected}" inTable="true" immediate="true" valueChangeListener="#{AddressTemplateMaintenanceBackingBean.producerSelectedToAdd}" 
+					>
+						<p:ajax id="aprAprPfContractAcrAddrModelProducerSelectedAjaxSupport" event="click" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); setFieldChange(true);onAjaxComplete()" />
+					</s:selectBooleanCheckbox>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelProducerId}" fieldName="producerId" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelProducerId" styleClass="text" value="#{row.producerId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelProducerName}" fieldName="producerName" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelProducerName" styleClass="text" value="#{row.producerName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelTaxId}" fieldName="taxId" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelTaxId" styleClass="text" value="#{row.taxId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelEffectiveDte}" fieldName="effectiveDte" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelAgentStatus}" fieldName="agentStatus" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelAgentStatus" styleClass="text" value="#{row.agentStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelProducerType}" fieldName="producerType" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelProducerType" styleClass="text" value="#{row.producerType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelOfficeId}" fieldName="officeId" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelOfficeId" styleClass="text" value="#{row.officeId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelContractType}" fieldName="contractType" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelProfile}" fieldName="profile" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelProfile" styleClass="text" value="#{row.profile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelAgreementLevel}" fieldName="agreementLevel" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelAgreementLevel" styleClass="text" value="#{row.agreementLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprPfContractAcrAddrModelStateCode}" fieldName="stateCode" tableId="AprAprPfContractAcrAddrModel" sorter="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprPfContractAcrAddrModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AprAprPfContractAcrAddrModelScroller"
+								tableId="AprAprPfContractAcrAddrModel"
+								tableComponent="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelTableComponent}"
+								rendered="#{AddressTemplateMaintenanceBackingBean.aprAprPfContractAcrAddrModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{AddressTemplateMaintenanceBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{AddressTemplateMaintenanceBackingBean.validateSubmitEvent}" 
+           rendered="#{AddressTemplateMaintenanceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{AddressTemplateMaintenanceBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{AddressTemplateMaintenanceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{AddressTemplateMaintenanceBackingBean.delete}" 
+           onclick="return onSubmit()" 
+           actionListener="#{AddressTemplateMaintenanceBackingBean.validateDeleteEvent}" 
+           rendered="#{AddressTemplateMaintenanceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{AddressTemplateMaintenanceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

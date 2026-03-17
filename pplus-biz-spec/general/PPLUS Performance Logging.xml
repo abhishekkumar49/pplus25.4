@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" menu="not.on.menus" menuitem="" name="Performance Log"  trx="N/A" 
+	functional.area="mainSearch" business.function="search" business.event="performancelogging">
+	<revision.history>
+		<modification number="T0190"/>
+		<modification number="ENH1220P"/>
+	</revision.history>
+	<dev.details.uc inquiryeventtype="Y" addeventtype="N" updateeventtype="N" deleteeventtype="N" axPackage="performance" custom.init.code="init()" id="PerformanceLog" generateService="N">
+		<custom.include name="PerformanceLog.js" type="javascript"/>
+		<custom.import name="com.csc.fsg.life.pplus.performance.bo.*"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N"/>
+			<error.events applicable="N"/>
+			<history/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="logActivityFilter">
+			<field name="filterBeginDate" label="Show Activities Logged Since" controltype="date" datatype="date" picsize="8" readonly="no" properties="required">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="logActivityList" occurrence="99">
+			<dev.details.g existingJbo="PerformanceActivityModelPresentation"/>
+			<field name="ActivityList.userId" label="User" controltype="text" datatype="text" picsize="8" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field name="ActivityList.activityId" label="Activity ID" controltype="text" datatype="text" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field name="ActivityList.beginTimestampDisplay" label="Timestamp" controltype="text" datatype="text" picsize="26" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field name="ActivityList.location" label="Location" controltype="text" datatype="text" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field name="ActivityList.segmentCount" label="Segments" controltype="text" datatype="number" picsize="6" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field name="ActivityList.pageTime" label="Page Time" controltype="text" datatype="real.number" picsize="9.3" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field name="ActivityList.serviceTime" label="Service Time" controltype="text" datatype="real.number" picsize="9.3" properties="optional" readonly="yes" displayZeroes="no">
+				<dev.details.f/>
+			</field>
+			<field name="ActivityList.jdbcTime" label="JDBC Time" controltype="text" datatype="real.number" picsize="9.3" properties="optional" readonly="yes" displayZeroes="no">
+				<dev.details.f/>
+			</field>
+			<field name="ActivityList.serviceManagerTime" label="SM Time" controltype="text" datatype="real.number" picsize="9.3" properties="optional" readonly="yes" displayZeroes="no">
+				<dev.details.f/>
+			</field>
+		</group>
+		<group name="logActivity">
+			<field name="logUserId" label="User" controltype="text" datatype="text" picsize="8" readonly="yes" properties="optional">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field name="logHostIp" label="Remote Host" controltype="text" datatype="text" picsize="15" readonly="yes" properties="optional">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field name="logActivityId" label="Activity ID" controltype="text" datatype="text" picsize="20" readonly="yes" properties="optional">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field name="logIpPort" label="Remote Port" controltype="text" datatype="number" picsize="5" readonly="yes" properties="optional">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field name="logLocation" label="Location" controltype="text" datatype="text" picsize="100" readonly="yes" properties="optional">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="logSegmentFilter">
+			<field name="filterSegmentType" label="Segment Type" controltype="dropdown" datatype="text" picsize="1" readonly="no" properties="optional">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="PerformanceSegmentType"/>
+			</field>
+		</group>
+		<group name="logActivitySegments" occurrence="99">
+			<dev.details.g existingJbo="VlogjModelPresentation"/>
+			<field name="ActivitySegment.logBegTimestampDisplay" label="Timestamp" controltype="text" datatype="text" picsize="26" readonly="yes" properties="optional">
+				<dev.details.f/>
+			</field>
+			<field name="ActivitySegment.logSequenceNo" label="Sequence" controltype="text" datatype="number" picsize="6" readonly="yes" properties="optional">
+				<dev.details.f/>
+			</field>
+			<field name="ActivitySegment.logSegmentType" label="Type" controltype="text" datatype="text" picsize="2" readonly="yes" properties="optional">
+				<dev.details.f/>
+				<allowable.values ref="PerformanceSegmentType"/>
+			</field>
+			<field name="ActivitySegment.logEnclosingClassDisplay" label="Enclosing" controltype="text" datatype="text" picsize="100" readonly="yes" properties="optional">
+				<dev.details.f/>
+			</field>
+			<field name="ActivitySegment.logDeclaringClassDisplay" label="Declaring" controltype="text" datatype="text" picsize="100" readonly="yes" properties="optional">
+				<dev.details.f/>
+			</field>
+			<field name="ActivitySegment.logJavaMethod" label="Method" controltype="text" datatype="text" picsize="100" readonly="yes" properties="optional">
+				<dev.details.f/>
+			</field>
+			<field name="ActivitySegment.logElapsedTime" label="Time" controltype="text" datatype="real.number" picsize="9.3" readonly="yes" properties="optional">
+				<dev.details.f/>
+			</field>
+		</group>
+		<group name="logJdbcSegment">
+			<field name="jdbcSegmentActivityId" label="Activity ID" controltype="text" datatype="text" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field name="jdbcSegmentSequenceNo" label="Sequence" controltype="text" datatype="number" picsize="6" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="logJdbcQuery">
+			<field name="jdbcSegmentSqlQuery" controltype="textarea" datatype="text" picsize="40.100" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages style="popup">
+			<page title="Performance Log Activities" id="PerformanceLogActivities" submit="N">
+				<pgroup layout="2col">
+					<pgroup layout="composite.group">
+						<pgroup name="logActivityFilter" layout="2col">
+							<button name="cmdRefresh" label="Refresh" action="refreshActivities()" type="other" row.col="1.2">
+								<description>Refresh the list of Activities</description>
+							</button>
+						</pgroup>
+					</pgroup>
+					<pgroup layout="1col">
+						<pgroup layout="1col">
+							<!-- <help.box name="activitiesHelp" label="About Time">
+								<description>Time at each pointcut includes times from all lower-level points</description>
+							</help.box> -->
+						</pgroup>
+					</pgroup>
+				</pgroup>
+				<pgroup name="logActivityList" heading="Y" label="Activities" layout="table" table.pageable="Y" table.rows="20" width="95%">
+					<dev.details.pgroup sort="Y" sortDir="ascending" sortCol="ActivityList.beginTimestampDisplay" selection="single"/>
+				</pgroup>
+				<pgroup layout="3col" align="center">
+					<button name="cmdDetail" label="Detail" action="detailSelectedActivity()" type="other">
+						<description/>
+					</button>
+					<button name="cmdDelete" label="Delete All" action="deleteAllActivities()" type="other" onclick="onCmdDeleteClick()">
+						<description/>
+					</button>
+					<button name="cmdSessionHistory" label="Session History" action="SESSION_HISTORY" type="other">
+						<description/>
+					</button>
+				</pgroup>
+			</page>
+			<page title="Performance Activity Details" id="PerformanceActivityDetails" submit="N">
+				<pgroup layout="2col">
+					<pgroup layout="composite.group">
+						<pgroup name="logActivity" layout="3col">
+							<blank row.col="1.3"/>
+						</pgroup>
+						<pgroup name="logSegmentFilter" layout="3col">
+							<button name="cmdFilterSegments" label="Filter" action="filterSegments()" type="other" row.col="1.2">
+								<description>Filter displayed activity segments</description>
+							</button>
+						</pgroup>
+					</pgroup>
+					<pgroup layout="1col" width="240">
+						<!-- <help.box name="segmentsHelp" label="About Time">
+							<description>Time at each pointcut includes times from all lower-level points</description>
+						</help.box> -->
+					</pgroup>
+				</pgroup>
+				<pgroup name="logActivitySegments" heading="Y" label="Activity Segments" layout="table" table.pageable="Y" table.rows="20" width="95%">
+					<dev.details.pgroup sortDir="ascending" sort="Y" sortCol="ActivitySegment.logSequenceNo" selection="single"/>
+				</pgroup>
+				<pgroup layout="2col" align="center">
+					<button name="cmdSqlQuery" label="SQL Query" action="viewSqlQuery()" type="other">
+						<description/>
+					</button>
+					<button name="cmdBackToActivity" label="Back" action="VIEW_PERFORMANCE_LOG" type="other">
+						<description/>
+					</button>
+				</pgroup>
+			</page>
+			<page title="Performance Activity SQL Query" id="PerformanceSqlQuery" submit="N">
+				<pgroup layout="composite.group">
+					<pgroup layout="2col" heading="N" align="left" name="logJdbcSegment"/>
+					<pgroup layout="2col" label="SQL Query" heading="Y" name="logJdbcQuery">
+						<pfield name="jdbcSegmentSqlQuery" colspan="2"/>
+					</pgroup>
+				</pgroup>
+				<pgroup layout="1col" align="center">
+					<button name="cmdBackToSegment" label="Back" action="PERFORMANCE_LOG_DETAIL" type="other">
+						<description/>
+					</button>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

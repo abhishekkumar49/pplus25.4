@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH0789  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TEAMS">
+	
+	<resultMap id="TEAMSrecord" type="TEAMS">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="teamID" column="TEAM_ID" />
+		<result property="teamName" column="TEAM_NAME" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="endDate" column="END_DATE" />
+	</resultMap>
+	
+	<select id="selectTeamsRecords" resultMap="TEAMSrecord" parameterType="TEAMS">
+		SELECT COMPANY_CODE,
+		       TEAM_ID,
+		       TEAM_NAME,
+			   EFFECTIVE_DATE,
+		       END_DATE
+		 FROM ${schema}.TEAMS 
+		 <where>
+		 	<if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="teamID != null">
+        	 	AND TEAM_ID = #{teamID}
+    		</if>
+    	    <if test="teamName != null">
+        	 	AND TEAM_NAME like CONCAT(#{teamName}, '%')
+    		</if>
+    	  </where>
+    </select> 
+    
+    <insert id="insertTEAMS" parameterType="TEAMS">
+		INSERT into ${schema}.TEAMS(
+					 COMPANY_CODE,
+				     TEAM_ID,
+				     TEAM_NAME,
+					 EFFECTIVE_DATE,
+				     END_DATE
+			) VALUES (
+				#{companyCode},	
+				#{teamID},	
+				#{teamName},	
+				#{effectiveDate},	
+				#{endDate}
+			)
+	</insert>
+	
+	<update id="updateTEAMS" parameterType="TEAMS">
+		UPDATE ${schema}.TEAMS SET 
+			TEAM_NAME = #{teamName},			
+			EFFECTIVE_DATE = #{effectiveDate},			
+			END_DATE = #{endDate}
+			
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			TEAM_ID = #{teamID}
+	</update>
+	
+	<delete id="deleteTEAMS" parameterType="TEAMS">
+		DELETE FROM ${schema}.TEAMS WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			TEAM_ID = #{teamID}
+	</delete> 
+		
+</mapper>	

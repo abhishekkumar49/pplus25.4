@@ -1,0 +1,506 @@
+<!-- Modifications: T0180, ENH1220P, PPLUSDEV-4398 -->
+
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">  
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+  
+  <ui:define name="includes">
+  	<style type="text/css">
+		.TreeContainer {
+			overflow: auto;
+			height : 180px;
+			align : center;
+		}
+		.hierDropdownWidth {
+			width : 400px;
+		}
+	</style>
+	
+	<h:outputScript>
+    //<![CDATA[
+    
+    /**
+     *  This function is called automatically after the page body
+     *  has completed loading.
+     */
+	function onLoadMain() {
+    	
+    	getById("deletebutton").disabled = true;
+    	enabledisableButtons();
+    	
+		if (getById("fromPlanProd").value == "Y") {
+			disabledAllCheckboxes();
+		}
+	}
+    
+    function enabledisableButtons(){
+		if(getById("fieldChangeInd").value == "false") {
+			getById("submitbutton").disabled = true;
+			getById("cancelbutton").disabled = true;
+		}
+		else {
+			getById("cancelbutton").disabled = false;
+			getById("submitbutton").disabled = false;
+		}
+			
+    }
+    
+	 function disabledAllCheckboxes() {
+		 var e = new Enumerator(document.all);
+			for (; !e.atEnd(); e.moveNext()) {
+				obj = e.item();
+				if (obj.tagName == "INPUT" && obj.type == "checkbox")
+					obj.disabled = true;
+			}				
+	 }
+	 
+	// Override the function from common.js to include the page specific custom code
+	function onAjaxComplete() {
+		jQuery("#waitDiv").remove();
+		top.jQuery("#waitDiv").remove();
+		
+		if (getById("fromPlanProd").value == "Y") {
+			disabledAllCheckboxes();
+		}
+	}
+	
+	function onCancel(){
+		
+	}
+	
+	//]]>
+    </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.plan.AgentAggregationConstraints" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{AgentAggregationConstraintsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="AgentAggregationConstraintsBackingBean" value="#{AgentAggregationConstraintsBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+      <h:form id="mainform" oncomplete="onAjaxComplete();">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{AgentAggregationConstraintsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{AgentAggregationConstraintsBackingBean.scrollOffset}" />
+	    <h:inputHidden id="fromPlanProd" value="#{AgentAggregationConstraintsBackingBean.fromPlanProd}" />
+
+        <h:panelGroup id="AgentAggregationPanelGroup" layout="block" style="margin-top:7px;">
+        
+		<a name="SearchGroup"/>
+		<table  id="searchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%">
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="companyLabel" styleClass="textLabelRequired" value="#{msg.company}"/>
+				</td>
+				<td align="left">
+					<h:selectOneMenu id="company" styleClass="textInput" value="#{AgentAggregationConstraintsBackingBean.company}" 
+ 									 immediate="true" valueChangeListener="#{AgentAggregationConstraintsBackingBean.onCompanyChange}"
+ 									 disabled="#{AgentAggregationConstraintsBackingBean.companyDisabled}">
+						<f:selectItems id="companySelectItems" value="#{AgentAggregationConstraintsBackingBean.companyOptions}"/>
+						<p:ajax event="change" update="AgentAggregationPanelGroup,treePanel" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onAjaxComplete();"/>
+					</h:selectOneMenu>
+					
+					<p:message for="company" id="companyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" >
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="hierarchyLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.hierarchy}"
+					/>
+				</td>
+				<td align="left">
+					<h:selectOneMenu id="hierarchy" styleClass="textInput"   value="#{AgentAggregationConstraintsBackingBean.hierarchy}" 
+ 						immediate="true" valueChangeListener="#{AgentAggregationConstraintsBackingBean.onHierarchyChange}"
+ 						disabled="#{AgentAggregationConstraintsBackingBean.hierarchyDisabled}">
+						<f:selectItems id="hierarchySelectItems" value="#{AgentAggregationConstraintsBackingBean.hierarchyOptions}"/>
+						<p:ajax event="change" update="AgentAggregationPanelGroup,locateGroup,treePanel" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onAjaxComplete();"/>
+					</h:selectOneMenu>
+
+					<p:message for="hierarchy" id="hierarchyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" >
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="detailLevelLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.detailLevel}"
+					/>
+				</td>
+				<td align="left">
+					<table>
+					  <tr>
+					    <td>
+							<h:selectOneMenu id="detailLevel" styleClass="textInput" value="#{AgentAggregationConstraintsBackingBean.detailLevel}" 
+		 									 onchange="setFieldChange(true);enabledisableButtons();" immediate="true" 
+		 									 disabled="#{AgentAggregationConstraintsBackingBean.detailLevelDisabled}">
+								<f:selectItems id="detailLevelSelectItems" value="#{AgentAggregationConstraintsBackingBean.detailLevelOptions}"/>
+							</h:selectOneMenu>
+							<p:message for="detailLevel" id="detailLevelMsg" showDetail="true" showSummary="false"/>
+					    </td>
+					   
+						<td width="50px"></td>
+						<td class="textLabel">
+							<h:outputLabel id="payingLevelLabel"
+		                      styleClass="textLabelRequired"
+							  value="#{msg.payingLevel}"
+							/>
+						</td>
+						<td>
+						<h:selectOneMenu id="payingLevel" styleClass="textInput"   value="#{AgentAggregationConstraintsBackingBean.payingLevel}" 
+	 									 onchange="setFieldChange(true);enabledisableButtons();" immediate="true" 
+	 									 disabled="#{AgentAggregationConstraintsBackingBean.payingLevelDisabled}">
+							<f:selectItems id="payingLevelSelectItems" value="#{AgentAggregationConstraintsBackingBean.payingLevelOptions}"/>
+						</h:selectOneMenu>
+	
+						<p:message for="payingLevel" id="payingLevelMsg" showDetail="true" showSummary="false"/>
+					    </td>
+					 </tr>
+				  </table>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="termDistributors"
+					  value="#{msg.termDistributors}"
+					/>
+				</td>
+				<td align="left">
+					<table>
+						<tr>
+						 	<td>
+								<h:selectBooleanCheckbox id="compensationPlan" value="#{AgentAggregationConstraintsBackingBean.compensationPlan}"  
+														 immediate="true" onclick="setFieldChange(true);enabledisableButtons();"/>
+			
+								<p:message for="compensationPlan" id="compensationPlanMsg" showDetail="true" showSummary="false"/>
+								<h:outputLabel id="compensationPlanLabel" value="#{msg.compensationPlan}" />
+							</td>
+							<td width="50px"></td>
+							<td>
+								<h:selectBooleanCheckbox id="viewingWindow" value="#{AgentAggregationConstraintsBackingBean.viewingWindow}"  
+														 immediate="true" onclick="setFieldChange(true);enabledisableButtons();"/>
+								<p:message for="viewingWindow" id="viewingWindowMsg" showDetail="true" showSummary="false"/>
+								<h:outputLabel id="viewingWindowLabel" value="#{msg.viewingWindow}"/>
+							</td>
+						</tr>
+					</table>
+				</td>
+			  </tr>
+		</table>
+       </h:panelGroup>
+
+      <h:panelGroup layout="block" style="margin-top:7px;">
+		<a name="hierarchySummaryGroup"/>
+		<table id="hierarchySummaryGroup"  style="margin: 5px auto;" cellpadding="0" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td>
+				<p:panel id="treePanel" style="overflow:auto" styleClass="TreeContainer">
+					<f:facet name="header">
+         				<h:outputLabel id="treeLabel" value="#{msg.agentAggregation}"/>
+          			</f:facet>
+          			
+          			<p:tree id="tree" var="nodeData" style="width:450px"
+          					rendered="#{AgentAggregationConstraintsBackingBean.treeRendered}"
+              				dynamic="true" selectionMode="single" cache="false"
+              				value="#{AgentAggregationConstraintsBackingBean.treeModel}">
+              				
+							<p:ajax event="expand" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"
+              						update=":errorMessages,tree" listener="#{AgentAggregationConstraintsBackingBean.onNodeExpand}"/>
+                    			
+                    		<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete()" process="@form"
+              						update=":errorMessages,tree" listener="#{AgentAggregationConstraintsBackingBean.onNodeSelection}"/>
+							
+							<p:treeNode type="PHYSICALHIER" icon="blue_folder_open">
+								<p:outputPanel>
+									<h:selectBooleanCheckbox value="#{nodeData.checked}" onclick="setFieldChange(true);enabledisableButtons();" 
+															 rendered="#{nodeData.nodeFace eq 'PHYSICALHIER' ? 'true' : 'false'}"/>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+							</p:treeNode>
+							
+							<p:treeNode type="AGGREGATION" icon="blue_folder_open">
+								<p:outputPanel>
+									<h:selectBooleanCheckbox value="#{nodeData.checked}" onclick="setFieldChange(true);enabledisableButtons();" 
+															 rendered="#{nodeData.nodeFace eq 'AGGREGATION' ? 'true' : 'false'}"/>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+							</p:treeNode>
+							
+							<p:treeNode type="AGENCY" icon="agency">
+								<p:outputPanel>
+									<h:selectBooleanCheckbox value="#{nodeData.checked}" onclick="setFieldChange(true);enabledisableButtons();" 
+														     rendered="#{nodeData.nodeFace eq 'AGENCY' ? 'true' : 'false'}">
+								</h:selectBooleanCheckbox>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+							</p:treeNode>
+							
+							<p:treeNode type="ACR" icon="producer">
+								<p:outputPanel>
+									<h:selectBooleanCheckbox value="#{nodeData.checked}" onclick="setFieldChange(true);enabledisableButtons();" 
+															 rendered="#{nodeData.nodeFace eq 'ACR' ? 'true' : 'false'}"/>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+							</p:treeNode>
+							
+							<p:treeNode type="MOREROWSIND" icon="blue_folder_open">
+								<p:outputPanel>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+							</p:treeNode>
+					</p:tree>
+				  </p:panel>
+				</td>
+				<td class="textLabel">
+
+				</td>
+			</tr>
+
+		</table>
+       </h:panelGroup>
+       
+       <br></br>
+       
+       <h:panelGroup id="locateGroup" layout="block" style="margin-top:7px;">
+
+		<a name="LocateGroup"/>
+		<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="55%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.locateGroup} </td>
+		  </tr>
+			<tr>
+				<td></td>
+				<td>
+					<h:outputLabel id="locAgentLabel"
+					  value="#{msg.locAgent}"
+					/>
+					<h:inputText id="locAgent" styleClass="textInput"  value="#{AgentAggregationConstraintsBackingBean.locAgent}" 
+					required="false" maxlength="10" size="13"  onblur=";" onchange="setFieldChange(true);;">
+					</h:inputText>
+
+					<p:message for="locAgent" id="locAgentMsg" showDetail="true" showSummary="false"/>
+					
+				</td>
+				<td>
+					<p:commandButton id="locate" styleClass="button" action="#{AgentAggregationConstraintsBackingBean.locate}" 
+									 value="#{msg.locate}" immediate="false" 
+									 onclick="onAjaxSubmit();" oncomplete="onAjaxComplete();"
+									 update="AgentIndexGroup" disabled="#{AgentAggregationConstraintsBackingBean.locateBtnDisabled}" />
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+		
+		<h:panelGroup id="AgentIndexGroup">
+		<div style="margin-top:7px;" align="center" id="PhysicalHierarchyACRSearchResultDiv" width="75%">
+		<a name="AgentIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyACRSearchResult_SelectedRows" 
+                        value="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSelectedRows}" 
+                        immediate="true" 
+                        valueChangeListener="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSelectedRowChanged}" >
+                        <p:ajax event="change" process="@form" update="treePanel,tree" onstart="onAjaxSubmit();" oncomplete="onAjaxComplete();"/>
+            </h:inputText>
+        </div>
+        <a:dataTable id="PhysicalHierarchyACRSearchResult" 
+           width="75%"
+           columnClasses="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultTableModel}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyACRSearchResult', false, event);"
+		   var="row"
+		   rendered="#{AgentAggregationConstraintsBackingBean.agentTableRendered}">>
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agentListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentID}" fieldName="agentID" tableId="PhysicalHierarchyACRSearchResult" sorter="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentID" value="#{row.agentID}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultProfile}" fieldName="profile" tableId="PhysicalHierarchyACRSearchResult" sorter="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultProfile" value="#{row.profile}"/>
+				</h:column>
+				
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentName}" fieldName="agentName" tableId="PhysicalHierarchyACRSearchResult" sorter="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentName" value="#{row.agentName}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultHierLevel}" fieldName="hierLevel" tableId="PhysicalHierarchyACRSearchResult" sorter="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultHierLevel" value="#{row.hierLevel}"/>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultEffectiveDate}" fieldName="effectiveDate" tableId="PhysicalHierarchyACRSearchResult" sorter="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.effDate}">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultTerminationDate}" fieldName="terminationDate" tableId="PhysicalHierarchyACRSearchResult" sorter="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.termDate}">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultSupAgent}" fieldName="supAgent" tableId="PhysicalHierarchyACRSearchResult" sorter="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultSupAgent" value="#{row.supAgent}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultSupProfile}" fieldName="supProfile" tableId="PhysicalHierarchyACRSearchResult" sorter="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultSupProfile" value="#{row.supProfile}"/>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyACRSearchResultScroller"
+								tableId="PhysicalHierarchyACRSearchResult"
+								tableComponent="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultTableComponent}"
+								rendered="#{AgentAggregationConstraintsBackingBean.physicalHierarchyACRSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		<br></br>
+		<p:commandButton id="clear" styleClass="button" action="#{AgentAggregationConstraintsBackingBean.clear}" value="#{msg.clear}" 
+						 immediate="false" rendered="#{AgentAggregationConstraintsBackingBean.clearBtnRendered}" 
+						 update="AgentIndexGroup,locAgent" onstart="onAjaxSubmit();" oncomplete="onAjaxComplete();"/>
+		</div>
+		 </h:panelGroup>
+       
+       <br></br>
+       <h:panelGroup layout="block" style="margin-top:7px;">
+			<table id="buttonTable"  style="margin: 5px auto;" cellpadding="0" cellspacing="0" align="center" width="50%">
+				<tr>
+					<td align="center">
+						<p:commandButton id="showSelected" styleClass="button" action="#{AgentAggregationConstraintsBackingBean.showSelected}" 
+										 value="#{msg.showSelected}" immediate="false" 
+										 update="SelectedEntriesGroup" onstart="onAjaxSubmit();" oncomplete="onAjaxComplete();"/>
+					</td>
+				</tr>
+			</table>
+		</h:panelGroup>
+		
+		<br></br>
+		
+		<h:panelGroup id="SelectedEntriesGroup">
+		<div style="margin-top:7px;" align="center" id="SelectedEntriesDiv" width="50%">
+		<a name="SelectedEntriesIndex"/>
+        <a:dataTable id="SelectedEntries" 
+           width="50%"
+           columnClasses="#{AgentAggregationConstraintsBackingBean.selectedEntriesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{AgentAggregationConstraintsBackingBean.selectedEntriesTableModel}"
+		   page="#{AgentAggregationConstraintsBackingBean.selectedEntriesDataScrollerPage}"
+		   rows="10"
+		   var="row">
+				<h:column align="left">
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.selectedEntriesLabel}" fieldName="selectedLabel" tableId="SelectedEntries" sorter="#{AgentAggregationConstraintsBackingBean.selectedEntriesSorter}"/>
+					</f:facet>
+					<h:outputText id="selectedEntriesSelectedLabel" value="#{row.selectedLabel}"/>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="SelectedEntriesScroller"
+								tableId="SelectedEntries"
+								tableComponent="#{AgentAggregationConstraintsBackingBean.selectedEntriesTableComponent}"
+								rendered="#{AgentAggregationConstraintsBackingBean.selectedEntriesTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+		 </h:panelGroup>
+		 
+		 <br></br><br></br><br></br><br></br>
+		
+		<div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{AgentAggregationConstraintsBackingBean.processSubmit}" 
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{AgentAggregationConstraintsBackingBean.processCancel}" 
+           rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{AgentAggregationConstraintsBackingBean.processDelete}" 
+           id="Delete" value="Delete"  immediate="false" />
+	</div>
+	  	<p:remoteCommand name="expand" actionListener="#{AgentAggregationConstraintsBackingBean.onNodeSelection}" 
+	  				   update="@form" />
+     </h:form>
+     <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{AgentAggregationConstraintsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+    
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

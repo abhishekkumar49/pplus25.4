@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Modifications:  ENH-1322-->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ONLINE_MAINTENANCE_HISTORY">
+    
+	<resultMap id="ONLINE_MAINTENANCE_HISTORYResult" type="ONLINE_MAINTENANCE_HISTORY">
+        <result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+        <result property="policyNumber" column="POLICY_NUMBER" typeHandler="HighValueStringHandler" />
+        <result property="agentId" column="AGENT_ID" typeHandler="HighValueStringHandler" />
+        <result property="statCompanyCode" column="STAT_COMPANY_CODE" typeHandler="HighValueStringHandler" />
+        <result property="agentProfile" column="AGENT_PROFILE" typeHandler="HighValueStringHandler" />
+        <result property="hierarchyLevel" column="HIERARCHY_LEVEL" typeHandler="HighValueStringHandler" />
+        <result property="histRecType" column="HIST_REC_TYPE" typeHandler="HighValueStringHandler" />
+        <result property="fieldLabel" column="FIELD_LABEL" typeHandler="HighValueStringHandler" />
+        <result property="originatorCode" column="ORIGINATOR_CODE" typeHandler="HighValueStringHandler" />
+        <result property="processedDte" column="PROCESSED_DTE" />
+        <result property="processedTime" column="PROCESSED_TIME"  />
+        <result property="timeStamp" column="TIME_STAMP" />
+        <result property="oldData" column="OLD_DATA" typeHandler="StringUpperCaseHandler" />
+        <result property="newData" column="NEW_DATA" typeHandler="HighValueStringHandler" />
+    </resultMap>
+    
+    <insert id="insertONLINE_MAINTENANCE_HISTORY" parameterType="ONLINE_MAINTENANCE_HISTORY">
+		INSERT into ${schema}.ONLINE_MAINTENANCE_HISTORY(
+			COMPANY_CODE,	
+			POLICY_NUMBER,	
+			AGENT_ID,	
+			STAT_COMPANY_CODE,
+			AGENT_PROFILE,
+			HIERARCHY_LEVEL,
+			HIST_REC_TYPE,
+			FIELD_LABEL,
+			ORIGINATOR_CODE,
+			PROCESSED_DTE,
+			TIME_STAMP,
+			OLD_DATA,
+			NEW_DATA 				
+			) VALUES (
+			 #{companyCode},			
+			 #{policyNumber}, 			
+			 #{agentId},
+			 #{statCompanyCode},
+			 #{agentProfile},
+			 #{hierarchyLevel},
+			 #{histRecType},
+			 #{fieldLabel},
+			 #{originatorCode},
+			 #{processedDte},
+			 #{timeStamp},
+			 #{oldData},
+			 #{newData}
+			)
+	</insert>
+	
+	<select id="selectListFromONLINE_MAINTENANCE_HISTORY_byBillingFrequency" resultMap="ONLINE_MAINTENANCE_HISTORYResult"  parameterType="ONLINE_MAINTENANCE_HISTORY">
+		SELECT
+			COMPANY_CODE,	
+			POLICY_NUMBER,	
+			AGENT_ID,	
+			STAT_COMPANY_CODE,
+			AGENT_PROFILE,
+			HIERARCHY_LEVEL,
+			HIST_REC_TYPE,
+			FIELD_LABEL,
+			ORIGINATOR_CODE,
+			PROCESSED_DTE,
+			TIME_STAMP,
+			OLD_DATA,
+			NEW_DATA 
+			FROM ${schema}.ONLINE_MAINTENANCE_HISTORY
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			FIELD_LABEL = #{fieldLabel} 
+	</select>
+	
+	 <delete id="deleteONLINE_MAINTENANCE_HISTORY" parameterType="ONLINE_MAINTENANCE_HISTORY">
+		DELETE FROM ${schema}.ONLINE_MAINTENANCE_HISTORY
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			POLICY_NUMBER = #{policyNumber} 
+	</delete>
+	
+	<delete id="deleteONLINE_MAINTENANCE_HISTORY_ByCompCodePolicyNum" parameterType="ONLINE_MAINTENANCE_HISTORY">
+		DELETE FROM ${schema}.ONLINE_MAINTENANCE_HISTORY
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			POLICY_NUMBER = #{policyNumber}
+	</delete> 
+	
+</mapper>

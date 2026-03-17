@@ -1,0 +1,481 @@
+<?xml version="1.0"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" trx=" " name="Policy Deposits" menuitem="Deposit Adjustment" menu="account"
+	functional.area="policy" business.function="maintenance" business.event="policydeposit">
+	<revision.history>
+		<mod.comment reference="PPLUSBASE-7547" author="PZ" type="add" source="SPR" change.date="10/20/2008" comment="Added support for direct navigation back to Pending/Error events."/>
+		<modification number="ENH1220P"/>
+		<modification number="PPLUSDEV-5871"/>
+		<modification number="ENH1292"/>
+		<modification number="ENH1518"/>
+		
+	</revision.history>
+	<dev.details.uc addeventtype="N" axPackage="policy" custom.init.code="initCustom()" deleteeventtype="N" generateBO="N" id="PolicyDeposits" inquiryeventtype="N" updateeventtype="N" event.condition.handler="PolicyDepositsEventConditionHandler">
+		<custom.include name="PolicyDeposits.js" type="javascript"/>
+		<business.object name="PaymentTransaction" package="policy"/>
+		<business.object name="PolicyCommission" package="policy"/>
+		<business.object name="ValidationWarningErrorRecords" package="policy"/>
+		<business.object name="ValidationWarningErrorRecordsErrorDataArea" package="policy"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N" return.navigation="Y"/>
+			<error.events applicable="N" return.navigation="Y"/>
+			<history/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="depositInformation">
+			<field name="operation" picsize="2" readonly="yes" label="" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="operation_changed()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="requestedFromHistory" picsize="2" readonly="yes" label="" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="date" datatype="date" name="archiveDate" picsize="8" properties="conditional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" name="validationErrorsProcessAction" picsize="4" properties="conditional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+			
+		<group name="depositAdjustment">
+			<field name="PaymentTransaction.coverageSequenceNo" label="Allocate to Coverage/Sequence" picsize="8" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref=""/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="PaymentTransaction.effectiveDate" label="Effective Date" picsize="4" readonly="no" properties="optional" datatype="effective.date" controltype="date">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="eventType" label="Event Type" picsize="4" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="AccountDepositEventType"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="PaymentTransaction.trxAmount" label="Deposit Amount" picsize="9.2" readonly="no" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="PaymentTransaction.fundNumber" label="Fund" picsize="3" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="PaymentTransaction.premiumCategory" label="Deposit Category" picsize="4" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="CommCategoryInd"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="PaymentTransaction.durationOverride" label="Policy Duration Override" picsize="4" readonly="no" properties="optional" datatype="number" controltype="text">
+				<default.value>
+					<fixed.default.value value="0.0"/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="PaymentTransaction.trxDescription" label="Adjustment Description" picsize="30" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			
+		<field name="PaymentTransaction.processDate" label="Process Date" picsize="8" readonly="no" properties="optional" datatype="date" controltype="date">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		<group name = "realTimeGroup">
+				<field controltype="dropdown" datatype="text" label="Process As" name="processAs" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="RealTimeAction"/>
+				<conditions>
+					<!-- <custom.cond action="onchange" function="enableButton()" type="javascript"/> -->
+				</conditions>
+			</field>
+		</group>
+		
+		<group name="ValidationErrorsWarningMessage">
+			<field controltype="text" datatype="text" label="Validation Errors Exist - Transaction can be posted to Pending Events but compensation may be held" 
+				name="warningMsg" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isValidationErrorsWarningMessageDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="RealTimeValidationErrorsWarningMessage">
+		 	<field controltype="text" datatype="text" label="Validation Errors Exist-Transaction will be processed but will error and be sent to Error Events" 
+				name="realTimewarningMsg" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isRealtimeValidationErrorsWarningMessageDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="RealTimeValidationWarningMessage">
+		 	<field controltype="text" datatype="text" label="Validation Warnings Exist - Transaction will be processed but compensation may be held"
+				name="realTimeErrwarningMsg" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isRealtimeValidationWarningMessageDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="ValidationErrorsAction">
+			<field controltype="dropdown" datatype="text" label="Action" name="validationErrorsSelectedAction" picsize="4" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values ref="ValidationProcessAction"/>
+			</field>
+		</group>
+		<group name="ValidationErrorsMessage">
+			<field controltype="text" datatype="text" label="Validation Errors Exist - Transaction cannot be processed. Do you want to display errors?" 
+				name="errorMessage" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isValidationErrorsMessageDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name ="ValidationWarningErrorRecords">
+			<field controltype="text" datatype="boolean" label="" name="isValidationWarningErrorRecordsDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="ValidationWarningErrorRecordIndex" occurrence="99">
+			<field controltype="text" datatype="text" label="Producer Group" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.producerGroup" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values />
+			</field>
+			<field controltype="text" datatype="text" label="Level 1 Role" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.level1AgentRoleCd" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="RoleCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="Level 1 Producer" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.level1AgentId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Level 1 Profile" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.level1AgentProfile" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.agentId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.agentProfile" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Level" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.hierarchyLevel" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Error Code" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.errorCode" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Error Message" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.errorDescription" picsize="32" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="State" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.stateCode" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="LicenseStateCode"/>
+			</field>
+			<field controltype="date" datatype="date" label="Validation Date" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.validationDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Lic LOA" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.licenseLoa" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="LobCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="Appt LOA" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.apptLoa" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="LobCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="County Code" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.countyCode" picsize="6" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="IssueCounty"/>
+			</field>
+			<field controltype="text" datatype="text" label="Finra Series Code" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.finraSeriesCode" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="FINRASeriesCode" />
+			</field>
+			<field controltype="text" datatype="text" label="Product Training" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.productTraining" picsize="6" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="ProductTraining"/>
+			</field>
+			<field controltype="text" datatype="text" label="Company Code" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.companyCode" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+			</field>
+			<field controltype="text" datatype="text" label="Policy Number" name="ValidationWarningErrorRecords.ValidationWarningErrorRecordsErrorDataArea.policyNumber" picsize="15" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page title="Policy Details - Deposit Adjustment">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()"/>
+					<cancel action="processCancel()"/>
+					<delete action="processDelete()" onclick="onDelete()"/>
+				</standard.buttons>
+				<pgroup layout="1col"/>
+				<pgroup name="depositInformation" layout="2col" >
+					<pfield name="operation" hide="Y"/>
+					<pfield name="requestedFromHistory" hide="Y"/>
+					<pfield name="archiveDate" hide="Y"/>
+					<pfield name="validationErrorsProcessAction" hide="Y" />
+				</pgroup>
+				
+				<pgroup layout="1col"/>
+				<pgroup name="depositAdjustment" layout="1col" width="75%" label="Deposit Adjustment" heading="Y">
+				</pgroup>
+				<pgroup border="Y" heading="N" label="Confirmation Dialog Box" layout="1col" width="50%" modal.dialog="Y">
+					<pgroup layout="1col" name="ValidationErrorsWarningMessage">
+							<pfield name="warningMsg" />
+							<pfield name="isValidationErrorsWarningMessageDialogVisible" hide="Y" />
+					</pgroup>
+					<pgroup layout="1col" name="ValidationErrorsAction"/>	
+				</pgroup>
+				<pgroup border="Y" heading="N" label="Message from Webpage" layout="1col" width="50%" modal.dialog="Y">
+					<pgroup layout="1col" name="RealTimeValidationErrorsWarningMessage">
+							<pfield name="realTimewarningMsg" />
+							<pfield name="isRealtimeValidationErrorsWarningMessageDialogVisible" hide="Y" />
+					</pgroup>
+					
+					<pgroup layout="1col" name="ValidationErrorsAction"/>	
+				</pgroup>
+				<pgroup border="Y" heading="N" label="Message from Webpage" layout="1col" width="50%" modal.dialog="Y">
+					<pgroup layout="1col" name="RealTimeValidationWarningMessage">
+							<pfield name="realTimeErrwarningMsg" />
+							<pfield name="isRealtimeValidationWarningMessageDialogVisible" hide="Y" />
+					</pgroup>
+					
+					<pgroup layout="1col" name="ValidationErrorsAction"/>	
+				</pgroup>
+				<pgroup border="N" heading="N" label="Message from Webpage" layout="1col" width="50%" modal.dialog="Y">
+					<pgroup layout="1col" name="ValidationErrorsMessage">
+							<pfield name="errorMessage" />
+							<pfield name="isValidationErrorsMessageDialogVisible" hide="Y" />
+					</pgroup>
+				</pgroup>
+				<pgroup border="N" heading="N" layout="1col" width="100%" modal.dialog="Y" label="Validation Error List" >
+					<pgroup layout="1col" name="ValidationWarningErrorRecords">
+							<pfield name="isValidationWarningErrorRecordsDialogVisible" hide="Y" />
+					</pgroup>
+					<pgroup align="center" border="N" heading="Y" height="150" width="100%" label="Error List" layout="table" name="ValidationWarningErrorRecordIndex" table.rows="10"
+						table.pageable="Y" export="Y">	
+						<dev.details.pgroup />
+					</pgroup>
+				</pgroup>
+				<pgroup align = "right" layout="1col" width="34%" name="realTimeGroup">
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+				</pgroup>
+				
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

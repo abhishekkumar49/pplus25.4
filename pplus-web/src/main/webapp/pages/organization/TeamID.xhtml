@@ -1,0 +1,930 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="TeamID.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+	  if(getById("TeamsModel_SelectedRows")!=null)	
+          onLoadSelect("TeamsModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/organization/TeamID_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.organization.TeamID" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{TeamIDBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="TeamIDBackingBean" value="#{TeamIDBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{TeamIDBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{TeamIDBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{TeamIDBackingBean.operation}" />
+        <h:inputHidden id="page" value="#{TeamIDBackingBean.page}" />
+        <h:inputHidden id="previousPage" value="#{TeamIDBackingBean.previousPage}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageNavigation"/>
+		<table  id="pageNavigation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="85%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="TeamIdSearch"/>
+		<table  id="teamIdSearch"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="teamIdSearchInputLabel"
+					  value="#{msg.teamIdSearchInput}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="teamIdSearchInput" styleClass="textInput"  value="#{TeamIDBackingBean.teamIdSearchInput}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="teamIdSearchInput" id="teamIdSearchInputMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchingTeamNameLabel"
+					  value="#{msg.searchingTeamName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="searchingTeamName" styleClass="textInput"  value="#{TeamIDBackingBean.searchingTeamName}"  required="false"  maxlength="35" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="searchingTeamName" id="searchingTeamNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="searchTeamId" styleClass="button"  action="#{TeamIDBackingBean.searchBtnClick}" value="#{msg.searchTeamId}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TeamsModelDiv" width="100%">
+		<a name="Teams"/>
+		<div style="visibility: hidden">
+           <h:inputText id="TeamsModel_SelectedRows" 
+                        value="#{TeamIDBackingBean.teamsModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{TeamIDBackingBean.teamsModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="TeamsModel" 
+           width="100%"
+           columnClasses="#{TeamIDBackingBean.teamsModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{TeamIDBackingBean.teamsModelTableModel}"
+		   page="#{TeamIDBackingBean.teamsModelDataScrollerPage}"
+		   rows="5"
+
+		   rowOnClick="selectRow(this, 'TeamsModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.teamIDIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="teamsModelTeamIDHeaderText" value="#{msg.teamsModelTeamID}" />
+					</f:facet>
+					<s:inputText id="teamsModelTeamID" styleClass="text" value="#{row.teamID}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="teamsModelTeamNameHeaderText" value="#{msg.teamsModelTeamName}" />
+					</f:facet>
+					<s:inputText id="teamsModelTeamName" styleClass="text" value="#{row.teamName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="teamsModelEffectiveDateHeaderText" value="#{msg.teamsModelEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="teamsModelEndDateHeaderText" value="#{msg.teamsModelEndDate}" />
+					</f:facet>
+					<s:inputText value="#{row.endDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="TeamsModelScroller"
+								tableId="TeamsModel"
+								tableComponent="#{TeamIDBackingBean.teamsModelTableComponent}"
+								rendered="#{TeamIDBackingBean.teamsModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addRecord" styleClass="button"  action="#{TeamIDBackingBean.addRecordBtnClick}" value="#{msg.addRecord}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="updateRecord" styleClass="button"  action="#{TeamIDBackingBean.updateRecordBtnClick}" value="#{msg.updateRecord}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="85%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="DetailTeamIdGroup"/>
+		<table  id="detailTeamIdGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="teamDetailIDLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.teamDetailID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="teamDetailID" styleClass="textInput"  value="#{TeamIDBackingBean.teamDetailID}"  required="#{!empty param['mainform:Submit']}"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="teamDetailID" id="teamDetailIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="teamNameLabel"
+					  value="#{msg.teamName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="teamName" styleClass="textInput"  value="#{TeamIDBackingBean.teamName}"  required="false"  maxlength="35" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="teamName" id="teamNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{TeamIDBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{TeamIDBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="updateProducerList" styleClass="button"  action="#{TeamIDBackingBean.updateProducerListBtnClick}" value="#{msg.updateProducerList}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{TeamIDBackingBean.processIndexPageSubmit}" 
+           onclick="return removeProducersConfirmation()" 
+           actionListener="#{TeamIDBackingBean.validateSubmitEvent}" 
+           rendered="#{TeamIDBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{TeamIDBackingBean.processIndexPageCancel}" 
+           onclick="return disableButtons()" 
+           rendered="#{TeamIDBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{TeamIDBackingBean.processIndexPageDelete}" 
+           onclick="return prdDelete()" 
+           actionListener="#{TeamIDBackingBean.validateDeleteEvent}" 
+           rendered="#{TeamIDBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{TeamIDBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

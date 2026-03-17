@@ -1,0 +1,536 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerDistributorProductLines.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerDistributorProductLines_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerDistributorProductLines" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerDistributorProductLinesBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerDistributorProductLinesBackingBean" value="#{ProducerDistributorProductLinesBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerDistributorProductLinesBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerDistributorProductLinesBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ProducerDistributorProductLinesBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="DistributorProductLineRecordsDistributorProductLineIndexDiv" width="50%">
+		<a name="DistributorProductLineIndex"/>
+        <a:dataTable id="DistributorProductLineRecordsDistributorProductLineIndex" 
+           width="50%"
+           columnClasses="#{ProducerDistributorProductLinesBackingBean.distributorProductLineRecordsDistributorProductLineIndexColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDistributorProductLinesBackingBean.distributorProductLineRecordsDistributorProductLineIndexTableModel}"
+		   page="#{ProducerDistributorProductLinesBackingBean.distributorProductLineRecordsDistributorProductLineIndexDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.distributorProductLineIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.distributorProductLineRecordsDistributorProductLineRecordsDistributorProductLineIndexDistributorName}" fieldName="distributorName" tableId="DistributorProductLineRecordsDistributorProductLineIndex" sorter="#{ProducerDistributorProductLinesBackingBean.distributorProductLineRecordsDistributorProductLineIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="distributorProductLineRecordsDistributorProductLineRecordsDistributorProductLineIndexDistributorName" styleClass="text" value="#{row.distributorName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.distributorProductLineRecordsDistributorProductLineRecordsDistributorProductLineIndexDistributorProductLine}" fieldName="distributorProductLine" tableId="DistributorProductLineRecordsDistributorProductLineIndex" sorter="#{ProducerDistributorProductLinesBackingBean.distributorProductLineRecordsDistributorProductLineIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="distributorProductLineRecordsDistributorProductLineRecordsDistributorProductLineIndexDistributorProductLine" styleClass="text" value="#{row.distributorProductLine}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="DistributorProductLineRecordsDistributorProductLineIndexScroller"
+								tableId="DistributorProductLineRecordsDistributorProductLineIndex"
+								tableComponent="#{ProducerDistributorProductLinesBackingBean.distributorProductLineRecordsDistributorProductLineIndexTableComponent}"
+								rendered="#{ProducerDistributorProductLinesBackingBean.distributorProductLineRecordsDistributorProductLineIndexTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="StateGroup"/>
+		<table  id="stateGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.trainingCoursesRequired}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabelLeft">
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="stateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.state}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:selectOneMenu id="state" styleClass="textInput"   value="#{ProducerDistributorProductLinesBackingBean.state}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="stateSelectItems" value="#{ProducerDistributorProductLinesBackingBean.stateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="state" id="stateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{ProducerDistributorProductLinesBackingBean.search}" value="#{msg.add}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.reciprocityStates}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabelLeft">
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ReciprocityStateGroup"/>
+		<table  id="reciprocityStateGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td align="center" class="fieldMarker">
+					<s:inputTextarea id="reciprocityStatesArea" rows="5" cols="60" value="#{ProducerDistributorProductLinesBackingBean.reciprocityStatesArea}" required="false" styleClass="textInput" onchange="setFieldChange(true);;;"
+					/>
+
+					<p:message for="reciprocityStatesArea" id="reciprocityStatesAreaMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reciprocityStatesAreaLabel"
+					  value="#{msg.reciprocityStatesArea}"
+					/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="ProductTrainingRecordsTrainingCourseIndexDiv" width="90%">
+		<a name="TrainingCourseIndex"/>
+        <a:dataTable id="ProductTrainingRecordsTrainingCourseIndex" 
+           width="90%"
+           columnClasses="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexTableModel}"
+		   page="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.trainingCoursesIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseStateCode}" fieldName="trainingCourseStateCode" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseStateCode" styleClass="text" value="#{row.trainingCourseStateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseProductLine}" fieldName="trainingCourseProductLine" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseProductLine" styleClass="text" value="#{row.trainingCourseProductLine}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseType}" fieldName="trainingCourseType" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseType" styleClass="text" value="#{row.trainingCourseType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseGroup}" fieldName="trainingCourseGroup" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseGroup" styleClass="text" value="#{row.trainingCourseGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse1}" fieldName="trainingCourse1" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse1" styleClass="text" value="#{row.trainingCourse1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours1}" fieldName="trainingCourseHours1" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours1" styleClass="text" value="#{row.trainingCourseHours1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse2}" fieldName="trainingCourse2" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse2" styleClass="text" value="#{row.trainingCourse2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours2}" fieldName="trainingCourseHours2" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours2" styleClass="text" value="#{row.trainingCourseHours2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse3}" fieldName="trainingCourse3" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse3" styleClass="text" value="#{row.trainingCourse3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours3}" fieldName="trainingCourseHours3" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours3" styleClass="text" value="#{row.trainingCourseHours3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse4}" fieldName="trainingCourse4" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse4" styleClass="text" value="#{row.trainingCourse4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours4}" fieldName="trainingCourseHours4" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours4" styleClass="text" value="#{row.trainingCourseHours4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse5}" fieldName="trainingCourse5" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourse5" styleClass="text" value="#{row.trainingCourse5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours5}" fieldName="trainingCourseHours5" tableId="ProductTrainingRecordsTrainingCourseIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsTrainingCourseIndexTrainingCourseHours5" styleClass="text" value="#{row.trainingCourseHours5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProductTrainingRecordsTrainingCourseIndexScroller"
+								tableId="ProductTrainingRecordsTrainingCourseIndex"
+								tableComponent="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexTableComponent}"
+								rendered="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsTrainingCourseIndexTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+		<div style="margin-top:7px;" align="center" id="ProductTrainingRecordsContinuingEducationIndexDiv" width="75%">
+		<a name="ProducerRecordsIndex"/>
+        <a:dataTable id="ProductTrainingRecordsContinuingEducationIndex" 
+           width="75%"
+           columnClasses="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexTableModel}"
+		   page="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerContinuingEducationTrainingRecordsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsContinuingEducationIndexContinuingEducationState}" fieldName="continuingEducationState" tableId="ProductTrainingRecordsContinuingEducationIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsContinuingEducationIndexContinuingEducationState" styleClass="text" value="#{row.continuingEducationState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsContinuingEducationIndexContinuingEducationCourse}" fieldName="continuingEducationCourse" tableId="ProductTrainingRecordsContinuingEducationIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsContinuingEducationIndexContinuingEducationCourse" styleClass="text" value="#{row.continuingEducationCourse}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsContinuingEducationIndexContinuingEducationEffDate}" fieldName="continuingEducationEffDate" tableId="ProductTrainingRecordsContinuingEducationIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.continuingEducationEffDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsContinuingEducationIndexContinuingEducationExpDate}" fieldName="continuingEducationExpDate" tableId="ProductTrainingRecordsContinuingEducationIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.continuingEducationExpDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productTrainingRecordsProductTrainingRecordsContinuingEducationIndexContinuingEducationHours}" fieldName="continuingEducationHours" tableId="ProductTrainingRecordsContinuingEducationIndex" sorter="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="productTrainingRecordsProductTrainingRecordsContinuingEducationIndexContinuingEducationHours" styleClass="text" value="#{row.continuingEducationHours}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProductTrainingRecordsContinuingEducationIndexScroller"
+								tableId="ProductTrainingRecordsContinuingEducationIndex"
+								tableComponent="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexTableComponent}"
+								rendered="#{ProducerDistributorProductLinesBackingBean.productTrainingRecordsContinuingEducationIndexTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerDistributorProductLinesBackingBean.submit}" 
+           actionListener="#{ProducerDistributorProductLinesBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerDistributorProductLinesBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{ProducerDistributorProductLinesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerDistributorProductLinesBackingBean.delete}" 
+           actionListener="#{ProducerDistributorProductLinesBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerDistributorProductLinesBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerDistributorProductLinesBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

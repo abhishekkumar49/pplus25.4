@@ -1,0 +1,435 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="FormulaBuilderNotes.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButtons();
+	  if(getById("FormulaNote_SelectedRows")!=null)	
+          onLoadSelect("FormulaNote");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/formulabuilder/FormulaBuilderNotes_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderNotes" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{FormulaBuilderNotesBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="FormulaBuilderNotesBackingBean" value="#{FormulaBuilderNotesBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{FormulaBuilderNotesBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{FormulaBuilderNotesBackingBean.scrollOffset}" />
+
+        <h:inputHidden id="operation" value="#{FormulaBuilderNotesBackingBean.operation}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+        <ui:fragment>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.notesIndex}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="4" >
+		<div style="margin-top:7px;" align="center" id="FormulaNoteDiv" width="100%">
+		<a name="NotesIndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="FormulaNote_SelectedRows" 
+                        value="#{FormulaBuilderNotesBackingBean.formulaNoteSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{FormulaBuilderNotesBackingBean.formulaNoteSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="FormulaNote" 
+           width="100%"
+           columnClasses="#{FormulaBuilderNotesBackingBean.formulaNoteColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{FormulaBuilderNotesBackingBean.formulaNoteTableModel}"
+		   rowOnClick="selectRow(this, 'FormulaNote', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="formulaNoteLinesHeaderText" value="#{msg.formulaNoteLines}" />
+					</f:facet>
+					<s:inputText id="formulaNoteLines" styleClass="text" value="#{row.lines}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="formulaNoteTextDateHeaderText" value="#{msg.formulaNoteTextDate}" />
+					</f:facet>
+					<s:inputText id="formulaNoteTextDate" styleClass="text" value="#{row.textDate}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="formulaNoteAuthorHeaderText" value="#{msg.formulaNoteAuthor}" />
+					</f:facet>
+					<s:inputText id="formulaNoteAuthor" styleClass="text" value="#{row.author}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addNote" styleClass="button"  action="#{FormulaBuilderNotesBackingBean.processAdd}" value="#{msg.addNote}" immediate="false"  disabled="#{FormulaBuilderNotesBackingBean.notesExist}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.notesDetail}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="64%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="detailLabel"
+					  value="#{msg.detail}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputTextarea id="detail" rows="16" cols="83" value="#{FormulaBuilderNotesBackingBean.detail}" required="false" styleClass="textInput"  
+						onchange="setFieldChange(true);;enableButtons();"
+					>
+					</s:inputTextarea>
+
+					<p:message for="detail" id="detailMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="save" styleClass="button"  action="#{FormulaBuilderNotesBackingBean.processSave}" value="#{msg.save}" immediate="false"  />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="cancel" styleClass="button"  action="#{FormulaBuilderNotesBackingBean.processCancel}" value="#{msg.cancel}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{FormulaBuilderNotesBackingBean.submit}" 
+           rendered="#{FormulaBuilderNotesBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{FormulaBuilderNotesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{FormulaBuilderNotesBackingBean.delete}" 
+           rendered="#{FormulaBuilderNotesBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{FormulaBuilderNotesBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

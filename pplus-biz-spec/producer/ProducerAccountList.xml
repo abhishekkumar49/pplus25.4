@@ -1,0 +1,234 @@
+<?xml version="1.0"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY" trx=" " name="Producer Policy List" menuitem="Policy List" menu="producer"
+	functional.area="producer" business.function="performance" business.event="accountlist">
+	<revision.history>
+		<modification number="ENH1267"/>
+		<modification number="ENH1220P"/>
+	</revision.history>
+	<dev.details.uc id="ProducerAccountList" axPackage="producer" addeventtype="N" deleteeventtype="N" inquiryeventtype="Y" updateeventtype="N" generateService="N" event.condition.handler="ProducerAccountListEventConditionHandler">
+		<custom.include name="ProducerAccountList.js" type="javascript" />
+		<business.object package="np" name="PolhierPcrCovcommPolhies1Pcrs3Model"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N" updateable="N"/>
+			<error.events applicable="Y" updateable="Y"/>
+			<history type="None" reversable="N"/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="mainGroup">
+			<field controltype="checkbox" datatype="boolean" label="Producer Active on Policy" name="displayActivePolicy" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="displayActiveAccountOnly" type="java" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="SearchType">
+			<field name="searchType" label="" picsize="8" readonly="no" properties="optional" datatype="text" controltype="radio">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="ProducerPolicyListSearchOption" />
+				<conditions>
+					<custom.cond function="producerPolicyListSearchOptionChanged" type="java" action="onclick"></custom.cond>
+					<custom.cond function="searchType_changed()" type="javascript" action="onclick"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="SearchCriteria">
+			<field name="planCode" label="Plan Code" picsize="6" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="policyStatus" label="Policy Status" picsize="20" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="PolicyStatus" />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="productLine" label="Product Line" picsize="2" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="PRODUCT_LINE" />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="productGrouping" label="Product Grouping" picsize="20" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="PRODUCT_GROUPING" />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="issueState" label="Issue State" picsize="20" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="StateCode" />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="residentState" label="Resident State" picsize="20" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="StateCode" />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="producerType" label="Producer Type" picsize="20" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="PolicyListProducerType" />
+				<conditions>
+				</conditions>
+			</field>
+		</group>
+		<group name="AccountIndexTableGroup" occurrence="99">
+			<dev.details.g existingJbo="PolhierPcrCovcommPolhies1Pcrs3Model"/>
+			<field controltype="text" datatype="text" label="Company Code" name="PolhierPcrCovcommPolhies1Pcrs3Model.companyCode" picsize="3" properties="required" readonly="yes" >
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" label="Policy" name="PolhierPcrCovcommPolhies1Pcrs3Model.policyNumber" picsize="15" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Producer Group" name="PolhierPcrCovcommPolhies1Pcrs3Model.producerGrpCode" picsize="2" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID" name="PolhierPcrCovcommPolhies1Pcrs3Model.agentId" picsize="10" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="PolhierPcrCovcommPolhies1Pcrs3Model.agentProfile" picsize="3" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Level" name="PolhierPcrCovcommPolhies1Pcrs3Model.hierarchyLevel" picsize="2" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Writing Producer ID" name="PolhierPcrCovcommPolhies1Pcrs3Model.level1AgentId" picsize="10" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="PolhierPcrCovcommPolhies1Pcrs3Model.level1AgentPro" picsize="3" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Role" name="PolhierPcrCovcommPolhies1Pcrs3Model.lvl1AgentRoleCd" picsize="2" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="PolhierPcrCovcommPolhies1Pcrs3Model.policyEffectDte" picsize="8" properties="required" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Validation Ind" name="PolhierPcrCovcommPolhies1Pcrs3Model.validationInd" picsize="1" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Contract Type" name="PolhierPcrCovcommPolhies1Pcrs3Model.contractTypeCode" picsize="25" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="ContractTypeCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="Override %" name="PolhierPcrCovcommPolhies1Pcrs3Model.commRate" picsize="11" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Override Table Entry" name="PolhierPcrCovcommPolhies1Pcrs3Model.tblEntryOride" picsize="3" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Skip Calc Ind" name="PolhierPcrCovcommPolhies1Pcrs3Model.skipCalcInd" picsize="1" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Default Servicing Agent" name="PolhierPcrCovcommPolhies1Pcrs3Model.defaultServicingAgent" picsize="10" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Plan Code" name="PolhierPcrCovcommPolhies1Pcrs3Model.planCode" picsize="6" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Policy Status" name="PolhierPcrCovcommPolhies1Pcrs3Model.policyStatus" picsize="25" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="PolicyStatus"/>
+			</field>
+			<field controltype="text" datatype="text" label="Product Grouping" name="PolhierPcrCovcommPolhies1Pcrs3Model.productGrouping" picsize="25" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="PRODUCT_GROUPING"/>
+			</field>
+			<field controltype="text" datatype="text" label="Product Line" name="PolhierPcrCovcommPolhies1Pcrs3Model.productLine" picsize="25" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="PRODUCT_LINE"/>
+			</field>
+			<field controltype="text" datatype="text" label="Issue State" name="PolhierPcrCovcommPolhies1Pcrs3Model.issueState" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="StateCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="Resident State" name="PolhierPcrCovcommPolhies1Pcrs3Model.residentState " picsize="20" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="StateCode"/>
+			</field>
+		</group>
+	</data>
+	
+	<presentation>
+		<pages>
+			<page title="Producer Performance - Policy List">
+				<pgroup name="mainGroup" layout="1col" width="75%" vspace.after="1" align="center"/>
+				<pgroup layout="1col" name="SearchType" width="75%">
+					<pfield name="searchType" vertical="Y" align="left" />
+				</pgroup>
+				<pgroup layout="2col" name="SearchCriteria" width="75%"></pgroup>
+				<pgroup layout="4col" width="75%">
+					<pgroup layout="1col" width="100%">
+						<button type="other" name="searchBtn" label="Search" action="processSearch()" align="center">
+							<description>Used for performing search</description>
+						</button>
+					</pgroup>
+					<pgroup layout="1col"></pgroup>
+					<pgroup layout="1col"></pgroup>
+				</pgroup>
+				<pgroup layout="table" name="AccountIndexTableGroup" border="N" heading="Y" width="75%" valign="top" label="Policy List Index" table.pageable="Y" table.rows="10">
+					<dev.details.pgroup selection="single" sort="Y" use.selection.event="Y" />
+					<pfield name="PolhierPcrCovcommPolhies1Pcrs3Model.companyCode" hide="conditional" />
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

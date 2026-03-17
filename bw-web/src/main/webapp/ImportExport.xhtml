@@ -1,0 +1,491 @@
+<!-- Modifications: T0180, PPLUS-345, ENH1220P, T0234,ENH1346 -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">  
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="Export.js" />
+
+    <h:outputScript>
+    //<![CDATA[ 
+    
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          classSelection_changed();
+          importToEnvironment_changed();
+          newIdName_changed();
+          newIdName_changed();
+          includeExcludeAll();
+          selectedChanged(this);
+          enableDisableUpdate()
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/ImportExport_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+      function classSelection_changed()
+      {
+          if (getById("classSelection") == null)
+              return;
+          var fieldValue = getById("classSelection").value
+          if (fieldValue == "")
+          {
+              if (getById("search") != null) {
+                 getById("search").disabled = true;
+                 // Save the original class name.
+                 if (getById("search").enabledClassName == undefined)
+                 	   getById("search").enabledClassName = getById("search").className;
+              }
+          }
+  		else {
+  			var obj = getById("search");
+              if (obj != null) {
+                  obj.disabled = false;
+                  if (obj.enabledClassName != undefined)
+                      obj.className = obj.enabledClassName;
+              }
+          } 
+
+      }
+	 //]]>
+	</h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.search.ImportExport" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ImportExportBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ImportExportBackingBean" value="#{ImportExportBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+     <h:form id="mainform">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ImportExportBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ImportExportBackingBean.scrollOffset}" />
+		<h:inputHidden id="selectedPanelIndex" value="#{ImportExportBackingBean.selectedPanelIndex}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		<tr>
+			<td>
+			<p:accordionPanel id="importExportPanel" activeIndex="#{ImportExportBackingBean.selectedPanelIndex}" onTabChange="return onTabChange()">
+				<p:ajax event="tabChange" listener="#{ImportExportBackingBean.onTabChange}" 
+						update="ExportSearchPanel,ExportInstancePanel,ImportSearchPanel,ImportInstancePanel" oncomplete="onLoadMain()"/>
+		    <p:tab title=" #{msg.exportGroup} " id="export">
+		    <table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+		    <tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" id="ExportSearchPanel">
+
+		<a name="ExportSearchGroup"/>
+		<table  id="exportSearchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="importToEnvironmentLabel"
+					  value="#{msg.importToEnvironment}" auth="#{ImportExportBackingBean.importToEnvironmentAuth}"/>
+				</td>
+				<td>
+					<s:selectOneMenu id="importToEnvironment" styleClass="textInput"   value="#{ImportExportBackingBean.importToEnvironment}" 
+ 					onchange="setFieldChange(true);;importToEnvironment_changed();" auth="#{ImportExportBackingBean.importToEnvironmentAuth}" >
+						<f:selectItems id="importToEnvironmentSelectItems" value="#{ImportExportBackingBean.importToEnvironmentOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="importToEnvironment" id="importToEnvironmentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<!-- <td>
+					&nbsp;
+
+				</td> -->
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="classSelectionLabel"
+					  value="#{msg.classSelection}" auth="#{ImportExportBackingBean.classSelectionAuth}"/>
+				</td>
+				<td>
+					<s:selectOneMenu id="classSelection" styleClass="textInput"   value="#{ImportExportBackingBean.classSelection}" 
+					auth="#{ImportExportBackingBean.classSelectionAuth}" >
+						<f:selectItems id="classSelectionSelectItems" value="#{ImportExportBackingBean.classSelectionOptions}"/>
+						 <p:ajax event="change" update="newId" listener="#{ImportExportBackingBean.resetNewId}" oncomplete="setFieldChange(false);importToEnvironment_changed();classSelection_changed()"/>
+					</s:selectOneMenu>
+
+					<p:message for="classSelection" id="classSelectionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td>
+					<h:commandButton id="search" styleClass="button"  action="#{ImportExportBackingBean.search}" value="#{msg.search}" immediate="false" 
+						rendered="#{ImportExportBackingBean.searchAllowed}">
+						<p:tooltip styleClass="standardtooltip fixedtooltip">
+							<h:outputText escape="false" value="#{msg.search__tooltip}" />
+						</p:tooltip>
+					</h:commandButton>
+
+
+				</td>
+				
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="currentIdLabel"
+					  value="#{msg.currentId}" rendered="#{ImportExportBackingBean.currentIdAllowed}"/>
+				</td>
+				<td>
+					<h:outputText id="currentId" value="#{ImportExportBackingBean.currentId}" styleClass="text" rendered="#{ImportExportBackingBean.currentIdAllowed}" />
+
+					<p:message for="currentId" id="currentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="newIdLabel"
+					  value="#{msg.newId}" auth="#{ImportExportBackingBean.newIdAuth}"/>
+				</td>
+				<td>
+					<s:inputText id="newId" styleClass="textInput"  value="#{ImportExportBackingBean.newId}"  required="false"  maxlength="#{ImportExportBackingBean.newIdMaxSize}" size="19"  onblur=";" 
+ onchange="setFieldChange(true);newIdName_changed();" auth="#{ImportExportBackingBean.newIdAuth}" >
+					</s:inputText>
+
+					<p:message for="newId" id="newIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="currentNameLabel"
+					  value="#{msg.currentName}" rendered="#{ImportExportBackingBean.currentNameAllowed}"/>
+				</td>
+				<td>
+					<h:outputText id="currentName" value="#{ImportExportBackingBean.currentName}" styleClass="text" rendered="#{ImportExportBackingBean.currentNameAllowed}" />
+
+					<p:message for="currentName" id="currentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="newNameLabel"
+					  value="#{msg.newName}" auth="#{ImportExportBackingBean.newNameAuth}"/>
+				</td>
+				<td>
+					<s:inputText id="newName" styleClass="textInput"  value="#{ImportExportBackingBean.newName}"  required="false"  maxlength="30" size="53"  onblur=";" 
+ onchange="setFieldChange(true);newIdName_changed();" auth="#{ImportExportBackingBean.newNameAuth}" >
+					</s:inputText>
+
+					<p:message for="newName" id="newNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" id="ExportInstancePanel">
+
+		<a name="SelectAllGroup"/>
+		<table  id="selectAllGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+			<tr>
+				<td align="right">
+					<s:selectBooleanCheckbox id="selectAll" value="#{ImportExportBackingBean.selectAll}"  onclick="setFieldChange(true);includeExcludeAll();" rendered="#{ImportExportBackingBean.selectAllAllowed}">
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAll" id="selectAllMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<s:outputLabel id="selectAllLabel"
+					  value="#{msg.selectAll}" rendered="#{ImportExportBackingBean.selectAllAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ExportItemsClassDiv" width="75%">
+		<a name="InstanceToExport"/>
+        <a:dataTable id="ExportItemsClass" 
+           width="75%"
+           columnClasses="#{ImportExportBackingBean.exportItemsClassColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{ImportExportBackingBean.exportItemsClassTableModel}"
+		   rows="10"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.instancesToExportGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column rendered="#{ImportExportBackingBean.exportItemsClassIncludeAllowed}">
+					<f:facet name="header">
+						<h:outputText id="exportItemsClassIncludeHeaderText" value="#{msg.exportItemsClassInclude}" />
+					</f:facet>
+					<s:selectBooleanCheckbox id="exportItemsClassInclude" value="#{row.include}" onclick="setFieldChange(true);selectedChanged(this);"					/>
+				</h:column>
+
+				<h:column rendered="#{ImportExportBackingBean.exportItemsClassDisplayAllowed}">
+					<f:facet name="header">
+			            <h:outputText id="exportItemsClassDisplayHeaderText" value="#{msg.exportItemsClassDisplay}" />
+					</f:facet>
+					<h:outputText id="exportItemsClassDisplay" value="#{row.display}"/>
+				</h:column>
+
+<!--				<h:column>-->
+<!--					<f:facet name="header">-->
+<!--			            <h:outputText id="exportItemsClassOidHeaderText" value="#{msg.exportItemsClassOid}" />-->
+<!--					</f:facet>-->
+<!--					<h:outputText id="exportItemsClassOid" value="#{row.oid}"/>-->
+<!--				</h:column>-->
+
+			<f:facet name="footer">
+				<a:dataScroller id="ExportItemsClassScroller"
+								tableId="ExportItemsClass"
+								tableComponent="#{ImportExportBackingBean.exportItemsClassTableComponent}"
+								rendered="#{ImportExportBackingBean.exportItemsClassTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center">
+					<h:commandButton id="exportBtn" styleClass="button"  action="#{ImportExportBackingBean.export}" value="#{msg.exportBtn}" immediate="false" 
+						rendered="#{ImportExportBackingBean.exportBtnAllowed}">
+						<p:tooltip styleClass="standardtooltip fixedtooltip">
+							<h:outputText escape="false" value="#{msg.exportBtn__tooltip}" />
+						</p:tooltip>
+					</h:commandButton>
+				</td>
+			</tr>
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			</table>
+		    </p:tab>
+		    <p:tab title=" #{msg.importGroup}" id="import"  >
+		    <table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" id="ImportSearchPanel">
+
+		<a name="ImportSearchGroup"/>
+		<table  id="importSearchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.importGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="uploadFileLabel"
+					  value="#{msg.uploadFile}" rendered="#{ImportExportBackingBean.uploadFileAllowed}"/>
+				</td>
+				<td>	
+						<p:fileUpload id="uploadFile"
+									 required="false"
+									 onstart="setFieldChange(true)"
+									 multiple="true"
+									 listener="#{ImportExportBackingBean.handleFileUpload}"
+									 allowTypes="/(\.|\/)(xml)$/"
+									 disabled="false"
+									 update=":errorMessages,FileContentExportItemsClass,importBtn"
+									 label="Search"
+									 uploadLabel="Upload"
+									 cancelLabel="Cancel"
+									 invalidSizeMessage="File size exceeds the supported maximum."
+									 invalidFileMessage="Invalid file."
+									 rendered="#{ImportExportBackingBean.uploadFileAllowed}">
+						</p:fileUpload>
+						
+					<p:message for="uploadFile" id="uploadFileMsg" showDetail="true" showSummary="false"/>
+				
+			
+				</td>
+				<td colspan="2">
+					
+				</td>
+			</tr>
+
+		</table>
+
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			
+			
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" id="ImportInstancePanel">
+        
+		<a name="enableUpdateGroup"/>
+		<table  id="enableUpdateGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+			<tr>
+				<td align="right">
+					<s:selectBooleanCheckbox id="enableUpdate" value="#{ImportExportBackingBean.enableUpdate}"  onclick="setFieldChange(true);enableDisableUpdate();" rendered="#{ImportExportBackingBean.enableUpdateAllowed}">
+					</s:selectBooleanCheckbox>
+
+					<p:message for="enableUpdate" id="enableUpdateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<s:outputLabel id="enableUpdateLabel"
+					  value="#{msg.enableUpdate}" rendered="#{ImportExportBackingBean.enableUpdateAllowed}"/>
+				</td>
+			</tr>
+			</table>
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+			
+			
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="FileContentExportItemsClassDiv" width="75%">
+		<a name="InstanceToImport"/>
+        <a:dataTable id="FileContentExportItemsClass" 
+           width="75%"
+           columnClasses="#{ImportExportBackingBean.fileContentExportItemsClassColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{ImportExportBackingBean.fileContentExportItemsClassTableModel}"
+		   rows="10"
+		   var="row">
+		   <f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.instanceToImport}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column rendered="#{ImportExportBackingBean.fileContentExportItemsClassDisplayAllowed}">
+					<f:facet name="header">
+			            <h:outputText id="fileContentExportItemsClassDisplayHeaderText" value="#{msg.fileContentExportItemsClassDisplay}" />
+					</f:facet>
+					<h:outputText id="fileContentExportItemsClassDisplay" value="#{row.display}"/>
+				</h:column>
+			<f:facet name="footer">
+				<a:dataScroller id="FileContentExportItemsClassScroller"
+								tableId="FileContentExportItemsClass"
+								tableComponent="#{ImportExportBackingBean.fileContentExportItemsClassTableComponent}"
+								rendered="#{ImportExportBackingBean.fileContentExportItemsClassTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center">
+					<h:commandButton id="importBtn" styleClass="button"  action="#{ImportExportBackingBean.importFile}" value="#{msg.importBtn}" immediate="false" 
+						disabled="#{ImportExportBackingBean.importDisabled}" rendered="#{ImportExportBackingBean.importBtnAllowed}">
+					</h:commandButton>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			</table>
+		    </p:tab>
+			</p:accordionPanel>
+			</td>
+		</tr>
+		</table>
+
+       </h:panelGroup>
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ImportExportBackingBean.submit}" 
+           rendered="#{ImportExportBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{ImportExportBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ImportExportBackingBean.delete}" 
+           rendered="#{ImportExportBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+	<h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ImportExportBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+    
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

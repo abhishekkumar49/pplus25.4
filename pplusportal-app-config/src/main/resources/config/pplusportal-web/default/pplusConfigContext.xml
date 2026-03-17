@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0190, ENH1220P, T0217, PPLUS-61 -->
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+       
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:task="http://www.springframework.org/schema/task"
+       xmlns:config="http://www.csc.com/schema/config"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd 
+       					    
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+                           http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd
+                           http://www.csc.com/schema/config http://www.csc.com/schema/config/config.xsd">
+	
+   <bean class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
+     <property name="properties">
+       <value>
+         applicationId=PPLUS
+         isLdapOff=false
+         securityCacheRefreshInterval=300000
+         customPermissionClass=com.csc.fsg.life.security.authorization.permissions.AccessPermission
+         additionalCustomPermissionClass=
+       </value>
+     </property>
+  </bean>
+
+	<!-- Allowable Values Configuration -->
+  <config:avm applicationId="PPLUS" 
+			  environmentId="BASE" 
+			  serverLink="${avm.url}/login.jsf?system=PPLUS"
+			  jndiName="java:comp/env/jdbc/avmDataSource" />
+			  
+  <context:component-scan base-package="com.csc.fsg.life.avm.api"/>
+
+  <task:scheduled-tasks>
+    <task:scheduled ref="avmCacheHandler" method="refresh" initial-delay="30000" fixed-delay="30000"/>
+  </task:scheduled-tasks>
+  
+  <!-- Performance Log Configuration                     -->
+  <!-- If value of the attribute "level" is less than 3, -->
+  <!-- then in production environment it is recommended  -->
+  <!-- that one or both performance log interceptors     -->
+  <!-- be disabled as well, as applicable.               -->
+  <config:performanceLog level="3"  
+                         minimumElapsedTime="0"
+                         jndiName="java:comp/env/jdbc/avmDataSource" 
+                         performanceSchema="UILOGGING" />
+  <context:property-placeholder location="file:${workspace.dir:}/cognito.properties"
+								  ignore-resource-not-found="true" 
+								  ignore-unresolvable="true"
+								  trim-values="true"
+								  order="10"/>
+ 
+	<context:property-placeholder location="file:${workspace.dir:}/external.properties"
+								  ignore-resource-not-found="true" 
+								  ignore-unresolvable="true"
+								  trim-values="true"
+								  order="15"/>
+ 
+	<context:component-scan base-package="com.csc.fsg.life.rest.cognito,
+										  com.csc.fsg.life.cognito.authentication,
+										  com.csc.fsg.life.cognito.authorization"/>
+    <bean id="groupToRolesManager"
+  		class="com.csc.fsg.life.security.authentication.GroupToRoleManager">
+	  	<constructor-arg>
+	  		<map>
+	  			<entry key="PPLUS">
+	  				<props>
+	  					<prop key="superGroup">PPSuper</prop>
+	  					<prop key="ppAccountLevel1">ACTLVL1</prop>
+						<prop key="ppAccountLevel2">ACTLVL2</prop>
+						<prop key="ppCompanyLevel1">COMPLVL1</prop>
+						<prop key="ppCompanyLevel2">COMPLVL2</prop>
+	  				</props>
+	  			</entry>
+	  		</map>
+	  	</constructor-arg>
+  	</bean>
+  
+ 
+</beans>

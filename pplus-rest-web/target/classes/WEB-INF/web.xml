@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0180, ENH1250, ENH1220, T0196, PPLUS-2446 -->
+
+     <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0"
+         id="WebApp_ID"
+         metadata-complete="true">
+
+	<display-name>PPlus REST Services</display-name>
+	
+	<listener>
+		<listener-class>org.springframework.web.context.request.RequestContextListener</listener-class>
+	</listener>
+	<listener>
+		<listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+	</listener>
+	
+	<context-param>
+		<param-name>contextConfigLocation</param-name>
+		<param-value>
+			classpath*:config/properties.xml
+			classpath*:config/applicationContext.xml
+			classpath*:config/copyObjectContext.xml
+			classpath*:config/copybookContext.xml
+			classpath*:config/serviceContext.xml
+			classpath*:config/pplus-web/default/applicationConfig.xml
+			classpath*:config/pplus-web/default/dataAccessContext.xml
+			classpath*:config/pplus-web/default/pplusConfigContext.xml
+			classpath*:config/pplusBaseContext.xml
+			classpath*:config/pplusRestCommonServiceContext.xml
+			classpath*:config/pplusRestServiceContext.xml
+			classpath*:config/shiroConfigContext.xml
+			classpath*:config/pplusRestWebContext.xml
+			classpath*:config/pplus-web/default/environment/*.xml
+		</param-value>
+	</context-param>
+	<filter>
+		<filter-name>ForwardedHeadersFilter</filter-name>
+		<filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+		<init-param>
+			<param-name>targetBeanName</param-name>
+			<param-value>forwardedHeadersFilter</param-value>
+		</init-param>
+		<init-param>
+			<param-name>targetFilterLifecycle</param-name>
+			<param-value>true</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>ForwardedHeadersFilter</filter-name>
+		<servlet-name>dispatcher</servlet-name>
+	</filter-mapping>
+	<!-- <filter>
+		<filter-name>SecureChannelFilter</filter-name>
+		<filter-class>com.csc.fsg.life.filter.SecureChannelFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>SecureChannelFilter</filter-name>
+		<servlet-name>dispatcher</servlet-name>
+	</filter-mapping>-->
+	<filter> 
+		<filter-name>ShiroFilter</filter-name>
+		<filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+		<init-param>
+			<param-name>targetBeanName</param-name>
+			<param-value>shiroFilterFactory</param-value>
+		</init-param>
+		<init-param>
+			<param-name>targetFilterLifecycle</param-name>
+			<param-value>true</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>ShiroFilter</filter-name>
+		<servlet-name>dispatcher</servlet-name>
+	</filter-mapping>
+	<servlet>
+		<servlet-name>dispatcher</servlet-name>
+		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+		<init-param>
+			<param-name>contextConfigLocation</param-name>
+			<param-value>/WEB-INF/dispatcher-context.xml</param-value>
+		</init-param>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>dispatcher</servlet-name>
+		<url-pattern>/*</url-pattern>
+	</servlet-mapping>
+	<resource-ref id="ResourceRef_1146663113453">
+		<description>AVM DataSource</description>
+		<res-ref-name>jdbc/avmDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588120">
+		<description>PPLDEVA Datasource</description>
+		<res-ref-name>jdbc/ppldevaDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588121">
+		<description>PPLDEVB Datasource</description>
+		<res-ref-name>jdbc/ppldevbDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588122">
+		<description>PPLDEVC Datasource</description>
+		<res-ref-name>jdbc/ppldevcDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588123">
+		<description>PPLDEVD Datasource</description>
+		<res-ref-name>jdbc/ppldevdDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588124">
+		<description>PPLDEVE Datasource</description>
+		<res-ref-name>jdbc/ppldeveDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588189">
+		<description>PPLDEVF Datasource</description>
+		<res-ref-name>jdbc/ppldevfDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588234">
+		<description>PPLDEVG Datasource</description>
+		<res-ref-name>jdbc/ppldevgDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588863">
+		<description>PPLDEVI Datasource</description>
+		<res-ref-name>jdbc/ppldeviDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>	
+	<resource-ref id="ResourceRef_1203423588864">
+		<description>PPLDEVJ Datasource</description>
+		<res-ref-name>jdbc/ppldevjDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588864">
+		<description>PPLDEVK Datasource</description>
+		<res-ref-name>jdbc/ppldevkDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588620">
+		<description>PPLDEVH Datasource</description>
+		<res-ref-name>jdbc/ppldevhDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588125">
+		<description>PPLDEVY Datasource</description>
+		<res-ref-name>jdbc/ppldevyDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588126">
+		<description>PPLDEVX Datasource</description>
+		<res-ref-name>jdbc/ppldevxDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	<resource-ref id="ResourceRef_1203423588127">
+		<description>PPLDEVZ Datasource</description>
+		<res-ref-name>jdbc/ppldevzDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	
+	<resource-ref id="ResourceRef_1203423588128">
+		<description>PPLDEVT Datasource</description>
+		<res-ref-name>jdbc/ppldevtDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	
+	<resource-ref id="ResourceRef_1141074360987">
+	    <description>DB2G Datasource</description>
+	    <res-ref-name>jdbc/db2gDataSource</res-ref-name>
+	    <res-type>javax.sql.DataSource</res-type>
+	    <res-auth>Container</res-auth>
+	</resource-ref>
+	
+	<resource-ref id="ResourceRef_1141074360924">
+	    <description>ED Datasource</description>
+	    <res-ref-name>jdbc/edDataSource</res-ref-name>
+	    <res-type>javax.sql.DataSource</res-type>
+	    <res-auth>Container</res-auth>
+	</resource-ref>
+	
+	<resource-ref id="ResourceRef_1141074360925">
+	    <description>ED1 Datasource</description>
+	    <res-ref-name>jdbc/ed1DataSource</res-ref-name>
+	    <res-type>javax.sql.DataSource</res-type>
+	    <res-auth>Container</res-auth>
+	</resource-ref>
+	
+	<resource-ref id="ResourceRef_1203423588129">
+		<description>PPLAUTO Datasource</description>
+		<res-ref-name>jdbc/pplautoDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	
+	<resource-ref id="ResourceRef_1203423588130">
+		<description>PPLTED6 Datasource</description>
+		<res-ref-name>jdbc/pplted6DataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	
+	<resource-ref id="ResourceRef_1141074360916">
+		<description>PPL22A Datasource</description>
+		<res-ref-name>jdbc/ppl22aDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	
+	<resource-ref id="ResourceRef_1141074360917">
+		<description>PPL231B Datasource</description>
+		<res-ref-name>jdbc/ppl231bDataSource</res-ref-name>
+		<res-type>javax.sql.DataSource</res-type>
+		<res-auth>Container</res-auth>
+		<res-sharing-scope>Shareable</res-sharing-scope>
+	</resource-ref>
+	
+</web-app>

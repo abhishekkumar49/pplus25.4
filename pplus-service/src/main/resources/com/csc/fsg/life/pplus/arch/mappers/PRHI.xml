@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199,PPLUSDEV-21568 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="PRHI">
+	
+	<resultMap id="PRHIResult" type="PRHI">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="productOrGroup" column="PRODUCT_OR_GROUP" />
+		<result property="planCode" column="PLAN_CODE" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+		<result property="prodOrGrpDsc" column="PROD_OR_GRP_DSC" />
+		<result property="detailGroupInd" column="DETAIL_GROUP_IND" />
+		<result property="timeStamp" column="TIME_STAMP" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromPRHI" resultMap="PRHIResult" parameterType="PRHI">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_OR_GROUP) as PRODUCT_OR_GROUP,	
+			RTRIM(PLAN_CODE) as PLAN_CODE,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			RTRIM(PROD_OR_GRP_DSC) as PROD_OR_GRP_DSC,	
+			DETAIL_GROUP_IND,	
+			TIME_STAMP	
+		FROM ${schema}.PRHI WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup} AND			
+			PLAN_CODE = #{planCode}
+	</select>
+	
+	<select id="selectListFromPRHI" resultMap="PRHIResult" parameterType="PRHI">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_OR_GROUP) as PRODUCT_OR_GROUP,	
+			RTRIM(PLAN_CODE) as PLAN_CODE,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			RTRIM(PROD_OR_GRP_DSC) as PROD_OR_GRP_DSC,	
+			DETAIL_GROUP_IND,	
+			TIME_STAMP	
+		FROM ${schema}.PRHI
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="productOrGroup != null">
+        	 	AND PRODUCT_OR_GROUP = #{productOrGroup}
+    		</if>
+    	    <if test="planCode != null">
+        	 	AND PLAN_CODE = #{planCode}
+    		</if>
+    	    <if test="lastChgOperator != null">
+        	 	AND LAST_CHG_OPERATOR = #{lastChgOperator}
+    		</if>
+    	    <if test="lastChangeDte != null">
+        	 	AND LAST_CHANGE_DTE = #{lastChangeDte}
+    		</if>
+    	    <if test="prodOrGrpDsc != null">
+        	 	AND PROD_OR_GRP_DSC = #{prodOrGrpDsc}
+    		</if>
+    	    <if test="detailGroupInd != null">
+        	 	AND DETAIL_GROUP_IND = #{detailGroupInd}
+    		</if>
+    	    <if test="timeStamp != null">
+        	 	AND TIME_STAMP = #{timeStamp}
+    		</if>
+    	  </where>
+	</select>
+	
+	<update id="updatePRHI" parameterType="PRHI">
+		UPDATE ${schema}.PRHI SET 						
+			LAST_CHG_OPERATOR = #{lastChgOperator},
+			LAST_CHANGE_DTE = #{lastChangeDte},	
+			PROD_OR_GRP_DSC = #{prodOrGrpDsc},	
+			DETAIL_GROUP_IND= #{detailGroupInd}	
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup} AND			
+			PLAN_CODE = #{planCode}
+	</update>
+	
+	<insert id="insertPRHI" parameterType="PRHI">
+		INSERT into ${schema}.PRHI(
+			COMPANY_CODE,	
+			PRODUCT_OR_GROUP,	
+			PLAN_CODE,	
+			LAST_CHG_OPERATOR,
+			LAST_CHANGE_DTE,	
+			PROD_OR_GRP_DSC,	
+			DETAIL_GROUP_IND				
+			) VALUES (
+			 #{companyCode} ,			
+			 #{productOrGroup}, 			
+			 #{planCode},
+			 #{lastChgOperator},	
+			 #{lastChangeDte},
+			 #{prodOrGrpDsc} ,	
+			 #{detailGroupInd}
+			)
+	</insert>
+	
+	<delete id="deletePRHI" parameterType="PRHI">
+		DELETE FROM ${schema}.PRHI
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup} AND			
+			PLAN_CODE = #{planCode}
+	</delete>
+	<select id="selectListPlanCodesFromPRHI" resultMap="PRHIResult" parameterType="PRHI">
+	SELECT distinct RTRIM(PLAN_CODE) as PLAN_CODE				
+		FROM ${schema}.PRHI
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    
+    		 </where>
+	</select>
+</mapper>

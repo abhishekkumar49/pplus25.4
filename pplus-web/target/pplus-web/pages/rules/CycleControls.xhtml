@@ -1,0 +1,2763 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="CycleControls.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          onLimitFileChange();
+	  if(getById("CycleParmModel_SelectedRows")!=null)	
+          onLoadSelect("CycleParmModel");
+	  if(getById("CycleYearRollOverModel_SelectedRows")!=null)	
+          onLoadSelect("CycleYearRollOverModel");
+	  if(getById("CycleABCExtractModel_SelectedRows")!=null)	
+          onLoadSelect("CycleABCExtractModel");
+	  if(getById("Cycle1099TaxModel_SelectedRows")!=null)	
+          onLoadSelect("Cycle1099TaxModel");
+	  if(getById("CycleCompExAccComLiabilityModel_SelectedRows")!=null)	
+          onLoadSelect("CycleCompExAccComLiabilityModel");
+	  if(getById("CyclePendPayPurgeModel_SelectedRows")!=null)	
+          onLoadSelect("CyclePendPayPurgeModel");
+
+		  prepareRollOverModalDialogControls();
+		  hideRollOverModalDialog();
+          if (isRollOverModalDialogRendered())
+          	displayRollOverModalDialog();
+
+		  prepareAbcExtractModalDialogControls();
+		  hideAbcExtractModalDialog();
+          if (isAbcExtractModalDialogRendered())
+          	displayAbcExtractModalDialog();
+
+		  prepareTaxReportModalDialogControls();
+		  hideTaxReportModalDialog();
+          if (isTaxReportModalDialogRendered())
+          	displayTaxReportModalDialog();
+
+		  prepareLiabilityModalDialogControls();
+		  hideLiabilityModalDialog();
+          if (isLiabilityModalDialogRendered())
+          	displayLiabilityModalDialog();
+
+		  preparePendingPayPurgeModalDialogControls();
+		  hidePendingPayPurgeModalDialog();
+          if (isPendingPayPurgeModalDialogRendered())
+          	displayPendingPayPurgeModalDialog();
+
+		  prepareZeroCommDeleteModalDialogControls();
+		  hideZeroCommDeleteModalDialog();
+          if (isZeroCommDeleteModalDialogRendered())
+          	displayZeroCommDeleteModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/CycleControls_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.CycleControls" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CycleControlsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CycleControlsBackingBean" value="#{CycleControlsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CycleControlsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CycleControlsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{CycleControlsBackingBean.operation}" />
+        <h:inputHidden id="rolloverOperation" value="#{CycleControlsBackingBean.rolloverOperation}" />
+        <h:inputHidden id="deleteOperation" value="#{CycleControlsBackingBean.deleteOperation}" />
+        <h:inputHidden id="tax1099Operation" value="#{CycleControlsBackingBean.tax1099Operation}" />
+        <h:inputHidden id="abcExtractOperation" value="#{CycleControlsBackingBean.abcExtractOperation}" />
+        <h:inputHidden id="abcUpdate" value="#{CycleControlsBackingBean.abcUpdate}" />
+        <h:inputHidden id="liabilityOperation" value="#{CycleControlsBackingBean.liabilityOperation}" />
+        <h:inputHidden id="pendingPayOperation" value="#{CycleControlsBackingBean.pendingPayOperation}" />
+        <h:inputHidden id="pendingPayUpdate" value="#{CycleControlsBackingBean.pendingPayUpdate}" />
+        <h:inputHidden id="zeroCommOperation" value="#{CycleControlsBackingBean.zeroCommOperation}" />
+        <h:inputHidden id="isRollOverParametersDialogVisible" value="#{CycleControlsBackingBean.isRollOverParametersDialogVisible}" />
+        <h:inputHidden id="isAbcParametersDialogVisible" value="#{CycleControlsBackingBean.isAbcParametersDialogVisible}" />
+        <h:inputHidden id="isTaxReportParametersDialogVisible" value="#{CycleControlsBackingBean.isTaxReportParametersDialogVisible}" />
+        <h:inputHidden id="isEcAcLiabilityParametersDialogVisible" value="#{CycleControlsBackingBean.isEcAcLiabilityParametersDialogVisible}" />
+        <h:inputHidden id="isPendPayParametersDialogVisible" value="#{CycleControlsBackingBean.isPendPayParametersDialogVisible}" />
+        <h:inputHidden id="isZeroCommDeleteParametersDialogVisible" value="#{CycleControlsBackingBean.isZeroCommDeleteParametersDialogVisible}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="CycleParmModelDiv" width="75%">
+		<a name="parameterInfo"/>
+		<div style="visibility: hidden">
+           <h:inputText id="CycleParmModel_SelectedRows" 
+                        value="#{CycleControlsBackingBean.cycleParmModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CycleControlsBackingBean.cycleParmModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="CycleParmModel" 
+           width="75%"
+           columnClasses="#{CycleControlsBackingBean.cycleParmModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CycleControlsBackingBean.cycleParmModelTableModel}"
+		   page="#{CycleControlsBackingBean.cycleParmModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'CycleParmModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.cycleControlParametersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelCycleQualifier}" fieldName="cycleQualifier" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelCycleQualifier" styleClass="text" value="#{row.cycleQualifier}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cycleParmModelCycleDate}" fieldName="cycleDate" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.cycleDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelSourceDB}" fieldName="sourceDB" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelSourceDB" styleClass="text" value="#{row.sourceDB}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelTargetDB}" fieldName="targetDB" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelTargetDB" styleClass="text" value="#{row.targetDB}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelPayInd}" fieldName="payInd" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelPayInd" styleClass="text" value="#{row.payInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelRolloverInd}" fieldName="rolloverInd" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelRolloverInd" styleClass="text" value="#{row.rolloverInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleControlsTax1099Ind}" fieldName="tax1099Ind" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleControlsTax1099Ind" styleClass="text" value="#{row.tax1099Ind}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelAssetBasedCommInd}" fieldName="assetBasedCommInd" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelAssetBasedCommInd" styleClass="text" value="#{row.assetBasedCommInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelPendingPayPurgeInd}" fieldName="pendingPayPurgeInd" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelPendingPayPurgeInd" styleClass="text" value="#{row.pendingPayPurgeInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelAccuredCommOrLiabilityExp}" fieldName="accuredCommOrLiabilityExp" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelAccuredCommOrLiabilityExp" styleClass="text" value="#{row.accuredCommOrLiabilityExp}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelZeroCommDelInd}" fieldName="zeroCommDelInd" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelZeroCommDelInd" styleClass="text" value="#{row.zeroCommDelInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleParmModelActiveInd}" fieldName="activeInd" tableId="CycleParmModel" sorter="#{CycleControlsBackingBean.cycleParmModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleParmModelActiveInd" styleClass="text" value="#{row.activeInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CycleParmModelScroller"
+								tableId="CycleParmModel"
+								tableComponent="#{CycleControlsBackingBean.cycleParmModelTableComponent}"
+								rendered="#{CycleControlsBackingBean.cycleParmModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addBtn" styleClass="button"  action="#{CycleControlsBackingBean.processAddRecord}" value="#{msg.addBtn}" immediate="false"    />
+						<p:tooltip for="addBtn" value="#{msg.addBtn__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="cloneBtn" styleClass="button"  action="#{CycleControlsBackingBean.processCloneRecord}" value="#{msg.cloneBtn}" immediate="false"    />
+						<p:tooltip for="cloneBtn" value="#{msg.cloneBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="detailFields"/>
+		<table  id="detailFields"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="84%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="activeIndLabel"
+					  value="#{msg.activeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="activeInd" value="#{CycleControlsBackingBean.activeInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="activeInd" id="activeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cycleQualifierLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.cycleQualifier}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="cycleQualifier" styleClass="textInput"   value="#{CycleControlsBackingBean.cycleQualifier}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="cycleQualifierSelectItems" value="#{CycleControlsBackingBean.cycleQualifierOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="cycleQualifier" id="cycleQualifierMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cycleDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.cycleDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="cycleDate"
+                                style="white-space:nowrap"
+                                widgetVar="cycleDate_DateWidget"
+                                value="#{CycleControlsBackingBean.cycleDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                immediate="true"
+                                valueChangeListener="#{CycleControlsBackingBean.cycleDateChange}"
+                                onchange="setFieldChange(true);;enableButton();
+;this.form.onsubmit();this.form.submit();">
+                                    <p:ajax event="dateSelect" onstart=" onAjaxSubmit();" oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;onAjaxComplete();var thisForm=getById(this.source).form;thisForm.onsubmit();thisForm.submit();" />
+                    </s:calendar>
+
+					<p:message for="cycleDate" id="cycleDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="sourceDBLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.sourceDB}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="sourceDB" styleClass="textInput"   value="#{CycleControlsBackingBean.sourceDB}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="sourceDBSelectItems" value="#{CycleControlsBackingBean.sourceDBOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="sourceDB" id="sourceDBMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="targetDBLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.targetDB}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="targetDB" styleClass="textInput"   value="#{CycleControlsBackingBean.targetDB}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="targetDBSelectItems" value="#{CycleControlsBackingBean.targetDBOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="targetDB" id="targetDBMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="compRuleSourceLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.compRuleSource}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="compRuleSource" styleClass="textInput"   value="#{CycleControlsBackingBean.compRuleSource}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="compRuleSourceSelectItems" value="#{CycleControlsBackingBean.compRuleSourceOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="compRuleSource" id="compRuleSourceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="almostAdminFileLabel"
+					  value="#{msg.almostAdminFile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="almostAdminFile" styleClass="textInput"  value="#{CycleControlsBackingBean.almostAdminFile}"  required="false"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="almostAdminFile" id="almostAdminFileMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="runPayProcessLabel"
+					  value="#{msg.runPayProcess}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="runPayProcess" value="#{CycleControlsBackingBean.runPayProcess}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="runPayProcess" id="runPayProcessMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="runRollOverProcessLabel"
+					  value="#{msg.runRollOverProcess}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="runRollOverProcess" value="#{CycleControlsBackingBean.runRollOverProcess}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="runRollOverProcess" id="runRollOverProcessMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="rolloverParameterBtn" styleClass="button"  action="#{CycleControlsBackingBean.showRollOverParameterModalDialog}" value="#{msg.rolloverParameterBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="runTaxReportingProcessLabel"
+					  value="#{msg.runTaxReportingProcess}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="runTaxReportingProcess" value="#{CycleControlsBackingBean.runTaxReportingProcess}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="runTaxReportingProcess" id="runTaxReportingProcessMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="taxReportParameterBtn" styleClass="button"  action="#{CycleControlsBackingBean.showTaxReportParameterModalDailog}" value="#{msg.taxReportParameterBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="runAbcProcessLabel"
+					  value="#{msg.runAbcProcess}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="runAbcProcess" value="#{CycleControlsBackingBean.runAbcProcess}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="runAbcProcess" id="runAbcProcessMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="abcParameterBtn" styleClass="button"  action="#{CycleControlsBackingBean.showABCParameterModalDialog}" value="#{msg.abcParameterBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="runPendingPayProcessLabel"
+					  value="#{msg.runPendingPayProcess}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="runPendingPayProcess" value="#{CycleControlsBackingBean.runPendingPayProcess}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="runPendingPayProcess" id="runPendingPayProcessMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="pendPayPurgeParameterBtn" styleClass="button"  action="#{CycleControlsBackingBean.showPendPayPurgeModalDialog}" value="#{msg.pendPayPurgeParameterBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="runAccurredLiabilityExpenseLabel"
+					  value="#{msg.runAccurredLiabilityExpense}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="runAccurredLiabilityExpense" value="#{CycleControlsBackingBean.runAccurredLiabilityExpense}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="runAccurredLiabilityExpense" id="runAccurredLiabilityExpenseMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="accuredLiabilityParameterBtn" styleClass="button"  action="#{CycleControlsBackingBean.showLiabilityParameterModalDailog}" value="#{msg.accuredLiabilityParameterBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="runZeroCommDeleteLabel"
+					  value="#{msg.runZeroCommDelete}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="runZeroCommDelete" value="#{CycleControlsBackingBean.runZeroCommDelete}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="runZeroCommDelete" id="runZeroCommDeleteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="zeroCommDeleteParameterBtn" styleClass="button"  action="#{CycleControlsBackingBean.showZeroCommDeleteParameterModalDailog}" value="#{msg.zeroCommDeleteParameterBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originatorCodeLabel"
+					  value="#{msg.originatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="originatorCode" styleClass="text" value="#{CycleControlsBackingBean.originatorCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="originatorCode" id="originatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangeDteLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.lastChangeDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="lastChangeDte" value="#{CycleControlsBackingBean.lastChangeDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastChangeDte" id="lastChangeDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CycleControlsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{CycleControlsBackingBean.validateSubmitEvent}" 
+           rendered="#{CycleControlsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{CycleControlsBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{CycleControlsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CycleControlsBackingBean.processDelete}" 
+           onclick="return onCancel()" 
+           actionListener="#{CycleControlsBackingBean.validateDeleteEvent}" 
+           rendered="#{CycleControlsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CycleControlsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{CycleControlsBackingBean}" dialogId="rollOverModalDialog" cappedDialogId="RollOverModalDialog" title="">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="rollOver"/>
+		<table  id="rollOver"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="CycleYearRollOverModelDiv" width="75%">
+		<a name="rollOverParametersIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="CycleYearRollOverModel_SelectedRows" 
+                        value="#{CycleControlsBackingBean.cycleYearRollOverModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CycleControlsBackingBean.cycleYearRollOverModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="CycleYearRollOverModel" 
+           width="75%"
+           columnClasses="#{CycleControlsBackingBean.cycleYearRollOverModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CycleControlsBackingBean.cycleYearRollOverModelTableModel}"
+		   page="#{CycleControlsBackingBean.cycleYearRollOverModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'CycleYearRollOverModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.rolloverParametersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleYearRollOverModelCompanyCode}" fieldName="companyCode" tableId="CycleYearRollOverModel" sorter="#{CycleControlsBackingBean.cycleYearRollOverModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleYearRollOverModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cycleYearRollOverModelRolloverDate}" fieldName="rolloverDate" tableId="CycleYearRollOverModel" sorter="#{CycleControlsBackingBean.cycleYearRollOverModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.rolloverDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CycleYearRollOverModelScroller"
+								tableId="CycleYearRollOverModel"
+								tableComponent="#{CycleControlsBackingBean.cycleYearRollOverModelTableComponent}"
+								rendered="#{CycleControlsBackingBean.cycleYearRollOverModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addRolloverRecordBtn" styleClass="button"  action="#{CycleControlsBackingBean.addRollOverRecord}" value="#{msg.addRolloverRecordBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="rollOverParameterDetails"/>
+		<table  id="rollOverParameterDetails"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.companyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyCode" styleClass="textInput"   value="#{CycleControlsBackingBean.companyCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyCodeSelectItems" value="#{CycleControlsBackingBean.companyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyCode" id="companyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="runDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.runDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="runDate"
+                                style="white-space:nowrap"
+                                widgetVar="runDate_DateWidget"
+                                value="#{CycleControlsBackingBean.runDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="runDate" id="runDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="deleteRollOverBtn" styleClass="button"  action="#{CycleControlsBackingBean.deleteRollOverRecord}" value="#{msg.deleteRollOverBtn}" immediate="false"  onclick="return onDeleteRollOver()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="updateRollOverBtn" styleClass="button"  action="#{CycleControlsBackingBean.updateRollOverRecord}" value="#{msg.updateRollOverBtn}" immediate="false"  onclick="return onUpdateRollOverRecord()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{CycleControlsBackingBean}" dialogId="abcExtractModalDialog" cappedDialogId="AbcExtractModalDialog" title="">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="abcExtract"/>
+		<table  id="abcExtract"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="CycleABCExtractModelDiv" width="75%">
+		<a name="abcExtractParametersIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="CycleABCExtractModel_SelectedRows" 
+                        value="#{CycleControlsBackingBean.cycleABCExtractModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CycleControlsBackingBean.cycleABCExtractModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="CycleABCExtractModel" 
+           width="75%"
+           columnClasses="#{CycleControlsBackingBean.cycleABCExtractModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CycleControlsBackingBean.cycleABCExtractModelTableModel}"
+		   page="#{CycleControlsBackingBean.cycleABCExtractModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'CycleABCExtractModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.aBCExtractParametersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleABCExtractModelAbcCompanyCode}" fieldName="abcCompanyCode" tableId="CycleABCExtractModel" sorter="#{CycleControlsBackingBean.cycleABCExtractModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleABCExtractModelAbcCompanyCode" styleClass="text" value="#{row.abcCompanyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cycleABCExtractModelFileDate}" fieldName="fileDate" tableId="CycleABCExtractModel" sorter="#{CycleControlsBackingBean.cycleABCExtractModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.fileDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cycleABCExtractModelValuationBeginDate}" fieldName="valuationBeginDate" tableId="CycleABCExtractModel" sorter="#{CycleControlsBackingBean.cycleABCExtractModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.valuationBeginDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cycleABCExtractModelValuationEndDate}" fieldName="valuationEndDate" tableId="CycleABCExtractModel" sorter="#{CycleControlsBackingBean.cycleABCExtractModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.valuationEndDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CycleABCExtractModelScroller"
+								tableId="CycleABCExtractModel"
+								tableComponent="#{CycleControlsBackingBean.cycleABCExtractModelTableComponent}"
+								rendered="#{CycleControlsBackingBean.cycleABCExtractModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addAbcExtractRecordBtn" styleClass="button"  action="#{CycleControlsBackingBean.addAbcExtractRecord}" value="#{msg.addAbcExtractRecordBtn}" immediate="true"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="abcExtractParameterDetails"/>
+		<table  id="abcExtractParameterDetails"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="abcCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.abcCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="abcCompanyCode" styleClass="textInput"   value="#{CycleControlsBackingBean.abcCompanyCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="abcCompanyCodeSelectItems" value="#{CycleControlsBackingBean.abcCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="abcCompanyCode" id="abcCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="abcProductCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.abcProductCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+				<p:pickList id="abcProductCode" value="#{CycleControlsBackingBean.abcProductCodeDualList}" var="item"
+            		showSourceControls="false" showTargetControls="false" required="true" 
+            		itemLabel="#{item}" itemValue="#{item}" 
+            		addLabel="Copy" addAllLabel="Copy All"
+            		removeLabel="Remove" removeAllLabel="Remove All"
+ disabled="#{CycleControlsBackingBean.abcProductCodeDisabled}"					onTransfer="setFieldChange(true);enableButton();
+;" >
+            
+            		<p:column style="text-align:left">
+    				   <h:outputText value="#{item}"/>
+  					</p:column>
+            
+        		</p:pickList>
+
+					<p:message for="abcProductCode" id="abcProductCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="limitFileDateIndLabel"
+					  value="#{msg.limitFileDateInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="limitFileDateInd" value="#{CycleControlsBackingBean.limitFileDateInd}" onclick="setFieldChange(true);;onLimitFileChange();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="limitFileDateInd" id="limitFileDateIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fileDateLabel"
+					  value="#{msg.fileDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="fileDate"
+                                style="white-space:nowrap"
+                                widgetVar="fileDate_DateWidget"
+                                value="#{CycleControlsBackingBean.fileDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="fileDate" id="fileDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="valuationBeginDateLabel"
+					  value="#{msg.valuationBeginDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="valuationBeginDate"
+                                style="white-space:nowrap"
+                                widgetVar="valuationBeginDate_DateWidget"
+                                value="#{CycleControlsBackingBean.valuationBeginDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="valuationBeginDate" id="valuationBeginDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="valuationEndDateLabel"
+					  value="#{msg.valuationEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="valuationEndDate"
+                                style="white-space:nowrap"
+                                widgetVar="valuationEndDate_DateWidget"
+                                value="#{CycleControlsBackingBean.valuationEndDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="valuationEndDate" id="valuationEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="deleteAbcExtractBtn" styleClass="button"  action="#{CycleControlsBackingBean.deleteAbcExtractRecord}" value="#{msg.deleteAbcExtractBtn}" immediate="false"  onclick="return onDeleteABC()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="updateAbcExtractBtn" styleClass="button"  action="#{CycleControlsBackingBean.updateAbcExtractRecord}" value="#{msg.updateAbcExtractBtn}" immediate="false"  onclick="return onUpdateABCRecord()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{CycleControlsBackingBean}" dialogId="taxReportModalDialog" cappedDialogId="TaxReportModalDialog" title="">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="taxReport"/>
+		<table  id="taxReport"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Cycle1099TaxModelDiv" width="75%">
+		<a name="taxReportingIndexData"/>
+		<div style="visibility: hidden">
+           <h:inputText id="Cycle1099TaxModel_SelectedRows" 
+                        value="#{CycleControlsBackingBean.cycle1099TaxModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CycleControlsBackingBean.cycle1099TaxModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="Cycle1099TaxModel" 
+           width="75%"
+           columnClasses="#{CycleControlsBackingBean.cycle1099TaxModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CycleControlsBackingBean.cycle1099TaxModelTableModel}"
+		   page="#{CycleControlsBackingBean.cycle1099TaxModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'Cycle1099TaxModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg._099TaxParametersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycle1099TaxModelCompanyCd}" fieldName="companyCd" tableId="Cycle1099TaxModel" sorter="#{CycleControlsBackingBean.cycle1099TaxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycle1099TaxModelCompanyCd" styleClass="text" value="#{row.companyCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cycle1099TaxModelTaxReportEndDate}" fieldName="taxReportEndDate" tableId="Cycle1099TaxModel" sorter="#{CycleControlsBackingBean.cycle1099TaxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.taxReportEndDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycle1099TaxModelProductCodes}" fieldName="productCodes" tableId="Cycle1099TaxModel" sorter="#{CycleControlsBackingBean.cycle1099TaxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycle1099TaxModelProductCodes" styleClass="text" value="#{row.productCodes}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycle1099TaxModelExtractReportInd}" fieldName="extractReportInd" tableId="Cycle1099TaxModel" sorter="#{CycleControlsBackingBean.cycle1099TaxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycle1099TaxModelExtractReportInd" styleClass="text" value="#{row.extractReportInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycle1099TaxModelTransactionCode}" fieldName="transactionCode" tableId="Cycle1099TaxModel" sorter="#{CycleControlsBackingBean.cycle1099TaxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycle1099TaxModelTransactionCode" styleClass="text" value="#{row.transactionCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cycle1099TaxModelControlDate}" fieldName="controlDate" tableId="Cycle1099TaxModel" sorter="#{CycleControlsBackingBean.cycle1099TaxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.controlDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="Cycle1099TaxModelScroller"
+								tableId="Cycle1099TaxModel"
+								tableComponent="#{CycleControlsBackingBean.cycle1099TaxModelTableComponent}"
+								rendered="#{CycleControlsBackingBean.cycle1099TaxModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addTaxRecordBtn" styleClass="button"  action="#{CycleControlsBackingBean.addTaxRecord}" value="#{msg.addTaxRecordBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="taxReportingPageData"/>
+		<table  id="taxReportingPageData"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyCdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.companyCd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyCd" styleClass="textInput"   value="#{CycleControlsBackingBean.companyCd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyCdSelectItems" value="#{CycleControlsBackingBean.companyCdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyCd" id="companyCdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="taxReportEndDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.taxReportEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="taxReportEndDate"
+                                style="white-space:nowrap"
+                                widgetVar="taxReportEndDate_DateWidget"
+                                value="#{CycleControlsBackingBean.taxReportEndDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="taxReportEndDate" id="taxReportEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productCodesLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.productCodes}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productCodes" styleClass="textInput"   value="#{CycleControlsBackingBean.productCodes}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="productCodesSelectItems" value="#{CycleControlsBackingBean.productCodesOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productCodes" id="productCodesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="extractReportIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.extractReportInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="extractReportInd" styleClass="textInput"   value="#{CycleControlsBackingBean.extractReportInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="extractReportIndSelectItems" value="#{CycleControlsBackingBean.extractReportIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="extractReportInd" id="extractReportIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transactionCodeLabel"
+					  value="#{msg.transactionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transactionCode" styleClass="textInput"  value="#{CycleControlsBackingBean.transactionCode}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transactionCode" id="transactionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="controlDateLabel"
+					  value="#{msg.controlDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="controlDate"
+                                style="white-space:nowrap"
+                                widgetVar="controlDate_DateWidget"
+                                value="#{CycleControlsBackingBean.controlDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="controlDate" id="controlDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="sycFileCodeLabel"
+					  value="#{msg.sycFileCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="sycFileCode" styleClass="textInput"  value="#{CycleControlsBackingBean.sycFileCode}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="sycFileCode" id="sycFileCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="extractW2Label"
+					  value="#{msg.extractW2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="extractW2" value="#{CycleControlsBackingBean.extractW2}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="extractW2" id="extractW2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="extractW2GLabel"
+					  value="#{msg.extractW2G}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="extractW2G" value="#{CycleControlsBackingBean.extractW2G}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="extractW2G" id="extractW2GMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="extract1024SLabel"
+					  value="#{msg.extract1024S}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="extract1024S" value="#{CycleControlsBackingBean.extract1024S}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="extract1024S" id="extract1024SMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="print1099IFormLabel"
+					  value="#{msg.print1099IForm}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="print1099IForm" value="#{CycleControlsBackingBean.print1099IForm}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="print1099IForm" id="print1099IFormMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="print1099ITapeLabel"
+					  value="#{msg.print1099ITape}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="print1099ITape" value="#{CycleControlsBackingBean.print1099ITape}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="print1099ITape" id="print1099ITapeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="print1099MFormLabel"
+					  value="#{msg.print1099MForm}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="print1099MForm" value="#{CycleControlsBackingBean.print1099MForm}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="print1099MForm" id="print1099MFormMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="print1099MTapeLabel"
+					  value="#{msg.print1099MTape}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="print1099MTape" value="#{CycleControlsBackingBean.print1099MTape}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="print1099MTape" id="print1099MTapeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="print1099RFormLabel"
+					  value="#{msg.print1099RForm}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="print1099RForm" value="#{CycleControlsBackingBean.print1099RForm}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="print1099RForm" id="print1099RFormMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="print1099RTapeLabel"
+					  value="#{msg.print1099RTape}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="print1099RTape" value="#{CycleControlsBackingBean.print1099RTape}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="print1099RTape" id="print1099RTapeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="print5498FormLabel"
+					  value="#{msg.print5498Form}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="print5498Form" value="#{CycleControlsBackingBean.print5498Form}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="print5498Form" id="print5498FormMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="print5498TapeLabel"
+					  value="#{msg.print5498Tape}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="print5498Tape" value="#{CycleControlsBackingBean.print5498Tape}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="print5498Tape" id="print5498TapeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processFromDateLabel"
+					  value="#{msg.processFromDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processFromDate"
+                                style="white-space:nowrap"
+                                widgetVar="processFromDate_DateWidget"
+                                value="#{CycleControlsBackingBean.processFromDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="processFromDate" id="processFromDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processToDateLabel"
+					  value="#{msg.processToDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processToDate"
+                                style="white-space:nowrap"
+                                widgetVar="processToDate_DateWidget"
+                                value="#{CycleControlsBackingBean.processToDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="processToDate" id="processToDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="taxYearLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.taxYear}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="taxYear" styleClass="textInput"   value="#{CycleControlsBackingBean.taxYear}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="taxYearSelectItems" value="#{CycleControlsBackingBean.taxYearOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="taxYear" id="taxYearMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="combineIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.combineInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="combineInd" styleClass="textInput"   value="#{CycleControlsBackingBean.combineInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="combineIndSelectItems" value="#{CycleControlsBackingBean.combineIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="combineInd" id="combineIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payerCntrlNumLabel"
+					  value="#{msg.payerCntrlNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payerCntrlNum" styleClass="textInput"  value="#{CycleControlsBackingBean.payerCntrlNum}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payerCntrlNum" id="payerCntrlNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="servBureauIndLabel"
+					  value="#{msg.servBureauInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="servBureauInd" value="#{CycleControlsBackingBean.servBureauInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="servBureauInd" id="servBureauIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="testCorrectIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.testCorrectInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="testCorrectInd" styleClass="textInput"   value="#{CycleControlsBackingBean.testCorrectInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="testCorrectIndSelectItems" value="#{CycleControlsBackingBean.testCorrectIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="testCorrectInd" id="testCorrectIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transactionIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.transactionInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="transactionInd" styleClass="textInput"   value="#{CycleControlsBackingBean.transactionInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="transactionIndSelectItems" value="#{CycleControlsBackingBean.transactionIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="transactionInd" id="transactionIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="withHoldDateIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.withHoldDateInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="withHoldDateInd" styleClass="textInput"   value="#{CycleControlsBackingBean.withHoldDateInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="withHoldDateIndSelectItems" value="#{CycleControlsBackingBean.withHoldDateIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="withHoldDateInd" id="withHoldDateIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transmitterNameLabel"
+					  value="#{msg.transmitterName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transmitterName" styleClass="textInput"  value="#{CycleControlsBackingBean.transmitterName}"  required="false"  maxlength="50" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transmitterName" id="transmitterNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transmitterIdLabel"
+					  value="#{msg.transmitterId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transmitterId" styleClass="textInput"  value="#{CycleControlsBackingBean.transmitterId}"  required="false"  maxlength="9" size="11" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transmitterId" id="transmitterIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transmitterCodeLabel"
+					  value="#{msg.transmitterCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transmitterCode" styleClass="textInput"  value="#{CycleControlsBackingBean.transmitterCode}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transmitterCode" id="transmitterCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transmitterAddrLabel"
+					  value="#{msg.transmitterAddr}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transmitterAddr" styleClass="textInput"  value="#{CycleControlsBackingBean.transmitterAddr}"  required="false"  maxlength="40" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transmitterAddr" id="transmitterAddrMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transmitterCityLabel"
+					  value="#{msg.transmitterCity}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transmitterCity" styleClass="textInput"  value="#{CycleControlsBackingBean.transmitterCity}"  required="false"  maxlength="25" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transmitterCity" id="transmitterCityMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transmitterStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.transmitterState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="transmitterState" styleClass="textInput"   value="#{CycleControlsBackingBean.transmitterState}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="transmitterStateSelectItems" value="#{CycleControlsBackingBean.transmitterStateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="transmitterState" id="transmitterStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transmitterZipLabel"
+					  value="#{msg.transmitterZip}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transmitterZip" styleClass="textInput"  value="#{CycleControlsBackingBean.transmitterZip}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transmitterZip" id="transmitterZipMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="filerReturnNameLabel"
+					  value="#{msg.filerReturnName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="filerReturnName" styleClass="textInput"  value="#{CycleControlsBackingBean.filerReturnName}"  required="false"  maxlength="50" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="filerReturnName" id="filerReturnNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="filerReturnAddrLabel"
+					  value="#{msg.filerReturnAddr}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="filerReturnAddr" styleClass="textInput"  value="#{CycleControlsBackingBean.filerReturnAddr}"  required="false"  maxlength="40" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="filerReturnAddr" id="filerReturnAddrMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="filerReturnCityLabel"
+					  value="#{msg.filerReturnCity}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="filerReturnCity" styleClass="textInput"  value="#{CycleControlsBackingBean.filerReturnCity}"  required="false"  maxlength="25" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="filerReturnCity" id="filerReturnCityMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="filerReturnStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.filerReturnState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="filerReturnState" styleClass="textInput"   value="#{CycleControlsBackingBean.filerReturnState}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="filerReturnStateSelectItems" value="#{CycleControlsBackingBean.filerReturnStateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="filerReturnState" id="filerReturnStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="filerReturnZipLabel"
+					  value="#{msg.filerReturnZip}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="filerReturnZip" styleClass="textInput"  value="#{CycleControlsBackingBean.filerReturnZip}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="filerReturnZip" id="filerReturnZipMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="deleteTaxBtn" styleClass="button"  action="#{CycleControlsBackingBean.deleteTaxRecord}" value="#{msg.deleteTaxBtn}" immediate="false"  onclick="return onDeleteTaxRecord()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="updateTaxBtn" styleClass="button"  action="#{CycleControlsBackingBean.updateTaxRecord}" value="#{msg.updateTaxBtn}" immediate="false"  onclick="return onUpdateTaxRecord()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{CycleControlsBackingBean}" dialogId="liabilityModalDialog" cappedDialogId="LiabilityModalDialog" title="">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="liability"/>
+		<table  id="liability"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="CycleCompExAccComLiabilityModelDiv" width="75%">
+		<a name="liabilityIndexData"/>
+		<div style="visibility: hidden">
+           <h:inputText id="CycleCompExAccComLiabilityModel_SelectedRows" 
+                        value="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="CycleCompExAccComLiabilityModel" 
+           width="75%"
+           columnClasses="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelTableModel}"
+		   page="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'CycleCompExAccComLiabilityModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.cEACLiabilityParametersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleCompExAccComLiabilityModelCompanyCD}" fieldName="companyCD" tableId="CycleCompExAccComLiabilityModel" sorter="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleCompExAccComLiabilityModelCompanyCD" styleClass="text" value="#{row.companyCD}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cycleCompExAccComLiabilityModelProcessDate}" fieldName="processDate" tableId="CycleCompExAccComLiabilityModel" sorter="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cycleCompExAccComLiabilityModelProcessReqType}" fieldName="processReqType" tableId="CycleCompExAccComLiabilityModel" sorter="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cycleCompExAccComLiabilityModelProcessReqType" styleClass="text" value="#{row.processReqType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CycleCompExAccComLiabilityModelScroller"
+								tableId="CycleCompExAccComLiabilityModel"
+								tableComponent="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelTableComponent}"
+								rendered="#{CycleControlsBackingBean.cycleCompExAccComLiabilityModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addLiabilityRecordBtn" styleClass="button"  action="#{CycleControlsBackingBean.addLiabilityRecord}" value="#{msg.addLiabilityRecordBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="liabilityPage"/>
+		<table  id="liabilityPage"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyCDLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.companyCD}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyCD" styleClass="textInput"   value="#{CycleControlsBackingBean.companyCD}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="companyCDSelectItems" value="#{CycleControlsBackingBean.companyCDOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyCD" id="companyCDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.processDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processDate"
+                                style="white-space:nowrap"
+                                widgetVar="processDate_DateWidget"
+                                value="#{CycleControlsBackingBean.processDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="processDate" id="processDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processReqTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.processReqType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="processReqType" styleClass="textInput"   value="#{CycleControlsBackingBean.processReqType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="processReqTypeSelectItems" value="#{CycleControlsBackingBean.processReqTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="processReqType" id="processReqTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="deleteLiabilityBtn" styleClass="button"  action="#{CycleControlsBackingBean.deleteLiabilityRecord}" value="#{msg.deleteLiabilityBtn}" immediate="false"  onclick="return onDeleteLiabilityRecord()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="updateLiabilityBtn" styleClass="button"  action="#{CycleControlsBackingBean.updateLiabilityRecord}" value="#{msg.updateLiabilityBtn}" immediate="false"  onclick="return onUpdateLiabilityRecord()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{CycleControlsBackingBean}" dialogId="pendingPayPurgeModalDialog" cappedDialogId="PendingPayPurgeModalDialog" title="">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="pendingPayPurge"/>
+		<table  id="pendingPayPurge"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="CyclePendPayPurgeModelDiv" width="75%">
+		<a name="pendingPayPurgeParametersIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="CyclePendPayPurgeModel_SelectedRows" 
+                        value="#{CycleControlsBackingBean.cyclePendPayPurgeModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CycleControlsBackingBean.cyclePendPayPurgeModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="CyclePendPayPurgeModel" 
+           width="75%"
+           columnClasses="#{CycleControlsBackingBean.cyclePendPayPurgeModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CycleControlsBackingBean.cyclePendPayPurgeModelTableModel}"
+		   page="#{CycleControlsBackingBean.cyclePendPayPurgeModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'CyclePendPayPurgeModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.pendingPayPurgeParametersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cyclePendPayPurgeModelPendPayCompanyCode}" fieldName="pendPayCompanyCode" tableId="CyclePendPayPurgeModel" sorter="#{CycleControlsBackingBean.cyclePendPayPurgeModelSorter}"/>
+					</f:facet>
+					<s:inputText id="cyclePendPayPurgeModelPendPayCompanyCode" styleClass="text" value="#{row.pendPayCompanyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.cyclePendPayPurgeModelPurgeDate}" fieldName="purgeDate" tableId="CyclePendPayPurgeModel" sorter="#{CycleControlsBackingBean.cyclePendPayPurgeModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.purgeDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CyclePendPayPurgeModelScroller"
+								tableId="CyclePendPayPurgeModel"
+								tableComponent="#{CycleControlsBackingBean.cyclePendPayPurgeModelTableComponent}"
+								rendered="#{CycleControlsBackingBean.cyclePendPayPurgeModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addPendingPayPurgeBtn" styleClass="button"  action="#{CycleControlsBackingBean.addPendingPayPurgeRecord}" value="#{msg.addPendingPayPurgeBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="pendingPayPurgeParameterDetails"/>
+		<table  id="pendingPayPurgeParameterDetails"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="pendPayCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.pendPayCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="pendPayCompanyCode" styleClass="textInput"   value="#{CycleControlsBackingBean.pendPayCompanyCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="pendPayCompanyCodeSelectItems" value="#{CycleControlsBackingBean.pendPayCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="pendPayCompanyCode" id="pendPayCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="purgeDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.purgeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="purgeDate"
+                                style="white-space:nowrap"
+                                widgetVar="purgeDate_DateWidget"
+                                value="#{CycleControlsBackingBean.purgeDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="purgeDate" id="purgeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="deletePendingPayPurgeBtn" styleClass="button"  action="#{CycleControlsBackingBean.deletePendingPayPurgeRecord}" value="#{msg.deletePendingPayPurgeBtn}" immediate="false"  onclick="return onDeletePendingPayPurgeRecord()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="updatePendingPayPurgeBtn" styleClass="button"  action="#{CycleControlsBackingBean.updatePendingPayPurgeRecord}" value="#{msg.updatePendingPayPurgeBtn}" immediate="false"  onclick="return onUpdatePendingPayPurgeRecord()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{CycleControlsBackingBean}" dialogId="zeroCommDeleteModalDialog" cappedDialogId="ZeroCommDeleteModalDialog" title="">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="zeroCommDelete"/>
+		<table  id="zeroCommDelete"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="zeroCommDeletePage"/>
+		<table  id="zeroCommDeletePage"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.zeroCommissionDeleteParameterGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="zeroCommCompanyCodesLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.zeroCommCompanyCodes}"
+					/>
+				</td>
+				<td class="fieldMarker">
+				<s:selectManyListbox id="zeroCommCompanyCodes" styleClass="textInput" value="#{CycleControlsBackingBean.zeroCommCompanyCodes}" size="5"  >
+					<f:selectItems value="#{CycleControlsBackingBean.zeroCommCompanyCodesOptions}"/>
+				</s:selectManyListbox>	
+
+					<p:message for="zeroCommCompanyCodes" id="zeroCommCompanyCodesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

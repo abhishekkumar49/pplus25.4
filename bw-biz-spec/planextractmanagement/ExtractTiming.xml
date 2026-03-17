@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY.UPDATE" menuitem="Extract Timing" name="Extract Timing" menu="planextractmanagement" trx="N/A" functional.area="planextractmanagement"
+	business.function="maintenance" business.event="Extract Timing">
+	<revision.history>
+		<modification number="ENH1220P"/>
+	</revision.history>
+	<dev.details.uc axPackage="planextractmanagement" generateBO="N" generateService="N" id="ExtractTiming" custom.init.code="initCustom()" event.condition.handler="ExtractTimingEventConditionHandler">
+	<custom.include name="ExtractTiming.js" type="javascript"/>
+	<business.object name="PlanExtractTiming" package="planextractmanagement"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data><event.disabling.conditions></event.disabling.conditions>
+		<group name="DetailsGroup">
+			<field controltype="text" datatype="text" label="Extract ID/Name" name="groupId" picsize="30" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Creation Date" name="effectiveDate" picsize="30" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>	
+			</field>
+		</group>
+		<group name="TimingGroup">
+			<field controltype="dropdown" datatype="text" label="Period Type" name="PlanExtractTiming.periodTypeValue" picsize="30" properties="required" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Frequency" name="PlanExtractTiming.frequencyValue" picsize="30" properties="required" readonly="conditional">
+				<dev.details.f />	
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Start Date" name="PlanExtractTiming.startDate" picsize="10" properties="required" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Next Date" name="nextEffDate" picsize="10" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="number" label="Frequency Multiplier" name="PlanExtractTiming.frequencyFactor" picsize="2" properties="required" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="radio" datatype="text" label="Batch Processing Indicator" name="PlanExtractTiming.batchInd" picsize="8" properties="required" readonly="conditional">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+	</data>
+	
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="Y" title="Extract Timing">
+				<standard.buttons>
+					<submit action="processSubmit()" available="Y"/>
+					<cancel action="processCancel()" />
+					<delete/>
+				</standard.buttons>
+				<pgroup layout="composite.group" width="70%" >
+				<pgroup layout="1col" name="DetailsGroup" heading="N" align="left">
+					<blank/><blank/><blank/>
+				</pgroup>
+					<pgroup layout="1col"><blank/></pgroup>
+					<pgroup label="Batch Schedule" layout="2col" name="TimingGroup" heading="Y" width="70%">
+						   <next.field/><blank/>
+						   <next.field/><blank/>
+						   <next.field/><next.field/>
+							<button name="calcNextDate" type="other" label="Calc Next Date" action="calcNextDate()" row.col="4.2" >
+								<description />
+							</button>	
+					</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

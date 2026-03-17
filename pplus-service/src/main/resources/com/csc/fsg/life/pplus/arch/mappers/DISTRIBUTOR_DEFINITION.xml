@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="DISTRIBUTOR_DEFINITION">
+	
+	<resultMap id="DISTRIBUTOR_DEFINITIONResult" type="DISTRIBUTOR_DEFINITION">
+		<result property="producerType" column="PRODUCER_TYPE" />
+		<result property="hierarchyLevel" column="HIERARCHY_LEVEL" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+		<result property="timeStamp" column="TIME_STAMP" />
+	</resultMap>
+
+	<select id="selectListFromDISTRIBUTOR_DEFINITION" resultMap="DISTRIBUTOR_DEFINITIONResult" parameterType="DISTRIBUTOR_DEFINITION">
+		SELECT 
+			PRODUCER_TYPE as PRODUCER_TYPE,	
+			HIERARCHY_LEVEL as HIERARCHY_LEVEL,	
+			LAST_CHG_OPERATOR as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE as LAST_CHANGE_DTE,	
+			TIME_STAMP
+		FROM ${schema}.DISTRIBUTOR_DEFINITION
+		WHERE 
+			COMPANY_CODE = #{companyCode}
+	</select>
+	
+	<insert id="insertDISTRIBUTOR_DEFINITION" parameterType="DISTRIBUTOR_DEFINITION">
+		INSERT into ${schema}.DISTRIBUTOR_DEFINITION(
+				COMPANY_CODE,	
+				PRODUCER_TYPE,	
+				HIERARCHY_LEVEL,	
+				LAST_CHG_OPERATOR,	
+				LAST_CHANGE_DTE,	
+				TIME_STAMP
+			) VALUES (
+				#{companyCode},	
+				#{producerType},	
+				#{hierarchyLevel},	
+				#{lastChgOperator},	
+				#{lastChangeDte},	
+				#{timeStamp}
+			)
+	</insert>
+	
+	<update id="updateDISTRIBUTOR_DEFINITION" parameterType="DISTRIBUTOR_DEFINITION">
+		UPDATE ${schema}.DISTRIBUTOR_DEFINITION SET 
+			LAST_CHG_OPERATOR = #{lastChgOperator},			
+			LAST_CHANGE_DTE = #{lastChangeDte},			
+			HIERARCHY_LEVEL = #{hierarchyLevel}		
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCER_TYPE = #{producerType}
+	</update>
+	
+	<delete id="deleteDISTRIBUTOR_DEFINITION" parameterType="DISTRIBUTOR_DEFINITION">
+		DELETE FROM ${schema}.DISTRIBUTOR_DEFINITION WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCER_TYPE = #{producerType} 
+	</delete> 
+</mapper>

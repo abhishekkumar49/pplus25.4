@@ -1,0 +1,474 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerOnBoardingTemplate.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+          enableButton();
+	  if(getById("BgcheckModel_SelectedRows")!=null)	
+          onLoadSelect("BgcheckModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/template/ProducerOnBoardingTemplate_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.template.ProducerOnBoardingTemplate" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerOnBoardingTemplateBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerOnBoardingTemplateBackingBean" value="#{ProducerOnBoardingTemplateBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerOnBoardingTemplateBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerOnBoardingTemplateBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ProducerOnBoardingTemplateBackingBean.operation}" />
+        <h:inputHidden id="confirm" value="#{ProducerOnBoardingTemplateBackingBean.confirm}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hideGroup"/>
+		<table  id="hideGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="BgcheckModelDiv" width="75%">
+		<a name="tableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="BgcheckModel_SelectedRows" 
+                        value="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="BgcheckModel" 
+           width="75%"
+           columnClasses="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelTableModel}"
+		   page="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'BgcheckModel', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.bgcheckModelRequestType}" fieldName="requestType" tableId="BgcheckModel" sorter="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelSorter}"/>
+					</f:facet>
+					<s:inputText id="bgcheckModelRequestType" styleClass="text" value="#{row.requestType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.bgcheckModelRequestStatus}" fieldName="requestStatus" tableId="BgcheckModel" sorter="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelSorter}"/>
+					</f:facet>
+					<s:inputText id="bgcheckModelRequestStatus" styleClass="text" value="#{row.requestStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.bgcheckModelSubmitDate}" fieldName="submitDate" tableId="BgcheckModel" sorter="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.submitDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.bgcheckModelCompletionDate}" fieldName="completionDate" tableId="BgcheckModel" sorter="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.completionDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.bgcheckModelResults}" fieldName="results" tableId="BgcheckModel" sorter="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelSorter}"/>
+					</f:facet>
+					<s:inputText id="bgcheckModelResults" styleClass="text" value="#{row.results}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.bgcheckModelVendor}" fieldName="vendor" tableId="BgcheckModel" sorter="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelSorter}"/>
+					</f:facet>
+					<s:inputText id="bgcheckModelVendor" styleClass="text" value="#{row.vendor}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="BgcheckModelScroller"
+								tableId="BgcheckModel"
+								tableComponent="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelTableComponent}"
+								rendered="#{ProducerOnBoardingTemplateBackingBean.bgcheckModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{ProducerOnBoardingTemplateBackingBean.processAdd}" value="#{msg.add}" immediate="false"  onclick="return onAdd()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="detailGroup"/>
+		<table  id="detailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.keyInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerOnBoardingTemplateRecordRequestTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerOnBoardingTemplateRecordRequestType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerOnBoardingTemplateRecordRequestType" styleClass="textInput"   value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecord.requestType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerOnBoardingTemplateRecordRequestTypeSelectItems" value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecordRequestTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerOnBoardingTemplateRecordRequestType" id="producerOnBoardingTemplateRecordRequestTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerOnBoardingTemplateRecordBgcSubmitDateLabel"
+					  value="#{msg.producerOnBoardingTemplateRecordBgcSubmitDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerOnBoardingTemplateRecordBgcSubmitDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerOnBoardingTemplateRecordBgcSubmitDate_DateWidget"
+                                value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecord.bgcSubmitDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerOnBoardingTemplateRecordBgcSubmitDate" id="producerOnBoardingTemplateRecordBgcSubmitDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerOnBoardingTemplateRecordVendorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerOnBoardingTemplateRecordVendor}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerOnBoardingTemplateRecordVendor" styleClass="textInput"   value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecord.vendor}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerOnBoardingTemplateRecordVendorSelectItems" value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecordVendorOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerOnBoardingTemplateRecordVendor" id="producerOnBoardingTemplateRecordVendorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerOnBoardingTemplateRecordBgcCompletionDateLabel"
+					  value="#{msg.producerOnBoardingTemplateRecordBgcCompletionDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerOnBoardingTemplateRecordBgcCompletionDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerOnBoardingTemplateRecordBgcCompletionDate_DateWidget"
+                                value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecord.bgcCompletionDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerOnBoardingTemplateRecordBgcCompletionDate" id="producerOnBoardingTemplateRecordBgcCompletionDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerOnBoardingTemplateRecordRequestStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerOnBoardingTemplateRecordRequestStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerOnBoardingTemplateRecordRequestStatus" styleClass="textInput"   value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecord.requestStatus}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerOnBoardingTemplateRecordRequestStatusSelectItems" value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecordRequestStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerOnBoardingTemplateRecordRequestStatus" id="producerOnBoardingTemplateRecordRequestStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerOnBoardingTemplateRecordResultsLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerOnBoardingTemplateRecordResults}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerOnBoardingTemplateRecordResults" styleClass="textInput"   value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecord.results}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerOnBoardingTemplateRecordResultsSelectItems" value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecordResultsOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerOnBoardingTemplateRecordResults" id="producerOnBoardingTemplateRecordResultsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="lastChange"/>
+		<table  id="lastChange"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerOnBoardingTemplateRecordLastChgOperatorLabel"
+					  value="#{msg.producerOnBoardingTemplateRecordLastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerOnBoardingTemplateRecordLastChgOperator" styleClass="text" value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecord.lastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerOnBoardingTemplateRecordLastChgOperator" id="producerOnBoardingTemplateRecordLastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerOnBoardingTemplateRecordLastChgDateLabel"
+					  value="#{msg.producerOnBoardingTemplateRecordLastChgDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerOnBoardingTemplateRecordLastChgDate" value="#{ProducerOnBoardingTemplateBackingBean.producerOnBoardingTemplateRecord.lastChgDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="producerOnBoardingTemplateRecordLastChgDate" id="producerOnBoardingTemplateRecordLastChgDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="export" styleClass="button"  action="#{ProducerOnBoardingTemplateBackingBean.processExport}" value="#{msg.export}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerOnBoardingTemplateBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProducerOnBoardingTemplateBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerOnBoardingTemplateBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerOnBoardingTemplateBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{ProducerOnBoardingTemplateBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerOnBoardingTemplateBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{ProducerOnBoardingTemplateBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerOnBoardingTemplateBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerOnBoardingTemplateBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

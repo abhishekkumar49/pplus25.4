@@ -1,0 +1,1514 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyCoverage.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+	  if(getById("PolicyCoverageInqCoverageIoArea_SelectedRows")!=null)	
+          onLoadSelect("PolicyCoverageInqCoverageIoArea");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyCoverage_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyCoverage" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyCoverageBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyCoverageBackingBean" value="#{PolicyCoverageBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyCoverageBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyCoverageBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="6"> #{msg.coverageIndexGroup} </td>
+		  </tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PolicyCoverageInqCoverageIoAreaDiv" width="75%">
+		<a name="coverageIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PolicyCoverageInqCoverageIoArea_SelectedRows" 
+                        value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PolicyCoverageInqCoverageIoArea" 
+           width="75%"
+           columnClasses="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaTableModel}"
+		   page="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PolicyCoverageInqCoverageIoArea', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyCoverageInqPolicyCoverageInqCoverageIoAreaCoveragePhase}" fieldName="coveragePhase" tableId="PolicyCoverageInqCoverageIoArea" sorter="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="policyCoverageInqPolicyCoverageInqCoverageIoAreaCoveragePhase" styleClass="text" value="#{row.coveragePhase}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyCoverageInqPolicyCoverageInqCoverageIoAreaCoverageType}" fieldName="coverageType" tableId="PolicyCoverageInqCoverageIoArea" sorter="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="policyCoverageInqPolicyCoverageInqCoverageIoAreaCoverageType" styleClass="text" value="#{row.coverageType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.policyCoverageInqPolicyCoverageInqCoverageIoAreaEffectiveDate}" fieldName="effectiveDate" tableId="PolicyCoverageInqCoverageIoArea" sorter="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyCoverageInqPolicyCoverageInqCoverageIoAreaCovDuration}" fieldName="covDuration" tableId="PolicyCoverageInqCoverageIoArea" sorter="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="policyCoverageInqPolicyCoverageInqCoverageIoAreaCovDuration" styleClass="text" value="#{row.covDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyCoverageInqPolicyCoverageInqCoverageIoAreaPlanCode}" fieldName="planCode" tableId="PolicyCoverageInqCoverageIoArea" sorter="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="policyCoverageInqPolicyCoverageInqCoverageIoAreaPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyCoverageInqPolicyCoverageInqCoverageIoAreaProducerGroupCode}" fieldName="producerGroupCode" tableId="PolicyCoverageInqCoverageIoArea" sorter="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="policyCoverageInqPolicyCoverageInqCoverageIoAreaProducerGroupCode" styleClass="text" value="#{row.producerGroupCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PolicyCoverageInqCoverageIoAreaScroller"
+								tableId="PolicyCoverageInqCoverageIoArea"
+								tableComponent="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaTableComponent}"
+								rendered="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoAreaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#coverageIndex" onclick="scrollContent('coverageIndex'); return false;">
+						<h:outputText escape="false" value="Coverage Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#general" onclick="scrollContent('general'); return false;">
+						<h:outputText escape="false" value="Coverage Details"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#depositAllocation" onclick="scrollContent('depositAllocation'); return false;">
+						<h:outputText escape="false" value="Deposit Allocation"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#nsdcCodes" onclick="scrollContent('nsdcCodes'); return false;">
+						<h:outputText escape="false" value="Non-Std Prem Codes"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.coverageDetailGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="viewProducerInformation" styleClass="button"  action="#{PolicyCoverageBackingBean.processProducerInfo}" value="#{msg.viewProducerInformation}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="viewAdvanceInformation" styleClass="button"  action="#{PolicyCoverageBackingBean.processAdvanceInfo}" value="#{msg.viewAdvanceInformation}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="general"/>
+		<table  id="general"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.generalGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaCoveragePhaseLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaCoveragePhase}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaCoveragePhase" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.coveragePhase}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaCoveragePhase" id="policyCoverageInqCoverageIoAreaCoveragePhaseMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaEffectiveDateLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaEffectiveDate" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.effectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaEffectiveDate" id="policyCoverageInqCoverageIoAreaEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaCoverageTypeLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaCoverageType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaCoverageType" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.coverageType}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaCoverageType" id="policyCoverageInqCoverageIoAreaCoverageTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaIssueDateLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaIssueDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaIssueDate" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.issueDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaIssueDate" id="policyCoverageInqCoverageIoAreaIssueDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaPlanCodeLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaPlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaPlanCode" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.planCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaPlanCode" id="policyCoverageInqCoverageIoAreaPlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaApplicationSignedDateLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaApplicationSignedDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaApplicationSignedDate" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.applicationSignedDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaApplicationSignedDate" id="policyCoverageInqCoverageIoAreaApplicationSignedDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planNameLabel"
+					  value="#{msg.planName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="planName" styleClass="text" value="#{PolicyCoverageBackingBean.planName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="planName" id="planNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaCovHoRecvdDateLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaCovHoRecvdDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaCovHoRecvdDate" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.covHoRecvdDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaCovHoRecvdDate" id="policyCoverageInqCoverageIoAreaCovHoRecvdDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="statusCodeLabel"
+					  value="#{msg.statusCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="statusCode" styleClass="text" value="#{PolicyCoverageBackingBean.statusCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="statusCode" id="statusCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaStatusDateLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaStatusDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaStatusDate" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.statusDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaStatusDate" id="policyCoverageInqCoverageIoAreaStatusDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="durationLabel"
+					  value="#{msg.duration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="duration" styleClass="text" value="#{PolicyCoverageBackingBean.duration}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="duration" id="durationMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaFaceAmountLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaFaceAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaFaceAmount" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.faceAmount}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaFaceAmount" id="policyCoverageInqCoverageIoAreaFaceAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaProducerGroupCodeLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaProducerGroupCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaProducerGroupCode" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.producerGroupCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaProducerGroupCode" id="policyCoverageInqCoverageIoAreaProducerGroupCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaModalPremiumLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaModalPremium}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaModalPremium" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.modalPremium}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaModalPremium" id="policyCoverageInqCoverageIoAreaModalPremiumMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaIssueAgeLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaIssueAge}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaIssueAge" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.issueAge}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaIssueAge" id="policyCoverageInqCoverageIoAreaIssueAgeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaNonStandardPremiumLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaNonStandardPremium}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaNonStandardPremium" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.nonStandardPremium}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaNonStandardPremium" id="policyCoverageInqCoverageIoAreaNonStandardPremiumMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="targetPremiumLabel"
+					  value="#{msg.targetPremium}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="targetPremium" styleClass="text" value="#{PolicyCoverageBackingBean.targetPremium}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="targetPremium" id="targetPremiumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="covIssueStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.covIssueState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="covIssueState" styleClass="text" value="#{PolicyCoverageBackingBean.covIssueState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="covIssueState" id="covIssueStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="covResidentStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.covResidentState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="covResidentState" styleClass="text" value="#{PolicyCoverageBackingBean.covResidentState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="covResidentState" id="covResidentStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="covDeliveryStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.covDeliveryState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="covDeliveryState" styleClass="text" value="#{PolicyCoverageBackingBean.covDeliveryState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="covDeliveryState" id="covDeliveryStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="covIssueCountyLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.covIssueCounty}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="covIssueCounty" styleClass="text" value="#{PolicyCoverageBackingBean.covIssueCounty}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="covIssueCounty" id="covIssueCountyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="covApplnStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.covApplnState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="covApplnState" styleClass="text" value="#{PolicyCoverageBackingBean.covApplnState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="covApplnState" id="covApplnStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaSpecialClassCodeLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaSpecialClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaSpecialClassCode" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.specialClassCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaSpecialClassCode" id="policyCoverageInqCoverageIoAreaSpecialClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaPremiumClassCodeLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaPremiumClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaPremiumClassCode" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.premiumClassCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaPremiumClassCode" id="policyCoverageInqCoverageIoAreaPremiumClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="annualPremiumLabel"
+					  value="#{msg.annualPremium}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="annualPremium" styleClass="text" value="#{PolicyCoverageBackingBean.annualPremium}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="annualPremium" id="annualPremiumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaLastChangeDateLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaLastChangeDate" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaLastChangeDate" id="policyCoverageInqCoverageIoAreaLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaLastChangeOperatorLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaLastChangeOperator" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaLastChangeOperator" id="policyCoverageInqCoverageIoAreaLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#coverageIndex" onclick="scrollContent('coverageIndex'); return false;">
+						<h:outputText escape="false" value="Coverage Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#general" onclick="scrollContent('general'); return false;">
+						<h:outputText escape="false" value="Coverage Details"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#depositAllocation" onclick="scrollContent('depositAllocation'); return false;">
+						<h:outputText escape="false" value="Deposit Allocation"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#nsdcCodes" onclick="scrollContent('nsdcCodes'); return false;">
+						<h:outputText escape="false" value="Non-Std Prem Codes"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="depositAllocation"/>
+		<table  id="depositAllocation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.depositAllocationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalFirstYear}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalRenewal}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.deposit}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.deposit}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaFregularPremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaFregularPremiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaFregularPremiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.fregularPremiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaFregularPremiums" id="policyCoverageInqCoverageIoAreaFregularPremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaRregularPremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaRregularPremiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaRregularPremiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.rregularPremiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaRregularPremiums" id="policyCoverageInqCoverageIoAreaRregularPremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaFdumpInPremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaFdumpInPremiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaFdumpInPremiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.fdumpInPremiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaFdumpInPremiums" id="policyCoverageInqCoverageIoAreaFdumpInPremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaRdumpInPremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaRdumpInPremiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaRdumpInPremiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.rdumpInPremiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaRdumpInPremiums" id="policyCoverageInqCoverageIoAreaRdumpInPremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="firstYrDepositTotalDepositLabel"
+					  value="#{msg.firstYrDepositTotalDeposit}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="firstYrDepositTotalDeposit" value="#{PolicyCoverageBackingBean.firstYrDepositTotalDeposit}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="firstYrDepositTotalDeposit" id="firstYrDepositTotalDepositMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewalDepositTotalDepositLabel"
+					  value="#{msg.renewalDepositTotalDeposit}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewalDepositTotalDeposit" value="#{PolicyCoverageBackingBean.renewalDepositTotalDeposit}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="renewalDepositTotalDeposit" id="renewalDepositTotalDepositMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaFcategory1PremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaFcategory1Premiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaFcategory1Premiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.fcategory1Premiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaFcategory1Premiums" id="policyCoverageInqCoverageIoAreaFcategory1PremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaRcategory1PremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaRcategory1Premiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaRcategory1Premiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.rcategory1Premiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaRcategory1Premiums" id="policyCoverageInqCoverageIoAreaRcategory1PremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaFcategory2PremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaFcategory2Premiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaFcategory2Premiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.fcategory2Premiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaFcategory2Premiums" id="policyCoverageInqCoverageIoAreaFcategory2PremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaRcategory2PremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaRcategory2Premiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaRcategory2Premiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.rcategory2Premiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaRcategory2Premiums" id="policyCoverageInqCoverageIoAreaRcategory2PremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaFcategory3PremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaFcategory3Premiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaFcategory3Premiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.fcategory3Premiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaFcategory3Premiums" id="policyCoverageInqCoverageIoAreaFcategory3PremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaRcategory3PremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaRcategory3Premiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaRcategory3Premiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.rcategory3Premiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaRcategory3Premiums" id="policyCoverageInqCoverageIoAreaRcategory3PremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="firstYrDepositTotalCategoryDepLabel"
+					  value="#{msg.firstYrDepositTotalCategoryDep}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="firstYrDepositTotalCategoryDep" value="#{PolicyCoverageBackingBean.firstYrDepositTotalCategoryDep}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="firstYrDepositTotalCategoryDep" id="firstYrDepositTotalCategoryDepMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewalDepositTotalCategoryDepLabel"
+					  value="#{msg.renewalDepositTotalCategoryDep}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewalDepositTotalCategoryDep" value="#{PolicyCoverageBackingBean.renewalDepositTotalCategoryDep}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="renewalDepositTotalCategoryDep" id="renewalDepositTotalCategoryDepMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaFnonCommissionablePremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaFnonCommissionablePremiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaFnonCommissionablePremiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.fnonCommissionablePremiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaFnonCommissionablePremiums" id="policyCoverageInqCoverageIoAreaFnonCommissionablePremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaRnonCommissionablePremiumsLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaRnonCommissionablePremiums}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaRnonCommissionablePremiums" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.rnonCommissionablePremiums}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaRnonCommissionablePremiums" id="policyCoverageInqCoverageIoAreaRnonCommissionablePremiumsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaCoiBasisLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaCoiBasis}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaCoiBasis" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.coiBasis}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaCoiBasis" id="policyCoverageInqCoverageIoAreaCoiBasisMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#coverageIndex" onclick="scrollContent('coverageIndex'); return false;">
+						<h:outputText escape="false" value="Coverage Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#general" onclick="scrollContent('general'); return false;">
+						<h:outputText escape="false" value="Coverage Details"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#depositAllocation" onclick="scrollContent('depositAllocation'); return false;">
+						<h:outputText escape="false" value="Deposit Allocation"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#nsdcCodes" onclick="scrollContent('nsdcCodes'); return false;">
+						<h:outputText escape="false" value="Non-Std Prem Codes"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="nsdcCodes"/>
+		<table  id="nsdcCodes"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.nonStandardDepositAndCommissionCodesGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="standardDepositLabel"
+					  value="#{msg.standardDeposit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="standardDeposit" value="#{PolicyCoverageBackingBean.standardDeposit}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="standardDeposit" id="standardDepositMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaSpecialClassPremiumLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaSpecialClassPremium}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaSpecialClassPremium" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.specialClassPremium}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaSpecialClassPremium" id="policyCoverageInqCoverageIoAreaSpecialClassPremiumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="specialClassCodeLabel"
+					  value="#{msg.specialClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="specialClassCode" styleClass="text" value="#{PolicyCoverageBackingBean.specialClassCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="specialClassCode" id="specialClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaFlatExtraPremiumLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaFlatExtraPremium}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCoverageInqCoverageIoAreaFlatExtraPremium" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.flatExtraPremium}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaFlatExtraPremium" id="policyCoverageInqCoverageIoAreaFlatExtraPremiumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="flatExtraCommissionCodeLabel"
+					  value="#{msg.flatExtraCommissionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="flatExtraCommissionCode" styleClass="text" value="#{PolicyCoverageBackingBean.flatExtraCommissionCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="flatExtraCommissionCode" id="flatExtraCommissionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaRatingFactorPremiumLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaRatingFactorPremium}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaRatingFactorPremium" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.ratingFactorPremium}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaRatingFactorPremium" id="policyCoverageInqCoverageIoAreaRatingFactorPremiumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCoverageInqCoverageIoAreaRatingFactorCommissionCodeLabel"
+					  value="#{msg.policyCoverageInqCoverageIoAreaRatingFactorCommissionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCoverageInqCoverageIoAreaRatingFactorCommissionCode" styleClass="text" value="#{PolicyCoverageBackingBean.policyCoverageInqCoverageIoArea.ratingFactorCommissionCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCoverageInqCoverageIoAreaRatingFactorCommissionCode" id="policyCoverageInqCoverageIoAreaRatingFactorCommissionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#coverageIndex" onclick="scrollContent('coverageIndex'); return false;">
+						<h:outputText escape="false" value="Coverage Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#general" onclick="scrollContent('general'); return false;">
+						<h:outputText escape="false" value="Coverage Details"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#depositAllocation" onclick="scrollContent('depositAllocation'); return false;">
+						<h:outputText escape="false" value="Deposit Allocation"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#nsdcCodes" onclick="scrollContent('nsdcCodes'); return false;">
+						<h:outputText escape="false" value="Non-Std Prem Codes"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyCoverageBackingBean.submit}" 
+           actionListener="#{PolicyCoverageBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyCoverageBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PolicyCoverageBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyCoverageBackingBean.delete}" 
+           actionListener="#{PolicyCoverageBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyCoverageBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyCoverageBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

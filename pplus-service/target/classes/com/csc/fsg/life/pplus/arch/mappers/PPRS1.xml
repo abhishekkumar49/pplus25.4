@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="INFOHIST">
+	
+	<resultMap id="PPRS1Result" type="PPRS1">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="producerGrpCode" column="PRODUCER_GRP_CODE" />
+		<result property="level1AgentId" column="LEVEL1_AGENT_ID" />
+		<result property="level1AgtPro" column="LEVEL1_AGT_PRO" />
+		<result property="flexCompSchemaType" column="FLEX_COMP_SCHEMA_TYPE" />
+		<result property="flexCompSchemaId" column="FLEX_COMP_SCHEMA_ID" />
+	</resultMap>
+
+	<select id="selectListFromPPRS1" resultMap="PPRS1Result" parameterType="PPRS1">
+		SELECT 
+			COMPANY_CODE as COMPANY_CODE,	
+			LTRIM(POLICY_NUMBER) as POLICY_NUMBER,	
+			PRODUCER_GRP_CODE as PRODUCER_GRP_CODE,	
+			RTRIM(LEVEL1_AGENT_ID) as LEVEL1_AGENT_ID,	
+			LEVEL1_AGT_PRO,
+			FLEX_COMP_SCHEMA_TYPE,
+			FLEX_COMP_SCHEMA_ID
+		FROM ${schema}.PPRS1 
+		where
+		COMPANY_CODE = #{companyCode} AND			
+		LTRIM(POLICY_NUMBER) = #{policyNumber} AND
+		PRODUCER_GRP_CODE = #{producerGrpCode} AND
+		LTRIM(LEVEL1_AGENT_ID) = #{level1AgentId} AND
+		LEVEL1_AGT_PRO = #{level1AgtPro}
+	</select>
+</mapper>

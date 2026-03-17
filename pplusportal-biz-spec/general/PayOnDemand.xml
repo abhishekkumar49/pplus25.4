@@ -1,0 +1,210 @@
+<?xml version="1.0"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY" trx=" " name="Producer Financial - Pay On Demand" menuitem="Pay On Demand" menu="main.home"
+	functional.area="producer" business.function="financial" business.event="payondemand">
+	<revision.history>
+		<modification number="ENH1243"/>
+		<modification number="PPLUS-1507"/>
+	</revision.history>
+	<dev.details.uc axPackage="financials" generateBO="N" id="PayOnDemand" inquiryeventtype="Y" custom.init.code="initCustom()" 
+	 generateService="N" event.condition.handler="PayOnDemandEventConditionHandler">
+		<custom.include name="PayOnDemand.js" type="javascript" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="HiddenGroup">
+			<field controltype="text" datatype="text" name="disableAll" picsize="1" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		<group name="PayOnDemandDetail">
+			<field name="currentGrossComp" label="Gross Pending Compensation" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="outstandingPodAmt" label="Prior POD Requests (-)" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="deductions" label="Deductions (-)" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="deferredCompensation" label="Deferred Compensation (-)" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="deficitAcctTerms" label="Deficit Account Terms (-)" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="assignmentsAmt" label="Assignments (-)" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="pendGrossComp" label="Gross Compensation Available for POD =" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="podPctAllowed" label="% Allowed" picsize="3.2" readonly="yes" properties="optional" datatype="percent" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="netPodAvail" label="Net POD Available for Payment" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="podRequest" label="POD Request" picsize="9.2" readonly="no" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="PayOnDemandRules">
+			<field name="percentageAllowed" label="% Allowed" picsize="3.2" readonly="yes" properties="optional" datatype="percent" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions/>
+			</field>
+			<field name="minimumPodAmt" label="Minimum Amount" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions/>
+			</field>
+			<field name="maximumPodAmt" label="Maximum Amount" picsize="9.2" readonly="yes" properties="optional" datatype="real.number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions/>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page title="Producer Financials - Pay On Demand">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()" available="Y"/>
+					<cancel action="processCancel()" onclick="onCancel()" />
+					<delete action="processDelete()" available="Y"/>
+				</standard.buttons>
+				<pgroup name="HiddenGroup" layout="1col">
+					<pfield name="disableAll" hide="Y" />
+				</pgroup>
+				<pgroup layout="2col" width="65%">
+					<pgroup name="PayOnDemandDetail" layout="1col" width="50%" label="Pay On Demand Detail" heading="N" align="center">
+						<pfield name="currentGrossComp" align="right" />
+						<pfield name="outstandingPodAmt" align="right" />
+						<pfield name="deductions" align="right" />
+						<pfield name="deferredCompensation" align="right" />
+						<pfield name="deficitAcctTerms" align="right" />
+						<pfield name="assignmentsAmt" align="right" />
+						<pfield name="pendGrossComp" align="right" />
+						<pfield name="podPctAllowed" align="right" />
+						<pfield name="netPodAvail" align="right" />
+						<pfield name="podRequest" align="right" />
+					</pgroup>
+					<pgroup name="PayOnDemandRules" layout="1col" width="75%" label="POD Rules" heading="Y" align="center">
+					</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

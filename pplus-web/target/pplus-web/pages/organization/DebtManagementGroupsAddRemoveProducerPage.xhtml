@@ -1,0 +1,519 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="DebtManagementGroup.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableDisableButtons();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/organization/DebtManagementGroupsAddRemoveProducerPage_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.organization.DebtManagementGroupsAddRemoveProducerPage" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{DebtManagementGroupBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="DebtManagementGroupBackingBean" value="#{DebtManagementGroupBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{DebtManagementGroupBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{DebtManagementGroupBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="page" value="#{DebtManagementGroupBackingBean.page}" />
+        <h:inputHidden id="previousPage" value="#{DebtManagementGroupBackingBean.previousPage}" />
+        <h:inputHidden id="disabledRecordCount" value="#{DebtManagementGroupBackingBean.disabledRecordCount}" />
+        <h:inputHidden id="totalRecordCount" value="#{DebtManagementGroupBackingBean.totalRecordCount}" />
+        <h:inputHidden id="selectedRecordCount" value="#{DebtManagementGroupBackingBean.selectedRecordCount}" />
+        <h:inputHidden id="selectAllClicked" value="#{DebtManagementGroupBackingBean.selectAllClicked}" />
+        <h:inputHidden id="selectedRecordsCount" value="#{DebtManagementGroupBackingBean.selectedRecordsCount}" />
+        <h:inputHidden id="totalRecordsCount" value="#{DebtManagementGroupBackingBean.totalRecordsCount}" />
+        <h:inputHidden id="totalRecordsRemoved" value="#{DebtManagementGroupBackingBean.totalRecordsRemoved}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageNavigation"/>
+		<table  id="pageNavigation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="selectedNameNumberFromIndexGroup"/>
+		<table  id="selectedNameNumberFromIndexGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectedGroupNumberLabel"
+					  value="#{msg.selectedGroupNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="selectedGroupNumber" styleClass="text" value="#{DebtManagementGroupBackingBean.selectedGroupNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="selectedGroupNumber" id="selectedGroupNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectedGroupNameLabel"
+					  value="#{msg.selectedGroupName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="selectedGroupName" styleClass="textInput" immediate="true" valueChangeListener="#{DebtManagementGroupBackingBean.selectedGroupNameChanged}" value="#{DebtManagementGroupBackingBean.selectedGroupName}"  required="false"  maxlength="105" size="44" 
+ onblur=";" 
+>
+ 
+						<p:ajax id="selectedGroupNameAjaxSupport" event="change" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete=" setFieldChange(true);onAjaxComplete()" />
+					</s:inputText>
+
+					<p:message for="selectedGroupName" id="selectedGroupNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="selectAllCheckboxGroup"/>
+		<table  id="selectAllCheckboxGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectAllProducersLabel"
+					  value="#{msg.selectAllProducers}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="selectAllProducers" value="#{DebtManagementGroupBackingBean.selectAllProducers}" immediate="true" valueChangeListener="#{DebtManagementGroupBackingBean.selectAllCheckBoxChanged}"  onclick="setFieldChange(true);;;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAllProducers" id="selectAllProducersMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AprAprpfModelDiv" width="80%">
+		<a name="DebtManagementGroupAddRemoveProducersIndex"/>
+        <a:dataTable id="AprAprpfModel" 
+           width="80%"
+           columnClasses="#{DebtManagementGroupBackingBean.aprAprpfModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{DebtManagementGroupBackingBean.aprAprpfModelTableModel}"
+		   page="#{DebtManagementGroupBackingBean.aprAprpfModelDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerDetailsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{DebtManagementGroupBackingBean.generateExcelFileToExportAprAprpfModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.aprAprpfModelProducerSelected}" fieldName="producerSelected" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="aprAprpfModelProducerSelected" value="#{row.producerSelected}" inTable="true" immediate="true" valueChangeListener="#{DebtManagementGroupBackingBean.producerSelectedToRemove}" 
+					>
+						<p:ajax id="aprAprpfModelProducerSelectedAjaxSupport" event="click" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete=" setFieldChange(true);onAjaxComplete()" />
+					</s:selectBooleanCheckbox>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprpfModelCompanyCode}" fieldName="companyCode" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprpfModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprpfModelProducerId}" fieldName="producerId" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprpfModelProducerId" styleClass="text" value="#{row.producerId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprpfModelTaxId}" fieldName="taxId" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprpfModelTaxId" styleClass="text" value="#{row.taxId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.aprAprpfModelNetPendPayBal}" fieldName="netPendPayBal" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprpfModelNetPendPayBal" value="#{row.netPendPayBal}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprpfModelPrimaryBalance}" fieldName="primaryBalance" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprpfModelPrimaryBalance" styleClass="text" value="#{row.primaryBalance}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.aprAprpfModelPayFrequency}" fieldName="payFrequency" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="aprAprpfModelPayFrequency" styleClass="text" value="#{row.payFrequency}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.aprAprpfModelNextPayDate}" fieldName="nextPayDate" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.nextPayDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.aprAprpfModelDeficitBalanceBegan}" fieldName="deficitBalanceBegan" tableId="AprAprpfModel" sorter="#{DebtManagementGroupBackingBean.aprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.deficitBalanceBegan}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AprAprpfModelScroller"
+								tableId="AprAprpfModel"
+								tableComponent="#{DebtManagementGroupBackingBean.aprAprpfModelTableComponent}"
+								rendered="#{DebtManagementGroupBackingBean.aprAprpfModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="removeProducerButton" styleClass="button"  action="#{DebtManagementGroupBackingBean.removeProducerFromGroup}" value="#{msg.removeProducerButton}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addProducerButton" styleClass="button"  action="#{DebtManagementGroupBackingBean.addProducerToGroup}" value="#{msg.addProducerButton}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="backToIndexButton" styleClass="button"  action="#{DebtManagementGroupBackingBean.backToIndex}" value="#{msg.backToIndexButton}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{DebtManagementGroupBackingBean.processIndexPageSubmit}" 
+           onclick="return removeProducersConfirmation()" 
+           actionListener="#{DebtManagementGroupBackingBean.validateSubmitEvent}" 
+           rendered="#{DebtManagementGroupBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{DebtManagementGroupBackingBean.processIndexPageCancel}" 
+           onclick="return disableButtons()" 
+           rendered="#{DebtManagementGroupBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return disableButtons()" 
+           actionListener="#{DebtManagementGroupBackingBean.validateDeleteEvent}" 
+           rendered="#{DebtManagementGroupBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{DebtManagementGroupBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

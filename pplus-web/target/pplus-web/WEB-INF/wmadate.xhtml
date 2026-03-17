@@ -1,0 +1,52 @@
+<!-- Modifications: ENH1050, T0180 -->
+<ui:composition
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:f="jakarta.faces.core"
+    xmlns:h="jakarta.faces.html"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:a="http://www.csc-fsg.com/accelerator"
+    xmlns:s="http://www.csc-fsg.com/secure">
+
+  <s:calendar id="${id}"
+              widgetVar="${id}_DateWidget"
+              value="${businessObject.effectiveDate}" 
+              required="${required}"
+              converter="DateConverter"
+              pattern="MM/dd/yyyy"
+              mindate="01/01/1900"
+              maxdate="12/31/9999"
+              maxlength="10"
+              navigator="true"
+              showButtonPanel="true"
+              showOn="button"
+              showOtherMonths="false"
+              selectOtherMonths="false"
+              onblur="formatDate(this)"
+              onchange="setFieldChange(true);checkBackdateReason(this)"
+              disabled="#{disabled}">
+    <p:ajax event="dateSelect" oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();checkBackdateReason(getById('${id}'))" />
+  </s:calendar>
+  <h:panelGroup rendered="${backdate}" styleClass="textLabel">
+    Backdate Reason: 
+    <h:selectOneMenu id="backdateReason" styleClass="textInput"
+                     value="#{businessObject.backdateCode}" 
+                     onchange="setFieldChange(true);"
+                     disabled="#{disabled}">
+      <f:converter converterId="EmptyStringConverter"/>
+      <f:selectItems value="#{backingBean.backdateReasonOptions}"/>
+    </h:selectOneMenu>
+  </h:panelGroup>
+  <ui:fragment rendered="${backdate}">
+    <h:outputScript>
+       //<![CDATA[
+       var aartDate = convertStringToDate("${backingBean.userContext.aartDateDisplay}");
+       function checkBackdateReasonLocal() {
+           var calendar = getById("${id}");
+           if (calendar != null)
+               checkBackdateReason(calendar);
+       }
+       window.attachEvent("onload", checkBackdateReasonLocal);
+       //]]>
+    </h:outputScript>
+  </ui:fragment>
+</ui:composition>

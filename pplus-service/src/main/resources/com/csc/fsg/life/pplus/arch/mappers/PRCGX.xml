@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="PRCGX">
+	
+	<resultMap id="PRCGXResult" type="PRCGX">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="productOrGroup" column="PRODUCT_OR_GROUP" />
+		<result property="compElemntOrGrp" column="COMP_ELEMNT_OR_GRP" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+		<result property="timeStamp" column="TIME_STAMP" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromPRCGX" resultMap="PRCGXResult" parameterType="PRCGX">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_OR_GROUP) as PRODUCT_OR_GROUP,	
+			RTRIM(COMP_ELEMNT_OR_GRP) as COMP_ELEMNT_OR_GRP,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			TIME_STAMP	
+		FROM ${schema}.PRCGX WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup} AND			
+			COMP_ELEMNT_OR_GRP = #{compElemntOrGrp}
+	</select>
+	
+	<select id="selectDistinctCompElementFromPRCGX" resultMap="PRCGXResult" parameterType="PRCGX">
+		SELECT
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_OR_GROUP) as PRODUCT_OR_GROUP,	
+			RTRIM(COMP_ELEMNT_OR_GRP) as COMP_ELEMNT_OR_GRP,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			TIME_STAMP	
+		FROM ${schema}.PRCGX WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup}
+	</select>
+	
+	<select id="selectListFromPRCGX" resultMap="PRCGXResult" parameterType="PRCGX">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_OR_GROUP) as PRODUCT_OR_GROUP,	
+			RTRIM(COMP_ELEMNT_OR_GRP) as COMP_ELEMNT_OR_GRP,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			TIME_STAMP	
+		FROM ${schema}.PRCGX
+		<where>
+		    <if test="companyCode != null">
+        	 		AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="productOrGroup != null">
+        	 		AND PRODUCT_OR_GROUP = #{productOrGroup}
+    		</if>
+    	    <if test="compElemntOrGrp != null">
+        	 		AND COMP_ELEMNT_OR_GRP = #{compElemntOrGrp}
+    		</if>
+    	    <if test="lastChgOperator != null">
+        	 		AND LAST_CHG_OPERATOR = #{lastChgOperator}
+    		</if>
+    	    <if test="lastChangeDte != null">
+        	 		AND LAST_CHANGE_DTE = #{lastChangeDte}
+    		</if>
+    	    <if test="timeStamp != null">
+        	 		AND TIME_STAMP = #{timeStamp}
+    		</if>
+    	  </where>
+	</select>
+	
+	<update id="updatePRCGX" parameterType="PRCGX">
+		UPDATE ${schema}.PRCGX SET 						
+			LAST_CHG_OPERATOR = #{lastChgOperator},
+			LAST_CHANGE_DTE = #{lastChangeDte},
+			TIME_STAMP	= #{timeStamp}		
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup} AND			
+			COMP_ELEMNT_OR_GRP = #{compElemntOrGrp}
+	</update>
+	
+	<insert id="insertPRCGX" parameterType="PRCGX">
+		INSERT into ${schema}.PRCGX(
+				COMPANY_CODE,	
+				PRODUCT_OR_GROUP,
+				COMP_ELEMNT_OR_GRP,
+				LAST_CHG_OPERATOR,	
+				LAST_CHANGE_DTE
+			) VALUES (
+				 #{companyCode},			
+				 #{productOrGroup}, 			
+				 #{compElemntOrGrp},
+				 #{lastChgOperator},	
+				 #{lastChangeDte}
+			)
+	</insert>
+	
+	<delete id="deletePRCGX" parameterType="PRCGX">
+		DELETE FROM ${schema}.PRCGX WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup}
+	</delete>
+</mapper>

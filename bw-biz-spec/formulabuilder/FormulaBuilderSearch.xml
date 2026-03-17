@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY" menuitem="Formula Search" name="Formula Builder Search" menu="not.on.menus" trx="N/A" functional.area="formulabuilder" business.function="maintenance"
+	business.event="Search">
+	<revision.history />
+	<dev.details.uc axPackage="formulabuilder" generateBO="N" generateService="N" id="FormulaBuilderSearch">
+		<business.object name="ReturnFormula" package="formulabuilder" />
+		<business.object name="ReturnPlans" package="formulabuilder" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<event.disabling.conditions></event.disabling.conditions>
+		<group name="SearchCriteriaGroup">
+			<field controltype="radio" datatype="text" label="" name="criteria" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="onCriteriaTypeChange" type="java" action="onclick"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Name" name="name" picsize="100" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Plan Id" name="planId" picsize="8" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="planIdDisabled" type="java" action="disable"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="FormulaIndexGroup" occurrence="99">
+			<field label="Formula Name" name="ReturnFormula.returnFormulaLabel" picsize="100" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field label="Formula Id" name="ReturnFormula.returnFormulaId" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+		</group>
+		<group name="PlanIndexGroup" occurrence="99">
+			<field label="Plan Id" name="ReturnPlans.assocPlan" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field label="Formula Level" name="ReturnPlans.assocPlanLevel" picsize="20" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+		</group>
+	</data>
+
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="Y" title="Formula Builder Search">
+				<standard.buttons>
+					<submit action="processSubmit()" available="Y" />
+					<cancel action="processCancel()" onclick="onCancel()" />
+					<delete />
+				</standard.buttons>
+
+				<pgroup layout="composite.group" width="65%">
+					<pgroup layout="1col">
+						<label align="center" header="Y" bold="Y" row.col="1.1">Formula Search</label>
+						<blank row.col="2.1" />
+						<blank row.col="3.1" />
+						<blank row.col="4.1" />
+					</pgroup>
+					<blank />
+					<blank />
+				</pgroup>
+
+				<pgroup layout="composite.group" width="45%">
+					<pgroup layout="1col">
+						<label align="left" header="Y" bold="Y" row.col="1.1">Formula Search Criteria</label>
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+					</pgroup>
+				</pgroup>
+				<pgroup layout="composite.group" width="45%">
+					<pgroup label="" layout="2col" name="SearchCriteriaGroup" heading="N">
+						<pfield name="criteria" row.col="1.1"/><blank row.col="1.2"/>
+						<pfield name="name" visible.picsize="20" row.col="2.1"/><blank row.col="2.2"/>
+						<pfield name="planId" row.col="3.1"/>
+						<button name="search" type="other" label="Search" action="search()" row.col="3.2">
+							<description />
+						</button>
+					</pgroup>
+				</pgroup>
+				<pgroup layout="1col" width="45%">
+					<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1">Formula/Template Index</label>
+					<pgroup heading="N" label="" layout="table" name="FormulaIndexGroup" width="96%" table.customRowClasses="N" table.pageable="Y" table.rows="10" align="right">
+						<dev.details.pgroup selection="single" sort="N" use.selection.event="Y" />
+						<pfield name="ReturnFormula.returnFormulaLabel" align="left" />
+						<pfield name="ReturnFormula.returnFormulaId" align="left" />
+					</pgroup>
+					<pgroup layout="1col" width="100%" align="left">
+						<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1">Plan Associated To Formulas</label>
+						<pgroup heading="N" label="" layout="table" name="PlanIndexGroup" width="96%" table.customRowClasses="N" table.pageable="Y" table.rows="10" align="right">
+							<dev.details.pgroup selection="single" sort="N" use.selection.event="Y" />
+							<pfield name="ReturnPlans.assocPlan" align="left" />
+							<pfield name="ReturnPlans.assocPlanLevel" align="left" />
+						</pgroup>
+					</pgroup>
+						<pgroup layout="4col">
+						<blank />
+						<button name="cloneTemplate" type="other" label="Clone Template" action="processCloneTemplate()">
+							<description />
+							<custom.cond function="cloneTemplateDisabled" type="java" action="disable"></custom.cond>
+						</button>
+						<button name="cloneFormula" type="other" label="Clone Formula" action="processCloneFormula()">
+							<description />
+							<custom.cond function="cloneFormulaDisabled" type="java" action="disable"></custom.cond>
+						</button>
+						<button name="reuseFormula" type="other" label="Reuse Formula" action="processReuseFormula()">
+							<description />
+							<custom.cond function="reuseFormulaDisabled" type="java" action="disable"></custom.cond>
+						</button>
+					</pgroup>
+					
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

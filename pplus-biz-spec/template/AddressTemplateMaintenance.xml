@@ -1,0 +1,705 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" menu="producer.template" menuitem="Address" name="Producer Template Inquiry/ Maintenance - Addresses" trx="N/A" functional.area="producer" business.function="template" business.event="addresstemplate">
+	<revision.history>
+		<modification number="ENH1149"/>
+		<modification number="ENH1220P"/>
+		<modification number="ENH1290"/>
+		<modification number="PPLUSDEV-7077"/>
+		<modification number="ENH1372"/>
+		<modification number="ENH1447"/>
+	</revision.history>
+	<dev.details.uc custom.init.code="initCustom()" axPackage="template" generateBO="N" id="AddressTemplateMaintenance" inquiryeventtype="Y" updateeventtype="N">
+		<custom.include name="AddressTemplateMaintenance.js" type="javascript"/>
+		<business.object name="AddressDetail" package="producer"/>
+		<business.object package="np" name="AprAprPfContractAcrAddrModel"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview>
+			<P>This Primary Address if entered will be used for all Producer Primary Addresses added with this template.</P>
+			<BOLD>Primary Scenario</BOLD>
+			<BOLD>MaintainTemplate Address Information</BOLD>
+			<BOLD>Primary Scenario</BOLD>
+			<OL>
+				<LI>The Template Inquiry/Maintenance -Addresses page is displayed.</LI>
+				<LI>The user enters the required address fields..</LI>
+				<LI>The user clicks 'Process'.</LI>
+			</OL>
+			<BOLD>Primary Scenario - Post Conditions</BOLD>
+			<OL>
+				<LI>Editing is invoked.</LI>
+				<LI>The addressr template is updated on the database.</LI>
+				<LI>A confirmation message is displayed.</LI>
+				<LI>The Address Template Producer Maintenance page is redisplayed.</LI>
+			</OL>
+		</business.process.overview>
+		<pplus.specific.processing>
+			<navigation>Addresses</navigation>
+			<pending.events applicable="N" updateable="N"/>
+			<error.events applicable="N" updateable="N"/>
+			<history reversable="N" type="Maintenance"/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents>
+			<OL>
+				<LI>103A-Producer Template Maintenance </LI>
+			</OL>
+		</related.documents>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations>
+				<OL>
+					<LI>The zipCodeGroup should be right aligned with the addressGroup.</LI>
+				</OL>
+			</special.technical.considerations>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="addressGroup">
+		<field controltype="text" datatype="text" label="Company Name" name="AddressDetail.compName" picsize="35" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes>
+					<code id="I012" type="JBO">Please enter an address</code>
+				</error.codes>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Line 1" name="AddressDetail.addressLine1" picsize="35" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes>
+					<code id="I012" type="JBO">Please enter an address</code>
+				</error.codes>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Line 2" name="AddressDetail.addressLine2" picsize="35" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Line 3" name="AddressDetail.addressLine3" picsize="35" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Line 4" name="AddressDetail.addressLine4" picsize="35" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="City" name="AddressDetail.cityCode" picsize="30" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes>
+					<code id="CE03" type="JBO">Please enter a city</code>
+				</error.codes>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="State" name="AddressDetail.stateCode" picsize="20" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="StateCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Country Code" name="AddressDetail.countryCode" picsize="13" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value="United States"/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="CountryCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			
+				<field controltype="checkbox" datatype="boolean" label="Do Not Mail Address" name="doNotMail" picsize="1" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+				
+			<field controltype="text" datatype="text" name="statusMessage" picsize="80" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="zipCodeGroup">
+			<field controltype="text" datatype="number" label="Zip/Postal Code" name="AddressDetail.zipPostalCode" picsize="5" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes>
+					<code id="A008" type="JBO">Please enter a valid zip code</code>
+				</error.codes>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label=" " name="zipSuffix" picsize="4" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="metadataGroup">
+			<!--PPLUSBASEIXX-2766: Fields in this group are not intended to be rendered on this page, thus the group need not be part of any pgroup element.  The sole purpose of the group is to establish metadata required by edits in the Alternate Producer Add process.-->
+			<field controltype="text" datatype="text" name="AddressDetail.physicalRefer" picsize="1" properties="required" readonly="no">
+				<dev.details.f/>
+				<allowable.values ref="PhysicalReferential"/>
+			</field>
+		</group>
+		<group name="Cascading">
+			<field controltype="text" datatype="text" label="Do you want to cascade the changes to the associated producer/s?" 
+				   name="confirmMsg" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="CascadingDetails">
+			<field controltype="dropdown" datatype="text" label="" name="cascadingAction" picsize="4" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values ref="Cascadechanges"/>
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isCascadingDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text" name="operation" picsize="80" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+		</group>
+		<group name="CascadingUpdateReport">
+			<field controltype="text" datatype="text" label="" 
+				   name="cascadeUpdateReportMessage" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isCascadingUpdateReportDialogVisible" picsize="8" properties="optional" readonly="no">
+				 <dev.details.f presentation.only="Y" />
+			</field>
+		 <field controltype="text" datatype="number" label="" name="successfulRecords" picsize="4" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="" name="successfulRecordMessage" picsize="100" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		 <field name="totalErrCount" label="" picsize="4" readonly="yes" properties="optional" datatype="number" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="" name="errorRecordMessage" picsize="100" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+		<group name="ErrorListIndex" occurrence="10">
+			<field controltype="text" datatype="text" label="Error Message" name="CascadingErrorRecord.errorMessage" picsize="60" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions>
+				</conditions>
+			</field>
+		</group>
+		
+		<group name="SearchType">
+			<field controltype="radio" datatype="text" label=""
+				name="searchType" picsize="16" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values ref="ProducerCredentialsSearchOption" />
+				<conditions>
+					<custom.cond function="searchTypeChanged" type="java" action="onclick"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" name="currentPage" picsize="40" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+		</group>
+		<group name="SearchCriteria">
+			<field name="producerIdFrom" label="Producer ID From" picsize="10" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="producerIdTo" label="Producer ID To" picsize="10" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Region" name="region" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="RegionCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="effDateFrom" label="Effective Date From" picsize="10" readonly="no" properties="optional" datatype="date" controltype="date">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="effDateTo" label="Effective Date To" picsize="10" readonly="no" properties="optional" datatype="date" controltype="date">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Payment Method" name="paymentMode" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="PaymentMethod"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Producer Status" name="agentStatus" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="StatusCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Producer Type" name="producerType" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="AgentType"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="officeId" label="Office ID" picsize="6" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="contractType" label="Contract Type" picsize="6" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<conditions>
+				</conditions>
+			</field>
+			<field name="hierarchyLevel" label="Hierarchy Level" picsize="4" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+				</conditions>			
+			</field>
+		</group>
+		<group name="selectAllGroup">
+			<field controltype="checkbox" datatype="boolean" label="Select All" name="selectAll" picsize="3" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f  presentation.only="Y"/>
+				<description />
+				<conditions>
+					<custom.cond function="selectAllCheckBoxChanged" type="java" action="onchange"/>
+					<custom.cond function="onChangeSelectAll(this)" type="javascript" action="onclick"/>
+				</conditions>
+			</field>
+			<field controltype="text" readonly="yes" name="selectedRecordsCount" properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" readonly="yes" name="selectAllClicked" properties="optional" datatype="text" picsize="1">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" readonly="yes" name="totalRecordCount" properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		<group name="ProducerListIndex" occurrence="10">
+			<field controltype="checkbox" datatype="boolean" label="Select" name="AprAprPfContractAcrAddrModel.producerSelected" picsize="10" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions>
+					<custom.cond function="producerSelectedToAdd" type="java" action="onclick">
+					<rerender on.rerender.complete="onLoadMain()">
+					 	<rerender.mainform/>
+					 	<rerender.messages/>
+					 </rerender>
+					 </custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID" name="AprAprPfContractAcrAddrModel.producerId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions >
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Producer Name" name="AprAprPfContractAcrAddrModel.producerName" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Tax ID" name="AprAprPfContractAcrAddrModel.taxId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Producer Effective Date" name="AprAprPfContractAcrAddrModel.effectiveDte" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			
+			<field controltype="text" datatype="text" label="Producer Status" name="AprAprPfContractAcrAddrModel.agentStatus" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<allowable.values ref="StatusCode"/>
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Producer Type" name="AprAprPfContractAcrAddrModel.producerType" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<allowable.values ref="AgentType"/>
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Office ID" name="AprAprPfContractAcrAddrModel.officeId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Contract Type" name="AprAprPfContractAcrAddrModel.contractType" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="AprAprPfContractAcrAddrModel.profile" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Hierarchy Level" name="AprAprPfContractAcrAddrModel.agreementLevel" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="State Code" name="AprAprPfContractAcrAddrModel.stateCode" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+		</group>
+	</data>
+	
+	<presentation>
+		<pages>
+			<page delete="N" dynamic.title="N" reset="Y" submit="Y" title="Template Inquiry/Maintenance - Addresses" topOfPage="Y">
+				<standard.buttons>
+					<submit action="processSubmit()"/>
+					<delete action="processDelete()"/>
+				</standard.buttons>
+				<pgroup border="N" heading="Y" label="Address Information" layout="1col" name="addressGroup" vspace.before="2" width="560">
+					<label>Primary Address</label>
+					<pfield hide="Y" name="statusMessage"/>
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					<pgroup align="left" layout="3col" name="zipCodeGroup">
+						<pgroup layout="1col" width="22"></pgroup>
+						<pfield name="AddressDetail.zipPostalCode" />	
+						<pfield flip="Y" name="zipSuffix" />
+					</pgroup>
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					
+				</pgroup>
+					<pgroup border="Y" heading="N" label="Cascade Producer Record" layout="1col" width="50%" modal.dialog="Y">
+						<pgroup layout="1col" width="75%">
+							<pgroup layout="1col" name="Cascading">
+									<pfield name="confirmMsg" align="right"/>
+							</pgroup>
+							<pgroup layout="2col" name="CascadingDetails">
+									<pfield name ="cascadingAction"/>
+									<blank row.col="1.2"/>
+									<pfield name="isCascadingDialogVisible" hide="Y" />
+									<pfield name="operation" hide="Y"/>
+							</pgroup>
+						</pgroup>
+				</pgroup>
+				<pgroup border="Y" heading="N" label="Cascade Update Report" layout="1col" width="50%" modal.dialog="Y">
+						<pgroup layout="1col" name="CascadingUpdateReport">
+							<pfield name="cascadeUpdateReportMessage" align="right"/>
+							<pfield name="isCascadingUpdateReportDialogVisible" hide="Y" />
+							<pfield name="successfulRecords" hide="Y" />
+							<pfield name="successfulRecordMessage" />
+							<pfield name="totalErrCount" hide="Y"/>
+							<pfield name="errorRecordMessage" />
+						</pgroup>
+						<pgroup layout="1col" label="" heading="N" width="90%">
+							<pgroup align="center" border="N" heading="N" height="150" width="100%" label="" layout="table" 
+								name="ErrorListIndex" vspace.before="1" table.rows="10" table.pageable="Y" export="N">	
+			  				</pgroup>
+						</pgroup>
+				 </pgroup>
+				</page>
+				<page id="AddressTemplateProducerFilter" delete="N" dynamic.title="N" reset="Y" title="Producer Filter" topOfPage="N">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()"/>
+					<cancel action="processCancel()"/>
+				</standard.buttons>
+				<pgroup layout="1col" name="SearchType" width="75%" align="center">
+					<pfield name="searchType" vertical="Y" align="left" />
+					<pfield hide="Y" name="currentPage"/>
+				</pgroup>
+				<pgroup layout="3col" width="75%" align="center"/>
+				<pgroup layout="3col" width="75%" align="center"/>
+				<pgroup layout="3col" name="SearchCriteria" width="75%" align="center">
+				</pgroup>
+				<pgroup layout="3col" width="75%" align="center"/>
+				<pgroup layout="3col" width="75%" align="center"/>
+				<pgroup layout="3col" width="75%" align="center">
+					<blank row.col="1.1"/>
+					<button name="search" type="other" label="Search" action="search()" align="center" row.col="1.2">
+						<description/>
+					</button>
+					<blank row.col="1.3"/>
+				</pgroup>
+				<pgroup layout="3col" width="95%" align="center">
+					<pgroup layout="1col" name="selectAllGroup" width="20%" align="left">
+						<pfield align="right" name="selectAll" flip="Y" />
+						<pfield name="selectedRecordsCount" hide="Y"/>
+						<pfield name="selectAllClicked" hide="Y"/>
+						<pfield name="totalRecordCount" hide="Y"/>
+					</pgroup>
+					<pgroup layout="1col" width="35%"/>
+					<pgroup layout="1col" width="30%"/>
+				</pgroup>
+				<pgroup layout="1col" label="" heading="N" width="90%">
+				 	<pgroup align="center" border="N" heading="Y" height="150" width="100%" label="Producer List Index" layout="table" name="ProducerListIndex" 
+				 		 vspace.before="1" table.rows="10" table.pageable="Y" export="Y">	
+				  	</pgroup> 
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

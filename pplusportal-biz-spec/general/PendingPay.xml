@@ -1,0 +1,214 @@
+<?xml version="1.0"?>
+<!-- edited with XMLSpy v2006 rel. 3 sp1 (http://www.altova.com) by NY (CSC FINANCIAL SERVICES GROUP) -->
+<!-- edited with XML Spy v4.4 U (http://www.xmlspy.com) by Christine Martyn (CSC Financial Services Group) -->
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase trx="N/A" name="Pending Pay" menuitem="Pending Pay" menu="main.home" functional.area="producer" business.function="financial" business.event="pendingpay" business.event.type="INQUIRY">
+	<revision.history>
+		<modification number="T0180"/>
+		<modification number="ENH1296"/>
+		<modification number="PPLUSDEV-11092"/>
+	</revision.history>
+	<dev.details.uc id="PendingPay" generateBO="Y" axPackage="financials" addeventtype="N"
+	inquiryeventtype="Y" updateeventtype="N" generateService="N">
+		<custom.include name="PendingPay.js" type="javascript" />
+	  	<business.object name="ProducerPaymentRecords" package="np"/>
+		<business.object name="ProducerPaymentRecordsApayOccursData" package="np"/>
+		<business.object name="PolicySuggestions" package="np"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N" updateable="N"/>
+			<error.events applicable="N" updateable="N"/>
+			<history type="None" reversable="N"/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="searchOptionGroup">
+			<field name="searchType1" picsize="2" readonly="no" label="" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="SA"/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="SearchOptionsPendingPay"/>
+				<conditions>
+					<cond action="disable" value="SA,SH,SV" field="policy"/>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onclick"/>			
+				</conditions>
+			</field>
+			<field name="searchType2" picsize="2" readonly="no" label="" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>	
+				      <fixed.default.value value=""/>				
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="AgentPortalPendingPayLowLevelSearchOptions"/>
+				<conditions>
+					<cond action="enable" value="E" field="policy"/>
+					<cond action="set-value" value="A,B,C,D" field="policy" target.value=""/>	
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onclick"/>
+					<custom.cond action="onclick" function="enablePolicy()" type="javascript"/>
+				</conditions>
+			</field>
+			<field name="dateSearchType" picsize="2" readonly="no" label="" properties="optional" datatype="text" controltype="radio">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="PendingPaySearchDateOptions"/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onclick"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="searchDateGroup">
+			<field name="startDate" picsize="10" readonly="no" label="Start Date" properties="optional" datatype="date" controltype="date">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onclick"/>
+				</conditions>
+			</field>
+			<field name="endDate" picsize="10" readonly="no" label="End Date" properties="optional" datatype="date" controltype="date">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onclick"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="searchDataGroup">
+			<field name="policy" picsize="15" readonly="no" label="Policy" properties="optional" datatype="text" controltype="text">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="agntPriAcctBal" picsize="9.2" readonly="yes" label="Primary Account Balance" properties="optional" datatype="currency" controltype="text" displayZeroes="yes">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field name="netPendPayBal" picsize="9.2" readonly="yes" label="Net Pending Pay Amount" properties="optional" datatype="currency" controltype="text" displayZeroes="yes">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field name="nextPayDate" picsize="10" readonly="yes" label="Next Scheduled Pay Date" properties="optional" datatype="date" controltype="date" displayZeroes="yes">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onclick"/>
+				</conditions>
+			</field>
+		</group>
+				<group name="pendingPayRecord" occurrence="99">
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.policyNumber" picsize="15" label="Policy" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.processDate" picsize="8" label="Process Date" datatype="date" readonly="yes" properties="optional" controltype="date">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.transId" picsize="4" label="Event" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="ACORDCommType"/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.reversalCode" picsize="1" label="Rev Code" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="ACORDCommTrnType"/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.contraPremiumInd" picsize="1" readonly="yes" label="Contra Premium Ind" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="ContraPremIndicator"/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.payorID" picsize="10" label="Producer ID" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.paidAgentNumber" picsize="13" readonly="yes" label="Profile" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.paidAgentId" picsize="10" label="Distrib Prod ID" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.distributionSplit" picsize="10" readonly="yes" label="Distrib %" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.realAmountPaid" picsize="10" label="Amount Paid" datatype="currency" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.otherRealAmount" picsize="9.2" label="Other Account Impact" datatype="currency" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.paymentAccount" picsize="10" label="Other Account" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="PaymentAccount"/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.postingAmountSign" picsize="1" readonly="yes" label="Distrib (+/-)" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="PortalPlusMinus"/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.distribAgentId" picsize="10" label="Distrib Account ID" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.heldIndicator" picsize="1" label="Held" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="ACORDPaymentModePendPay"/>
+			</field>
+			<field name="ProducerPaymentRecords.ProducerPaymentRecordsApayOccursData.effectiveDate" picsize="8" label="Eff Date" datatype="date" readonly="yes" properties="optional" controltype="date">
+				<dev.details.f/>
+			</field>
+		</group>
+		<group name="PolicySuggestionGroup" occurrence="99">
+			<dev.details.g existingJbo="SelectItem"/>
+			<field controltype="text" datatype="text" name="PolicySuggestions.value" picsize="6" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+		 	<field controltype="text" datatype="text" name="PolicySuggestions.label" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f/>  
+			</field> 
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page title="Agent Self-Service - Pending Payments">
+				<pgroup name="searchOptionGroup" layout="1col"/>
+				<pgroup name="searchDateGroup" layout="2col"/>
+				<pgroup name="searchDataGroup" layout="1col">
+				<pfield row.col="1.1" name="policy" >
+					<suggestion.box list.of.suggestions="PolicySuggestionGroup" fetch.value="PolicySuggestions.value" width="10%"/>					
+                </pfield>
+					<button row.col="6.1" name="Search" type="other" label="Search" action="getAgentPaymentRecords()" align="center">
+						<description/>
+					</button>
+				</pgroup>
+			  <pgroup valign="top" layout="1col">
+					<pgroup name="pendingPayRecord" layout="table" border="N" heading="Y" width="100%" label="Pending Pay Record" valign="top" table.pageable="Y" table.rows="10">
+						<dev.details.pgroup sort="Y" selection="single" use.selection.event="Y" sortDir="ascending"/>
+					</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

@@ -1,0 +1,253 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerTemplateMaintenanceInit.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+	  if(getById("AgentTemplatesAgtList_SelectedRows")!=null)	
+          onLoadSelect("AgentTemplatesAgtList");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/template/ProducerTemplateMaintenanceInit_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.template.ProducerTemplateMaintenanceInit" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerTemplateMaintenanceInitBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerTemplateMaintenanceInitBackingBean" value="#{ProducerTemplateMaintenanceInitBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerTemplateMaintenanceInitBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerTemplateMaintenanceInitBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Group2"/>
+		<table  id="group2"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.companyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyCode" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerTemplateMaintenanceInitBackingBean.companyCodeChanged}"  value="#{ProducerTemplateMaintenanceInitBackingBean.companyCode}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="companyCodeSelectItems" value="#{ProducerTemplateMaintenanceInitBackingBean.companyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyCode" id="companyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentIdLabel"
+					  value="#{msg.agentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentId" styleClass="textInput"  value="#{ProducerTemplateMaintenanceInitBackingBean.agentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="agentId" id="agentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="corporateNameLabel"
+					  value="#{msg.corporateName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="corporateName" styleClass="text" value="#{ProducerTemplateMaintenanceInitBackingBean.corporateName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="corporateName" id="corporateNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="templateTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.templateType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="templateType" styleClass="textInput"   value="#{ProducerTemplateMaintenanceInitBackingBean.templateType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="templateTypeSelectItems" value="#{ProducerTemplateMaintenanceInitBackingBean.templateTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="templateType" id="templateTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="enter" styleClass="button"  action="#{ProducerTemplateMaintenanceInitBackingBean.enterBtnClick}" value="#{msg.enter}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AgentTemplatesAgtListDiv" width="70%">
+		<a name="AgentIdInformation"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AgentTemplatesAgtList_SelectedRows" 
+                        value="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AgentTemplatesAgtList" 
+           width="70%"
+           columnClasses="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListTableModel}"
+		   page="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AgentTemplatesAgtList', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentTemplatesAgentTemplatesAgtListName}" fieldName="name" tableId="AgentTemplatesAgtList" sorter="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListSorter}"/>
+					</f:facet>
+					<s:inputText id="agentTemplatesAgentTemplatesAgtListName" styleClass="text" value="#{row.name}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentTemplatesAgentTemplatesAgtListAgentId}" fieldName="agentId" tableId="AgentTemplatesAgtList" sorter="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListSorter}"/>
+					</f:facet>
+					<s:inputText id="agentTemplatesAgentTemplatesAgtListAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AgentTemplatesAgtListScroller"
+								tableId="AgentTemplatesAgtList"
+								tableComponent="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListTableComponent}"
+								rendered="#{ProducerTemplateMaintenanceInitBackingBean.agentTemplatesAgtListTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerTemplateMaintenanceInitBackingBean.submit}" 
+           actionListener="#{ProducerTemplateMaintenanceInitBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerTemplateMaintenanceInitBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{ProducerTemplateMaintenanceInitBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerTemplateMaintenanceInitBackingBean.delete}" 
+           actionListener="#{ProducerTemplateMaintenanceInitBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerTemplateMaintenanceInitBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerTemplateMaintenanceInitBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

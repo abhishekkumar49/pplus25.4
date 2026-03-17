@@ -1,0 +1,1686 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="MailingLabels.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          distributionOptionDisplay_changed();
+          distributionOptionDisplayChange();
+          enableButton();
+          nbrOfLabelsStrChange();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/MailingLabels_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function distributionOptionDisplay_changed()
+    {
+        if (getById("distributionOptionDisplay") == null)
+            return;
+        var fieldValue = getById("distributionOptionDisplay").value
+        if (fieldValue == "1" || 
+             fieldValue == "2" || 
+             fieldValue == "3" || 
+             fieldValue == "4" || 
+             fieldValue == "5" || 
+             fieldValue == "8")
+        {
+            var obj = getById("mailingLabelRequestAddAgentAgencyStatus");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("mailingLabelRequestAddAgentAgencyStatus");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "1" || 
+             fieldValue == "2" || 
+             fieldValue == "3" || 
+             fieldValue == "4" || 
+             fieldValue == "5" || 
+             fieldValue == "8")
+        {
+            if (getById("mailingLabelRequestAddAgentAgencyStatus") != null) {
+                getById("mailingLabelRequestAddAgentAgencyStatus").value = ' ';
+            }
+        }
+
+        if (fieldValue == "1" || 
+             fieldValue == "2" || 
+             fieldValue == "3" || 
+             fieldValue == "6" || 
+             fieldValue == "7" || 
+             fieldValue == "8")
+        {
+            var obj = getById("mailingLabelRequestAddStateCode");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("mailingLabelRequestAddStateCode");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "1" || 
+             fieldValue == "2" || 
+             fieldValue == "3" || 
+             fieldValue == "6" || 
+             fieldValue == "7" || 
+             fieldValue == "8")
+        {
+            if (getById("mailingLabelRequestAddStateCode") != null) {
+                getById("mailingLabelRequestAddStateCode").value = ' ';
+            }
+        }
+
+        if (fieldValue == "1" || 
+             fieldValue == "2" || 
+             fieldValue == "3" || 
+             fieldValue == "4" || 
+             fieldValue == "5" || 
+             fieldValue == "6" || 
+             fieldValue == "7")
+        {
+            var obj = getById("mailingLabelRequestAddAchievementCode");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("mailingLabelRequestAddAchievementCode");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "1" || 
+             fieldValue == "2" || 
+             fieldValue == "3" || 
+             fieldValue == "4" || 
+             fieldValue == "5" || 
+             fieldValue == "6" || 
+             fieldValue == "7")
+        {
+            if (getById("mailingLabelRequestAddAchievementCode") != null) {
+                getById("mailingLabelRequestAddAchievementCode").value = ' ';
+            }
+        }
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.MailingLabels" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{MailingLabelsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="MailingLabelsBackingBean" value="#{MailingLabelsBackingBean}"/>
+
+   	 <a:viewScopeExtender id="PendingEventsBackingBean" value="#{PendingEventsBackingBean}"/>
+   	 <a:viewScopeExtender id="ErrorEventsBackingBean" value="#{ErrorEventsBackingBean}"/>
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{MailingLabelsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{MailingLabelsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{MailingLabelsBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="75%">
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.mailingLabelDistributionSelectionsGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" valign="top">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="optionGroup"/>
+		<table  id="optionGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="distributionOptionDisplayLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.distributionOptionDisplay}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="distributionOptionDisplay" styleClass="textInput"   value="#{MailingLabelsBackingBean.distributionOptionDisplay}" 
+onchange="setFieldChange(true);distributionOptionDisplay_changed();distributionOptionDisplayChange();
+;">
+						<f:selectItems id="distributionOptionDisplaySelectItems" value="#{MailingLabelsBackingBean.distributionOptionDisplayOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="distributionOptionDisplay" id="distributionOptionDisplayMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" valign="middle">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="paramGroup"/>
+		<table  id="paramGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="mailingLabelRequestAddAgentAgencyStatus" styleClass="textInput"   value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyStatus}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="mailingLabelRequestAddAgentAgencyStatusSelectItems" value="#{MailingLabelsBackingBean.mailingLabelRequestAddAgentAgencyStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyStatus" id="mailingLabelRequestAddAgentAgencyStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddStateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.mailingLabelRequestAddStateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="mailingLabelRequestAddStateCode" styleClass="textInput"   value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.stateCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="mailingLabelRequestAddStateCodeSelectItems" value="#{MailingLabelsBackingBean.mailingLabelRequestAddStateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="mailingLabelRequestAddStateCode" id="mailingLabelRequestAddStateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAchievementCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.mailingLabelRequestAddAchievementCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="mailingLabelRequestAddAchievementCode" styleClass="textInput"   value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.achievementCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="mailingLabelRequestAddAchievementCodeSelectItems" value="#{MailingLabelsBackingBean.mailingLabelRequestAddAchievementCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="mailingLabelRequestAddAchievementCode" id="mailingLabelRequestAddAchievementCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="sortGroup"/>
+     	<table  id="sortGroup"  class="panelBody" cellpadding="1" cellspacing="0" align="center">
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.sortPrintOptionsGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddOrderOptionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.mailingLabelRequestAddOrderOption}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="mailingLabelRequestAddOrderOption" styleClass="textInput"   value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.orderOption}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="mailingLabelRequestAddOrderOptionSelectItems" value="#{MailingLabelsBackingBean.mailingLabelRequestAddOrderOptionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="mailingLabelRequestAddOrderOption" id="mailingLabelRequestAddOrderOptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddNbrOfLabelsLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.mailingLabelRequestAddNbrOfLabels}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="mailingLabelRequestAddNbrOfLabels" styleClass="textInput"   value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.nbrOfLabels}" 
+onchange="setFieldChange(true);;nbrOfLabelsStrChange();
+enableButton();
+;">
+						<f:selectItems id="mailingLabelRequestAddNbrOfLabelsSelectItems" value="#{MailingLabelsBackingBean.mailingLabelRequestAddNbrOfLabelsOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="mailingLabelRequestAddNbrOfLabels" id="mailingLabelRequestAddNbrOfLabelsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="setPrintOption" value="#{MailingLabelsBackingBean.setPrintOption}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="setPrintOption" id="setPrintOptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="setPrintOptionLabel"
+					  value="#{msg.setPrintOption}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="addressOptionGroup"/>
+		<table  id="addressOptionGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="addressOption" value="#{MailingLabelsBackingBean.addressOption}" disabled="#{booleanProxy.trueValue}" 
+					>
+						<f:converter converterId="BooleanDisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="addressOption" id="addressOptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressOptionLabel"
+					  value="#{msg.addressOption}"
+					/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddOriginatorIdLabel"
+					  value="#{msg.mailingLabelRequestAddOriginatorId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="mailingLabelRequestAddOriginatorId" styleClass="text" value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.originatorId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddOriginatorId" id="mailingLabelRequestAddOriginatorIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="agentAgency"/>
+     	<table  id="agentAgency"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="75%">
+		  <tr class="textTitleBar">
+				<td colspan="8"> #{msg.selectedProducersOfficesGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId1Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId1" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId1}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId1" id="mailingLabelRequestAddAgentAgencyId1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId2Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId2" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId2}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId2" id="mailingLabelRequestAddAgentAgencyId2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId3Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId3" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId3}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId3" id="mailingLabelRequestAddAgentAgencyId3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId4Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId4" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId4}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId4" id="mailingLabelRequestAddAgentAgencyId4Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId5Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId5" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId5}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId5" id="mailingLabelRequestAddAgentAgencyId5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId6Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId6" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId6}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId6" id="mailingLabelRequestAddAgentAgencyId6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId7Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId7" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId7}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId7" id="mailingLabelRequestAddAgentAgencyId7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId8Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId8" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId8}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId8" id="mailingLabelRequestAddAgentAgencyId8Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId9Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId9" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId9}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId9" id="mailingLabelRequestAddAgentAgencyId9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId10Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId10" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId10}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId10" id="mailingLabelRequestAddAgentAgencyId10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId11Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId11}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId11" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId11}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId11" id="mailingLabelRequestAddAgentAgencyId11Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId12Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId12}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId12" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId12}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId12" id="mailingLabelRequestAddAgentAgencyId12Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId13Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId13}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId13" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId13}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId13" id="mailingLabelRequestAddAgentAgencyId13Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId14Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId14}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId14" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId14}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId14" id="mailingLabelRequestAddAgentAgencyId14Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId15Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId15}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId15" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId15}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId15" id="mailingLabelRequestAddAgentAgencyId15Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId16Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId16}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId16" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId16}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId16" id="mailingLabelRequestAddAgentAgencyId16Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId17Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId17}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId17" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId17}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId17" id="mailingLabelRequestAddAgentAgencyId17Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId18Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId18}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId18" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId18}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId18" id="mailingLabelRequestAddAgentAgencyId18Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId19Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId19}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId19" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId19}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId19" id="mailingLabelRequestAddAgentAgencyId19Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId20Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId20}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId20" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId20}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId20" id="mailingLabelRequestAddAgentAgencyId20Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId21Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId21}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId21" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId21}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId21" id="mailingLabelRequestAddAgentAgencyId21Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId22Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId22}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId22" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId22}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId22" id="mailingLabelRequestAddAgentAgencyId22Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId23Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId23}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId23" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId23}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId23" id="mailingLabelRequestAddAgentAgencyId23Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId24Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId24}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId24" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId24}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId24" id="mailingLabelRequestAddAgentAgencyId24Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId25Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId25}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId25" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId25}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId25" id="mailingLabelRequestAddAgentAgencyId25Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId26Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId26}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId26" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId26}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId26" id="mailingLabelRequestAddAgentAgencyId26Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId27Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId27}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId27" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId27}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId27" id="mailingLabelRequestAddAgentAgencyId27Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId28Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId28}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId28" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId28}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId28" id="mailingLabelRequestAddAgentAgencyId28Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId29Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId29}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId29" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId29}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId29" id="mailingLabelRequestAddAgentAgencyId29Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId30Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId30}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId30" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId30}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId30" id="mailingLabelRequestAddAgentAgencyId30Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId31Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId31}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId31" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId31}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId31" id="mailingLabelRequestAddAgentAgencyId31Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId32Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId32}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId32" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId32}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId32" id="mailingLabelRequestAddAgentAgencyId32Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId33Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId33}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId33" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId33}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId33" id="mailingLabelRequestAddAgentAgencyId33Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId34Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId34}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId34" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId34}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId34" id="mailingLabelRequestAddAgentAgencyId34Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId35Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId35}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId35" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId35}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId35" id="mailingLabelRequestAddAgentAgencyId35Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId36Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId36}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId36" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId36}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId36" id="mailingLabelRequestAddAgentAgencyId36Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId37Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId37}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId37" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId37}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId37" id="mailingLabelRequestAddAgentAgencyId37Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId38Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId38}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId38" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId38}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId38" id="mailingLabelRequestAddAgentAgencyId38Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId39Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId39}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId39" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId39}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId39" id="mailingLabelRequestAddAgentAgencyId39Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId40Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId40}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId40" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId40}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId40" id="mailingLabelRequestAddAgentAgencyId40Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId41Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId41}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId41" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId41}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId41" id="mailingLabelRequestAddAgentAgencyId41Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId42Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId42}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId42" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId42}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId42" id="mailingLabelRequestAddAgentAgencyId42Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId43Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId43}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId43" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId43}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId43" id="mailingLabelRequestAddAgentAgencyId43Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId44Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId44}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId44" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId44}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId44" id="mailingLabelRequestAddAgentAgencyId44Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId45Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId45}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId45" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId45}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId45" id="mailingLabelRequestAddAgentAgencyId45Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId46Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId46}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId46" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId46}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId46" id="mailingLabelRequestAddAgentAgencyId46Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId47Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId47}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId47" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId47}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId47" id="mailingLabelRequestAddAgentAgencyId47Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId48Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId48}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId48" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId48}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId48" id="mailingLabelRequestAddAgentAgencyId48Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId49Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId49}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId49" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId49}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId49" id="mailingLabelRequestAddAgentAgencyId49Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId50Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId50}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId50" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId50}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId50" id="mailingLabelRequestAddAgentAgencyId50Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId51Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId51}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId51" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId51}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId51" id="mailingLabelRequestAddAgentAgencyId51Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId52Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId52}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId52" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId52}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId52" id="mailingLabelRequestAddAgentAgencyId52Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId53Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId53}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId53" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId53}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId53" id="mailingLabelRequestAddAgentAgencyId53Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId54Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId54}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId54" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId54}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId54" id="mailingLabelRequestAddAgentAgencyId54Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId55Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId55}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId55" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId55}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId55" id="mailingLabelRequestAddAgentAgencyId55Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId56Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId56}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId56" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId56}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId56" id="mailingLabelRequestAddAgentAgencyId56Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId57Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId57}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId57" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId57}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId57" id="mailingLabelRequestAddAgentAgencyId57Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId58Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId58}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId58" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId58}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId58" id="mailingLabelRequestAddAgentAgencyId58Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId59Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId59}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId59" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId59}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId59" id="mailingLabelRequestAddAgentAgencyId59Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId60Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId60}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId60" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId60}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId60" id="mailingLabelRequestAddAgentAgencyId60Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId61Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId61}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId61" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId61}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId61" id="mailingLabelRequestAddAgentAgencyId61Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId62Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId62}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId62" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId62}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId62" id="mailingLabelRequestAddAgentAgencyId62Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId63Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId63}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId63" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId63}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId63" id="mailingLabelRequestAddAgentAgencyId63Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId64Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId64}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId64" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId64}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId64" id="mailingLabelRequestAddAgentAgencyId64Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId65Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId65}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId65" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId65}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId65" id="mailingLabelRequestAddAgentAgencyId65Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId66Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId66}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId66" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId66}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId66" id="mailingLabelRequestAddAgentAgencyId66Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId67Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId67}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId67" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId67}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId67" id="mailingLabelRequestAddAgentAgencyId67Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId68Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId68}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId68" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId68}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId68" id="mailingLabelRequestAddAgentAgencyId68Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId69Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId69}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId69" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId69}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId69" id="mailingLabelRequestAddAgentAgencyId69Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId70Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId70}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId70" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId70}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId70" id="mailingLabelRequestAddAgentAgencyId70Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId71Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId71}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId71" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId71}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId71" id="mailingLabelRequestAddAgentAgencyId71Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mailingLabelRequestAddAgentAgencyId72Label"
+					  value="#{msg.mailingLabelRequestAddAgentAgencyId72}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mailingLabelRequestAddAgentAgencyId72" styleClass="textInput"  value="#{MailingLabelsBackingBean.mailingLabelRequestAdd.agentAgencyId72}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="mailingLabelRequestAddAgentAgencyId72" id="mailingLabelRequestAddAgentAgencyId72Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{MailingLabelsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{MailingLabelsBackingBean.validateSubmitEvent}" 
+           rendered="#{MailingLabelsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{MailingLabelsBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{MailingLabelsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{MailingLabelsBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{MailingLabelsBackingBean.validateDeleteEvent}" 
+           rendered="#{MailingLabelsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+        <h:commandButton id="cmdReturnToPending" immediate="true"
+                         rendered="#{NavigationHistory.returnToPendingEventsApplicable}"
+                         action="#{NavigationHistory.returnToPendingEvents}" />
+        <h:commandButton id="cmdReturnToError" immediate="true"
+                         rendered="#{NavigationHistory.returnToErrorEventsApplicable}"
+                         action="#{NavigationHistory.returnToErrorEvents}" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{MailingLabelsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

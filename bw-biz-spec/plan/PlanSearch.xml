@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY" menuitem="Plan Search" name="Plan Search" menu="not.on.menus" trx="N/A" functional.area="plan"
+	business.function="inquiry" business.event="PlanSearch">
+	<revision.history />
+	<dev.details.uc axPackage="plan" generateBO="N" generateService="N"  custom.init.code="initCustom()" id="PlanSearch" event.condition.handler="PlanSearchEventConditionHandler">
+		<custom.include name="PlanSearch.js" type="javascript" />
+		<business.object name="PlanInfo" package="plan" type="new" />
+		<business.object name="PlanResults" package="plan" type="new" />
+		<business.object name="PlanResult" package="plan" type="new" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="PlanSearchFields">
+			<field controltype="radio" datatype="text" label="" name="planPageType" picsize="30" properties="conditional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="onPlanPageTypeChange" type="java" action="onclick"></custom.cond>
+					<custom.cond function="planPageTypeRendered" type="java" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Plan ID" name="PlanInfo.sourceInfoId" picsize="8" properties="conditional" readonly="no">
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" label="Plan Name" name="PlanInfo.sourceInfoName" picsize="30" properties="conditional" readonly="no">
+				<dev.details.f />
+			</field>
+			<field controltype="dropdown" datatype="text" label="Plan Type" name="PlanInfo.planType" picsize="15" properties="conditional" readonly="no">
+				<dev.details.f />
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="PlanInfo.planEffDate" picsize="8" properties="conditional" readonly="no">
+				<dev.details.f />
+			</field>
+		</group>
+		<group name="PlanResultsIndex" occurrence="999">
+			<field controltype="text" datatype="text" label="Plan ID" name="PlanResults.PlanResult.planID" picsize="30" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" label="Plan Name" name="PlanResults.PlanResult.planName" picsize="40" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+				<field controltype="text" datatype="text" label="Plan Type" name="PlanResults.PlanResult.planType" picsize="15" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+<!--			<field controltype="text" datatype="date" label="Plan Start Date" name="PlanResults.PlanResult.effectiveDate" picsize="10" properties="optional" readonly="yes">-->
+<!--				<dev.details.f />-->
+<!--			</field>-->
+<!--			<field controltype="text" datatype="date" label="Plan Process Date" name="PlanResults.PlanResult.processDate" picsize="10" properties="optional" readonly="yes">-->
+<!--				<dev.details.f />-->
+<!--			</field>-->
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="N" title="Plan Search" delete="N" reset="Y">
+			<standard.buttons>
+					<submit action="processSubmit()" available="Y" />
+					<cancel action="processCancel()"  onclick="onCancel()" />
+					<delete/>
+				</standard.buttons>
+				
+				<pgroup layout="composite.group" heading="Y">
+					<pgroup border="Y" heading="N" label="" layout="2col" name="PlanSearchFields">
+						<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1" >Search By Identifier</label>
+						<blank row.col="1.2"/>
+						<blank/><next.field/><blank/><next.field/><blank/><next.field/>
+						<blank/><next.field/><blank/><next.field/><blank/>
+						<button action="search()" label="Search" name="Search" type="other" >
+							<description />
+							<custom.cond function="searchRendered" type="java" action="disable"></custom.cond>
+						</button>
+					</pgroup>
+					<pgroup layout="composite.group"><blank colspan="2"/></pgroup>
+					<pgroup layout="2col"><blank/><blank/>
+						<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1" >Plan Search Results</label>
+						<pgroup heading="N" label="" layout="table" name="PlanResultsIndex" width="100%" height="150" table.customRowClasses="Y" table.pageable="Y" 
+							table.rows="10" >
+							<dev.details.pgroup selection="single" sort="N" use.selection.event="Y" />
+							<pfield name="PlanResults.PlanResult.planID" align="left" />
+							<pfield name="PlanResults.PlanResult.planName" align="left" />
+							<pfield name="PlanResults.PlanResult.planType" align="left"></pfield>
+<!--						<pfield name="PlanResults.PlanResult.effectiveDate" align="left"></pfield>-->
+<!--						<pfield name="PlanResults.PlanResult.processDate" align="right"></pfield>-->
+						</pgroup>
+					</pgroup>
+				</pgroup>
+					
+				
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY" menuitem="Assign Agreements" name="Virtual Hierarchy - Assign Agreements" menu="not.on.menus" trx="N/A" functional.area="VirtualHierarchy" business.function="maintenance"
+	business.event="AssignAgreements">
+	<revision.history>
+		<modification number="ENH1220P"/>
+	</revision.history>
+	<dev.details.uc axPackage="hierarchy" generateBO="N"  generateService="N" id="VirtualHierarchyAssignAgreements">
+		<custom.include name="PhysicalHierarchyAssignAgencies.js" type="javascript" />
+		<business.object name="VirtualHierarchySourceInfo" package="hierarchy" />
+		<business.object name="PhysicalHierarchyACRSearchResult" package="hierarchy" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="SearchGroup">
+			<field controltype="date" datatype="date" label="Effective Date" name="effectiveDate" picsize="8" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Company" name="companyName" picsize="40" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Agent ID" name="agentID" picsize="20" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="activateSearchButton();" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="SelectAllGroup">
+			<field name="selectAll" label="Select All" picsize="5" datatype="boolean" readonly="no" properties="conditional" controltype="checkbox">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond action="onchange" function="onSelectAll" type="java"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="SelectionGroup" occurrence="999">
+			<field controltype="checkbox" datatype="boolean" name="PhysicalHierarchyACRSearchResult.selected" picsize="5" properties="conditional" readonly="no">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="selectedChanged" type="java" action="onchange"></custom.cond>
+					<custom.cond function="changeSelectAll(this)" type="javascript" action="onclick"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" name="PhysicalHierarchyACRSearchResult.acrName" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+		</group>
+		<group name="InfoGroup" >
+			<field controltype="text" datatype="text" label="Agent ID" name="id" picsize="6" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text"  label="Agent Profile" name="profile" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text"  label="Hierarchy Level" name="hierLevel" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text" label="Effective Date" name="effDt" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text" label="Termination Date" name="termDate" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text"  label="Contract Type" name="contractType" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text"  label="Superior Agent" name="supAgent" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text"  label="Superior Agent Profile" name="supProfile" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text" label="Position Type" name="positionType" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page dynamic.title="N" title="Virtual Hierarchy - Assign Agreements" submit="Y" >
+<!--				<standard.buttons>-->
+<!--					<submit action="add()" available="Y" />-->
+<!--					<cancel action="cancel()" onclick="confirmCancel()" />-->
+<!--					<delete />-->
+<!--				</standard.buttons>-->
+				<pgroup layout="1col" heading="N" label="" name="SearchGroup" width="70%" >
+				<next.field/><next.field/><next.field/>
+					<button action="search()" label="Search" name="Search" type="other" row.col="4.1">
+						<description />
+					</button>
+				</pgroup>
+				<pgroup layout="1col" name="SelectAllGroup"  align="left" width="70%">
+					<pfield name="selectAll" flip="Y"  align="right" row.col="1.1" colspan="1"></pfield>
+					<pgroup layout="table" align="right" name="SelectionGroup" width="70%" collapsible="Y" heading="Y" label="Agreements List Table" table.rows="10" table.pageable="Y" >
+							<dev.details.pgroup selection="single" use.selection.event="Y" sort="Y" />
+							<pfield name="PhysicalHierarchyACRSearchResult.acrName"  align="left"></pfield>
+					</pgroup>
+					<pgroup layout="3col" align="right" name="InfoGroup" vspace.before="10%" heading="Y" label="Agent Details" width="70%"/>
+					<pgroup layout="3col" width="70%" align="right">
+						
+						<blank row.col="1.1" />
+						<button name="cancel" colspan="1" row.col="1.2" type="cancel" action="cancel()" onclick="confirmCancel();" align="center" label="Cancel" >
+						<description></description></button>
+						<button name="add" colspan="1" row.col="1.3"  type="other" action="add()" label="ADD" align="center">
+						<description></description>
+						<custom.cond function="assignRendered" type="java" action="disable"></custom.cond>
+						</button>
+												
+						
+												
+						
+					</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>
+

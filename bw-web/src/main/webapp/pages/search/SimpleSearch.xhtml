@@ -1,0 +1,223 @@
+<ui:composition template="/quickview.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="SimpleSearch.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/search/SimpleSearch_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.search.SimpleSearch" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{SimpleSearchBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="SimpleSearchBackingBean" value="#{SimpleSearchBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{SimpleSearchBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{SimpleSearchBackingBean.scrollOffset}" />
+		<h:inputHidden id="quickview" value="true" />
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PlanSearchFields"/>
+		<table  id="planSearchFields"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planPageTypeLabel"
+					  value="#{msg.planPageType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="planPageType" value="#{SimpleSearchBackingBean.planPageType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{SimpleSearchBackingBean.onPlanPageTypeChange}"						onclick="setFieldChange(true); ;this.form.onsubmit();this.form.submit(); "
+ 						disabled="#{SimpleSearchBackingBean.planPageTypeRendered}"
+						>
+						<f:selectItems value="#{SimpleSearchBackingBean.planPageTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="planPageType" id="planPageTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planInfoSourceInfoIdLabel"
+					  value="#{msg.planInfoSourceInfoId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planInfoSourceInfoId" styleClass="textInput"  value="#{SimpleSearchBackingBean.planInfo.sourceInfoId}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="planInfoSourceInfoId" id="planInfoSourceInfoIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planInfoSourceInfoNameLabel"
+					  value="#{msg.planInfoSourceInfoName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planInfoSourceInfoName" styleClass="textInput"  value="#{SimpleSearchBackingBean.planInfo.sourceInfoName}"  required="false"  maxlength="30" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="planInfoSourceInfoName" id="planInfoSourceInfoNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planInfoPlanTypeLabel"
+					  value="#{msg.planInfoPlanType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planInfoPlanType" styleClass="textInput"   value="#{SimpleSearchBackingBean.planInfo.planType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="planInfoPlanTypeSelectItems" value="#{SimpleSearchBackingBean.planInfoPlanTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planInfoPlanType" id="planInfoPlanTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planInfoPlanEffDateLabel"
+					  value="#{msg.planInfoPlanEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="planInfoPlanEffDate"
+                                style="white-space:nowrap"
+                                widgetVar="planInfoPlanEffDate_DateWidget"
+                                value="#{SimpleSearchBackingBean.planInfo.planEffDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="planInfoPlanEffDate" id="planInfoPlanEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{SimpleSearchBackingBean.search}" value="#{msg.search}" immediate="false"  onclick="return onClickSearch()" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{SimpleSearchBackingBean.submit}" 
+           rendered="#{SimpleSearchBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{SimpleSearchBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{SimpleSearchBackingBean.delete}" 
+           rendered="#{SimpleSearchBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{SimpleSearchBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

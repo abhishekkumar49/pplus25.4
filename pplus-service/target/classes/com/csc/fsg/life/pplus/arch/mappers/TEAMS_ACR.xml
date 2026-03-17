@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH0789  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="TEAMS_ACR">
+
+<resultMap id="TEAMSACRResult" type="TEAMS_ACR">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="teamID" column="TEAM_ID" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="effectiveDte" column="EFFECTIVE_DATE" />
+		<result property="termDate" column="TERM_DATE" />
+		<result property="commPctSplit1st" column="COMM_PCT_SPLIT_1ST" />
+		<result property="commPctSplitRnl" column="COMM_PCT_SPLIT_RNL" />
+		<result property="prodPctSplit1st" column="PROD_PCT_SPLIT_1ST" />
+		<result property="prodPctSplitRnl" column="PROD_PCT_SPLIT_RNL" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+	</resultMap>
+	
+	<insert id="insertTeamsAcr" parameterType="TEAMS_ACR">
+		INSERT into
+		${schema}.TEAMS_ACR(
+		COMPANY_CODE,
+		TEAM_ID,
+		AGENT_ID,
+		AGENT_PROFILE,
+		EFFECTIVE_DATE,
+		TERM_DATE,
+		COMM_PCT_SPLIT_1ST,
+		COMM_PCT_SPLIT_RNL,
+		PROD_PCT_SPLIT_1ST,
+		PROD_PCT_SPLIT_RNL,
+		LAST_CHG_OPERATOR,
+		LAST_CHANGE_DTE
+		) VALUES (
+		#{companyCode},
+		#{teamID},
+		#{agentId},
+		#{agentProfile},
+		#{effectiveDte},
+		#{termDate},
+		#{commPctSplit1st},
+		#{commPctSplitRnl},
+		#{prodPctSplit1st},
+		#{prodPctSplitRnl},
+		#{lastChgOperator},
+		#{lastChangeDte}
+		)
+	</insert>
+	
+	<select id="selectListFromTeams_Acr" resultMap="TEAMSACRResult" parameterType="TEAMS_ACR">
+		SELECT
+			COMPANY_CODE,
+			TEAM_ID,
+			AGENT_ID,
+			AGENT_PROFILE,
+			EFFECTIVE_DATE,
+			TERM_DATE,
+			COMM_PCT_SPLIT_1ST,
+			COMM_PCT_SPLIT_RNL,
+			PROD_PCT_SPLIT_1ST,
+			PROD_PCT_SPLIT_RNL,
+			LAST_CHG_OPERATOR,
+			LAST_CHANGE_DTE
+			FROM ${schema}.TEAMS_ACR
+			<where>
+				<if test="companyCode != null">
+        	 		AND COMPANY_CODE = #{companyCode}
+    			</if>
+    			<if test="teamID != null">
+        	 		AND TEAM_ID = #{teamID}
+	    		</if>
+	    		<if test="agentId != null">
+        	 		AND AGENT_ID = #{agentId}
+	    		</if>
+	    		<if test="agentProfile != null">
+					AND AGENT_PROFILE = #{agentProfile}
+				</if>
+				<if test="effectiveDte != null">
+				 	AND EFFECTIVE_DATE = #{effectiveDte}
+				</if>
+			</where>
+	</select>
+	
+	<update id="updateTEAMS_ACR" parameterType="TEAMS_ACR">
+		UPDATE ${schema}.TEAMS_ACR SET 
+			AGENT_PROFILE = #{agentProfile},
+			EFFECTIVE_DATE = #{effectiveDte},
+			COMM_PCT_SPLIT_1ST = #{commPctSplit1st},
+			COMM_PCT_SPLIT_RNL = #{commPctSplitRnl},
+			PROD_PCT_SPLIT_1ST = #{prodPctSplit1st},
+			PROD_PCT_SPLIT_RNL = #{prodPctSplitRnl},
+			LAST_CHG_OPERATOR = #{lastChgOperator},
+			LAST_CHANGE_DTE = #{lastChangeDte},
+			TERM_DATE = #{termDate}
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			TEAM_ID = #{teamID} AND
+			AGENT_ID = #{agentId}
+	</update>
+	
+	<update id="updateTEAMS_ACRByEffectiveDate"
+	parameterType="TEAMS_ACR">
+		UPDATE ${schema}.TEAMS_ACR SET
+		AGENT_PROFILE = #{agentProfile},
+		COMM_PCT_SPLIT_1ST = #{commPctSplit1st},
+		COMM_PCT_SPLIT_RNL = #{commPctSplitRnl},
+		PROD_PCT_SPLIT_1ST = #{prodPctSplit1st},
+		PROD_PCT_SPLIT_RNL = #{prodPctSplitRnl},
+		LAST_CHG_OPERATOR = #{lastChgOperator},
+		LAST_CHANGE_DTE = #{lastChangeDte},
+		TERM_DATE = #{termDate}
+		WHERE COMPANY_CODE = #{companyCode} 
+			  AND TEAM_ID = #{teamID} 
+			  AND AGENT_ID = #{agentId}
+		<if test="effectiveDte != null">
+			AND EFFECTIVE_DATE = #{effectiveDte}
+		</if>
+		<if test="agentProfile != null">
+			AND AGENT_PROFILE = #{agentProfile}
+		 </if>
+	</update>
+
+	<delete id="deleteTEAMS_ACR" parameterType="TEAMS_ACR">
+		DELETE FROM ${schema}.TEAMS_ACR WHERE
+		COMPANY_CODE = #{companyCode} AND
+		TEAM_ID = #{teamID}
+		<if test="agentId != null">
+			AND AGENT_ID = #{agentId}
+		</if>
+		<if test="effectiveDte != null">
+			AND EFFECTIVE_DATE = #{effectiveDte}
+		</if>
+		<if test="termDate != null">
+			AND TERM_DATE = #{termDate}
+		</if>
+	</delete>
+
+	<select id="selectListFromTEAMS_ACRByHighestEffDate"
+		resultMap="TEAMSACRResult" parameterType="TEAMS_ACR">
+		SELECT
+			COMPANY_CODE,
+			TEAM_ID,
+			AGENT_ID,
+			AGENT_PROFILE,
+			EFFECTIVE_DATE,
+			TERM_DATE,
+			COMM_PCT_SPLIT_1ST,
+			COMM_PCT_SPLIT_RNL,
+			PROD_PCT_SPLIT_1ST,
+			PROD_PCT_SPLIT_RNL,
+			LAST_CHG_OPERATOR,
+			LAST_CHANGE_DTE
+			FROM ${schema}.TEAMS_ACR
+			<where>
+				EFFECTIVE_DATE = (SELECT MAX(EFFECTIVE_DATE)
+								  FROM ${schema}.TEAMS_ACR where COMPANY_CODE = #{companyCode} 
+								  AND TEAM_ID = #{teamID}
+							  <if test="agentId != null">
+								  AND AGENT_ID = #{agentId}
+							  </if>
+							  <if test="agentProfile != null">
+								  AND AGENT_PROFILE = #{agentProfile}
+							  </if>
+								) 
+				AND COMPANY_CODE = #{companyCode}
+				AND TEAM_ID = #{teamID}
+				
+				<if test="agentId != null">
+					AND AGENT_ID = #{agentId}
+				</if>
+				<if test="agentProfile != null">
+					AND AGENT_PROFILE = #{agentProfile}
+				</if>
+			</where>
+	</select>
+</mapper>

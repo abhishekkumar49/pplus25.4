@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CYCLE_ABC_EXTRACT">	
+
+<resultMap id="CYCLE_ABC_EXTRACTResult" type="CYCLE_ABC_EXTRACT">
+		<result property="masterCompanyCode" column="MASTER_COMPANY_CODE" />
+		<result property="cycleQualifier" column="CYCLE_QUALIFIER" />
+		<result property="abcCompanyCode" column="COMPANY_CODE" />
+		<result property="productCode1" column="PROD_CODE_1" />
+		<result property="productCode2" column="PROD_CODE_2" />
+		<result property="productCode3" column="PROD_CODE_3" />
+		<result property="productCode4" column="PROD_CODE_4" />
+		<result property="productCode5" column="PROD_CODE_5" />
+		<result property="productCode6" column="PROD_CODE_6" />
+		<result property="productCode7" column="PROD_CODE_7" />
+		<result property="productCode8" column="PROD_CODE_8" />
+		<result property="productCode9" column="PROD_CODE_9" />
+		<result property="productCode10" column="PROD_CODE_10" />
+		<result property="limitFileDateInd" column="LIMIT_FILE_DATE_IND" />
+		<result property="valuationBeginDate" column="BEG_VALUATION_DATE" />
+		<result property="valuationEndDate" column="END_VALUATION_DATE" />
+		<result property="fileDate" column="FILE_DATE" />
+	</resultMap>
+	
+	<select id="selectListFromCycleABCExtract" resultMap="CYCLE_ABC_EXTRACTResult"
+		parameterType="CYCLE_ABC_EXTRACT">
+		SELECT
+		MASTER_COMPANY_CODE,
+		CYCLE_QUALIFIER,
+		COMPANY_CODE,
+		PROD_CODE_1,
+		PROD_CODE_2,
+		PROD_CODE_3,
+		PROD_CODE_4,
+		PROD_CODE_5,
+		PROD_CODE_6,
+		PROD_CODE_7,
+		PROD_CODE_8,
+		PROD_CODE_9,
+		PROD_CODE_10,
+		LIMIT_FILE_DATE_IND,
+		BEG_VALUATION_DATE,
+		END_VALUATION_DATE,
+		FILE_DATE
+		FROM ${schema}.CYCLE_ABC_EXTRACT
+		<where>
+			<if test="masterCompanyCode != null">
+				AND MASTER_COMPANY_CODE = #{masterCompanyCode}
+			</if>
+			<if test="cycleQualifier != null">
+				AND CYCLE_QUALIFIER = #{cycleQualifier}
+			</if>
+		</where>
+		ORDER BY COMPANY_CODE
+	</select>
+	
+	<insert id="insertAbcExtractRecord" parameterType="CYCLE_ABC_EXTRACT">
+		INSERT into
+		${schema}.CYCLE_ABC_EXTRACT(
+		MASTER_COMPANY_CODE,
+		CYCLE_QUALIFIER,
+		COMPANY_CODE,
+		PROD_CODE_1,
+		PROD_CODE_2,
+		PROD_CODE_3,
+		PROD_CODE_4,
+		PROD_CODE_5,
+		PROD_CODE_6,
+		PROD_CODE_7,
+		PROD_CODE_8,
+		PROD_CODE_9,
+		PROD_CODE_10,
+		LIMIT_FILE_DATE_IND,
+		BEG_VALUATION_DATE,
+		END_VALUATION_DATE,
+		FILE_DATE
+		) VALUES(
+		#{masterCompanyCode},
+		#{cycleQualifier},
+		#{abcCompanyCode},
+		#{productCode1},
+		#{productCode2},
+		#{productCode3},
+		#{productCode4},
+		#{productCode5},
+		#{productCode6},
+		#{productCode7},
+		#{productCode8},
+		#{productCode9},
+		#{productCode10},
+		#{limitFileDateInd},
+		#{valuationBeginDate},
+		#{valuationEndDate},
+		#{fileDate}		
+		)
+	</insert>
+	
+	<delete id="deleteAbcRecordByCycleQualifier" parameterType="CYCLE_ABC_EXTRACT">
+		DELETE FROM
+		${schema}.CYCLE_ABC_EXTRACT WHERE CYCLE_QUALIFIER =
+		#{cycleQualifier}
+	</delete>
+	</mapper>

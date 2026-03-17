@@ -1,0 +1,1944 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="AgreementTemplateMaintenance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          operation_changed();
+          netCommissionInd_changed();
+          agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCode_changed();
+          enableButton();
+          enableFlexCompButton();
+          effectiveDateChanged();
+          noSuperiorAgent_changed();
+          enableDisableCascadingChange();
+          enableDisableCascadingEffDate();
+	  if(getById("AgentCommissionTemplatesAcrData_SelectedRows")!=null)	
+          onLoadSelect("AgentCommissionTemplatesAcrData");
+	  if(getById("AgentCommissionTemplatePlanTableOverrideData_SelectedRows")!=null)	
+          onLoadSelect("AgentCommissionTemplatePlanTableOverrideData");
+	  if(getById("ProductGroupingSchemaData_SelectedRows")!=null)	
+          onLoadSelect("ProductGroupingSchemaData");
+
+		  prepareRateOverRideDetailModalDialogControls();
+		  hideRateOverRideDetailModalDialog();
+          if (isRateOverRideDetailModalDialogRendered())
+          	displayRateOverRideDetailModalDialog();
+
+		  prepareFlexCompSchemaModalDialogControls();
+		  hideFlexCompSchemaModalDialog();
+          if (isFlexCompSchemaModalDialogRendered())
+          	displayFlexCompSchemaModalDialog();
+
+		  prepareCascadingModalDialogControls();
+		  hideCascadingModalDialog();
+          if (isCascadingModalDialogRendered())
+          	displayCascadingModalDialog();
+
+		  prepareCascadingUpdateReportModalDialogControls();
+		  hideCascadingUpdateReportModalDialog();
+          if (isCascadingUpdateReportModalDialogRendered())
+          	displayCascadingUpdateReportModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/template/AgreementTemplateMaintenance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function operation_changed()
+    {
+        if (getById("operation") == null)
+            return;
+        var fieldValue = getById("operation").value
+        if (fieldValue == "UPDATE" || 
+             fieldValue == "ADD")
+        {
+			var obj = getById("cmdRateOverrideAdd");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            if (getById("cmdRateOverrideAdd") != null) {
+               getById("cmdRateOverrideAdd").disabled = true;
+               // Save the original class name.
+               if (getById("cmdRateOverrideAdd").enabledClassName == undefined)
+               	   getById("cmdRateOverrideAdd").enabledClassName = getById("cmdRateOverrideAdd").className;
+            }
+        } 
+
+    }
+
+    
+    function netCommissionInd_changed()
+    {
+        if (getById("netCommissionInd") == null)
+            return;
+        var fieldValue;
+		if (getById("netCommissionInd").checked)
+		    fieldValue = "Y";
+	    else
+		    fieldValue = "N";
+        if (fieldValue == "Y")
+        {
+			var obj = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate");
+            if (obj != null) {
+                enableDate("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate");
+            }
+        }
+		else {
+            var obj = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate");
+            if (obj != null) {
+               disableDate("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate");
+            }
+        } 
+
+        if (fieldValue == "N")
+        {
+            var agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDateWidget = window["agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate_DateWidget"];
+            if (typeof(agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDateWidget) == 'object') {
+                agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDateWidget.input.val("");
+            }
+        }
+
+    }
+
+    
+    function agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCode_changed()
+    {
+        if (getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCode") == null)
+            return;
+        var fieldValue = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCode").value
+        if (fieldValue == "L")
+        {
+			var obj = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevel");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevel");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+        if (fieldValue == "O")
+        {
+			var obj = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentId");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentId");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+        if (fieldValue == "O")
+        {
+			var obj = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentPro");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentPro");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+        if (fieldValue == "H" || 
+             fieldValue == "S" || 
+             fieldValue == "N" || 
+             fieldValue == " ")
+        {
+            if (getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevel") != null) {
+                getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevel").value = '';
+            }
+        }
+
+        if (fieldValue == "H" || 
+             fieldValue == "S" || 
+             fieldValue == "N" || 
+             fieldValue == "L" || 
+             fieldValue == " ")
+        {
+            if (getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentId") != null) {
+                getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentId").value = '';
+            }
+        }
+
+        if (fieldValue == "H" || 
+             fieldValue == "S" || 
+             fieldValue == "N" || 
+             fieldValue == "L" || 
+             fieldValue == " ")
+        {
+            if (getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentPro") != null) {
+                getById("agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentPro").value = '';
+            }
+        }
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.template.AgreementTemplateMaintenance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{AgreementTemplateMaintenanceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="AgreementTemplateMaintenanceBackingBean" value="#{AgreementTemplateMaintenanceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{AgreementTemplateMaintenanceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{AgreementTemplateMaintenanceBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{AgreementTemplateMaintenanceBackingBean.operation}" />
+        <h:inputHidden id="flexOperation" value="#{AgreementTemplateMaintenanceBackingBean.flexOperation}" />
+        <h:inputHidden id="attachFlexCompSchemaData" value="#{AgreementTemplateMaintenanceBackingBean.attachFlexCompSchemaData}" />
+        <h:inputHidden id="flexCompSchemaDataRowCount" value="#{AgreementTemplateMaintenanceBackingBean.flexCompSchemaDataRowCount}" />
+        <h:inputHidden id="currentPage" value="#{AgreementTemplateMaintenanceBackingBean.currentPage}" />
+        <h:inputHidden id="flexCompDataChanged" value="#{AgreementTemplateMaintenanceBackingBean.flexCompDataChanged}" />
+        <h:inputHidden id="statusMessage" value="#{AgreementTemplateMaintenanceBackingBean.statusMessage}" />
+        <h:inputHidden id="rateOverrideDisplayMode" value="#{AgreementTemplateMaintenanceBackingBean.rateOverrideDisplayMode}" />
+        <h:inputHidden id="flexCompSchemaDisplayMode" value="#{AgreementTemplateMaintenanceBackingBean.flexCompSchemaDisplayMode}" />
+        <h:inputHidden id="isCascadingDialogVisible" value="#{AgreementTemplateMaintenanceBackingBean.isCascadingDialogVisible}" />
+        <h:inputHidden id="isCascadingUpdateReportDialogVisible" value="#{AgreementTemplateMaintenanceBackingBean.isCascadingUpdateReportDialogVisible}" />
+        <h:inputHidden id="successfulRecords" value="#{AgreementTemplateMaintenanceBackingBean.successfulRecords}" />
+        <h:inputHidden id="totalErrCount" value="#{AgreementTemplateMaintenanceBackingBean.totalErrCount}" />
+        <h:inputHidden id="selectedRecordCount" value="#{AgreementTemplateMaintenanceBackingBean.selectedRecordCount}" />
+        <h:inputHidden id="totalRecordCount" value="#{AgreementTemplateMaintenanceBackingBean.totalRecordCount}" />
+        <h:inputHidden id="selectAllClicked" value="#{AgreementTemplateMaintenanceBackingBean.selectAllClicked}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AgentCommissionTemplatesAcrDataDiv" width="75%">
+		<a name="AgreementIndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AgentCommissionTemplatesAcrData_SelectedRows" 
+                        value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AgentCommissionTemplatesAcrData" 
+           width="75%"
+           columnClasses="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataTableModel}"
+		   page="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AgentCommissionTemplatesAcrData', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agreementIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplatesAgentCommissionTemplatesAcrDataAgentProfile}" fieldName="agentProfile" tableId="AgentCommissionTemplatesAcrData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplatesAgentCommissionTemplatesAcrDataAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplatesAgentCommissionTemplatesAcrDataHierarchyLevel}" fieldName="hierarchyLevel" tableId="AgentCommissionTemplatesAcrData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplatesAgentCommissionTemplatesAcrDataHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplatesAgentCommissionTemplatesAcrDataContractTypeCode}" fieldName="contractTypeCode" tableId="AgentCommissionTemplatesAcrData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplatesAgentCommissionTemplatesAcrDataContractTypeCode" styleClass="text" value="#{row.contractTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplatesAgentCommissionTemplatesAcrDataTemplateSupId}" fieldName="templateSupId" tableId="AgentCommissionTemplatesAcrData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplatesAgentCommissionTemplatesAcrDataTemplateSupId" styleClass="text" value="#{row.templateSupId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplatesAgentCommissionTemplatesAcrDataTemplateSupPro}" fieldName="templateSupPro" tableId="AgentCommissionTemplatesAcrData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplatesAgentCommissionTemplatesAcrDataTemplateSupPro" styleClass="text" value="#{row.templateSupPro}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplatesAgentCommissionTemplatesAcrDataUserArea1}" fieldName="userArea1" tableId="AgentCommissionTemplatesAcrData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplatesAgentCommissionTemplatesAcrDataUserArea1" styleClass="text" value="#{row.userArea1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplatesAgentCommissionTemplatesAcrDataAdvancePlanCode}" fieldName="advancePlanCode" tableId="AgentCommissionTemplatesAcrData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplatesAgentCommissionTemplatesAcrDataAdvancePlanCode" styleClass="text" value="#{row.advancePlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AgentCommissionTemplatesAcrDataScroller"
+								tableId="AgentCommissionTemplatesAcrData"
+								tableComponent="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataTableComponent}"
+								rendered="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatesAcrDataTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addAgreements" styleClass="button"  action="#{AgreementTemplateMaintenanceBackingBean.processAdd}" value="#{msg.addAgreements}" immediate="false"    />
+						<p:tooltip for="addAgreements" value="#{msg.addAgreements__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAgentProfileLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAgentProfile" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.agentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAgentProfile" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataHierarchyLevelLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataHierarchyLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataHierarchyLevel" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.hierarchyLevel}"  required="false"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);enableButton();
+enableFlexCompButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataHierarchyLevel" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataHierarchyLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataContractTypeCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataContractTypeCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataContractTypeCode" styleClass="textInput"   value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.contractTypeCode}" 
+onchange="setFieldChange(true);;enableButton();
+enableFlexCompButton();
+;">
+						<f:selectItems id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataContractTypeCodeSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataContractTypeCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataContractTypeCode" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataContractTypeCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="flexcompDataBtn" styleClass="button"  action="#{AgreementTemplateMaintenanceBackingBean.displayFlexCompData}" value="#{msg.flexcompDataBtn}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataEffectiveDateLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataEffectiveDate_DateWidget"
+                                value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;effectiveDateChanged();
+enableFlexCompButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;effectiveDateChanged();
+enableFlexCompButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataEffectiveDate" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAdvancePlanCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAdvancePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAdvancePlanCode" styleClass="textInput"   value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.advancePlanCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAdvancePlanCodeSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAdvancePlanCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAdvancePlanCode" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataAdvancePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="templateInd" value="#{AgreementTemplateMaintenanceBackingBean.templateInd}" onclick="setFieldChange(true);;noSuperiorAgent_changed();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="templateInd" id="templateIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="templateIndLabel"
+					  value="#{msg.templateInd}"
+					/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupIdLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupId" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.templateSupId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupId" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupProLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupPro}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupPro" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.templateSupPro}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupPro" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataTemplateSupProMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#AgentCommissionGroup" onclick="scrollContent('AgentCommissionGroup'); return false;">
+						<h:outputText escape="false" value="Agreement Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#GeneralInformationGroup1" onclick="scrollContent('GeneralInformationGroup1'); return false;">
+						<h:outputText escape="false" value="General information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.generalInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="GeneralInformationGroup1"/>
+     	<table  id="generalInformationGroup1"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="75%">
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.eligibleForGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="skipCalculationsIndLabel"
+					  value="#{msg.skipCalculationsInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="skipCalculationsInd" value="#{AgreementTemplateMaintenanceBackingBean.skipCalculationsInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="skipCalculationsInd" id="skipCalculationsIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="referralFeeIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.referralFeeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="referralFeeInd" value="#{AgreementTemplateMaintenanceBackingBean.referralFeeInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="referralFeeInd" id="referralFeeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="expenseAllowanceIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.expenseAllowanceInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="expenseAllowanceInd" value="#{AgreementTemplateMaintenanceBackingBean.expenseAllowanceInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="expenseAllowanceInd" id="expenseAllowanceIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="serviceFeeIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.serviceFeeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="serviceFeeInd" value="#{AgreementTemplateMaintenanceBackingBean.serviceFeeInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="serviceFeeInd" id="serviceFeeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="netCommissionIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.netCommissionInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="netCommissionInd" value="#{AgreementTemplateMaintenanceBackingBean.netCommissionInd}" onclick="setFieldChange(true);netCommissionInd_changed();enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="netCommissionInd" id="netCommissionIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDateLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate_DateWidget"
+                                value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.netCommEligibilityDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDate" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataNetCommEligibilityDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="GeneralInformationGroup2"/>
+		<table  id="generalInformationGroup2"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataWaccIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataWaccIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataWaccIndicator" styleClass="textInput"   value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.waccIndicator}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataWaccIndicatorSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataWaccIndicatorOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataWaccIndicator" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataWaccIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataServiceDateLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataServiceDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataServiceDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataServiceDate_DateWidget"
+                                value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.serviceDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataServiceDate" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataServiceDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartEffectiveDateLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartEffectiveDate_DateWidget"
+                                value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.dartEffectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartEffectiveDate" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartTerminDateLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartTerminDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartTerminDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartTerminDate_DateWidget"
+                                value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.dartTerminDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartTerminDate" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataDartTerminDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCode" styleClass="textInput"   value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.reversionCode}" 
+onchange="setFieldChange(true);agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCode_changed();enableButton();
+;">
+						<f:selectItems id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCodeSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCode" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataReversionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevelLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevel" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.revertLevel}"  required="false"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevel" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentIdLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentId" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.revertAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentId" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentProLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentPro}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentPro" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.revertAgentPro}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentPro" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataRevertAgentProMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataPositionTypeIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataPositionTypeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataPositionTypeInd" styleClass="textInput"   value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.positionTypeInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataPositionTypeIndSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataPositionTypeIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataPositionTypeInd" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataPositionTypeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea1Label"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea1" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.userArea1}"  required="false"  maxlength="60" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea1" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea2Label"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea2" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.userArea2}"  required="false"  maxlength="60" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea2" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataUserArea2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="modifiedUserInfoGroup"/>
+		<table  id="modifiedUserInfoGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeOperatorLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeOperator" styleClass="text" value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeOperator" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeDateLabel"
+					  value="#{msg.agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeDate" value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplate.agentCommissionTemplateAgentCommissionData.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeDate" id="agentCommissionTemplateAgentCommissionTemplateAgentCommissionDataLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:outputLink value="#AgentCommissionGroup" onclick="scrollContent('AgentCommissionGroup'); return false;">
+						<h:outputText escape="false" value="Agreement Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AgentCommissionTemplatePlanTableOverrideDataDiv" width="75%">
+		<a name="rateOverRideIndex"/>
+        <h:inputHidden id="AgentCommissionTemplatePlanTableOverrideData_SelectedRows" 
+                       value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatePlanTableOverrideDataSelectedRows}" />
+        <a:dataTable id="AgentCommissionTemplatePlanTableOverrideData" 
+           width="75%"
+           columnClasses="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatePlanTableOverrideDataColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatePlanTableOverrideDataTableModel}"
+
+		   rowOnClick="selectRow(this, 'AgentCommissionTemplatePlanTableOverrideData', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.rateOverrideIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplateAgentCommissionTemplatePlanTableOverrideDataCoveragePlanCode}" fieldName="coveragePlanCode" tableId="AgentCommissionTemplatePlanTableOverrideData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatePlanTableOverrideDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplatePlanTableOverrideDataCoveragePlanCode" styleClass="text" value="#{row.coveragePlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplateAgentCommissionTemplatePlanTableOverrideDataProductCode}" fieldName="productCode" tableId="AgentCommissionTemplatePlanTableOverrideData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatePlanTableOverrideDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplatePlanTableOverrideDataProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplateAgentCommissionTemplatePlanTableOverrideDataCommissionRateOverride}" fieldName="commissionRateOverride" tableId="AgentCommissionTemplatePlanTableOverrideData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatePlanTableOverrideDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplatePlanTableOverrideDataCommissionRateOverride" styleClass="text" value="#{row.commissionRateOverride}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentCommissionTemplateAgentCommissionTemplatePlanTableOverrideDataTableEntryOverride}" fieldName="tableEntryOverride" tableId="AgentCommissionTemplatePlanTableOverrideData" sorter="#{AgreementTemplateMaintenanceBackingBean.agentCommissionTemplatePlanTableOverrideDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentCommissionTemplateAgentCommissionTemplatePlanTableOverrideDataTableEntryOverride" styleClass="text" value="#{row.tableEntryOverride}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdRateOverrideAdd" styleClass="button"  action="#{AgreementTemplateMaintenanceBackingBean.addRateOverride}" value="#{msg.cmdRateOverrideAdd}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdRateOverrideUpdate" styleClass="button"  action="#{AgreementTemplateMaintenanceBackingBean.updateRateOverride}" value="#{msg.cmdRateOverrideUpdate}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdRateOverrideDelete" styleClass="button"  action="#{AgreementTemplateMaintenanceBackingBean.deleteRateOverride}" value="#{msg.cmdRateOverrideDelete}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{AgreementTemplateMaintenanceBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{AgreementTemplateMaintenanceBackingBean.validateSubmitEvent}" 
+           rendered="#{AgreementTemplateMaintenanceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{AgreementTemplateMaintenanceBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{AgreementTemplateMaintenanceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{AgreementTemplateMaintenanceBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{AgreementTemplateMaintenanceBackingBean.validateDeleteEvent}" 
+           rendered="#{AgreementTemplateMaintenanceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{AgreementTemplateMaintenanceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{AgreementTemplateMaintenanceBackingBean}" dialogId="rateOverRideDetailModalDialog" cappedDialogId="RateOverRideDetailModalDialog" title="Rate Overrides">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="rateOverRideDetail"/>
+		<table  id="rateOverRideDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="coveragePlanCodeLabel"
+					  value="#{msg.coveragePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="coveragePlanCode" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.coveragePlanCode}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="coveragePlanCode" id="coveragePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.productCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productCode" styleClass="textInput"   value="#{AgreementTemplateMaintenanceBackingBean.productCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="productCodeSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.productCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productCode" id="productCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionRateOverrideLabel"
+					  value="#{msg.commissionRateOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commissionRateOverride" styleClass="textInput numberText" value="#{AgreementTemplateMaintenanceBackingBean.commissionRateOverride}" required="false" maxlength="8" 
+								 onblur="blurUnitControl(this,3,3);"
+						         onchange="setFieldChange(true);;;">
+						<a:unitConverter scale="3"/>
+					</s:inputText>
+
+					<p:message for="commissionRateOverride" id="commissionRateOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="tableEntryOverrideLabel"
+					  value="#{msg.tableEntryOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="tableEntryOverride" styleClass="textInput"  value="#{AgreementTemplateMaintenanceBackingBean.tableEntryOverride}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="tableEntryOverride" id="tableEntryOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{AgreementTemplateMaintenanceBackingBean}" dialogId="flexCompSchemaModalDialog" cappedDialogId="FlexCompSchemaModalDialog" title="FlexComp Schema Data">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="flexCompSchema"/>
+		<table  id="flexCompSchema"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ProductGroupingSchemaDataDiv" width="50%">
+		<a name="productGroupingSchemaData"/>
+        <div style="visibility: hidden">
+           <h:inputText id="ProductGroupingSchemaData_SelectedRows" 
+                        value="#{AgreementTemplateMaintenanceBackingBean.productGroupingSchemaDataSelectedRows}"
+                        immediate="true" 
+                        valueChangeListener="#{AgreementTemplateMaintenanceBackingBean.productGroupingSchemaDataSelectedRowChanged}" >
+							<p:ajax id="existingProductGroupingIndexAjaxSupport" event="change" process="@this" update=":errorMessages,:flexCompSchemaModalDialogForm,:mainform" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); onAjaxComplete();setFieldChange(true);" />
+            </h:inputText>                                         
+        </div>
+        <a:dataTable id="ProductGroupingSchemaData" 
+           width="50%"
+           columnClasses="#{AgreementTemplateMaintenanceBackingBean.productGroupingSchemaDataColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementTemplateMaintenanceBackingBean.productGroupingSchemaDataTableModel}"
+		   page="#{AgreementTemplateMaintenanceBackingBean.productGroupingSchemaDataDataScrollerPage}"
+		   rows="5"
+
+		   rowOnClick="selectRow(this, 'ProductGroupingSchemaData', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.existingProductGroupingIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{AgreementTemplateMaintenanceBackingBean.generateExcelFileToExportProductGroupingSchemaDataData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.productGroupingSchemaDataProductGrouping}" fieldName="productGrouping" tableId="ProductGroupingSchemaData" sorter="#{AgreementTemplateMaintenanceBackingBean.productGroupingSchemaDataSorter}"/>
+					</f:facet>
+					<s:inputText id="productGroupingSchemaDataProductGrouping" styleClass="text" value="#{row.productGrouping}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProductGroupingSchemaDataScroller"
+								tableId="ProductGroupingSchemaData"
+								tableComponent="#{AgreementTemplateMaintenanceBackingBean.productGroupingSchemaDataTableComponent}"
+								rendered="#{AgreementTemplateMaintenanceBackingBean.productGroupingSchemaDataTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="flexCompMainGroup"/>
+		<table  id="flexCompMainGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<p:commandButton id="addSchema" widgetVar="addSchema_ButtonWidget" styleClass="button"   action="#{AgreementTemplateMaintenanceBackingBean.addSchema}" value="#{msg.addSchema}"  immediate="false"  update=":flexCompSchemaModalDialogForm,:mainform" oncomplete="initCustom(); onAjaxComplete()" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="availableProductGroupsLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.availableProductGroups}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="availableProductGroups" styleClass="textInput"   immediate="true" valueChangeListener="#{AgreementTemplateMaintenanceBackingBean.onProductGroupingChange}"  value="#{AgreementTemplateMaintenanceBackingBean.availableProductGroups}" 
+>
+						<f:selectItems id="availableProductGroupsSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.availableProductGroupsOptions}"/>
+						<p:ajax id="availableProductGroupsAjaxSupport" event="change" process="@this" update=":errorMessages,:flexCompSchemaModalDialogForm,:mainform" onstart="onAjaxSubmit()" oncomplete="setFieldChange(true);onAjaxComplete();initCustom();" />
+					</s:selectOneMenu>
+
+					<p:message for="availableProductGroups" id="availableProductGroupsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="schemaGroupLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.schemaGroup}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="schemaGroup" styleClass="textInput"   immediate="true" valueChangeListener="#{AgreementTemplateMaintenanceBackingBean.onSchemaGroupChange}"  value="#{AgreementTemplateMaintenanceBackingBean.schemaGroup}" 
+>
+						<f:selectItems id="schemaGroupSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.schemaGroupOptions}"/>
+						<p:ajax id="schemaGroupAjaxSupport" event="change" process="@this" update=":errorMessages,:flexCompSchemaModalDialogForm,:mainform" onstart="onAjaxSubmit()" oncomplete="setFieldChange(true);onAjaxComplete();initCustom();" />
+					</s:selectOneMenu>
+
+					<p:message for="schemaGroup" id="schemaGroupMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="flexCompDisplayErrorGroup"/>
+		<table  id="flexCompDisplayErrorGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="flexCompDataTableErrorLabelLabel"
+					  value="#{msg.flexCompDataTableErrorLabel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="flexCompDataTableErrorLabel" styleClass="text" value="#{AgreementTemplateMaintenanceBackingBean.flexCompDataTableErrorLabel}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="flexCompDataTableErrorLabel" id="flexCompDataTableErrorLabelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="FlexCompSchemaDataDiv" width="75%">
+		<a name="flexCompSchemaDataInfo"/>
+	<p:dataTable id="FlexCompSchemaData" 
+				 var="row"   
+		   		 rows="100" width="75%"       
+		   		 styleClass="complexTable"
+		         value="#{AgreementTemplateMaintenanceBackingBean.flexCompSchemaDataTableModel}"
+		   		 scrollable="true" 
+				 scrollHeight="150"
+		   		 >
+		   
+									<p:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.flexCompSchemaDataLevel}" fieldName="level" tableId="FlexCompSchemaData" sorter="#{AgreementTemplateMaintenanceBackingBean.flexCompSchemaDataSorter}"/>
+					</f:facet>
+					<s:inputText id="flexCompSchemaDataLevel" styleClass="text" value="#{row.level}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</p:column>
+
+									<p:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.flexCompSchemaDataProducerName}" fieldName="producerName" tableId="FlexCompSchemaData" sorter="#{AgreementTemplateMaintenanceBackingBean.flexCompSchemaDataSorter}"/>
+					</f:facet>
+					<s:inputText id="flexCompSchemaDataProducerName" styleClass="text" value="#{row.producerName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</p:column>
+
+				<p:columns value="#{AgreementTemplateMaintenanceBackingBean.columns}" var="column" columnIndexVar="ind" id="columns#{ind}" >
+					<f:facet name="header">
+						#{column.columnHeader}
+					</f:facet>	
+					<s:inputText id="inputCell#{ind}" styleClass="text" value="#{row.cells[ind].cellValue}" inTable="true"
+								 onblur="#{row.cells[ind].onBlurJSFunction}" onchange="setFieldChange(true);#{row.cells[ind].onChangeJSFunction}" 
+								 maxlength="#{column.length}" size="#{column.size}" disabled="#{row.cells[ind].disabled}"/>
+					
+				</p:columns>
+	</p:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<p:commandButton id="removeSchema" widgetVar="removeSchema_ButtonWidget" styleClass="button"   action="#{AgreementTemplateMaintenanceBackingBean.removeSchema}" value="#{msg.removeSchema}"  immediate="false"  onclick="onUpdatingProdGroupingSchemaData()" update=":flexCompSchemaModalDialogForm,:mainform" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<p:commandButton id="refreshSchemaData" widgetVar="refreshSchemaData_ButtonWidget" styleClass="button"   action="#{AgreementTemplateMaintenanceBackingBean.refreshSchemaData}" value="#{msg.refreshSchemaData}"  immediate="false"  onclick="onUpdatingProdGroupingSchemaData()" update=":flexCompSchemaModalDialogForm,:mainform" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<p:commandButton id="resetSchemaData" widgetVar="resetSchemaData_ButtonWidget" styleClass="button"   action="#{AgreementTemplateMaintenanceBackingBean.resetSchemaData}" value="#{msg.resetSchemaData}"  immediate="false"  update=":flexCompSchemaModalDialogForm" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{AgreementTemplateMaintenanceBackingBean}" dialogId="cascadingModalDialog" cappedDialogId="CascadingModalDialog" title="Cascade Producer Record">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Cascading"/>
+		<table  id="cascading"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="infoMsgLabel"
+					  value="#{msg.infoMsg}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="infoMsg" styleClass="text" value="#{AgreementTemplateMaintenanceBackingBean.infoMsg}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="infoMsg" id="infoMsgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CascadingDetails"/>
+		<table  id="cascadingDetails"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cascadingActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.cascadingAction}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="cascadingAction" styleClass="textInput"   value="#{AgreementTemplateMaintenanceBackingBean.cascadingAction}" 
+onchange="setFieldChange(true);;enableDisableCascadingChange();
+;">
+						<f:selectItems id="cascadingActionSelectItems" value="#{AgreementTemplateMaintenanceBackingBean.cascadingActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="cascadingAction" id="cascadingActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cascadingChangeTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.cascadingChangeType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="cascadingChangeType" value="#{AgreementTemplateMaintenanceBackingBean.cascadingChangeType}" styleClass="radioLabel"
+						onclick="setFieldChange(true); enableDisableCascadingEffDate();
+; "
+						>
+						<f:selectItems value="#{AgreementTemplateMaintenanceBackingBean.cascadingChangeTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="cascadingChangeType" id="cascadingChangeTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cascadingEffDateLabel"
+					  value="#{msg.cascadingEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="cascadingEffDate"
+                                style="white-space:nowrap"
+                                widgetVar="cascadingEffDate_DateWidget"
+                                value="#{AgreementTemplateMaintenanceBackingBean.cascadingEffDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="cascadingEffDate" id="cascadingEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{AgreementTemplateMaintenanceBackingBean}" dialogId="cascadingUpdateReportModalDialog" cappedDialogId="CascadingUpdateReportModalDialog" title="Cascade Update Report">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CascadingUpdateReport"/>
+		<table  id="cascadingUpdateReport"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cascadeUpdateReportMessageLabel"
+					  value="#{msg.cascadeUpdateReportMessage}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="cascadeUpdateReportMessage" styleClass="text" value="#{AgreementTemplateMaintenanceBackingBean.cascadeUpdateReportMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="cascadeUpdateReportMessage" id="cascadeUpdateReportMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="successfulRecordMessageLabel"
+					  value="#{msg.successfulRecordMessage}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="successfulRecordMessage" styleClass="text" value="#{AgreementTemplateMaintenanceBackingBean.successfulRecordMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="successfulRecordMessage" id="successfulRecordMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="errorRecordMessageLabel"
+					  value="#{msg.errorRecordMessage}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="errorRecordMessage" styleClass="text" value="#{AgreementTemplateMaintenanceBackingBean.errorRecordMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="errorRecordMessage" id="errorRecordMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="90%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="CascadingErrorRecordDiv" width="100%">
+		<a name="ErrorListIndex"/>
+        <a:dataTable id="CascadingErrorRecord" 
+           width="100%"
+           columnClasses="#{AgreementTemplateMaintenanceBackingBean.cascadingErrorRecordColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementTemplateMaintenanceBackingBean.cascadingErrorRecordTableModel}"
+		   page="#{AgreementTemplateMaintenanceBackingBean.cascadingErrorRecordDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cascadingErrorRecordErrorMessage}" fieldName="errorMessage" tableId="CascadingErrorRecord" sorter="#{AgreementTemplateMaintenanceBackingBean.cascadingErrorRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="cascadingErrorRecordErrorMessage" styleClass="textInput" value="#{row.errorMessage}" inTable="true" size="106" onchange="setFieldChange(true);"
+
+					             maxlength="60">
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CascadingErrorRecordScroller"
+								tableId="CascadingErrorRecord"
+								tableComponent="#{AgreementTemplateMaintenanceBackingBean.cascadingErrorRecordTableComponent}"
+								rendered="#{AgreementTemplateMaintenanceBackingBean.cascadingErrorRecordTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

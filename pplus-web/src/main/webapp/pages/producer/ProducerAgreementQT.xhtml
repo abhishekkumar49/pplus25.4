@@ -1,0 +1,376 @@
+<ui:composition template="/quickview.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="QuickTab.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+	  if(getById("AcrHindexModel_SelectedRows")!=null)	
+          onLoadSelect("AcrHindexModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerAgreementQT_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerAgreementQT" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerAgreementQTBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerAgreementQTBackingBean" value="#{ProducerAgreementQTBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerAgreementQTBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerAgreementQTBackingBean.scrollOffset}" />
+		<h:inputHidden id="quickview" value="true" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="filterGroup"/>
+		<table  id="filterGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="showActiveAgreementIndLabel"
+					  value="#{msg.showActiveAgreementInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="showActiveAgreementInd" value="#{ProducerAgreementQTBackingBean.showActiveAgreementInd}" immediate="true" valueChangeListener="#{ProducerAgreementQTBackingBean.processActiveAgreements}"  onclick="setFieldChange(true);;;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="showActiveAgreementInd" id="showActiveAgreementIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AcrHindexModelDiv" width="100%">
+		<a name="ProducerAgreement"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AcrHindexModel_SelectedRows" 
+                        value="#{ProducerAgreementQTBackingBean.acrHindexModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerAgreementQTBackingBean.acrHindexModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AcrHindexModel" 
+           width="100%"
+           columnClasses="#{ProducerAgreementQTBackingBean.acrHindexModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerAgreementQTBackingBean.acrHindexModelTableModel}"
+		   page="#{ProducerAgreementQTBackingBean.acrHindexModelDataScrollerPage}"
+		   rows="5"
+
+		   rowOnClick="selectRow(this, 'AcrHindexModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agreementsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelAgentProfile}" fieldName="agentProfile" tableId="AcrHindexModel" sorter="#{ProducerAgreementQTBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="AcrHindexModel" sorter="#{ProducerAgreementQTBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelContractTypeCode}" fieldName="contractTypeCode" tableId="AcrHindexModel" sorter="#{ProducerAgreementQTBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelContractTypeCode" styleClass="text" value="#{row.contractTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.acrHindexModelEffectiveDte}" fieldName="effectiveDte" tableId="AcrHindexModel" sorter="#{ProducerAgreementQTBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelSuperiorAgentId}" fieldName="superiorAgentId" tableId="AcrHindexModel" sorter="#{ProducerAgreementQTBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelSuperiorAgentId" styleClass="text" value="#{row.superiorAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelSuperiorAgtPro}" fieldName="superiorAgtPro" tableId="AcrHindexModel" sorter="#{ProducerAgreementQTBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelSuperiorAgtPro" styleClass="text" value="#{row.superiorAgtPro}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelUserArea1}" fieldName="userArea1" tableId="AcrHindexModel" sorter="#{ProducerAgreementQTBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelUserArea1" styleClass="text" value="#{row.userArea1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AcrHindexModelScroller"
+								tableId="AcrHindexModel"
+								tableComponent="#{ProducerAgreementQTBackingBean.acrHindexModelTableComponent}"
+								rendered="#{ProducerAgreementQTBackingBean.acrHindexModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="DetailGroup"/>
+		<table  id="detailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.agreementDetailGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="effectiveDate" value="#{ProducerAgreementQTBackingBean.effectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="terminationDateLabel"
+					  value="#{msg.terminationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="terminationDate" value="#{ProducerAgreementQTBackingBean.terminationDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="terminationDate" id="terminationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="terminationReasonLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.terminationReason}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="terminationReason" value="#{ProducerAgreementQTBackingBean.terminationReason}" styleClass="text" disabled="#{booleanProxy.trueValue}" 
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+
+					<p:message for="terminationReason" id="terminationReasonMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionOverrideIndLabel"
+					  value="#{msg.commissionOverrideInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="commissionOverrideInd" styleClass="text" value="#{ProducerAgreementQTBackingBean.commissionOverrideInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="commissionOverrideInd" id="commissionOverrideIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceRuleLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.advanceRule}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="advanceRule" value="#{ProducerAgreementQTBackingBean.advanceRule}" styleClass="text" disabled="#{booleanProxy.trueValue}" 
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+
+					<p:message for="advanceRule" id="advanceRuleMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="agreementBtn" styleClass="button"  action="#{ProducerAgreementQTBackingBean.agreementBtnClick}" value="#{msg.agreementBtn}" immediate="false"  onclick="return AgreementListBtnOnClick()"   disabled="#{ProducerAgreementQTBackingBean.navigationDisabled}" />
+						<p:tooltip for="agreementBtn" value="#{msg.agreementBtn__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="hierarchyManagement" styleClass="button"  action="#{ProducerAgreementQTBackingBean.onDisplayHierarchy}" value="#{msg.hierarchyManagement}" immediate="false"  onclick="return onDisplayHierarchyClick()"   disabled="#{ProducerAgreementQTBackingBean.navigationDisabled}" />
+						<p:tooltip for="hierarchyManagement" value="#{msg.hierarchyManagement__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerAgreementQTBackingBean.submit}" 
+           actionListener="#{ProducerAgreementQTBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerAgreementQTBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{ProducerAgreementQTBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerAgreementQTBackingBean.delete}" 
+           actionListener="#{ProducerAgreementQTBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerAgreementQTBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerAgreementQTBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

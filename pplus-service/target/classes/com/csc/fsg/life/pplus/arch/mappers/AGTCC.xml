@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="AGTCC">
+	
+	<resultMap id="AGTCCResult" type="AGTCC">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="commType" column="COMM_TYPE" />
+		<result property="commNum" column="COMM_NUM" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromAGTCC" resultMap="AGTCCResult" parameterType="AGTCC">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(AGENT_ID) as AGENT_ID,	
+			RTRIM(COMM_TYPE) as COMM_TYPE,	
+			RTRIM(COMM_NUM) as COMM_NUM	
+		FROM ${schema}.AGTCC WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			AGENT_ID = #{agentId} AND			
+			COMM_TYPE = #{commType}
+	</select>
+	
+	<select id="selectListFromAGTCC" resultMap="AGTCCResult" parameterType="AGTCC">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(AGENT_ID) as AGENT_ID,	
+			RTRIM(COMM_TYPE) as COMM_TYPE,	
+			RTRIM(COMM_NUM) as COMM_NUM	
+		FROM ${schema}.AGTCC
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="agentId != null">
+        	 	AND AGENT_ID = #{agentId}
+    		</if>
+    	    <if test="commType != null">
+        	 	AND COMM_TYPE = #{commType}
+    		</if>
+    	    <if test="commNum != null">
+        	 	AND COMM_NUM = #{commNum}
+    		</if>
+    	  </where>
+	</select>
+</mapper>

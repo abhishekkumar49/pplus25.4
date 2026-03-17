@@ -1,0 +1,162 @@
+<?xml version="1.0"?>
+<!-- Modifications: ENH1220P -->
+
+<project name="Applet Library Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="cd-web.target.workspace" location="${cd-web.root}/target/workspace" />
+	<property name="cd-web.applet.libraries" location="${cd-web.target.workspace}/applet-libraries" />
+	<mkdir dir="${cd-web.applet.libraries}" />
+	<property name="cd-web.webapp.jsp" location="${cd-web.webapp}/jsp" />
+
+	<target name="clean">
+		<echo message="[cd-web] Cleaning applet libraries..." />
+		<delete includeEmptyDirs="true">
+			<fileset dir="${cd-web.webapp.jsp}">
+				<present present="both" targetdir="${cd-web.applet.libraries}" />
+			</fileset>
+		</delete>
+		<delete dir="${cd-web.applet.libraries}" />
+		<delete file="${cd-web.target.workspace}/life-common-path.txt" failonerror="false" />
+		<delete file="${cd-web.target.workspace}/common-security-path.txt" failonerror="false" />
+		<delete file="${cd-web.target.workspace}/cd-common-path.txt" failonerror="false" />
+		<delete file="${cd-web.target.workspace}/cd-client-path.txt" failonerror="false" />
+		<delete file="${cd-web.target.workspace}/looks-path.txt" failonerror="false" />
+		<delete file="${cd-web.target.workspace}/forms-path.txt" failonerror="false" />
+		<delete file="${cd-web.target.workspace}/jcalendar-path.txt" failonerror="false" />
+		<delete file="${cd-web.target.workspace}/commons-logging-path.txt" failonerror="false" />
+		<antcall target="eclipse.refresh" />
+	</target>
+
+	<target name="build">
+		<if>
+			<isset property="eclipse.running" />
+			<then>
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="client" />
+				</artifact:pom>
+				<getappletlibrary groupId="${project.pom.properties.life-common.groupId}" artifactId="life-common" />
+				<getappletlibrary groupId="${project.pom.properties.common-security.groupId}" artifactId="common-security" />
+				<getappletlibrary groupId="${project.pom.properties.cd-common.groupId}" artifactId="cd-common" />
+				<getappletlibrary groupId="${project.pom.properties.cd-client.groupId}" artifactId="cd-client" />
+				<getappletlibrary groupId="com.jgoodies" artifactId="looks" local="false" />
+				<getappletlibrary groupId="com.jgoodies" artifactId="forms" local="false" />
+				<getappletlibrary groupId="com.toedter" artifactId="jcalendar" local="false" />
+				<getappletlibrary groupId="commons-logging" artifactId="commons-logging" local="false" />
+			</then>
+		</if>
+		<outofdate>
+			<sourcefiles>
+				<fileset dir="${cd-web.applet.libraries}" includes="*.jar" />
+			</sourcefiles>
+			<mapper type="glob" dir="${cd-web.applet.libraries}" from="*.jar" to="${cd-web.webapp.jsp}/*.jar" />
+			<sequential>
+				<echo message="[cd-web] Copying applet libraries to webapp..." />
+				<copy todir="${cd-web.webapp.jsp}" preservelastmodified="true">
+					<fileset dir="${cd-web.applet.libraries}" includes="*.jar" />
+				</copy>
+				<if>
+					<available file="${project.pom.properties.signjar.keystore}" type="file" />
+					<then>
+						<echo message="[cd-web] Signing applet libraries..." />
+						<for param="jarfile">
+							<path>
+								<fileset dir="${cd-web.webapp.jsp}" includes="*.jar" />
+							</path>
+							<sequential>
+								<delete dir="${cd-web.applet.libraries}/manifest-update" failonerror="false" />
+								<unzip src="@{jarfile}" dest="${cd-web.applet.libraries}/manifest-update">
+									<patternset>
+										<include name="**/MANIFEST.MF" />
+									</patternset>
+								</unzip>
+								<manifest file="${cd-web.applet.libraries}/manifest-update/META-INF/MANIFEST.MF" mode="update">
+									<attribute name="Permissions" value="sandbox" />
+								</manifest>
+								<jar update="true" destfile="@{jarfile}" manifest="${cd-web.applet.libraries}/manifest-update/META-INF/MANIFEST.MF" />
+								<signjar alias="${project.pom.properties.signjar.alias}" keystore="${project.pom.properties.signjar.keystore}" storepass="${project.pom.properties.signjar.storepass}" jar="@{jarfile}" />
+							</sequential>
+						</for>
+					</then>
+				</if>
+				<antcall target="eclipse.refresh" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<macrodef name="getappletlibrary">
+		<attribute name="groupId" />
+		<attribute name="artifactId" />
+		<attribute name="local" default="true" />
+		<sequential>
+			<if>
+				<and>
+					<equals arg1="@{local}" arg2="true" casesensitive="false" />
+					<available file="${workspace.root.dir}/@{artifactId}" type="dir" />
+				</and>
+				<then>
+					<delete file="${cd-web.target.workspace}/@{artifactId}-path.txt" failonerror="false" />
+					<mkdir dir="${workspace.root.dir}/@{artifactId}/target/classes" />
+					<outofdate>
+						<sourcefiles>
+							<fileset dir="${workspace.root.dir}/@{artifactId}/target/classes" />
+						</sourcefiles>
+						<targetfiles path="${cd-web.applet.libraries}/@{artifactId}.jar" />
+						<sequential>
+							<echo message="[cd-web] Building @{artifactId} applet library from workspace..." />
+							<jar jarfile="${cd-web.applet.libraries}/@{artifactId}.jar">
+								<fileset dir="${workspace.root.dir}/@{artifactId}/target/classes" />
+							</jar>
+						</sequential>
+					</outofdate>
+				</then>
+				<else>
+					<var name="jar.file.from.repos" unset="true" />
+					<if>
+						<available file="${cd-web.target.workspace}/@{artifactId}-path.txt" type="file" />
+						<then>
+							<loadfile srcfile="${cd-web.target.workspace}/@{artifactId}-path.txt" property="jar.file.from.repos" />
+						</then>
+					</if>
+					<if>
+						<not>
+							<available file="${jar.file.from.repos}" type="file" />
+						</not>
+						<then>
+							<if>
+								<not>
+									<isset property="artifact.dependencies.completed" />
+								</not>
+								<then>
+									<echo message="[cd-web] Getting applet dependencies..." />
+									<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+									<property name="artifact.dependencies.completed" value="true" />
+								</then>
+							</if>
+							<var name="jar.file.from.repos" unset="true" />
+							<propertycopy name="jar.file.from.repos" from="@{groupId}:@{artifactId}:jar" />
+							<echo message="${jar.file.from.repos}" file="${cd-web.target.workspace}/@{artifactId}-path.txt" />
+							<delete file="${cd-web.applet.libraries}/@{artifactId}.jar" failonerror="false" />
+						</then>
+					</if>
+					<var name="jar.file.from.repos" unset="true" />
+					<loadfile srcfile="${cd-web.target.workspace}/@{artifactId}-path.txt" property="jar.file.from.repos" />
+					<outofdate>
+						<sourcefiles path="${jar.file.from.repos}" />
+						<targetfiles path="${cd-web.applet.libraries}/@{artifactId}.jar" />
+						<sequential>
+							<echo message="[cd-web] Copying @{artifactId} applet library from repository..." />
+							<copy file="${jar.file.from.repos}" tofile="${cd-web.applet.libraries}/@{artifactId}.jar" />
+							<delete file="${cd-web.webapp.jsp}/@{artifactId}.jar" failonerror="false" />
+						</sequential>
+					</outofdate>
+				</else>
+			</if>
+		</sequential>
+	</macrodef>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="cd-web/target/workspace" depth="infinite" />
+		<eclipse.refreshLocal resource="cd-web/src/main/webapp/jsp" depth="infinite" />
+	</target>
+</project>

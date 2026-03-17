@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0269, 18696 -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:jee="http://www.springframework.org/schema/jee"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:config="http://www.csc.com/schema/config"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+                           http://www.csc.com/schema/config http://www.csc.com/schema/config/config.xsd">
+
+	<bean
+		class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
+		<property name="properties">
+			<value>
+				applicationId=PPLUS
+			</value>
+		</property>
+		<property name="ignoreUnresolvablePlaceholders" value="true" />
+	</bean>
+
+	<bean id="applicationContextUtils"
+		class="com.csc.fsg.life.common.util.ApplicationContextUtils" />
+		
+	<bean id="avmDataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+		<property name="driverClassName" value="com.ibm.db2.jcc.DB2Driver"/>
+		<property name="url" value="jdbc:db2://CSCEHDBBNOR005:50021/AVMBA"/>
+		<!--<property name="validationQuery" value="${pplus.validationQuery}"/>-->
+		<property name="username" value="db2admin"/>
+		<property name="password" value="DB2@min5"/>
+		<property name="removeAbandonedOnBorrow" value="true"/>
+		<property name="removeAbandonedOnMaintenance" value="true"/>
+		<property name="initialSize" value="1"/>
+		<property name="maxTotal" value="1"/>
+	</bean>
+
+	<context:component-scan
+		base-package="com.csc.fsg.life.avm.api,
+										  com.csc.fsg.life.junit.support" />
+	
+	<!-- =========================================================================== -->
+	<!-- TODO:  We may need to refactor.                                             --> 
+	<!-- Several beans below have been copied with minor modifications from          -->
+	<!-- /pplus-app-config/src/main/resources/config/pplus-web/default/pplusConfigContext. -->
+	<!-- The entire file pplusConfigContext is not imported, because parts of it are   -->
+	<!-- not applicable here and cause problems.                                     -->
+	<!-- =========================================================================== -->
+
+
+	<config:avm applicationId="${applicationId}"
+		environmentId="BASE" serverLink="${avm.url}/login.jsf?system=PPLUS"
+		datasourceRef="avmDataSource" />
+
+	<config:performanceLog level="0"
+		minimumElapsedTime="0" datasourceRef="avmDataSource"
+		performanceSchema="UILOGGING" />
+
+	<!-- pplus Configuration -->
+
+	<bean id="AppConfigContext"
+		class="com.csc.fsg.life.pplus.context.PPlusApplicationConfigBean">
+		<property name="cdLink" value="${cd.url}?system=PPLUS" />
+		<property name="boInfoViewLink"
+			value="http://cscvappnor155:8080/BOE/BI" />
+		<property name="defaultCompanyCode" value="CSC" />
+		<!-- <property name="maskingEnabled" value="true"/> -->
+		<property name="showCoreLink" value="true" />
+		<property name="environments">
+			<map>
+				<entry key="EDY" value-ref="EDY" />
+			</map>
+		</property>
+	</bean>
+	<config:environment id="EDY" displayName="ED-PPLDVLY" dataSchema="VCSTSTNT" rulesSchema="VCSTSTNT"
+		dataFile="A" rulesFile="A" converter="asciiConverter" debugAllowed="true" defaultLogSwitch="10" databaseId="PPLDVLY">
+			<config:datasource driverClassName="com.ibm.db2.jcc.DB2Driver" 
+						   validationQuery="SELECT 1 FROM SYSIBM.SYSDUMMY1"
+						   url="jdbc:db2://CSCEHWMANOR005:50042/PPLDVLY"
+						   username="db2admin"
+						   password="DB2@min5"/>
+			<config:connection systemId="PP" 
+						   transactionId="PPLT"
+						   ipAddress="CSCVPPLNOR006" 
+						   port="10650" 
+						   timeout="600000"
+						   deleteRecords="false"/>
+	</config:environment>
+	
+
+	<!-- Converters used to convert data to/from host system -->
+	<bean id="cicsConverter"
+		class="com.csc.fsg.life.convert.CICSConverter">
+		<property name="upperCase" value="true" />
+	</bean>
+	<bean id="asciiConverter"
+		class="com.csc.fsg.life.convert.ASCIIConverter">
+		<property name="upperCase" value="true" />
+	</bean>
+
+	
+	<import resource="classpath*:config/applicationContext.xml" />
+	<import resource="classpath*:config/serviceContext.xml" />
+	<import resource="classpath*:config/copyObjectContext.xml" />
+	<import resource="classpath*:config/copybookContext.xml" />
+	
+	<!-- =========================================================================== -->
+	<!-- These beans are required at initialization, but performance log -->
+	<!-- is turned off. -->
+	<!-- =========================================================================== -->
+	<bean id="performanceLogEffectiveConfig"
+		class="com.csc.fsg.life.common.config.PerformanceLogEffectiveConfig" />
+	<bean id="performanceLogActivityStore"
+		class="com.csc.fsg.life.performance.PerformanceLogActivityStore"
+		scope="prototype" />
+
+	<context:property-placeholder
+		location="classpath*:support/test-config.properties"
+		ignore-unresolvable="true" order="20" />
+	<import resource="classpath*:input/test-case*.xml" />
+</beans>

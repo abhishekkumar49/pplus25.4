@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CKPTTHLD">
+	
+	<resultMap id="CKPTTHLDResult" type="CKPTTHLD">
+		<result property="checkpointId" column="CHECKPOINT_ID" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+		<result property="checkpointName" column="CHECKPOINT_NAME" />
+		<result property="countThreshold" column="COUNT_THRESHOLD" />
+		<result property="amountThreshold" column="AMOUNT_THRESHOLD" />
+		<result property="timeStamp" column="TIME_STAMP" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromCKPTTHLD" resultMap="CKPTTHLDResult" parameterType="CKPTTHLD">
+		SELECT 
+			RTRIM(CHECKPOINT_ID) as CHECKPOINT_ID,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			RTRIM(CHECKPOINT_NAME) as CHECKPOINT_NAME,	
+			COUNT_THRESHOLD,	
+			AMOUNT_THRESHOLD,	
+			TIME_STAMP	
+		FROM ${schema}.CKPTTHLD WHERE 
+			CHECKPOINT_ID = #{checkpointId}
+	</select>
+	
+	<select id="selectListFromCKPTTHLD" resultMap="CKPTTHLDResult" parameterType="CKPTTHLD">
+		SELECT 
+			RTRIM(CHECKPOINT_ID) as CHECKPOINT_ID,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			RTRIM(CHECKPOINT_NAME) as CHECKPOINT_NAME,	
+			COUNT_THRESHOLD,	
+			AMOUNT_THRESHOLD,	
+			TIME_STAMP	
+		FROM ${schema}.CKPTTHLD
+		<where>
+		    <if test="checkpointId != null">
+        	 	AND CHECKPOINT_ID = #{checkpointId}
+    		</if>
+    	    <if test="lastChgOperator != null">
+        	 	AND LAST_CHG_OPERATOR = #{lastChgOperator}
+    		</if>
+    	    <if test="lastChangeDte != null">
+        	 	AND LAST_CHANGE_DTE = #{lastChangeDte}
+    		</if>
+    	    <if test="checkpointName != null">
+        	 	AND CHECKPOINT_NAME = #{checkpointName}
+    		</if>
+    	    <if test="countThreshold != null">
+        	 	AND COUNT_THRESHOLD = #{countThreshold}
+    		</if>
+    	    <if test="amountThreshold != null">
+        	 	AND AMOUNT_THRESHOLD = #{amountThreshold}
+    		</if>
+    	    <if test="timeStamp != null">
+        	 	AND TIME_STAMP = #{timeStamp}
+    		</if>
+    	  </where>
+	</select>
+	
+	<insert id="insertCKPTTHLD" parameterType="CKPTTHLD">
+		INSERT into ${schema}.CKPTTHLD(
+					CHECKPOINT_ID,	
+					LAST_CHG_OPERATOR,	
+					LAST_CHANGE_DTE,	
+					CHECKPOINT_NAME,	
+					COUNT_THRESHOLD,	
+					AMOUNT_THRESHOLD,	
+					TIME_STAMP	
+			) VALUES (
+				#{checkpointId},	
+				#{lastChgOperator},	
+				#{lastChangeDte},	
+				#{checkpointName},	
+				#{countThreshold},	
+				#{amountThreshold},	
+				#{timeStamp}	
+			)
+	</insert>
+	
+	<update id="updateCKPTTHLD" parameterType="CKPTTHLD">
+		UPDATE ${schema}.CKPTTHLD SET 
+			LAST_CHG_OPERATOR = #{lastChgOperator},			
+			LAST_CHANGE_DTE = #{lastChangeDte},			
+			CHECKPOINT_NAME = #{checkpointName},			
+			COUNT_THRESHOLD = #{countThreshold},			
+			AMOUNT_THRESHOLD = #{amountThreshold},			
+			TIME_STAMP = #{timeStamp}		
+			
+		WHERE 
+			CHECKPOINT_ID = #{checkpointId}			
+	</update>
+	
+	<delete id="deleteCKPTTHLD" parameterType="CKPTTHLD">
+		DELETE FROM ${schema}.CKPTTHLD WHERE 
+			CHECKPOINT_ID = #{checkpointId}			
+	</delete> 
+</mapper>

@@ -1,0 +1,385 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PreCalcCompensationHistory.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+          searchTypeOption_changed();
+          dateSearchType_changed();
+	  if(getById("AgthistModel_SelectedRows")!=null)	
+          onLoadSelect("AgthistModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PreCalcCompensationHistory_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PreCalcCompensationHistory" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PreCalcCompensationHistoryBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PreCalcCompensationHistoryBackingBean" value="#{PreCalcCompensationHistoryBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PreCalcCompensationHistoryBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PreCalcCompensationHistoryBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="scrollInstruction" value="#{PreCalcCompensationHistoryBackingBean.scrollInstruction}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions"/>
+		<table  id="searchOptions"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeOptionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchTypeOption}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="searchTypeOption" value="#{PreCalcCompensationHistoryBackingBean.searchTypeOption}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); searchTypeOption_changed();
+; "
+						>
+						<f:selectItems value="#{PreCalcCompensationHistoryBackingBean.searchTypeOptionOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchTypeOption" id="searchTypeOptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dateSearchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.dateSearchType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="dateSearchType" value="#{PreCalcCompensationHistoryBackingBean.dateSearchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); dateSearchType_changed();
+; "
+						>
+						<f:selectItems value="#{PreCalcCompensationHistoryBackingBean.dateSearchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="dateSearchType" id="dateSearchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startDateLabel"
+					  value="#{msg.startDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="startDate"
+                                style="white-space:nowrap"
+                                widgetVar="startDate_DateWidget"
+                                value="#{PreCalcCompensationHistoryBackingBean.startDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="startDate" id="startDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{PreCalcCompensationHistoryBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{PreCalcCompensationHistoryBackingBean.processSearch}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AgthistModelDiv" width="75%">
+		<a name="CAJXHistoryIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AgthistModel_SelectedRows" 
+                        value="#{PreCalcCompensationHistoryBackingBean.agthistModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PreCalcCompensationHistoryBackingBean.agthistModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AgthistModel" 
+           width="75%"
+           columnClasses="#{PreCalcCompensationHistoryBackingBean.agthistModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PreCalcCompensationHistoryBackingBean.agthistModelTableModel}"
+		   page="#{PreCalcCompensationHistoryBackingBean.agthistModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AgthistModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.preCalculatedHistoryIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PreCalcCompensationHistoryBackingBean.generateExcelFileToExportAgthistModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelAgentId}" fieldName="agentId" tableId="AgthistModel" sorter="#{PreCalcCompensationHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelPaidAgentProfile}" fieldName="paidAgentProfile" tableId="AgthistModel" sorter="#{PreCalcCompensationHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelPaidAgentProfile" styleClass="text" value="#{row.paidAgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelPaidAgentLevel}" fieldName="paidAgentLevel" tableId="AgthistModel" sorter="#{PreCalcCompensationHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelPaidAgentLevel" styleClass="text" value="#{row.paidAgentLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelTransId}" fieldName="transId" tableId="AgthistModel" sorter="#{PreCalcCompensationHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelTransId" styleClass="text" value="#{row.transId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agthistModelEffectiveDte}" fieldName="effectiveDte" tableId="AgthistModel" sorter="#{PreCalcCompensationHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelAmountPaid}" fieldName="amountPaid" tableId="AgthistModel" sorter="#{PreCalcCompensationHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelAmountPaid" value="#{row.amountPaid}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agthistModelProcessDte}" fieldName="processDte" tableId="AgthistModel" sorter="#{PreCalcCompensationHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AgthistModelScroller"
+								tableId="AgthistModel"
+								tableComponent="#{PreCalcCompensationHistoryBackingBean.agthistModelTableComponent}"
+								rendered="#{PreCalcCompensationHistoryBackingBean.agthistModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{PreCalcCompensationHistoryBackingBean.producerHistoryDetailButtonVisible}">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="5%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdShowDetail" styleClass="button"  action="#{PreCalcCompensationHistoryBackingBean.showProducerHistoryDetail}" value="#{msg.cmdShowDetail}" immediate="false"    rendered="#{PreCalcCompensationHistoryBackingBean.producerHistoryDetailButtonVisible}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PreCalcCompensationHistoryBackingBean.submit}" 
+           actionListener="#{PreCalcCompensationHistoryBackingBean.validateSubmitEvent}" 
+           rendered="#{PreCalcCompensationHistoryBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PreCalcCompensationHistoryBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PreCalcCompensationHistoryBackingBean.delete}" 
+           actionListener="#{PreCalcCompensationHistoryBackingBean.validateDeleteEvent}" 
+           rendered="#{PreCalcCompensationHistoryBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PreCalcCompensationHistoryBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,242 @@
+<!-- Modifications: T0180, ENH1220P -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">  
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+  
+  	<style>
+ 		.ui-picklist-list {
+			width:350px !important;
+	 	}
+	 	
+ 	</style>
+ 	
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PlanInclusion.js" />
+
+    <h:outputScript>
+    //<![CDATA[ 
+    
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+          initCustom();
+          enableButtons();
+          enableButtons();
+          generationChanged();
+        
+      }
+      
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/planextractmanagement/PlanInclusion_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+	</h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.planextractmanagement.PlanInclusion" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PlanInclusionBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PlanInclusionBackingBean" value="#{PlanInclusionBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+    <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PlanInclusionBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PlanInclusionBackingBean.scrollOffset}" />   	
+	    <h:inputHidden id="submitBtnDisabled" value="#{PlanInclusionBackingBean.submitBtnDisabled}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="groupIdLabel"
+					  value="#{msg.groupId}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="groupId" value="#{PlanInclusionBackingBean.groupId}" styleClass="text"/>
+
+					<p:message for="groupId" id="groupIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="effectiveDate" value="#{PlanInclusionBackingBean.effectiveDate}" styleClass="text"/>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="bonusPlansLabel"
+					  value="#{msg.returnAvail}"
+					/>
+				</td>
+				<td>
+					<p:pickList id="bonusPlans" value="#{PlanInclusionBackingBean.bonusPlans}" var="item"
+							widgetVar="bonusPlans_Widget"
+							converter ="InclusionConverter" immediate="true" 
+            				showSourceControls="false" showTargetControls="false" required="false" 
+            				itemLabel="#{item}" itemValue="#{item}" 
+            				addLabel="Copy" addAllLabel="Copy All"
+            				removeLabel="Remove" removeAllLabel="Remove All"
+							onTransfer="setFieldChange(true);">
+					
+						<f:facet name="sourceCaption">#{msg.sourceListCaption}</f:facet>  
+						<f:facet name="targetCaption">#{msg.targetListCaption}</f:facet>
+            		
+            			<p:ajax event="transfer" listener="#{PlanInclusionBackingBean.onTransfer}" 
+            				update=":errorMessages,bonusPlanId,bonusPlanName,generation,submitBtnDisabled" oncomplete="onAjaxComplete();controlSubmit();"/>
+            		
+            			<p:column>
+    						<h:outputText value="#{item.returnHierName}"/>
+  						</p:column>
+   					 
+        			</p:pickList>
+					<p:message for="bonusPlans" id="bonusPlansMsg" showDetail="true" showSummary="false"/>
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="bonusPlanIdLabel"
+					  value="#{msg.bonusPlanId}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="bonusPlanId" value="#{PlanInclusionBackingBean.bonusPlanId}" styleClass="text"/>
+
+					<p:message for="bonusPlanId" id="bonusPlanIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<s:outputLabel id="bonusPlanNameLabel"
+					  value="#{msg.bonusPlanName}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="bonusPlanName" value="#{PlanInclusionBackingBean.bonusPlanName}" styleClass="text"/>
+
+					<p:message for="bonusPlanName" id="bonusPlanNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="generationLabel"
+					  value="#{msg.generation}"
+					/>
+				</td>
+				<td>
+					<s:inputText id="generation" styleClass="textInput"  value="#{PlanInclusionBackingBean.generation}" 
+								 valueChangeListener="#{PlanInclusionBackingBean.generationChanged}" required="false"  maxlength="3" size="4"  
+								 onblur=";blurUnitControl(this,3,-1);">
+					   <a:numberConverter displayZeroes="false"/>
+					   <p:ajax event="change" process="@this" update=":errorMessages" onstart="onAjaxSubmit();" 
+						   oncomplete="setFieldChange(true);enableButtons();generationChanged();onAjaxComplete();"/>
+					</s:inputText>
+
+					<p:message for="generation" id="generationMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PlanInclusionBackingBean.processSubmit}" immediate="false"
+           rendered="#{PlanInclusionBackingBean.submitRendered}"
+           id="Submit" value="Submit"  />
+        <h:commandButton action="#{PlanInclusionBackingBean.processCancel}" 
+           onclick="onCancel()" 
+           rendered="#{PlanInclusionBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PlanInclusionBackingBean.processCancel}" 
+           onclick="onCancel()" 
+           rendered="#{PlanInclusionBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+	  
+	  <p:remoteCommand name="bonusPlanSelection" actionListener="#{PlanInclusionBackingBean.onBonusPlanSelection}" 
+	  				   update="bonusPlanId,bonusPlanName,generation" />
+     </h:form>
+
+	<h:outputScript>
+    //<![CDATA[ 
+  		var isSubmitAuthority = #{PlanInclusionBackingBean.submitAuthority};
+  		
+  		$(document).ready(function() {
+    		onBonusPlanSelection();
+		});
+		
+      	function onBonusPlanSelection() {
+    		bonusPlans_Widget.jq.on('click','.ui-picklist-target li',function(){
+       	 	var item = $(this).attr('data-item-value');
+        	bonusPlanSelection([{name:'param', value:item}]);
+   		});
+		};
+      
+	 //]]>
+	</h:outputScript>
+	
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

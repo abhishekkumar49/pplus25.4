@@ -1,0 +1,296 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ParticipantNumber.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+          enableButton();
+	  if(getById("ParticipantNumberModel_SelectedRows")!=null)	
+          onLoadSelect("ParticipantNumberModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/ParticipantNumber_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.ParticipantNumber" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ParticipantNumberBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ParticipantNumberBackingBean" value="#{ParticipantNumberBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ParticipantNumberBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ParticipantNumberBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ParticipantNumberBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="ParticipantNumberModelDiv" width="50%">
+		<a name="ParticipantNumberIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ParticipantNumberModel_SelectedRows" 
+                        value="#{ParticipantNumberBackingBean.participantNumberModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ParticipantNumberBackingBean.participantNumberModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ParticipantNumberModel" 
+           width="50%"
+           columnClasses="#{ParticipantNumberBackingBean.participantNumberModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ParticipantNumberBackingBean.participantNumberModelTableModel}"
+		   page="#{ParticipantNumberBackingBean.participantNumberModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ParticipantNumberModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.companyParticipantNumbersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.participantNumberModelStatCompanycode}" fieldName="statCompanycode" tableId="ParticipantNumberModel" sorter="#{ParticipantNumberBackingBean.participantNumberModelSorter}"/>
+					</f:facet>
+					<s:inputText id="participantNumberModelStatCompanycode" styleClass="text" value="#{row.statCompanycode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.participantNumberModelExtractType}" fieldName="extractType" tableId="ParticipantNumberModel" sorter="#{ParticipantNumberBackingBean.participantNumberModelSorter}"/>
+					</f:facet>
+					<s:inputText id="participantNumberModelExtractType" styleClass="text" value="#{row.extractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.participantNumberModelPartNumber}" fieldName="partNumber" tableId="ParticipantNumberModel" sorter="#{ParticipantNumberBackingBean.participantNumberModelSorter}"/>
+					</f:facet>
+					<s:inputText id="participantNumberModelPartNumber" styleClass="text" value="#{row.partNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ParticipantNumberModelScroller"
+								tableId="ParticipantNumberModel"
+								tableComponent="#{ParticipantNumberBackingBean.participantNumberModelTableComponent}"
+								rendered="#{ParticipantNumberBackingBean.participantNumberModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{ParticipantNumberBackingBean.processAdd}" value="#{msg.add}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ParticipantNumberDetail"/>
+		<table  id="participantNumberDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="statCompanycodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.statCompanycode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="statCompanycode" styleClass="textInput"   value="#{ParticipantNumberBackingBean.statCompanycode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="statCompanycodeSelectItems" value="#{ParticipantNumberBackingBean.statCompanycodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="statCompanycode" id="statCompanycodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="extractTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.extractType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="extractType" styleClass="textInput"   value="#{ParticipantNumberBackingBean.extractType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="extractTypeSelectItems" value="#{ParticipantNumberBackingBean.extractTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="extractType" id="extractTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="partNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.partNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="partNumber" styleClass="textInput"  value="#{ParticipantNumberBackingBean.partNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="partNumber" id="partNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ParticipantNumberBackingBean.processSubmit}" 
+           onclick="return enableFields()" 
+           actionListener="#{ParticipantNumberBackingBean.validateSubmitEvent}" 
+           rendered="#{ParticipantNumberBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ParticipantNumberBackingBean.processCancel}" 
+           onclick="return enableFields()" 
+           rendered="#{ParticipantNumberBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ParticipantNumberBackingBean.processDelete}" 
+           onclick="return enableFields()" 
+           actionListener="#{ParticipantNumberBackingBean.validateDeleteEvent}" 
+           rendered="#{ParticipantNumberBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ParticipantNumberBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

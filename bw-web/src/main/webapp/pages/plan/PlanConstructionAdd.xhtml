@@ -1,0 +1,285 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PlanConstructionAdd.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButtons();
+          enableButtons();
+          disable();
+          enableButtons();
+          enableButtons();
+          disableReverseSearch();
+          enableButtons();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/plan/PlanConstructionAdd_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.plan.PlanConstructionAdd" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PlanConstructionAddBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PlanConstructionAddBackingBean" value="#{PlanConstructionAddBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PlanConstructionAddBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PlanConstructionAddBackingBean.scrollOffset}" />
+
+        <h:inputHidden id="fromPlanProd" value="#{PlanConstructionAddBackingBean.fromPlanProd}" />
+        <h:inputHidden id="blank" value="#{PlanConstructionAddBackingBean.blank}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PlanGroup"/>
+		<table  id="planGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsPlanIDLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planResultsPlanID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planResultsPlanID" styleClass="textInput"  value="#{PlanConstructionAddBackingBean.planResults.planID}"  required="#{!empty param['mainform:Submit']}"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="planResultsPlanID" id="planResultsPlanIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsPlanNameLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planResultsPlanName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planResultsPlanName" styleClass="textInput"  value="#{PlanConstructionAddBackingBean.planResults.planName}"  required="#{!empty param['mainform:Submit']}"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="planResultsPlanName" id="planResultsPlanNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsPlanTypeValueLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planResultsPlanTypeValue}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planResultsPlanTypeValue" styleClass="textInput"   value="#{PlanConstructionAddBackingBean.planResults.planTypeValue}" 
+onchange="setFieldChange(true);;disable();">
+						<f:selectItems id="planResultsPlanTypeValueSelectItems" value="#{PlanConstructionAddBackingBean.planResultsPlanTypeValueOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planResultsPlanTypeValue" id="planResultsPlanTypeValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CheckboxGroup"/>
+		<table  id="checkboxGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="60%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsFlowBasedPlanLabel"
+					  value="#{msg.planResultsFlowBasedPlan}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="planResultsFlowBasedPlan" value="#{PlanConstructionAddBackingBean.planResults.flowBasedPlan}" onclick="setFieldChange(true);;disableReverseSearch();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="planResultsFlowBasedPlan" id="planResultsFlowBasedPlanMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsPlanReverseSearchLabel"
+					  value="#{msg.planResultsPlanReverseSearch}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="planResultsPlanReverseSearch" value="#{PlanConstructionAddBackingBean.planResults.planReverseSearch}" onclick="setFieldChange(true);;enableButtons();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="planResultsPlanReverseSearch" id="planResultsPlanReverseSearchMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsPlanStartDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planResultsPlanStartDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="planResultsPlanStartDate"
+                                style="white-space:nowrap"
+                                widgetVar="planResultsPlanStartDate_DateWidget"
+                                value="#{PlanConstructionAddBackingBean.planResults.planStartDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButtons();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButtons();" />
+                    </s:calendar>
+
+					<p:message for="planResultsPlanStartDate" id="planResultsPlanStartDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsPlanEndDateLabel"
+					  value="#{msg.planResultsPlanEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="planResultsPlanEndDate"
+                                style="white-space:nowrap"
+                                widgetVar="planResultsPlanEndDate_DateWidget"
+                                value="#{PlanConstructionAddBackingBean.planResults.planEndDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButtons();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButtons();" />
+                    </s:calendar>
+
+					<p:message for="planResultsPlanEndDate" id="planResultsPlanEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PlanConstructionAddBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{PlanConstructionAddBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PlanConstructionAddBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{PlanConstructionAddBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return onCancel()" 
+           rendered="#{PlanConstructionAddBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PlanConstructionAddBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

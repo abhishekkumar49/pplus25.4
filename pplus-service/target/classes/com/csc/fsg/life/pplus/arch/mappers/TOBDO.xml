@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBDO">
+	
+	<resultMap id="TOBDOResult" type="TOBDO">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="stateCode" column="STATE_CODE" typeHandler="HighValueStringHandler" />
+		<result property="payNameCode" column="PAY_NAME_CODE" typeHandler="HighValueStringHandler"/>
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="userArea" column="USER_AREA" />
+		<result property="apptReqmtsInd" column="APPT_REQMTS_IND" />
+		<result property="licWindowsDays" column="LIC_WINDOWS_DAYS" />
+		<result property="valSeverity" column="VAL_SEVERITY" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromTOBDO" resultMap="TOBDOResult" parameterType="TOBDO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			PAY_NAME_CODE,	
+			EFFECTIVE_DATE,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			APPT_REQMTS_IND,	
+			LIC_WINDOWS_DAYS,	
+			VAL_SEVERITY	
+		FROM ${schema}.TOBDO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			STATE_CODE = #{stateCode} AND			
+			PAY_NAME_CODE = #{payNameCode} AND			
+			EFFECTIVE_DATE = #{effectiveDate} AND			
+			USER_AREA = #{userArea} AND			
+			APPT_REQMTS_IND = #{apptReqmtsInd} AND			
+			LIC_WINDOWS_DAYS = #{licWindowsDays} AND			
+			VAL_SEVERITY = #{valSeverity}
+	</select>
+	
+	<select id="selectListFromTOBDO" resultMap="TOBDOResult" parameterType="TOBDO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			PAY_NAME_CODE,	
+			EFFECTIVE_DATE,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			APPT_REQMTS_IND,	
+			LIC_WINDOWS_DAYS,	
+			VAL_SEVERITY	
+		FROM ${schema}.TOBDO
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="stateCode != null">
+				AND (STATE_CODE = #{stateCode,typeHandler=HighValueStringHandler}
+              	OR STATE_CODE = #{wildCard_3,typeHandler=HighValueStringHandler})
+			</if>
+			<if test="payNameCode != null">
+				AND (PAY_NAME_CODE = #{payNameCode,typeHandler=HighValueStringHandler}
+				OR PAY_NAME_CODE = #{wildCard_1,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="effectiveDate != null">
+				AND	<![CDATA[EFFECTIVE_DATE <= #{effectiveDate}]]>
+			</if>
+    	    <if test="userArea != null">
+        	 	AND USER_AREA = #{userArea}
+    		</if>
+		</where>
+		ORDER BY STATE_CODE     ASC,
+                  PAY_NAME_CODE   ASC,
+                  EFFECTIVE_DATE  DESC,
+                  USER_AREA       ASC
+	</select>
+</mapper>

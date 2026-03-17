@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator">
+
+<!-- Modifications: T0180, T0192, T0196, T0221 -->
+<h:head>
+  
+
+  <h:outputStylesheet library="css" name="cscStyle.css" />
+
+  <h:outputScript library="primefaces" name="jquery/jquery.js" />
+  <h:outputScript library="primefaces" name="core.js" />
+  <h:outputScript library="scripts" name="common/common.js" />
+  <h:outputScript library="scripts" name="common/jsf_table.js" />
+  <h:outputScript library="scripts" name="pplusCommon.js" />
+  
+  <ui:insert name="includes"> </ui:insert>
+
+  <h:outputScript>
+      //<![CDATA[
+      // allow access to context in javascript
+      var context = "#{facesContext.externalContext.requestContextPath}";
+
+      /** Bubble event to main window */ 
+      function bubbleMouseMove(event) { if (top.onMouseMove) top.onMouseMove(event); }
+      
+      /** Bubble event to main window */
+      function bubbleMouseUp(event)   { if (top.onMouseUp) top.onMouseUp(event); } 
+      
+      function onBodyLoad() {
+          jQuery(".textInput, .textInputDisabled").unbind("mouseenter mouseleave focus");
+          jQuery(".ui-datepicker-trigger").attr("tabindex", -1);
+          onLoadMain();
+      }
+      //]]>
+  </h:outputScript>
+</h:head>
+
+<h:body styleClass="quickviewbody" onmousemove="bubbleMouseMove(event);" onmouseup="bubbleMouseUp(event);" onload="setTimeout(onBodyLoad, 1)">
+  <f:view>
+    <input type="hidden" id="title" value="#{msg.pageTitle}" />
+  	<ui:insert name="bundle"></ui:insert>
+	  
+	<ui:insert name="init"></ui:insert>
+	  	  
+	<a:securityWrapper>
+		<ui:insert name="body">Default Body</ui:insert>
+	</a:securityWrapper>
+
+  </f:view>
+</h:body>
+	
+</html>

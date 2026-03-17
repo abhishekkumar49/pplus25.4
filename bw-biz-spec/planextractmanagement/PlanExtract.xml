@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY.UPDATE" menuitem="Plan Extract" name="Plan Extract" menu="planextractmanagement" trx="N/A" functional.area="planextractmanagement"
+	business.function="maintenance" business.event="Plan Extract">
+	<revision.history>
+		<modification number="ENH1220P"/>
+		<modification number="ENH1281"/>
+	</revision.history>
+	<dev.details.uc axPackage="planextractmanagement" generateBO="N" generateService="N" id="PlanExtract" custom.init.code="initCustom()" event.condition.handler="PlanExtractEventConditionHandler">
+	<custom.include name="PlanExtract.js" type="javascript"/>
+	<business.object name="PlanExtractReturnHierList" package="planextractmanagement"/>
+	<business.object name="PlanExtractPlanHierReturn" package="planextractmanagement"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data><event.disabling.conditions></event.disabling.conditions>
+		<group name="hiddenGroup">
+			<field label="" name="operation" picsize="10" datatype="text" readonly="conditional" properties="optional" controltype="text">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="ExtractSearchGroup">
+			<field controltype="date" datatype="date" label="Effective Date" name="effectiveDate" picsize="8" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Extract ID" name="searchExtractId" picsize="10" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Extract Name" name="searchExtractName" picsize="40" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="ExtractSearchIndexGroup" occurrence="99">
+			<field controltype="text" datatype="text" label="Extract ID" name="PlanExtractPlanHierReturn.PlanExtractReturnHierList.returnHierId" picsize="10" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" label="Extract Name" name="PlanExtractPlanHierReturn.PlanExtractReturnHierList.returnHierName" picsize="40" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" label="Creation Date" name="PlanExtractPlanHierReturn.PlanExtractReturnHierList.returnHierEffDate" picsize="10" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" label="Termination Date" name="PlanExtractPlanHierReturn.PlanExtractReturnHierList.returnHierEndDate" picsize="10" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+		</group>
+		<group name="ExtractDetailGroup">
+			<field controltype="text" datatype="text" label="Extract ID" name="extractId" picsize="10" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Extract Name" name="extractName" picsize="40" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Creation Date" name="creationDate" picsize="10" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Termination Date" name="terminationDate" picsize="10" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+	</data>
+	
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="Y" title="Plan Extract">
+				<standard.buttons>
+					<submit action="processSubmit()" available="Y"/>
+					<cancel action="processCancel()" />
+					<delete action="processDelete()"/>
+				</standard.buttons>
+				<pgroup layout="1col" label="" name="hiddenGroup" heading="N">
+					<pfield name="operation" hide="Y"></pfield>
+				</pgroup>
+				<pgroup layout="composite.group" width="40%">
+					<pgroup border="Y" heading="N" label="" layout="3col" name="ExtractSearchGroup">
+						<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1" >Search By Identifier</label>
+						<blank/><blank/>
+						<blank/><blank/><blank/>
+						<blank/><next.field/><blank/>
+						<blank/><next.field/><blank/>
+						<blank/><next.field/>
+						<button action="search()" label="Search" name="Search" type="other" >
+							<description />
+						</button>
+					</pgroup>
+				
+					<pgroup layout="2col"><blank/><blank/>
+						<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1" >Extract Search Results</label>
+						<pgroup heading="N" label="" layout="table" name="ExtractSearchIndexGroup" width="100%" height="150" table.customRowClasses="Y" table.pageable="Y" 
+							table.rows="10" >
+							<dev.details.pgroup selection="single" sort="Y" use.selection.event="Y" />
+							<pfield name="PlanExtractPlanHierReturn.PlanExtractReturnHierList.returnHierId" align="left" />
+							<pfield name="PlanExtractPlanHierReturn.PlanExtractReturnHierList.returnHierName" align="left" />
+							<pfield name="PlanExtractPlanHierReturn.PlanExtractReturnHierList.returnHierEffDate" align="left"/>
+							<pfield name="PlanExtractPlanHierReturn.PlanExtractReturnHierList.returnHierEndDate" align="left"></pfield>
+						</pgroup>
+					 </pgroup>
+					<pgroup layout="2col"><blank/><blank/>
+					<blank/>
+						<button name="addExtract" type="other" label="Add Extract" row.col="1.2" action="processAddExtract()">
+							<description />
+						</button>	
+					</pgroup>
+					<pgroup layout="2col" name="ExtractDetailGroup" label="" heading="N" align="left">	
+						<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1" >Extract Detail</label>
+						<blank/>
+						<blank/><next.field/>
+						<blank/><next.field/>
+						<blank/><next.field/>
+						<blank/><next.field/>
+					</pgroup>
+			     
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

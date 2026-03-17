@@ -1,0 +1,123 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE beans PUBLIC "-//SPRING//DTD BEAN//EN" "http://www.springframework.org/dtd/spring-beans.dtd">
+
+<!-- Modifications: ENH1220P, T0196, PPLUS-61 -->
+
+<!--
+	This document contains all the Spring managed beans (not including any beans
+	required for data access).  This includes but is not limited to the following
+	bean types:
+		1.  Business Objects
+		2.  Business Services
+		3.  Business Validations
+		4.  Security Manager
+		5.  Transaction Manager
+		6.  All configured aspects (AOP)
+ -->
+<beans>
+	<!-- Business Object Definitions -->
+	<!--<bean id="searchRequest" class="com.csc.fsg.life.bw.arch.bo.SearchRequestImpl" scope="prototype" />
+
+   --><bean id="userContext" class="com.csc.fsg.life.bw.context.BWUserContext" scope="prototype">
+<!-- 	  <property name="errorMessageManager" ref="errorMessageManager"/>  -->
+	  <property name="defaultCompanyCode"><value>CSC</value></property>
+      <property name="validateValues"><value>false</value></property>
+   </bean>
+   	
+   <!-- Security manager-->
+   <bean class="com.csc.fsg.life.security.SecurityManager" depends-on="authenticationProvider">
+      <constructor-arg value="BW"/>
+      <!-- <property name="anonymousAuthenticationProvider" ref="anonymousAuthenticationProvider"/>
+      <property name="secureAuthenticationProvider" ref="secureAuthenticationProvider"/> -->
+      <property name="authorityCache" ref="authorityCache"/>
+      <property name="aclService" ref="aclServiceComponent"/>
+   </bean>
+	
+   <bean class="com.csc.fsg.life.security.authorization.permissions.ImplicitPermissions"/>
+	
+   <!-- AVM manager -->
+   <bean id="avmManager" class="com.csc.fsg.life.avm.api.AVMManager" factory-method="getInstance" depends-on="applicationContextUtils avmCacheHandler">
+       <constructor-arg ref="AVMConfigBean"/>
+   </bean>
+   
+   <!-- Rules manager -->
+   <bean id="rulesManager" class="com.csc.fsg.life.avm.RulesManagerAvmImpl" factory-method="getInstance"/>
+   
+   <!-- Factory class responsible for instantiation of ACL Identities applicable to this application -->
+   <bean class="com.csc.fsg.life.security.authorization.resourceidentity.AclIdentityFactory"/>
+
+   <bean id="applicationContextUtils" class="com.csc.fsg.life.common.util.ApplicationContextUtils" scope="singleton" /> 
+
+  
+   <!--  KEEP IN ALPHABETICAL ORDER  -->
+    <bean id="export" class="com.csc.fsg.life.bw.export.bo.Export" scope="prototype" />
+    <bean id="exportRequest" class="com.csc.fsg.life.bw.export.bo.ExportRequest" scope="prototype" />
+    <bean id="exportRequestInfo" class="com.csc.fsg.life.bw.export.bo.ExportRequestInfo" scope="prototype" />
+    <bean id="exportFields" class="com.csc.fsg.life.bw.export.bo.ExportFields" scope="prototype" />   
+    <bean id="exportClasses" class="com.csc.fsg.life.bw.export.bo.ExportClasses" scope="prototype" />
+    <bean id="sourceInfoUpdateField" class="com.csc.fsg.life.bw.export.bo.SourceInfoUpdateField" scope="prototype" />
+    <bean id="sourceInfoExportItems" class="com.csc.fsg.life.bw.export.bo.SourceInfoExportItems" scope="prototype" />
+    <bean id="exportItemsClass" class="com.csc.fsg.life.bw.export.bo.ExportItemsClass" scope="prototype" />
+  
+   <bean id="formulaInfo" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaBuilderInfo" scope="prototype" />
+   <bean id="formulaBuilder" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaBuilder" scope="prototype" />
+   <bean id="formula" class="com.csc.fsg.life.bw.formulabuilder.bo.Formula" scope="prototype" />
+   <bean id="formulaRequest" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaBuilderRequest" scope="prototype" />
+   <bean id="formulaReturn" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaReturn" scope="prototype" />
+   <bean id="formulaVariable" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaVariable" scope="prototype" />
+   <bean id="formulaVariableData" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaVariableData" scope="prototype" />
+   <bean id="formulaNote" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaNote" scope="prototype" />
+   <bean id="formulaNotes" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaNotes" scope="prototype" />
+   <bean id="sourceInfoCode" class="com.csc.fsg.life.bw.formulabuilder.bo.SourceInfoCode" scope="prototype" />
+   <bean id="sourceInfoTypes" class="com.csc.fsg.life.bw.formulabuilder.bo.SourceInfoTypes" scope="prototype" />
+   <bean id="returnVariable" class="com.csc.fsg.life.bw.formulabuilder.bo.ReturnVariable" scope="prototype" />
+   <bean id="domainList" class="com.csc.fsg.life.bw.formulabuilder.bo.DomainList" scope="prototype" />
+   <bean id="defaultValues" class="com.csc.fsg.life.bw.formulabuilder.bo.DefaultValues" scope="prototype" />
+   <bean id="aggregationConstraints" class="com.csc.fsg.life.bw.formulabuilder.bo.AggregationConstraints" scope="prototype" />
+   <bean id="codeListParameters" class="com.csc.fsg.life.bw.formulabuilder.bo.CodeListParameters" scope="prototype" />
+   <bean id="formulaVariableVariable_dataCode" class="com.csc.fsg.life.bw.formulabuilder.bo.FormulaVariableVariable_dataCode" scope="prototype" />
+   
+   <bean id="groupPlanHierarchy" class="com.csc.fsg.life.bw.hierarchy.bo.GroupPlanHierarchy" scope="prototype" />
+   <bean id="groupPlanHierarchyRequest" class="com.csc.fsg.life.bw.hierarchy.bo.GroupPlanHierarchyRequest" scope="prototype" />
+   <bean id="groupPlanHierarchySourceInfo" class="com.csc.fsg.life.bw.hierarchy.bo.GroupPlanHierarchySourceInfo" scope="prototype" />
+   <bean id="groupPlanHierarchySourceInfoCoverage" class="com.csc.fsg.life.bw.hierarchy.bo.GroupPlanHierarchySourceInfoCoverage" scope="prototype" />
+   
+   <bean id="login" class="com.csc.fsg.life.bw.arch.bo.Login" scope="prototype" />
+   <bean id="loginRequest" class="com.csc.fsg.life.bw.arch.bo.LoginRequest" scope="prototype" />
+   <bean id="lobHierarchy" class="com.csc.fsg.life.bw.hierarchy.bo.LOBHierarchy" scope="prototype" />
+   <bean id="lobHierarchyRequest" class="com.csc.fsg.life.bw.hierarchy.bo.LOBHierarchyRequest" scope="prototype" />
+   <bean id="lobHierarchySourceInfo" class="com.csc.fsg.life.bw.hierarchy.bo.LOBHierarchySourceInfo" scope="prototype" />
+   <bean id="lobHierarchySourceInfoCoverage" class="com.csc.fsg.life.bw.hierarchy.bo.LOBHierarchySourceInfoCoverage" scope="prototype" />
+   
+   <bean id="physicalHierarchy" class="com.csc.fsg.life.bw.hierarchy.bo.PhysicalHierarchy" scope="prototype" />
+   <bean id="physicalHierarchyRequest" class="com.csc.fsg.life.bw.hierarchy.bo.PhysicalHierarchyRequest" scope="prototype" />
+   <bean id="physicalHierarchySourceInfo" class="com.csc.fsg.life.bw.hierarchy.bo.PhysicalHierarchySourceInfo" scope="prototype" />
+   <bean id="physicalHierarchyReturn" class="com.csc.fsg.life.bw.hierarchy.bo.PhysicalHierarchyReturn" scope="prototype" />
+   
+   <bean id="plan" class="com.csc.fsg.life.bw.plan.bo.Plan" scope="prototype" />
+   <bean id="planInfo" class="com.csc.fsg.life.bw.plan.bo.PlanInfo" scope="prototype" />
+   <bean id="planInfoOverride" class="com.csc.fsg.life.bw.plan.bo.PlanInfoOverride" scope="prototype" />
+   <bean id="planInfoOverrideNote" class="com.csc.fsg.life.bw.plan.bo.PlanInfoOverrideNote" scope="prototype" />
+   <bean id="planRequest" class="com.csc.fsg.life.bw.plan.bo.PlanRequest" scope="prototype" />
+   <bean id="planResult" class="com.csc.fsg.life.bw.plan.bo.PlanResult" scope="prototype" />
+   <bean id="planResults" class="com.csc.fsg.life.bw.plan.bo.PlanResults" scope="prototype" />
+   <bean id="planResultNote" class="com.csc.fsg.life.bw.plan.bo.PlanResultNote" scope="prototype" />
+   
+   <bean id="planExtractInfo" class="com.csc.fsg.life.bw.planextractmanagement.bo.PlanExtractInfo" scope="prototype" />
+   <bean id="planExtract" class="com.csc.fsg.life.bw.planextractmanagement.bo.PlanExtract" scope="prototype" />
+   <bean id="planExtractRequest" class="com.csc.fsg.life.bw.planextractmanagement.bo.PlanExtractRequest" scope="prototype" />
+   <bean id="planExtractReturnHierList" class="com.csc.fsg.life.bw.planextractmanagement.bo.PlanExtractReturnHierList" scope="prototype" />
+   
+   <bean id="tableInfo" class="com.csc.fsg.life.bw.tablemanagement.bo.TableInfo" scope="prototype" />
+   <bean id="tableManagement" class="com.csc.fsg.life.bw.tablemanagement.bo.TableManagement" scope="prototype" />
+   <bean id="tableRequest" class="com.csc.fsg.life.bw.tablemanagement.bo.TableRequest" scope="prototype" />
+   <bean id="tableSearchResult" class="com.csc.fsg.life.bw.tablemanagement.bo.TableSearchResult" scope="prototype" />
+    
+   <bean id="userAuthRequest" class="com.csc.fsg.life.bw.arch.bo.UserAuthRequest" scope="prototype" />
+   <bean id="userAuthRequestUserPswd" class="com.csc.fsg.life.bw.arch.bo.UserAuthRequestUserPswd" scope="prototype" />
+   
+   <bean id="virtualHierarchy" class="com.csc.fsg.life.bw.hierarchy.bo.VirtualHierarchy" scope="prototype" />
+   <bean id="virtualHierarchyRequest" class="com.csc.fsg.life.bw.hierarchy.bo.VirtualHierarchyRequest" scope="prototype" />
+   <bean id="virtualHierarchySourceInfo" class="com.csc.fsg.life.bw.hierarchy.bo.VirtualHierarchySourceInfo" scope="prototype" />
+     
+ </beans>

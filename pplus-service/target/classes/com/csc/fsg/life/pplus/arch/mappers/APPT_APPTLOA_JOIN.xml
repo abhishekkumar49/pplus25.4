@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1154, T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ACR_HINDEX">
+	
+	<resultMap id="APPOINTMENTLOAResult" type="APPOINTMENTLOA">
+		<result property="mstrCompanyCode" column="MSTR_COMPANY_CODE" />
+		<result property="mstrAgentId" column="MSTR_AGENT_ID" />
+		<result property="statCompanyCode" column="STAT_COMPANY_CODE"/>
+		<result property="stateCode" column="STATE_CODE" />
+		<result property="apptType" column="APPT_TYPE" />
+		<result property="corporateAgentId" column="CORPORATE_AGENT_ID" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+		<result property="userArea" column="USER_AREA" />
+		<result property="timeStamp" column="TIME_STAMP" />
+		<result property="loaCode" column="LOA_CODE" />
+		<result property="apptLoaTermDate" column="APPT_LOA_TERM_DT" />
+		<result property="apptLoaEffDate" column="APPT_LOA_EFF_DT" />
+		<result property="apptLoaStatus" column="APPT_LOA_STATUS" />
+		<result property="loaTermReason" column="LOA_TERM_REASON" />
+		<result property="lastChangeOper" column="LAST_CHANGE_OPER" />
+		<result property="loaLastChangeDte" column="LAST_CHANGE_DTE_1" />
+		<result property="loaUserArea" column="USER_AREA_1" />
+		<result property="loaTimeStamp" column="TIME_STAMP_1" />
+		<result property="apptCompDate" column="APPT_COMP_DTE" />
+		<result property="apptSubmitDate" column="APPT_SUBMIT_DTE" />
+		<result property="apptRequestStatus" column="APPT_RQST_STATUS" />
+	</resultMap>
+	
+	<resultMap id="APPTEXTResult" type="APPOINTMENTLOA">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="mstrCompanyCode" column="MSTR_COMPANY_CODE" />
+		<result property="mstrAgentId" column="MSTR_AGENT_ID" />
+		<result property="statCompanyCode" column="STAT_COMPANY_CODE"/>
+		<result property="stateCode" column="STATE_CODE" />
+		<result property="apptType" column="APPT_TYPE" />
+		<result property="loaCode" column="LOA_CODE" />
+		<result property="apptLoaTermDate" column="APPT_LOA_TERM_DT" />
+		<result property="licenseNumber" column="LICENSE_NUMBER" />
+		<result property="loaTermReason" column="TERM_REASON_DESC" />
+	</resultMap>
+	
+	<select id="selectListFromAppointmentLoa" resultMap="APPOINTMENTLOAResult" parameterType="APPOINTMENTLOA">
+		Select 
+			A.MSTR_COMPANY_CODE as MSTR_COMPANY_CODE,	
+			A.MSTR_AGENT_ID as MSTR_AGENT_ID,	
+			A.STATE_CODE as STATE_CODE,
+			A.STAT_COMPANY_CODE as STAT_COMPANY_CODE,	
+			A.APPT_TYPE,	
+			A.CORPORATE_AGENT_ID as CORPORATE_AGENT_ID,	
+			A.LAST_CHG_OPERATOR as LAST_CHG_OPERATOR,	
+			A.LAST_CHANGE_DTE,	
+			A.USER_AREA as USER_AREA,	
+			A.TIME_STAMP,			
+			B.LOA_CODE as LOA_CODE,	
+			B.APPT_LOA_TERM_DT,
+			B.APPT_LOA_EFF_DT,
+			B.APPT_LOA_STATUS,
+			B.LOA_TERM_REASON,
+			B.LAST_CHANGE_OPER as LAST_CHANGE_OPER,	
+			B.LAST_CHANGE_DTE as LAST_CHANGE_DTE_1,	
+			B.USER_AREA as USER_AREA_1,	
+			B.TIME_STAMP as TIME_STAMP_1,
+			B.APPT_COMP_DTE,
+			B.APPT_SUBMIT_DTE,
+			B.APPT_RQST_STATUS  
+		from ${schema}.APPT A, ${schema}.APPTLOA B 
+		WHERE A.MSTR_COMPANY_CODE = B.MSTR_COMPANY_CODE 
+			  AND 
+			  A.MSTR_AGENT_ID = B.MSTR_AGENT_ID 
+			  AND 
+			  A.STATE_CODE = B.STATE_CODE 
+			  AND 
+			  A.APPT_TYPE = B.APPT_TYPE 
+			  AND 
+			  A.STAT_COMPANY_CODE=B.STAT_COMPANY_CODE
+			  AND
+			  A.MSTR_COMPANY_CODE = #{mstrCompanyCode}
+			  AND
+			  A.MSTR_AGENT_Id  = #{mstrAgentId}
+
+		UNION
+
+		Select  
+			A.MSTR_COMPANY_CODE as MSTR_COMPANY_CODE,	
+			A.MSTR_AGENT_ID as MSTR_AGENT_ID,	
+			A.STATE_CODE as STATE_CODE,
+			A.STAT_COMPANY_CODE as STAT_COMPANY_CODE,	
+			A.APPT_TYPE,	
+			A.CORPORATE_AGENT_ID as CORPORATE_AGENT_ID,	
+			A.LAST_CHG_OPERATOR as LAST_CHG_OPERATOR,	
+			A.LAST_CHANGE_DTE,	
+			A.USER_AREA as USER_AREA,	
+			A.TIME_STAMP,			
+			B.LOA_CODE as LOA_CODE,	
+			B.APPT_LOA_TERM_DT,
+			B.APPT_LOA_EFF_DT,
+			B.APPT_LOA_STATUS,
+			B.LOA_TERM_REASON,
+			B.LAST_CHANGE_OPER as LAST_CHANGE_OPER,	
+			B.LAST_CHANGE_DTE as LAST_CHANGE_DTE_1,	
+			B.USER_AREA as USER_AREA_1,	
+			B.TIME_STAMP as TIME_STAMP_1,
+			B.APPT_COMP_DTE,
+			B.APPT_SUBMIT_DTE,
+			B.APPT_RQST_STATUS  
+		from ${schema}.APPT A, ${schema}.APPTLOA B 
+		WHERE A.MSTR_COMPANY_CODE = B.MSTR_COMPANY_CODE 
+		      AND 
+		      A.STATE_CODE = B.STATE_CODE 
+		      AND 
+		      A.STAT_COMPANY_CODE=B.STAT_COMPANY_CODE
+		      AND
+		      A.APPT_TYPE = 'S' 
+		      AND 
+		      B.APPT_TYPE = 'F' 
+		      AND 
+		      A.CORPORATE_AGENT_ID = B.MSTR_AGENT_ID 
+		      AND
+			  A.MSTR_COMPANY_CODE = #{mstrCompanyCode}
+		      AND 
+		      A.MSTR_AGENT_Id  = #{mstrAgentId}
+		      
+		ORDER BY 3,4,5,11
+	</select>
+	
+	<insert id="insertDataAppointment" parameterType="APPOINTMENTLOA">
+		INSERT into ${schema}.APPTEXT(
+			COMPANY_CODE,
+			AGENT_ID,
+			MSTR_COMPANY_CODE, 
+			MSTR_AGENT_ID, 
+			STATE_CODE,
+			STAT_COMPANY_CODE,
+			APPT_TYPE,        
+			LOA_CODE,         
+			APPT_LOA_TERM_DT, 
+			LICENSE_NUMBER,
+			TERM_REASON_DESC
+		) VALUES (
+			#{companyCode},
+			#{agentId},
+			#{mstrCompanyCode},
+			#{mstrAgentId},
+			#{stateCode},
+			#{statCompanyCode},
+			#{apptType},
+			#{loaCode},
+			#{apptLoaTermDate},
+			#{licenseNumber},
+			#{loaTermReason}
+		)
+	</insert>
+	
+	<select id="selectListFromAPPTEXT" resultMap="APPTEXTResult" parameterType="APPOINTMENTLOA">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,
+			RTRIM(AGENT_ID) as AGENT_ID,
+			RTRIM(MSTR_COMPANY_CODE) as MSTR_COMPANY_CODE,	
+			RTRIM(MSTR_AGENT_ID) as MSTR_AGENT_ID,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			RTRIM(STAT_COMPANY_CODE) as STAT_COMPANY_CODE,	
+			APPT_TYPE,	
+			LOA_CODE,         
+			APPT_LOA_TERM_DT, 
+			LICENSE_NUMBER,
+			TERM_REASON_DESC	
+		FROM ${schema}.APPTEXT
+		<where>
+			<if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    		<if test="agentId != null">
+        	 	AND AGENT_ID = #{agentId}
+    		</if>
+    		<if test="mstrAgentId != null">
+        	 	AND MSTR_AGENT_ID = #{mstrAgentId}
+    		</if>
+    		<if test="mstrCompanyCode != null">
+        	 	AND MSTR_COMPANY_CODE = #{mstrCompanyCode}
+    		</if>
+    		<if test="stateCode != null">
+        	 	AND STATE_CODE = #{stateCode}
+    		</if>
+			<if test="statCompanyCode != null">
+	        	 AND STAT_COMPANY_CODE = #{statCompanyCode}
+	    	</if>
+	    	<if test="apptType != null">
+	        	 AND APPT_TYPE = #{apptType}
+	    	</if>
+	    	<if test="loaCode != null">
+	        	 AND LOA_CODE = #{loaCode}
+	    	</if>
+	    	<if test="apptLoaTermDate != null">
+	        	 AND APPT_LOA_TERM_DT = #{apptLoaTermDate}
+	    	</if>
+	    	<if test="licenseNumber != null">
+	        	 AND LICENSE_NUMBER = #{licenseNumber}
+	    	</if>
+	    	<if test="loaTermReason != null">
+	        	 AND TERM_REASON_DESC = #{loaTermReason}
+	    	</if>
+   		</where>
+	</select>
+</mapper>

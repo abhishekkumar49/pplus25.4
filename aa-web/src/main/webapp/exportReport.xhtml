@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="jakarta.faces.html"
+      xmlns:a="http://www.csc-fsg.com/accelerator">
+
+	<h:head>
+      <title>Export Report</title>
+      
+      <link rel="stylesheet" media="screen" type="text/css"
+	      href="#{facesContext.externalContext.requestContextPath}/jakarta.faces.resource/cscStyle.css.jsf?ln=css" />
+	      
+      <style>
+        body {
+           font-family: Eras Medium ITC; 
+           font-size: 12pt; 
+           font-weight: normal; 
+           white-space: nowrap;
+        }
+
+        table {
+           border: none; 
+           border-collapse: collapse; 
+           border-top: 1.5pt; 
+           border-left: 0.75pt; 
+           border-bottom: 1.5pt; 
+           border-right: 0.75pt; 
+           border-style: solid; 
+           padding: 5in 10pt 5in 10pt;  
+           border-color: teal; 
+        }
+        
+        .headerCell {
+           font-style: italic;
+           text-align: center; 
+           border-bottom: solid black 1.0pt; 
+           border-left: 0.0pt; 
+           border-right: 0.0pt; 
+           padding: 0in 8pt 0in 8pt; 
+           background-color: #E6E6E6; 
+           color: maroon; 
+        }
+
+        .shadowBackgroundCell {
+           border-top: 0.0pt; 
+           border-bottom: 0.0pt; 
+           border-left: 0.0pt; 
+           border-right: 0.0pt; 
+           padding: 0in 5.4pt 0in 5.4pt;   
+           background-color: #E6E6E6; 
+        }
+   
+        .lightBackgroundCell {
+           border-top: 0.0pt; 
+           border-bottom: 0.0pt; 
+           border-left: 0.0pt; 
+           border-right: 0.0pt; 
+           padding: 0in 5.4pt 0in 5.4pt;
+           background-color: #FFFFFF; 
+        }
+      </style>
+	</h:head>
+
+    <h:body onload="this.focus()">
+      <f:view>
+        <f:loadBundle basename="com.csc.fsg.life.webapp.aa.home.ExportReport" var="msg" />
+        <a:InitBean bean="#{ExportReportBackingBean}" />
+        <p>
+          <a:messages id="errorMessages" showDetail="true" showSummary="false" styleClass="globalError" />
+          
+        </p>
+        
+          <p>
+          	<h:outputLabel id="cycleIdentifierLabel" value="#{msg.cycleIdentifier}"/>
+          	<h:outputLabel id="cycleIdentifier" style="font-weight: bold" value="#{ExportReportBackingBean.cycleIdentifier}"/>
+          </p>
+          <table border="1" cellspacing="0" cellpadding="1" width="75%" height="75%">
+           <tr>
+             <td class="headerCell">#{msg.trxName}</td>
+             <td class="headerCell">#{msg.totalTrxs}</td>
+             <td class="headerCell">#{msg.totalDollars}</td>
+             <td class="headerCell">#{msg.totalReveralDollars}</td>
+           </tr>
+
+           <ui:repeat value="#{ExportReportBackingBean.report}" var="row">
+             <tr>
+              <td class="lightBackgroundCell" style="font-weight: bold">
+                 <h:outputText value="#{row.trxName}" /> 
+              </td>
+              <td align="right" class="shadowBackgroundCell" style="font-weight: bold">
+                <h:outputText value="#{row.totalTrxs}" />
+              </td>
+              <td class="lightBackgroundCell" style="font-weight: bold">
+                <h:outputText value="#{row.totalDollars}" /> 
+              </td>
+              <td class="shadowBackgroundCell" style="font-weight: bold">
+                <h:outputText value="#{row.totalReveralDollars}" />
+              </td>
+             </tr>
+           </ui:repeat>
+        </table>
+      </f:view>
+    </h:body>
+</html>

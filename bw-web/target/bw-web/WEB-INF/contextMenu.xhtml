@@ -1,0 +1,37 @@
+<!-- Modifications: T0180 -->
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui">
+
+	<h:outputScript target="head" library="scripts" name="common/contextMenu.js" />
+
+	<h:panelGroup id="#{id}" styleClass="ui-menu ui-menu-dynamic ui-contextmenu ui-widget ui-widget-content ui-corner-all ui-helper-clearfix ui-shadow" style="position:absolute; display:none;">
+		<ul class="ui-menu-list ui-helper-reset">
+		<ui:repeat var="item" value="#{model}">
+
+			<li class="ui-menuitem ui-widget ui-corner-all">
+				<p:commandLink ajax="true"
+							   immediate="false"
+							   action="#{bean[item.action]}"
+							   disabled="#{item.disabled}"
+							   styleClass="ui-menuitem-link ui-corner-all #{item.styleClass}"
+							   style="{item.style}"
+							   onstart="onAjaxSubmit()"
+							   oncomplete="onAjaxComplete();#{item.oncomplete}"
+							   update="#{item.update}">
+
+					<h:outputText value="#{item.labelText}"
+								  style="white-space: nowrap; padding: 0px 5px 0px 5px" />
+
+					<f:param name="#{item.argument.name}"
+							 value="#{item.argument.value}" />
+				</p:commandLink>
+			</li>
+
+		</ui:repeat>
+		</ul>
+	</h:panelGroup>
+</ui:composition>

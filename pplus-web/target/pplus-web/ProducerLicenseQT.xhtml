@@ -1,0 +1,127 @@
+<!-- Modifications: T0180, T0271 -->
+<ui:composition template="/quickview.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+	<h:outputScript library="scripts" name="QuickTab.js" />
+	<style>
+	
+	 		@font-face {
+   			font-family: 'OpenSansRegular';
+    		src: url('resources/fonts/OpenSans-regular.ttf') format('truetype');
+		}
+	</style>
+	
+    <h:outputScript>
+    //<![CDATA[ 
+    
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+    	document.mainform.target = "_top";
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerLicenseQT_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+      function redirectToSelectedNodePage()
+      {
+      	getById("RedirectBtn").click();
+      }
+      
+	 //]]>
+    </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerLicenseQT" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerLicenseQTBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerLicenseQTBackingBean" value="#{ProducerLicenseQTBackingBean}"/>
+     <p>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+     </p>
+     <h:form id="mainform">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+	    <h:inputHidden id="scrollOffset" value="#{ProducerLicenseQTBackingBean.scrollOffset}" />
+		<h:inputHidden id="quickview" value="true" />
+
+        <div style="margin-top:7px;">
+
+		<table style="margin: 5px;" cellpadding="1" cellspacing="0"  align="center" width="100%">
+			<tr class="textTitleBar">
+				<td colspan="4"> #{msg.producerLicensesGroup} 
+				</td>
+			</tr>
+		</table>
+		<br/>
+		<h:outputText id="processMessage" value="#{ProducerLicenseQTBackingBean.processMessage}" style="font-family: 'OpenSansRegular'; font-size: 10pt; color: red; text-align:center"/>
+		<br/>
+		<a name="LineOfAuthority"/>
+       	</div>
+       	<p:contextMenu id="contextTreeMenu" for="tree" style="width: 30%; padding: 0px;">  
+        	<p:menuitem value="Revalidate" actionListener="#{ProducerLicenseQTBackingBean.revalidate}"
+        			    rendered="#{ProducerLicenseQTBackingBean.nodeSelectedType eq 'STATE_CODE'}"
+                        onstart="document.mainform.target = '_self'" style="white-space: nowrap" styleClass="popupTextTable"
+                        oncomplete="document.mainform.target = '_top'" update="processMessage" immediate="false" />  
+            
+            <p:menuitem value="View Detail" action="#{ProducerLicenseQTBackingBean.viewDetail}"
+        				rendered="#{ProducerLicenseQTBackingBean.nodeSelectedType eq 'CHILD_RECORD'}"
+                        onstart="onAjaxSubmit()" style="white-space: nowrap" styleClass="popupTextTable" oncomplete="onAjaxComplete();redirectToSelectedNodePage();"/>
+                        
+    	</p:contextMenu>
+    	
+       	<p:tree id="tree" var="item" dynamic="false" 
+          	 	value="#{simpleTreeBean.treeNode}" style="width:90%"
+          	 	selectionMode="single" selection="#{ProducerLicenseQTBackingBean.selectedNode}">
+          	 
+          	 <p:ajax event="select" oncomplete="onLoadMain();" process="@form"
+              		 update=":errorMessages,:mainform:contextTreeMenu" listener="#{ProducerLicenseQTBackingBean.onNodeSelection}"/>
+          	 	
+           	<p:treeNode type="STATE_CODE" icon="blue_folder_open">
+       			<b><h:outputText value="#{item.value}"/></b>
+		    </p:treeNode>
+		    
+		    <p:treeNode id="Node" type="CHILD_RECORD">
+       			<h:outputText value="#{item.value}"/>
+		    </p:treeNode>
+         </p:tree>
+         <br/>
+         <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        	<h:commandButton  id="RedirectBtn" value="Redirect"  immediate="false"  action="#{ProducerLicenseQTBackingBean.redirectToSelectedNodePage}" />
+	  	</div>
+     </h:form>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

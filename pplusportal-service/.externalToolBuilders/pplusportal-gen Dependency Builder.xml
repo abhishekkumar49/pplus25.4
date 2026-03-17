@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="pplusportal-gen Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="pplusportal-service.target.workspace" location="${pplusportal-service.root}/target/workspace" />
+	<mkdir dir="${pplusportal-service.target.workspace}" />
+	<property name="pplusportal-gen.zip.file" location="${pplusportal-service.target.workspace}/pplusportal-gen-service.zip" />
+	<property name="pplusportal-gen.path.file" location="${pplusportal-service.target.workspace}/pplusportal-gen-service-path.txt" />
+
+	<condition property="pplusportal-gen.present">
+		<and>
+			<available file="${workspace.root.dir}/pplusportal-gen" type="dir" />
+			<available file="${workspace.root.dir}/pplusportal-web" type="dir" />
+		</and>
+	</condition>
+
+	<target name="build" unless="pplusportal-gen.present">
+		<antcall target="get.pplusportal-gen.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean" unless="pplusportal-gen.present">
+		<echo message="[pplusportal-service] Cleaning staged pplusportal-gen service source files..." />
+		<antcall target="delete.pplusportal-service.target.workspace" />
+		<delete file="${pplusportal-gen.zip.file}" failonerror="false" />
+		<delete file="${pplusportal-gen.path.file}" failonerror="false" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+	<target name="delete.pplusportal-service.target.workspace">
+		<delete includeEmptyDirs="true" failonerror="false">
+			<fileset dir="${pplusportal-service.root}/src/main/java-generated" includes="*/" />
+			<fileset dir="${pplusportal-service.root}/src/main/resources-generated" includes="*/" />
+		</delete>
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo message="" />
+	</target>
+
+	<target name="get.pplusportal-gen.from.zip" unless="pplusportal-gen.root">
+		<if>
+			<available file="${pplusportal-gen.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${pplusportal-gen.path.file}" property="pplusportal-gen.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${pplusportal-gen.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo message="[pplusportal-service] Getting pplusportal-gen service dependency..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="pplusportal-gen.location" from="${project.pom.properties.pplusportal-gen.groupId}:pplusportal-gen:zip:service" />
+				<echo message="${pplusportal-gen.location}" file="${pplusportal-gen.path.file}" />
+				<var name="pplusportal-gen.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${pplusportal-gen.path.file}" property="pplusportal-gen.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${pplusportal-gen.zip.file.from.repos}" />
+			<targetfiles path="${pplusportal-gen.zip.file}" />
+			<sequential>
+				<echo message="[pplusportal-service] Extracting pplusportal-gen service source files from zip..." />
+				<copy file="${pplusportal-gen.zip.file.from.repos}" tofile="${pplusportal-gen.zip.file}" overwrite="true" preservelastmodified="true" />
+				<antcall target="delete.pplusportal-service.target.workspace" />
+				<unzip src="${pplusportal-gen.zip.file}" dest="${pplusportal-service.root}"/>
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="pplusportal-service/target/workspace" depth="infinite" />
+		<eclipse.refreshLocal resource="pplusportal-service/src/main/java-generated" depth="infinite" />
+		<eclipse.refreshLocal resource="pplusportal-service/src/main/resources-generated" depth="infinite" />
+	</target>
+</project>

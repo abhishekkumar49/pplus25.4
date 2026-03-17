@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: WMA-495, WMA-1002, WMA-1476, T0166, ENH1019, ENH1220, T0196, T0217, WMA-2786, T0260 -->
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:jee="http://www.springframework.org/schema/jee"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+       
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:task="http://www.springframework.org/schema/task"
+       xmlns:config="http://www.csc.com/schema/config"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd 
+                           http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee.xsd
+                           
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+                           http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd
+                           http://www.csc.com/schema/config http://www.csc.com/schema/config/config.xsd">
+
+  <bean class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
+    <property name="properties">
+      <value>
+        applicationId=PPLUS
+        isLdapOff=false
+        securityCacheRefreshInterval=300000
+        customPermissionClass=com.csc.fsg.life.security.authorization.permissions.AccessPermission
+        additionalCustomPermissionClass=
+      </value>
+    </property>
+    <property name="ignoreUnresolvablePlaceholders" value="true"/>
+  </bean>
+
+  
+
+  <!-- Allowable Values Configuration -->
+  <config:avm applicationId="${applicationId}" 
+			  environmentId="BASE" 
+			  serverLink="${avm.url}/login.jsf?system=PPLUS"
+			  jndiName="java:comp/env/jdbc/avmDataSource" />
+
+  <context:property-placeholder location="file:${workspace.dir:}/cognito.properties"
+								ignore-resource-not-found="true" 
+								ignore-unresolvable="true"
+								trim-values="true"
+								order="10"/>
+  <context:property-placeholder location="file:${workspace.dir:}/external.properties"
+								ignore-resource-not-found="true" 
+								ignore-unresolvable="true"
+								trim-values="true"
+								order="15"/>
+  <context:component-scan base-package="com.csc.fsg.life.avm.api,
+										com.csc.fsg.life.rest.cognito,
+										com.csc.fsg.life.cognito.authentication,
+										com.csc.fsg.life.cognito.authorization,
+										com.csc.fsg.life.cognito.validation"/>
+
+  <task:scheduled-tasks>
+    <task:scheduled ref="avmCacheHandler" method="refresh" initial-delay="30000" fixed-delay="30000"/>
+  </task:scheduled-tasks>
+
+  <!-- Performance Log Configuration                     -->
+  <!-- If value of the attribute "level" is less than 3, -->
+  <!-- then in production environment it is recommended  -->
+  <!-- that one or both performance log interceptors     -->
+  <!-- be disabled as well, as applicable.               -->
+  <config:performanceLog level="3"  
+                         minimumElapsedTime="0"
+                         jndiName="java:comp/env/jdbc/avmDataSource" 
+                         performanceSchema="UILOGGING" />
+
+  <bean id="groupToRolesManager" class="com.csc.fsg.life.security.authentication.GroupToRoleManager">
+  	<constructor-arg>
+  		<map>
+  			<entry key="${applicationId}">
+  				<props>
+  					<prop key="pplusBaseGroup">pplusupdate</prop>
+  					<prop key="superGroup">PPSuper</prop>
+					<prop key="ppAccountLevel1">ACTLVL1</prop>
+					<prop key="ppAccountLevel2">ACTLVL2</prop>
+					<prop key="ppCompanyLevel1">COMPLVL1</prop>
+					<prop key="ppCompanyLevel2">COMPLVL2</prop>
+  				</props>
+  			</entry>
+  		</map>
+  	</constructor-arg>
+  </bean>
+  
+  <!-- pplus Configuration -->
+  <bean id="AppConfigContext" class="com.csc.fsg.life.pplus.context.PPlusApplicationConfigBean">  
+    <property name="cdLink" value="${cd.url}?system=PPLUS"/>
+    <property name="useEnvIdAsAttrInSecurity" value="true"/>
+    <property name="useCompanyCodeAsAttrInSecurity" value="true"/>
+    <property name="defaultCompanyCode" value="VCS"/>
+    <property name="maskingEnabled" value="true"/>
+    
+    <property name="supportedProducts">
+    	<list>
+    		<value>A*</value>
+    		<value>A5</value>
+    		<value>T*</value>
+    		<value>U*</value>
+    	</list>
+    </property>
+    <property name="environments">
+			<map>
+				<entry key="EDA" value-ref="EDA" />
+				<entry key="EDB" value-ref="EDB" />
+				<entry key="EDC" value-ref="EDC" />
+				<entry key="EDD" value-ref="EDD" />
+				<entry key="EDE" value-ref="EDE" />
+				<entry key="EDF" value-ref="EDF" />
+				<entry key="EDG" value-ref="EDG" />
+				<entry key="EDH" value-ref="EDH" />
+				<entry key="EDX" value-ref="EDX" />
+				<entry key="EDY" value-ref="EDY" />
+				<entry key="EDZ" value-ref="EDZ" />
+				<entry key="PPLTED6" value-ref="PPLTED6" />
+				<entry key="AUTOMN" value-ref="AUTOMN" />
+				
+				<entry key="PPL22A" value-ref="PPL22A" />
+				
+<!--				<entry key="VCSTST72" value-ref="VCSTST72" />-->
+				<entry key="VCSTST73" value-ref="VCSTST73" />
+<!--				<entry key="VCSTST74" value-ref="VCSTST74" />	-->
+<!--				<entry key="VCSTST85" value-ref="VCSTST85" />-->
+<!--				<entry key="VCSTST86" value-ref="VCSTST86" />-->
+				<entry key="VCSTST43" value-ref="VCSTST43" />
+				<entry key="VCSTST44" value-ref="VCSTST44" />
+				<entry key="VCSTST46" value-ref="VCSTST46" />
+				<entry key="DBG-PPLDVLA" value-ref="DBG-PPLDVLA" />
+				<entry key="DBG-PPLDVLB" value-ref="DBG-PPLDVLB" />
+				<entry key="DBG-PPLDVLC" value-ref="DBG-PPLDVLC" />
+				<entry key="DBG-PPLDVLD" value-ref="DBG-PPLDVLD" />
+				<entry key="DBG-PPLDVLE" value-ref="DBG-PPLDVLE" />
+				<entry key="DBG-PPLDVLX-1" value-ref="DBG-PPLDVLX-1" />
+				<entry key="DBG-PPLDVLX-2" value-ref="DBG-PPLDVLX-2" />
+				<entry key="DBG-PPLDVLY-1" value-ref="DBG-PPLDVLY-1" />
+				<entry key="DBG-PPLDVLY-2" value-ref="DBG-PPLDVLY-2" />
+				<entry key="DBG-PPLDVLY-3" value-ref="DBG-PPLDVLY-3" />
+				<entry key="VCSTST11" value-ref="VCSTST11" />
+			</map>
+		</property>
+  </bean>
+
+  <jee:jndi-lookup id="db2g" jndi-name="java:comp/env/jdbc/db2gDataSource"/>
+
+  <!-- Converters used to convert data to/from host system -->
+  <bean id="cicsConverter" class="com.csc.fsg.life.convert.CICSConverter">
+    <property name="upperCase" value="true"/>
+  </bean>
+  
+  <bean id="asciiConverter" class="com.csc.fsg.life.convert.ASCIIConverter">
+    <property name="upperCase" value="true"/>
+  </bean>
+</beans>

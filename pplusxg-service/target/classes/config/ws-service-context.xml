@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Modifications: ENH1247, ENH1249,T0258 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans" 
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xmlns:task="http://www.springframework.org/schema/task"
+		xsi:schemaLocation="http://www.springframework.org/schema/beans 
+							http://www.springframework.org/schema/beans/spring-beans.xsd
+							http://www.springframework.org/schema/task
+							http://www.springframework.org/schema/task/spring-task.xsd">
+
+	<!-- Uncomment <task:scheduled-tasks> element below only if any mainframe environment has been configured in pplusEnvContext.xml -->
+	<!-- <task:scheduled-tasks>
+   		  <task:scheduled ref="WSExecutionScheduler" method="monitorIncomingFileFromMF" fixed-delay="30000"/>
+    </task:scheduled-tasks> -->
+	
+	<bean id="WSExecutionScheduler" class="com.csc.fsg.life.pplus.ws.WSExecutionScheduler" >
+		<property name="wsConfigBean" ref = "wsConfigBean" />
+		<property name="batchFileMap">
+	        <map>
+	            <entry key="#{wsConfigBean._BIGBGExtract}" value="BIG" />
+	            <entry key="#{wsConfigBean._REGEDApptExtract}" value="REGED_EXTRACT" />
+	            <entry key="#{wsConfigBean._REGEDApptPassFail}" value="REGED_PASS_FAIL" />
+	            <entry key="#{wsConfigBean._REGEDApptAcceptReject}" value="REGED_ACCEPT_REJECT" />
+	        </map>
+    	</property>
+	</bean>
+		
+	<bean id="wsConfigBean" class="com.csc.fsg.life.pplus.ws.WSConfigBean" scope="singleton">
+		<property name="wsClientDir" value="C:\WSClient" />
+		<property name="incomingFileExtension" value="TXT" />
+		<property name="_BIGBGExtract" value="PP60BIGE" />
+		<property name="_REGEDApptExtract" value="PP60RGEX" />
+		<property name="_REGEDApptPassFail" value="PP60RGPF" />
+		<property name="_REGEDApptAcceptReject" value="PP60RGAR" />
+	</bean>
+	
+</beans>

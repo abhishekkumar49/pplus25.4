@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Modifications: ENH1322  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="RIA_BILLING_GROUP">
+
+	<resultMap id="RIA_BILLING_GROUP_Result" type="RIA_BILLING_GROUP">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="groupNum" column="GROUP_NUM" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="groupName" column="GROUP_NAME" />
+		<result property="riaBillingFrequency" column="RIA_BILL_FREQ" />
+	</resultMap>
+	
+	<resultMap id="GROUP_NUM_Result" type="RIA_BILLING_GROUP">
+		<result property="groupNum" column="GROUP_NUM" />
+	</resultMap>
+	
+	<select id="selectListFromRiaBillingGroupByCompanyCodeAndACR" resultMap="RIA_BILLING_GROUP_Result" parameterType="RIA_BILLING_GROUP">
+		SELECT 
+			RIA_BILLING_GROUP.GROUP_NUM,
+			RIA_BILLING_GROUP.GROUP_NAME,
+			RIA_BILLING_GROUP.RIA_BILL_FREQ
+		FROM ${schema}.RIA_BILLING_GROUP as RIA_BILLING_GROUP
+		WHERE RIA_BILLING_GROUP.COMPANY_CODE = #{companyCode}
+        	  AND RIA_BILLING_GROUP.AGENT_ID = #{agentId}
+        	  AND RIA_BILLING_GROUP.AGENT_PROFILE = #{agentProfile} 
+    	
+    	ORDER BY RIA_BILLING_GROUP.GROUP_NUM,	
+			RIA_BILLING_GROUP.GROUP_NAME	
+	</select>
+	
+	<select id="selectMaxGroupNumFromRiaBillingGroupByCompanyCode" resultType="java.lang.Long" parameterType="RIA_BILLING_GROUP">
+		SELECT MAX(GROUP_NUM)
+		FROM ${schema}.RIA_BILLING_GROUP
+		WHERE COMPANY_CODE = #{companyCode}
+    	
+	</select>
+	
+	<insert id="insertRIA_BILLING_GROUP" parameterType="RIA_BILLING_GROUP">
+		INSERT into ${schema}.RIA_BILLING_GROUP(
+			COMPANY_CODE,	
+			GROUP_NUM,	
+			AGENT_ID,	
+			AGENT_PROFILE,
+			GROUP_NAME,
+			RIA_BILL_FREQ 				
+			) VALUES (
+			 #{companyCode},			
+			 #{groupNum}, 			
+			 #{agentId},
+			 #{agentProfile},
+			 #{groupName},
+			 #{riaBillingFrequency}
+			)
+	</insert>
+	
+	<update id="updateRIA_BILLING_GROUP" parameterType="RIA_BILLING_GROUP">
+		UPDATE ${schema}.RIA_BILLING_GROUP SET 			
+			GROUP_NAME = #{groupName},			
+			RIA_BILL_FREQ = #{riaBillingFrequency}
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			GROUP_NUM = #{groupNum}
+	</update>
+	
+	<delete id="deleteRIA_BILLING_GROUP" parameterType="RIA_BILLING_GROUP">
+		DELETE FROM ${schema}.RIA_BILLING_GROUP
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			GROUP_NUM = #{groupNum} 
+	</delete>
+	
+</mapper>
+			

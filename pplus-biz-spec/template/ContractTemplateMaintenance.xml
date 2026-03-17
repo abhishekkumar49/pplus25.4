@@ -1,0 +1,929 @@
+<?xml version="1.0" encoding="UTF-8"?><!-- edited with XML Spy v4.4 U (http://www.xmlspy.com) by Romano (CSC Financial Services Group) -->
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" menu="producer.template" menuitem="Contracts" name="Producer Template Inquiry/ Maintenance - Contracts" trx="N/A"
+	functional.area="producer" business.function="template" business.event="contracttemplate">
+	<revision.history>
+		<modification number="T0180"/>
+		<modification number="ENH1267"/>
+		<modification number="ENH1220P"/>
+		<modification number="ENH1152"/>
+		<modification number="ENH1290"/>
+		<modification number="PPLUSDEV-7056"/>
+		<modification number="PPLUSDEV-8152" />
+		<modification number="PPLUSDEV-8501"/>
+	</revision.history>
+	<dev.details.uc generateBO="N" axPackage="template" id="ContractTemplateMaintenance" custom.init.code="initCustom()">
+		<custom.include name="ContractTemplateMaintenance.js" type="javascript" />
+		<business.object name="ContractsTemplate" package="template" />
+		<business.object name="ContractTemplate" package="template" />
+		<business.object name="ContractsTemplateContracts" package="template" />
+		<business.object package="np" name="AprAprPfContractAcrAddrModel"/>
+		<business.object package="np" name="CascadingErrorRecord"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview>
+			<BOLD>Contract Template Maintenance</BOLD>
+			<P>At various times during a Producer's relationship with a Financial Services Provider, it is necessary to update their contract Template. Business scenarios that require that
+				contract Templates be updated are:</P>
+			<UL>
+				<LI>A Producer changes the type of relationship with the Financial Services Provider, thus the user must add a new contract type to the Template.</LI>
+			</UL>
+			<BOLD>Scenario 1 Contract Template Inquiry</BOLD>
+			<OL>
+				<LI>The user wishes to inquire on the contract(s) Template.</LI>
+				<LI>The Contract Template page is displayed.</LI>
+				<LI>If contracts exist, they are displayed in the List Box. When the user selects a record in the list box it is highlighted.  </LI>
+			</OL>
+			<BOLD>Scenario 1 Post-Conditions</BOLD>
+			<OL>
+				<LI>The details of the selected record is displayed in the data entry fields below the List Box.</LI>
+			</OL>
+			<BOLD>Scenario 2 Add Contract to the Template</BOLD>
+			<OL>
+				<LI>The Contract Template page is displayed.  </LI>
+				<LI>The user wishes to add a contract to the Template.</LI>
+				<LI>The user clicks “Add Contract”.</LI>
+				<LI>
+					To Add an additional Contract successfully the User is required to enter the following fields:
+					<OL>
+						<LI>Contract Type</LI>
+						<LI>Effective Date</LI>
+						<LI>Status</LI>
+						<LI>ABC Qualifications</LI>
+						<LI>Vesting</LI>
+					</OL>
+				</LI>
+				<LI>The user clicks “Process”.</LI>
+			</OL>
+			<BOLD>Scenario 2 Post-Conditions</BOLD>
+			<OL>
+				<LI>Editing is invoked.</LI>
+				<LI>A confirmation message is displayed.</LI>
+				<LI>The Contract Template Page is displayed with the newly added contract in the List Box.</LI>
+			</OL>
+			<BOLD>Scenario 3 Delete a Contract on a Template</BOLD>
+			<OL>
+				<LI>The Contract Template page is displayed.</LI>
+				<LI>The user wishes to Delete a contract.</LI>
+				<LI>The user selects the Contract to be Deleted.</LI>
+				<LI>The contract is highlighted and the information is pre-filled in the fields below the List Box.</LI>
+				<LI>The user clicks "Delete".</LI>
+				<LI>A message is displayed stating "Are You Sure?". </LI>
+				<LI>The user clicks "OK " or "Cancel".</LI>
+				<LI>If "OK" is clicked the contract is deleted and if "Cancel" is clicked the user is returned to the page.</LI>
+			</OL>
+			<BOLD>Scenario 3 Post-Conditions</BOLD>
+			<OL>
+				<LI>Editing is invoked.</LI>
+				<LI>The contract is deleted from the data base.</LI>
+				<LI>A confirmation message is displayed.</LI>
+				<LI>The Contract Template page is re-displayed with the deleted contract missing if 'OK' was clicked.</LI>
+				<LI>If "Cancel " was clicked the page is re-displayed without deleting the contract.</LI>
+			</OL>
+			<BOLD>Scenario 4 Update Contract on the Template</BOLD>
+			<OL>
+				<LI>The Contract Template page is displayed.</LI>
+				<LI>The user wishes to Update a contract.</LI>
+				<LI>The user selects the Contract from the list box.</LI>
+				<LI>The contract is highlighted and the information is pre-filled in the fields below the List Box.</LI>
+				<LI>The user changes the information. </LI>
+				<LI>The user clicks "Process".</LI>
+			</OL>
+			<BOLD>Scenario 4 Post-Conditions</BOLD>
+			<OL>
+				<LI>Editing is invoked.</LI>
+				<LI>The database is updated with the revised contract information.</LI>
+				<LI>A confirmation message is displayed.</LI>
+				<LI>When the Contract Template page is re-displayed, the user selects the Contract from the List Box.</LI>
+				<LI>The contract is highlighted and the corrected information is pre-filled in the fields below the List Box.</LI>
+			</OL>
+			<BOLD>Scenario 5 Clear Page Data on Template before "Process" is clicked.</BOLD>
+			<OL>
+				<LI>The Contracts page is displayed.</LI>
+				<LI>The user enters data in the fields on the page.</LI>
+				<LI>The user wishes to clear the page of all data that was entered on the page.</LI>
+				<LI>The user clicks "Reset".</LI>
+			</OL>
+			<BOLD>Scenario 5 Post-Conditions</BOLD>
+			<OL>
+				<LI>All data entered by the user is removed from the page.</LI>
+			</OL>
+		</business.process.overview>
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history reversable="N" type="None" />
+			<page.errors>
+				<error.codes>
+					<code id="C126" type="JBO">This type of contract already exists.</code>
+					<code id="C805" type="JBO">ABC's are not payable, you cannot enter vesting rules.</code>
+				</error.codes>
+			</page.errors>
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations>
+				<OL>
+					<LI>An edit, (C126) is needed when a user attempts to add a contract to the producer where an active contract of the same type already exists. 'This type of Contract Already
+						Exists.'</LI>
+					<LI>The user enters an Asset Based Qualifier as "Not Payable" and tries to enter vesting rules an error is caused (C805) "ABC's are not payable, you cannot enter vesting
+						rules".</LI>
+					<LI>For field level errors the Code number should not be displayed only the message.</LI>
+					<LI>On page load, all data entry fields should be disabled.</LI>
+					<LI>When the user clicks the ADD button, data entry fields should be cleared or populated with the default values. All data entry fields should be enabled.</LI>
+					<LI>The Banner area of the Template Page should contain the Company Code, Template ID and Template Name.</LI>
+				</OL>
+			</special.technical.considerations>
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="hiddenGroup">
+			<field controltype="text" readonly="yes" name="operation" properties="conditional" datatype="text" picsize="3">
+				<default.value>
+					<fixed.default.value value="I" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<conditions />
+			</field>
+			<field controltype="text" readonly="yes" name="currentPage" properties="conditional" datatype="text" picsize="15">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<conditions />
+			</field>
+		</group>
+		<group name="Contract" occurrence="99">
+			<dev.details.g />
+			<field controltype="text" datatype="text" label="Contract" name="ContractsTemplate.ContractsTemplateContracts.contractType" picsize="25" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="ContractTypeCode" />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="ContractsTemplate.ContractsTemplateContracts.effectiveDate" picsize="8" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="dropdown" datatype="text" label="Vesting Rule" name="ContractsTemplate.ContractsTemplateContracts.vestingRule" picsize="1" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="VestingRule"/>
+			</field>
+			<field controltype="text" datatype="text" label="ABC Indicator" name="ContractsTemplate.ContractsTemplateContracts.abcQualifier" picsize="8" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="AbcQualifier"/>
+			</field>
+		</group>
+		<group name="TemplateGroup">
+			<dev.details.g />
+			<field name="ContractTemplate.templateId" label=" ID" readonly="yes" properties="optional" picsize="10" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<allowable.values />
+			</field>
+			<field name="templateName" label=" Name" readonly="yes" properties="conditional" picsize="35" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<allowable.values />
+			</field>
+		</group>
+		<group name="ContractInfo">
+			<dev.details.g />
+			<field controltype="text" datatype="text" label="Contract" name="contractType" picsize="8" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+					<custom.cond function="disableContractType" type="java" action="disable"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="ContractTemplate.effectiveDate" picsize="8" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		</group>
+		<group name="ContractTypeSuggestionGroup" occurrence="99">
+			<dev.details.g existingJbo="SelectItem"/>
+			<field controltype="text" datatype="text" name="ContractTypeSuggestions.value" picsize="6" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" name="ContractTypeSuggestions.label" picsize="20" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+		</group>
+
+		<group name="AssetBasedCommisionsInfo">
+			<field controltype="radio" datatype="text" label="" name="ContractTemplate.abcQualifier" picsize="37" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="N" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="AbcQualifier" />
+				<conditions>
+					<cond action="enable" value="P" field="abcFactor"></cond>
+					<cond action="disable" value="N,I,C" field="abcFactor"></cond>
+					<cond action="set-value" value="N,I,C" field="abcFactor" target.value=""></cond>
+					<cond action="enable" value="C" field="abcFactor1"></cond>
+					<cond action="disable" value="N,I,P" field="abcFactor1"></cond>
+					<cond action="set-value" value="N,I,P" field="abcFactor1" target.value=""></cond>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		</group>
+		<group name="AssetBasedCommisionsInfo1">
+			<field controltype="dropdown" datatype="number" label="Number Of Months" name="abcFactor1" picsize="2" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=" " />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="Number1Through99" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+
+			<field controltype="dropdown" datatype="number" label="Number Of Years" name="abcFactor" picsize="2" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="Number1Through99" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		</group>
+		<group name="VestingGroup">
+			<dev.details.g />
+			<field controltype="dropdown" datatype="text" label="Vesting Rule" name="ContractTemplate.vestingRule" picsize="1" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="VestingRule" />
+				<conditions>
+					<!-- <cond action="enable" field="ContractTemplate.commissionVestingCode" value="4"/> <cond action="enable" field="ContractTemplate.serviceFeeVestingCode" value="4"/> <cond action="enable" 
+						field="ContractTemplate.expAllowanceVestingCode" value="4"/> -->
+					<custom.cond function="onVestingRuleChange()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		</group>
+
+		<group name="VestingInfo">
+			<dev.details.g />
+			<field controltype="dropdown" datatype="text" label="Commissions" name="ContractTemplate.commissionVestingCode" picsize="25" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="N" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="CommissionVestingCode" />
+				<conditions>
+					<!-- <cond action="set-value" field="commissionVestingDuration" target.value=" " value="N"/> <cond action="enable" field="commissionVestingDuration" value="C,P"/> -->
+					<custom.cond function="onCommissionVestingCodeChange();enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="number" label="Duration" name="commissionVestingDuration" picsize="2" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="Number1Through99" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Service Fees" name="ContractTemplate.serviceFeeVestingCode" picsize="25" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="N" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="ServiceFeeVestingCode" />
+				<conditions>
+					<!-- <cond action="set-value" field="serviceFeeVestingDuration" target.value=" " value="N"/> <cond action="enable" field="serviceFeeVestingDuration" value="C,P"/> -->
+					<custom.cond function="onServiceFeeVestingCodeChange();enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="number" label="Duration" name="serviceFeeVestingDuration" picsize="2" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="Number1Through99" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Expense Allowance" name="ContractTemplate.expAllowanceVestingCode" picsize="25" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="N" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="ExpAllowanceVestingCode" />
+				<conditions>
+					<!-- <cond action="set-value" field="expAllowanceVestingDuration" target.value=" " value="N"/> <cond action="enable" field="expAllowanceVestingDuration" value="C,P"/> -->
+					<custom.cond function="onExpAllowanceVestingCodeChange();enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="number" label="Duration" name="expAllowanceVestingDuration" picsize="2" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="Number1Through99" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Asset Based Commissions" name="ContractTemplate.abcVestingCode" picsize="25" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="N" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="AbcVestingCode" />
+				<conditions>
+					<!-- <cond action="set-value" field="abcVestingDuration" target.value=" " value="N"/> <cond action="enable" field="abcVestingDuration" value="C,P"/> -->
+					<custom.cond function="onAbcVestingCodeChange();enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="number" label="Duration" name="abcVestingDuration" picsize="2" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="N" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="Number1Through99" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		</group>
+		<group name="Db2Timestamp">
+			<field controltype="text" datatype="timestamp" label="timestamp" name="ContractTemplate.timeStamp" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		<group name="Cascading">
+			<field controltype="text" datatype="text" label="Do you want to cascade the changes to the associated producer/s?" 
+				   name="confirmMsg" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="CascadingDetails">
+			<field controltype="dropdown" datatype="text" label="" name="cascadingAction" picsize="4" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values ref="Cascadechanges"/>
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isCascadingDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text" label="" name="filterOperation" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		
+		<group name="CascadingUpdateReport">
+			<field controltype="text" datatype="text" label="" 
+				   name="cascadeUpdateReportMessage" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isCascadingUpdateReportDialogVisible" picsize="8" properties="optional" readonly="no">
+				 <dev.details.f presentation.only="Y" />
+			</field>
+		 <field controltype="text" datatype="number" label="" name="successfulRecords" picsize="4" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="" name="successfulRecordMessage" picsize="100" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		 <field name="totalErrCount" label="" picsize="4" readonly="yes" properties="optional" datatype="number" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="" name="errorRecordMessage" picsize="100" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+		<group name="ErrorListIndex" occurrence="10">
+			<field controltype="text" datatype="text" label="Error Message" name="CascadingErrorRecord.errorMessage" picsize="60" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions>
+				</conditions>
+			</field>
+		</group>
+		
+		<group name="SearchType">
+			<field name="searchType" picsize="2" readonly="no" label="" properties="optional" datatype="text" controltype="radio">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description/>
+				<error.codes/>
+				<allowable.values ref="ProducerCredentialsSearchOption"/>
+				<conditions>
+					<custom.cond function="searchTypeChanged" type="java" action="onclick"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="SearchCriteria">
+			<field name="producerIdFrom" label="Producer ID From" picsize="10" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="producerIdTo" label="Producer ID To" picsize="10" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Region" name="region" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="RegionCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="effDateFrom" label="Effective Date From" picsize="10" readonly="no" properties="optional" datatype="date" controltype="date">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="effDateTo" label="Effective Date To" picsize="10" readonly="no" properties="optional" datatype="date" controltype="date">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Payment Method" name="paymentMode" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="PaymentMethod"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Producer Status" name="status" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="StatusCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Producer Type" name="producerType" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="AgentType"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="officeId" label="Office ID" picsize="6" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="typeOfContract" label="Contract Type" picsize="6" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<conditions />
+			</field>
+			
+			<field name="hierarchyLevel" label="Hierarchy Level" picsize="2" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			
+		</group>
+		<group name="selectAllGroup">
+			<field controltype="checkbox" datatype="boolean" label="Select All" name="selectAll" picsize="3" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f  presentation.only="Y"/>
+				<description />
+				<conditions>
+					<custom.cond function="selectAllChanged" type="java" action="onchange"/>
+					<custom.cond function="onChangeSelectAll(this)" type="javascript" action="onclick"/>	
+				</conditions>
+			</field>
+			<field controltype="text" readonly="yes" name="selectedRecordCount" properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" readonly="yes" name="totalRecordCount" properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" readonly="yes" name="selectAllClicked" properties="optional" datatype="text" picsize="1">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+		<group name="ProducerListIndex" occurrence="10">
+			<field controltype="checkbox" datatype="boolean" label="Select" name="AprAprPfContractAcrAddrModel.producerSelected" picsize="10" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions>
+					<custom.cond function="producerSelected" type="java" action="onclick">
+					 <rerender on.rerender.complete="onLoadMain()">
+					 	<rerender.mainform/>
+					 	<rerender.messages/>
+					 </rerender>
+					 </custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID" name="AprAprPfContractAcrAddrModel.producerId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Producer Name" name="AprAprPfContractAcrAddrModel.producerName" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Tax ID" name="AprAprPfContractAcrAddrModel.taxId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Producer Effective Date" name="AprAprPfContractAcrAddrModel.effectiveDte" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			
+			<field controltype="text" datatype="text" label="Producer Status" name="AprAprPfContractAcrAddrModel.agentStatus" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<allowable.values ref="StatusCode"/>
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Producer Type" name="AprAprPfContractAcrAddrModel.producerType" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<allowable.values ref="AgentType"/>
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Office ID" name="AprAprPfContractAcrAddrModel.officeId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Contract Type" name="AprAprPfContractAcrAddrModel.contractType" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="AprAprPfContractAcrAddrModel.profile" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Hierarchy Level" name="AprAprPfContractAcrAddrModel.agreementLevel" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="State Code" name="AprAprPfContractAcrAddrModel.stateCode" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page delete="N" dynamic.title="N" reset="Y" submit="N" title="Template Inquiry/Maintenance - Contracts" topOfPage="Y">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()" />
+					<cancel action="processCancel()" />
+					<delete action="processDelete()" onclick="onDelete()" />
+				</standard.buttons>
+				<pgroup layout="1col" name="hiddenGroup">
+					<pfield name="operation" hide="Y" />
+					<pfield name="currentPage" hide="Y" />
+				</pgroup>
+				<pgroup border="N" heading="Y" width="75%" height="40%" label="Contract Index" layout="table" name="Contract" export="N" table.rows="10" table.pageable="Y">
+					<dev.details.pgroup postSelectionCallback="loadComponents" selection="single" sort="N" use.selection.event="Y" />
+				</pgroup>
+				<pgroup layout="composite.group" width="75%">
+					<pgroup layout="2col" width="100%">
+						<button label="Add Contract" name="add" row.col="1.1" type="other" action="processAdd()">
+							<description />
+						</button>
+						<blank row.col="1.2" />
+					</pgroup>
+					<pgroup border="Y" heading="Y" label="Contract Information" layout="1col" width="100%">
+						<pgroup layout="2col" heading="N" width="80%">
+							<pgroup name="ContractInfo" layout="2col" heading="N" align="left">
+								<pfield name="contractType">
+									<suggestion.box list.of.suggestions="ContractTypeSuggestionGroup" fetch.value="ContractTypeSuggestions.value" width="280" />
+								</pfield>
+								<pfield name="ContractTemplate.effectiveDate" colspan="2" />
+							</pgroup>
+						</pgroup>
+					</pgroup>
+					<pgroup layout="2col" name="VestingGroup" label="Vesting Details" heading="Y" width="100%">
+						<pfield name="ContractTemplate.vestingRule" />
+					</pgroup>
+					<pgroup border="Y" heading="Y" label="Vesting Overrides" layout="2col" name="VestingInfo" width="100%" />
+					<pgroup border="Y" heading="Y" label="Asset Based Commissions" layout="1col" width="100%">
+						<pgroup layout="2col" width="100%" heading="N">
+							<pgroup layout="1col" name="AssetBasedCommisionsInfo" align="left" heading="N">
+								<next.field />
+								<pfield name="ContractTemplate.abcQualifier" radios.in.cell="1" vertical="Y" />
+							</pgroup>
+							<pgroup layout="1col" name="AssetBasedCommisionsInfo1" align="left" heading="N">
+								<blank />
+								<blank />
+								<next.field />
+								<next.field />
+								<pfield name="abcFactor1" />
+								<pfield name="abcFactor" />
+							</pgroup>
+						</pgroup>
+					</pgroup>
+				</pgroup>
+				<pgroup border="Y" heading="N" label="Cascade Producer Record" layout="1col" width="50%" modal.dialog="Y">
+						<pgroup layout="1col" width="75%">
+							<pgroup layout="1col" name="Cascading">
+									<pfield name="confirmMsg" align="right"/>
+							</pgroup>
+							<pgroup layout="2col" name="CascadingDetails">
+									<pfield name ="cascadingAction"/>
+									<blank row.col="1.2"/>
+									<pfield name="isCascadingDialogVisible" hide="Y" />
+									<pfield name="filterOperation" hide="Y" />
+							</pgroup>
+						</pgroup>
+				</pgroup>
+				<pgroup border="Y" heading="N" label="Cascade Update Report" layout="1col" width="50%" modal.dialog="Y">
+						<pgroup layout="1col" name="CascadingUpdateReport">
+							<pfield name="cascadeUpdateReportMessage" align="right"/>
+							<pfield name="isCascadingUpdateReportDialogVisible" hide="Y" />
+							<pfield name="successfulRecords" hide="Y" />
+							<pfield name="successfulRecordMessage" />
+							<pfield name="totalErrCount" hide="Y"/>
+							<pfield name="errorRecordMessage" />
+						</pgroup>
+						<pgroup layout="1col" label="" heading="N" width="90%">
+							<pgroup align="center" border="N" heading="N" height="150" width="100%" label="" layout="table" 
+								name="ErrorListIndex" vspace.before="1" table.rows="10" table.pageable="Y" export="N">	
+			  				</pgroup>
+						</pgroup>
+				 	</pgroup>
+			</page>
+			<page id="ContractTemplateProducerFilter" delete="N" dynamic.title="N" reset="Y" title="Contract Filter" topOfPage="N">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()"/>
+					<cancel action="processCancel()"/>
+				</standard.buttons>
+				<pgroup layout="1col" name="SearchType" width="75%" align="center">
+					<pfield name="searchType" vertical="Y" align="left" />
+				</pgroup>
+				<pgroup layout="3col" width="75%" align="center"/>
+				<pgroup layout="3col" width="75%" align="center"/>
+				<pgroup layout="3col" name="SearchCriteria" width="75%" align="center">
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					<next.field/>
+					<pfield name="typeOfContract" >
+						<suggestion.box list.of.suggestions="ContractTypeSuggestionGroup" fetch.value="ContractTypeSuggestions.value" width="280" />
+					</pfield>
+				</pgroup>
+				<pgroup layout="3col" width="75%" align="center"/>
+				<pgroup layout="3col" width="75%" align="center"/>
+				<pgroup layout="3col" width="75%" align="center">
+					<blank row.col="1.1"/>
+					<button name="search" type="other" label="Search" action="search()" align="center" row.col="1.2">
+						<description/>
+					</button>
+					<blank row.col="1.3"/>
+				</pgroup>
+				<pgroup layout="3col" width="95%" align="center">
+					<pgroup layout="1col" name="selectAllGroup" width="20%" align="left">
+						<pfield align="right" name="selectAll" flip="Y" />
+						<pfield name="totalRecordCount" hide="Y" />
+						<pfield name="selectedRecordCount" hide="Y"/> 
+						<pfield name="selectAllClicked" hide="Y"/> 
+					</pgroup>
+					<pgroup layout="1col" width="35%"/>
+					<pgroup layout="1col" width="30%"/>
+				</pgroup>
+				<pgroup layout="1col" label="" heading="N" width="90%">
+				 	<pgroup align="center" border="N" heading="Y" height="150" width="100%" label="Producer List Index" layout="table" name="ProducerListIndex" 
+				 		 vspace.before="1" table.rows="10" table.pageable="Y" export="Y">	
+				  	</pgroup> 
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

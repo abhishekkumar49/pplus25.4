@@ -1,0 +1,991 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ContractTemplateMaintenance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          contractTemplateAbcQualifier_changed(getCheckedRadioByName("contractTemplateAbcQualifier"));
+          enableButton();
+          onVestingRuleChange();
+          onCommissionVestingCodeChange();enableButton();
+          onServiceFeeVestingCodeChange();enableButton();
+          onExpAllowanceVestingCodeChange();enableButton();
+          onAbcVestingCodeChange();enableButton();
+	  if(getById("ContractsTemplateContracts_SelectedRows")!=null)	
+          onLoadSelect("ContractsTemplateContracts");
+
+		  prepareCascadingModalDialogControls();
+		  hideCascadingModalDialog();
+          if (isCascadingModalDialogRendered())
+          	displayCascadingModalDialog();
+
+		  prepareCascadingUpdateReportModalDialogControls();
+		  hideCascadingUpdateReportModalDialog();
+          if (isCascadingUpdateReportModalDialogRendered())
+          	displayCascadingUpdateReportModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/template/ContractTemplateMaintenance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function contractTemplateAbcQualifier_changed(obj)
+    {
+        if (getById("contractTemplateAbcQualifier") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "P")
+        {
+			var obj = getById("abcFactor");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("abcFactor");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+        if (fieldValue == "N" || 
+             fieldValue == "I" || 
+             fieldValue == "C")
+        {
+            var obj = getById("abcFactor");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("abcFactor");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "N" || 
+             fieldValue == "I" || 
+             fieldValue == "C")
+        {
+            if (getById("abcFactor") != null) {
+                getById("abcFactor").value = ' ';
+            }
+        }
+
+        if (fieldValue == "C")
+        {
+			var obj = getById("abcFactor1");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("abcFactor1");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+        if (fieldValue == "N" || 
+             fieldValue == "I" || 
+             fieldValue == "P")
+        {
+            var obj = getById("abcFactor1");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("abcFactor1");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "N" || 
+             fieldValue == "I" || 
+             fieldValue == "P")
+        {
+            if (getById("abcFactor1") != null) {
+                getById("abcFactor1").value = ' ';
+            }
+        }
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.template.ContractTemplateMaintenance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ContractTemplateMaintenanceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ContractTemplateMaintenanceBackingBean" value="#{ContractTemplateMaintenanceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ContractTemplateMaintenanceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ContractTemplateMaintenanceBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ContractTemplateMaintenanceBackingBean.operation}" />
+        <h:inputHidden id="currentPage" value="#{ContractTemplateMaintenanceBackingBean.currentPage}" />
+        <h:inputHidden id="isCascadingDialogVisible" value="#{ContractTemplateMaintenanceBackingBean.isCascadingDialogVisible}" />
+        <h:inputHidden id="filterOperation" value="#{ContractTemplateMaintenanceBackingBean.filterOperation}" />
+        <h:inputHidden id="isCascadingUpdateReportDialogVisible" value="#{ContractTemplateMaintenanceBackingBean.isCascadingUpdateReportDialogVisible}" />
+        <h:inputHidden id="successfulRecords" value="#{ContractTemplateMaintenanceBackingBean.successfulRecords}" />
+        <h:inputHidden id="totalErrCount" value="#{ContractTemplateMaintenanceBackingBean.totalErrCount}" />
+        <h:inputHidden id="selectedRecordCount" value="#{ContractTemplateMaintenanceBackingBean.selectedRecordCount}" />
+        <h:inputHidden id="totalRecordCount" value="#{ContractTemplateMaintenanceBackingBean.totalRecordCount}" />
+        <h:inputHidden id="selectAllClicked" value="#{ContractTemplateMaintenanceBackingBean.selectAllClicked}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="ContractsTemplateContractsDiv" width="75%">
+		<a name="Contract"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ContractsTemplateContracts_SelectedRows" 
+                        value="#{ContractTemplateMaintenanceBackingBean.contractsTemplateContractsSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ContractTemplateMaintenanceBackingBean.contractsTemplateContractsSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ContractsTemplateContracts" 
+           width="75%"
+           columnClasses="#{ContractTemplateMaintenanceBackingBean.contractsTemplateContractsColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ContractTemplateMaintenanceBackingBean.contractsTemplateContractsTableModel}"
+		   page="#{ContractTemplateMaintenanceBackingBean.contractsTemplateContractsDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ContractsTemplateContracts', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.contractIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="contractsTemplateContractsTemplateContractsContractTypeHeaderText" value="#{msg.contractsTemplateContractsTemplateContractsContractType}" />
+					</f:facet>
+					<s:inputText id="contractsTemplateContractsTemplateContractsContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="contractsTemplateContractsTemplateContractsEffectiveDateHeaderText" value="#{msg.contractsTemplateContractsTemplateContractsEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="contractsTemplateContractsTemplateContractsVestingRuleHeaderText" value="#{msg.contractsTemplateContractsTemplateContractsVestingRule}" />
+					</f:facet>
+					<s:inputText value="#{row.vestingRule}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="contractsTemplateContractsTemplateContractsAbcQualifierHeaderText" value="#{msg.contractsTemplateContractsTemplateContractsAbcQualifier}" />
+					</f:facet>
+					<s:inputText id="contractsTemplateContractsTemplateContractsAbcQualifier" styleClass="text" value="#{row.abcQualifier}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ContractsTemplateContractsScroller"
+								tableId="ContractsTemplateContracts"
+								tableComponent="#{ContractTemplateMaintenanceBackingBean.contractsTemplateContractsTableComponent}"
+								rendered="#{ContractTemplateMaintenanceBackingBean.contractsTemplateContractsTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{ContractTemplateMaintenanceBackingBean.processAdd}" value="#{msg.add}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.contractInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="4" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="80%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ContractInfo"/>
+		<table  id="contractInfo"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTypeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.contractType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<p:autoComplete id="contractType"
+									styleClass="textInput"
+									panelStyle="width=280"
+									value="#{ContractTemplateMaintenanceBackingBean.contractType}"
+									required="true"
+									maxlength="8"
+									size="10"
+									disabled="#{ContractTemplateMaintenanceBackingBean.disableContractType}"
+									onchange="setFieldChange(true);"
+									completeMethod="#{ContractTemplateMaintenanceBackingBean.getContractTypeSuggestions}"
+									var="result"
+									itemValue="#{result.value}"
+									itemLabel="#{result.value}"
+									converter="SelectItemContractTypeConverter"
+									onstart="if(document.isWaitingForCompletion){document.isWaitingForCompletion=null;onAjaxComplete();}else{onAjaxSubmit();document.isWaitingForCompletion=true;}" 
+									oncomplete="onAjaxComplete()">
+						<p:column>
+							<h:outputText value="#{result.value}">
+								<f:converter converterId="DisplayConverter" />
+							</h:outputText>
+						</p:column>
+						<p:column>
+							<h:outputText value="#{result.label}">
+								<f:converter converterId="DisplayConverter" />
+							</h:outputText>
+						</p:column>
+					</p:autoComplete>
+
+					<p:message for="contractType" id="contractTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTemplateEffectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.contractTemplateEffectiveDate}"
+					/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+                    <s:calendar id="contractTemplateEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="contractTemplateEffectiveDate_DateWidget"
+                                value="#{ContractTemplateMaintenanceBackingBean.contractTemplate.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="contractTemplateEffectiveDate" id="contractTemplateEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.vestingDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTemplateVestingRuleLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.contractTemplateVestingRule}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="contractTemplateVestingRule" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.contractTemplate.vestingRule}" 
+onchange="setFieldChange(true);;onVestingRuleChange();
+;">
+						<f:selectItems id="contractTemplateVestingRuleSelectItems" value="#{ContractTemplateMaintenanceBackingBean.contractTemplateVestingRuleOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="contractTemplateVestingRule" id="contractTemplateVestingRuleMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.vestingOverridesGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTemplateCommissionVestingCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.contractTemplateCommissionVestingCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="contractTemplateCommissionVestingCode" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.contractTemplate.commissionVestingCode}" 
+onchange="setFieldChange(true);;onCommissionVestingCodeChange();enableButton();
+;">
+						<f:selectItems id="contractTemplateCommissionVestingCodeSelectItems" value="#{ContractTemplateMaintenanceBackingBean.contractTemplateCommissionVestingCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="contractTemplateCommissionVestingCode" id="contractTemplateCommissionVestingCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionVestingDurationLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.commissionVestingDuration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="commissionVestingDuration" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.commissionVestingDuration}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="commissionVestingDurationSelectItems" value="#{ContractTemplateMaintenanceBackingBean.commissionVestingDurationOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="commissionVestingDuration" id="commissionVestingDurationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTemplateServiceFeeVestingCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.contractTemplateServiceFeeVestingCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="contractTemplateServiceFeeVestingCode" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.contractTemplate.serviceFeeVestingCode}" 
+onchange="setFieldChange(true);;onServiceFeeVestingCodeChange();enableButton();
+;">
+						<f:selectItems id="contractTemplateServiceFeeVestingCodeSelectItems" value="#{ContractTemplateMaintenanceBackingBean.contractTemplateServiceFeeVestingCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="contractTemplateServiceFeeVestingCode" id="contractTemplateServiceFeeVestingCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="serviceFeeVestingDurationLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.serviceFeeVestingDuration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="serviceFeeVestingDuration" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.serviceFeeVestingDuration}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="serviceFeeVestingDurationSelectItems" value="#{ContractTemplateMaintenanceBackingBean.serviceFeeVestingDurationOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="serviceFeeVestingDuration" id="serviceFeeVestingDurationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTemplateExpAllowanceVestingCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.contractTemplateExpAllowanceVestingCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="contractTemplateExpAllowanceVestingCode" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.contractTemplate.expAllowanceVestingCode}" 
+onchange="setFieldChange(true);;onExpAllowanceVestingCodeChange();enableButton();
+;">
+						<f:selectItems id="contractTemplateExpAllowanceVestingCodeSelectItems" value="#{ContractTemplateMaintenanceBackingBean.contractTemplateExpAllowanceVestingCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="contractTemplateExpAllowanceVestingCode" id="contractTemplateExpAllowanceVestingCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="expAllowanceVestingDurationLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.expAllowanceVestingDuration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="expAllowanceVestingDuration" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.expAllowanceVestingDuration}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="expAllowanceVestingDurationSelectItems" value="#{ContractTemplateMaintenanceBackingBean.expAllowanceVestingDurationOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="expAllowanceVestingDuration" id="expAllowanceVestingDurationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTemplateAbcVestingCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.contractTemplateAbcVestingCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="contractTemplateAbcVestingCode" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.contractTemplate.abcVestingCode}" 
+onchange="setFieldChange(true);;onAbcVestingCodeChange();enableButton();
+;">
+						<f:selectItems id="contractTemplateAbcVestingCodeSelectItems" value="#{ContractTemplateMaintenanceBackingBean.contractTemplateAbcVestingCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="contractTemplateAbcVestingCode" id="contractTemplateAbcVestingCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="abcVestingDurationLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.abcVestingDuration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="abcVestingDuration" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.abcVestingDuration}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="abcVestingDurationSelectItems" value="#{ContractTemplateMaintenanceBackingBean.abcVestingDurationOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="abcVestingDuration" id="abcVestingDurationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.assetBasedCommissionsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="4" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AssetBasedCommisionsInfo"/>
+		<table  id="assetBasedCommisionsInfo"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTemplateAbcQualifierLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.contractTemplateAbcQualifier}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="contractTemplateAbcQualifier" value="#{ContractTemplateMaintenanceBackingBean.contractTemplate.abcQualifier}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); contractTemplateAbcQualifier_changed(this);enableButton();
+; "
+						>
+						<f:selectItems value="#{ContractTemplateMaintenanceBackingBean.contractTemplateAbcQualifierOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="contractTemplateAbcQualifier" id="contractTemplateAbcQualifierMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AssetBasedCommisionsInfo1"/>
+		<table  id="assetBasedCommisionsInfo1"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="abcFactor1Label"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.abcFactor1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="abcFactor1" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.abcFactor1}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="abcFactor1SelectItems" value="#{ContractTemplateMaintenanceBackingBean.abcFactor1Options}"/>
+					</s:selectOneMenu>
+
+					<p:message for="abcFactor1" id="abcFactor1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="abcFactorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.abcFactor}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="abcFactor" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.abcFactor}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="abcFactorSelectItems" value="#{ContractTemplateMaintenanceBackingBean.abcFactorOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="abcFactor" id="abcFactorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ContractTemplateMaintenanceBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ContractTemplateMaintenanceBackingBean.validateSubmitEvent}" 
+           rendered="#{ContractTemplateMaintenanceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ContractTemplateMaintenanceBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{ContractTemplateMaintenanceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ContractTemplateMaintenanceBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{ContractTemplateMaintenanceBackingBean.validateDeleteEvent}" 
+           rendered="#{ContractTemplateMaintenanceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ContractTemplateMaintenanceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{ContractTemplateMaintenanceBackingBean}" dialogId="cascadingModalDialog" cappedDialogId="CascadingModalDialog" title="Cascade Producer Record">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Cascading"/>
+		<table  id="cascading"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmMsgLabel"
+					  value="#{msg.confirmMsg}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="confirmMsg" styleClass="text" value="#{ContractTemplateMaintenanceBackingBean.confirmMsg}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="confirmMsg" id="confirmMsgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CascadingDetails"/>
+		<table  id="cascadingDetails"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cascadingActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.cascadingAction}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="cascadingAction" styleClass="textInput"   value="#{ContractTemplateMaintenanceBackingBean.cascadingAction}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="cascadingActionSelectItems" value="#{ContractTemplateMaintenanceBackingBean.cascadingActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="cascadingAction" id="cascadingActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{ContractTemplateMaintenanceBackingBean}" dialogId="cascadingUpdateReportModalDialog" cappedDialogId="CascadingUpdateReportModalDialog" title="Cascade Update Report">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CascadingUpdateReport"/>
+		<table  id="cascadingUpdateReport"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cascadeUpdateReportMessageLabel"
+					  value="#{msg.cascadeUpdateReportMessage}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="cascadeUpdateReportMessage" styleClass="text" value="#{ContractTemplateMaintenanceBackingBean.cascadeUpdateReportMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="cascadeUpdateReportMessage" id="cascadeUpdateReportMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="successfulRecordMessageLabel"
+					  value="#{msg.successfulRecordMessage}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="successfulRecordMessage" styleClass="text" value="#{ContractTemplateMaintenanceBackingBean.successfulRecordMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="successfulRecordMessage" id="successfulRecordMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="errorRecordMessageLabel"
+					  value="#{msg.errorRecordMessage}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="errorRecordMessage" styleClass="text" value="#{ContractTemplateMaintenanceBackingBean.errorRecordMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="errorRecordMessage" id="errorRecordMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="90%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="CascadingErrorRecordDiv" width="100%">
+		<a name="ErrorListIndex"/>
+        <a:dataTable id="CascadingErrorRecord" 
+           width="100%"
+           columnClasses="#{ContractTemplateMaintenanceBackingBean.cascadingErrorRecordColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ContractTemplateMaintenanceBackingBean.cascadingErrorRecordTableModel}"
+		   page="#{ContractTemplateMaintenanceBackingBean.cascadingErrorRecordDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cascadingErrorRecordErrorMessage}" fieldName="errorMessage" tableId="CascadingErrorRecord" sorter="#{ContractTemplateMaintenanceBackingBean.cascadingErrorRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="cascadingErrorRecordErrorMessage" styleClass="textInput" value="#{row.errorMessage}" inTable="true" size="106" onchange="setFieldChange(true);"
+
+					             maxlength="60">
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CascadingErrorRecordScroller"
+								tableId="CascadingErrorRecord"
+								tableComponent="#{ContractTemplateMaintenanceBackingBean.cascadingErrorRecordTableComponent}"
+								rendered="#{ContractTemplateMaintenanceBackingBean.cascadingErrorRecordTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,240 @@
+<?xml version="1.0"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<!-- ENH1247 PRODUCER ONBOARDING Vendor Extract Rules -->
+<pplususecase menu="rules" menuitem="Vendor Extract Rules" name="Vendor Extract Rules" trx="N/A"
+	functional.area="rules" business.function="maintenance" business.event="vendorextract" business.event.type="INQUIRY.UPDATE">
+	<revision.history>
+		<modification number="PPLUS-1412"/>
+		<modification number="ENH1220P"/>
+		<modification number="ENH1152"/>
+	</revision.history>
+	<dev.details.uc axPackage="rules" generateBO="N" id="VendorExtractRule" generateService="N" custom.init.code="init()" event.condition.handler="VendorExtractRuleEventConditionHandler">
+		<custom.include name="VendorExtractRule.js" type="javascript"/>
+		<business.object name="VenextModel" package="np" /><business.object name="VendorExtract" package="np" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N"/>
+			<error.events applicable="N"/>
+			<history reversable="N" type="None"/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+	<group name="hiddenGroup">
+		<field controltype="text" readonly="yes" name="operation" properties="conditional" datatype="text" picsize="3">
+			<default.value>
+				<fixed.default.value value=""/>
+			</default.value>
+			<dev.details.f presentation.only="Y"/>
+		</field>
+	</group>
+		
+		<group name="ExtractRulesIndex" occurrence="99">
+			<dev.details.g existingJbo="VenextModel" />
+			<field controltype="text" datatype="text" label="Vendor" name="VenextModel.vendorId" picsize="2" properties="required" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values ref="Vendor" />
+				<conditions />
+			</field><field controltype="text" datatype="text" label="Extract type" name="VenextModel.extractType" picsize="2" properties="required" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="ExtractType"/>
+				<conditions/>
+			</field>
+			
+			<field controltype="text" datatype="text" label="Course ID" name="VenextModel.courseId" picsize="6" properties="required" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>			
+			<field controltype="text" datatype="text" label="Vendor Course ID" name="VenextModel.vendorCourseId" picsize="6" properties="required" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>			
+			<field controltype="text" datatype="text" label="Frequency" name="VenextModel.extractFrequency" picsize="2" properties="required" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="ExtractFrequency" />
+				<conditions/>
+			</field>
+			<field controltype="date" datatype="date" label="Next Extract Date" name="VenextModel.nextExtractDate" picsize="8" properties="required" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="date" datatype="date" label="Last Extract Date" name="VenextModel.lastExtractDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+		<group name="VendorExtractDetail">
+	    	<!-- dev.details.g existingJbo="VendorExtract" /-->
+	    	<field controltype="dropdown" datatype="text" label="Vendor" name="vendorId" picsize="2" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values ref="Vendor"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		     <field controltype="dropdown" datatype="text" label="Frequency Schedule" name="extractFrequencyCode" picsize="2" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value='""'/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="ExtractFrequency"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Extract Type" name="extractType" picsize="2" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="ExtractType"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Next Extract Date" name="nextExtractDate" picsize="8" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>			
+			<field controltype="text" datatype="text" label="Course ID" name="courseId" picsize="6" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		<field controltype="date" datatype="date" label="Last Extract Date" name="lastExtractDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		<field controltype="text" datatype="text" label="Vendor Course ID" name="vendorCourseId" picsize="50" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+
+
+
+					<field name="lastChgOperator" picsize="25" datatype="text" readonly="yes" properties="conditional" controltype="text" label="Last Change By">
+				<dev.details.f presentation.only="Y"/>
+	</field>
+	<field name="lastChgDate" picsize="8" datatype="effective.date" readonly="yes" properties="conditional" controltype="date" label="Last Change Date">
+				<dev.details.f presentation.only="Y"/>
+	</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page  title="Vendor Extract">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()"/>
+					<cancel action="processCancel()"/>
+					<delete action="processDelete()" onclick="onDelete()"/>
+				</standard.buttons>
+				<pgroup layout="1col" name="hiddenGroup">
+					<pfield name="operation" hide="Y"/>
+				</pgroup>
+				<pgroup border="N" heading="Y" height="150" label="Vendor Extract Rules" layout="table" name="ExtractRulesIndex" width="75%" table.pageable="Y" table.rows="10" export="N">
+					<dev.details.pgroup selection="single" sort="Y" use.selection.event="Y" />
+				</pgroup>
+				<pgroup layout="composite.group">
+					<pgroup layout="1col" vspace.before="1" width="75%">
+						<button align="center" label="Add Rule" name="add" type="other" action="processAdd()">
+							<description/>
+						</button>
+					</pgroup>
+					<pgroup border="Y" heading="Y" label="" layout="2col" name="VendorExtractDetail" vspace.before="1" width="75%" >
+				<blank row.col="5.1"/>
+				<blank row.col="6.1"/>
+				</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

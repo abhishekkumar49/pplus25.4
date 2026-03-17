@@ -1,0 +1,233 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="TemplateDistributionIndex.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+	  if(getById("Dists1Model_SelectedRows")!=null)	
+          onLoadSelect("Dists1Model");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/template/TemplateDistributionIndex_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.template.TemplateDistributionIndex" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{TemplateDistributionIndexBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="TemplateDistributionIndexBackingBean" value="#{TemplateDistributionIndexBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{TemplateDistributionIndexBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{TemplateDistributionIndexBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="validationErrorsProcessAction" value="#{TemplateDistributionIndexBackingBean.validationErrorsProcessAction}" />
+        <h:inputHidden id="isAddButtonClicked" value="#{TemplateDistributionIndexBackingBean.isAddButtonClicked}" />
+        <h:inputHidden id="detailMode" value="#{TemplateDistributionIndexBackingBean.detailMode}" />
+        <h:inputHidden id="page" value="#{TemplateDistributionIndexBackingBean.page}" />
+        <h:inputHidden id="isRealtimeValidationWarningMessageDialogVisible" value="#{TemplateDistributionIndexBackingBean.isRealtimeValidationWarningMessageDialogVisible}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="Dists1ModelDiv">
+		<a name="TemplateDistributionsTable"/>
+        <h:inputHidden id="Dists1Model_SelectedRows" 
+                       value="#{TemplateDistributionIndexBackingBean.dists1ModelSelectedRows}" />
+        <a:dataTable id="Dists1Model" 
+           columnClasses="#{TemplateDistributionIndexBackingBean.dists1ModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{TemplateDistributionIndexBackingBean.dists1ModelTableModel}"
+		   page="#{TemplateDistributionIndexBackingBean.dists1ModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'Dists1Model', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerDistributionIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.dists1ModelCompStartDte}" fieldName="compStartDte" tableId="Dists1Model" sorter="#{TemplateDistributionIndexBackingBean.dists1ModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.compStartDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.dists1ModelCompEndDte}" fieldName="compEndDte" tableId="Dists1Model" sorter="#{TemplateDistributionIndexBackingBean.dists1ModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.compEndDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.dists1ModelCompElemntOrGrp}" fieldName="compElemntOrGrp" tableId="Dists1Model" sorter="#{TemplateDistributionIndexBackingBean.dists1ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="dists1ModelCompElemntOrGrp" styleClass="text" value="#{row.compElemntOrGrp}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.dists1ModelProductOrGroup}" fieldName="productOrGroup" tableId="Dists1Model" sorter="#{TemplateDistributionIndexBackingBean.dists1ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="dists1ModelProductOrGroup" styleClass="text" value="#{row.productOrGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.dists1ModelPercentSplit}" fieldName="percentSplit" tableId="Dists1Model" sorter="#{TemplateDistributionIndexBackingBean.dists1ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="dists1ModelPercentSplit" styleClass="text" value="#{row.percentSplit}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="Dists1ModelScroller"
+								tableId="Dists1Model"
+								tableComponent="#{TemplateDistributionIndexBackingBean.dists1ModelTableComponent}"
+								rendered="#{TemplateDistributionIndexBackingBean.dists1ModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="500" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{TemplateDistributionIndexBackingBean.processAdd}" value="#{msg.add}" immediate="false"    />
+						<p:tooltip for="add" value="#{msg.add__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="maintain" styleClass="button"  action="#{TemplateDistributionIndexBackingBean.processMaintain}" value="#{msg.maintain}" immediate="false"    />
+						<p:tooltip for="maintain" value="#{msg.maintain__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="$pageaction" 
+           rendered="#{TemplateDistributionIndexBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{TemplateDistributionIndexBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{TemplateDistributionIndexBackingBean.validateDeleteEvent}" 
+           rendered="#{TemplateDistributionIndexBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{TemplateDistributionIndexBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0234 -->
+<project name="life-web Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<mkdir dir="${pplus-web.target.workspace}" />
+	<property name="life-web.zip.file" location="${pplus-web.target.workspace}/life-web-webapp-content.zip" />
+	<property name="life-web.path.file" location="${pplus-web.target.workspace}/life-web-webapp-content-path.txt" />
+	<available property="life-web.root" file="${workspace.root.dir}/life-web" value="${workspace.root.dir}/life-web" type="dir" />
+
+	<target name="build">
+		<antcall target="get.life-web.from.dir" />
+		<antcall target="get.life-web.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${pplus-web.target.workspace}/life-web" type="dir" />
+				<available file="${life-web.zip.file}" type="file" />
+				<available file="${life-web.path.file}" type="file" />
+			</or>
+			<then>
+				<echo level="info" message="[pplus-web] Cleaning staged life-web webapp content files..." />
+				<antcall target="delete.pplus-web.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.pplus-web.target.workspace">
+		<delete dir="${pplus-web.target.workspace}/life-web" failonerror="false" />
+		<delete file="${life-web.zip.file}" failonerror="false" />
+		<delete file="${life-web.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.life-web.from.dir" if="life-web.root">
+		<delete file="${life-web.zip.file}" failonerror="false" />
+		<delete file="${life-web.path.file}" failonerror="false" />
+		<mkdir dir="${pplus-web.target.workspace}/life-web/src/main/webapp-content/images" />
+		<outofdate>
+			<sourcefiles>
+				<fileset dir="${life-web.root}/src/main/webapp-content/images" includes="*.gif" />
+			</sourcefiles>
+			<mapper type="glob" dir="${life-web.root}/src/main/webapp-content/images" from="*.gif" to="${pplus-web.target.workspace}/life-web/src/main/webapp-content/images/*.gif" />
+			<sequential>
+				<property name="update.webapp-content" value="true" />
+			</sequential>
+		</outofdate>
+		<mkdir dir="${pplus-web.target.workspace}/life-web/src/main/webapp-content/scripts" />
+		<outofdate>
+			<sourcefiles>
+				<fileset dir="${life-web.root}/src/main/webapp-content/scripts" includes="*.js" />
+			</sourcefiles>
+			<mapper type="glob" dir="${life-web.root}/src/main/webapp-content/scripts" from="*.js" to="${pplus-web.target.workspace}/life-web/src/main/webapp-content/scripts/*.js" />
+			<sequential>
+				<property name="update.webapp-content" value="true" />
+			</sequential>
+		</outofdate>
+		<if>
+			<isset property="update.webapp-content" />
+			<then>
+				<echo level="info" message="[pplus-web] Staging life-web webapp content files from directory..." />
+				<antcall target="delete.pplus-web.target.workspace" />
+				<copy todir="${pplus-web.target.workspace}/life-web/src/main/webapp-content" preservelastmodified="true">
+					<fileset dir="${life-web.root}/src/main/webapp-content" />
+				</copy>
+			</then>
+		</if>
+	</target>
+
+	<target name="get.life-web.from.zip" unless="life-web.root">
+		<if>
+			<available file="${life-web.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${life-web.path.file}" property="life-web.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${life-web.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[pplus-web] Getting life-web webapp content dependency..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="life-web.location" from="${project.pom.properties.life-web.groupId}:life-web:zip:webapp-content" />
+				<echo level="info" message="${life-web.location}" file="${life-web.path.file}" />
+				<var name="life-web.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${life-web.path.file}" property="life-web.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${life-web.zip.file.from.repos}" />
+			<targetfiles path="${life-web.zip.file}" />
+			<sequential>
+				<echo level="info" message="[pplus-web] Staging life-web webapp content files from zip..." />
+				<copy file="${life-web.zip.file.from.repos}" tofile="${life-web.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${pplus-web.target.workspace}/life-web" failonerror="false" />
+				<unzip src="${life-web.zip.file}" dest="${pplus-web.target.workspace}/life-web" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="pplus-web/target/workspace" depth="infinite" />
+	</target>
+</project>

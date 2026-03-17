@@ -1,0 +1,246 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="MultiCriterionAdd.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/tablemanagement/MultiCriterionAdd_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionAdd" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{MultiCriterionAddBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="MultiCriterionAddBackingBean" value="#{MultiCriterionAddBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{MultiCriterionAddBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{MultiCriterionAddBackingBean.scrollOffset}" />
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="tableGroup"/>
+		<table  id="tableGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="tableInfoSourceInfoCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.tableInfoSourceInfoCode}"
+					/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					<s:inputText id="tableInfoSourceInfoCode" styleClass="textInput"  value="#{MultiCriterionAddBackingBean.tableInfo.sourceInfoCode}"  required="#{!empty param['mainform:Submit']}"  maxlength="15" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="tableInfoSourceInfoCode" id="tableInfoSourceInfoCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="tableInfoSourceInfoLabelLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.tableInfoSourceInfoLabel}"
+					/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					<s:inputText id="tableInfoSourceInfoLabel" styleClass="textInput"  value="#{MultiCriterionAddBackingBean.tableInfo.sourceInfoLabel}"  required="#{!empty param['mainform:Submit']}"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="tableInfoSourceInfoLabel" id="tableInfoSourceInfoLabelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="creationDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.creationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="creationDate"
+                                style="white-space:nowrap"
+                                widgetVar="creationDate_DateWidget"
+                                value="#{MultiCriterionAddBackingBean.creationDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButtons();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButtons();" />
+                    </s:calendar>
+
+					<p:message for="creationDate" id="creationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{MultiCriterionAddBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButtons();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButtons();" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="bandingMethodLabel"
+					  value="#{msg.bandingMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="bandingMethod" value="#{MultiCriterionAddBackingBean.bandingMethod}" styleClass="radioLabel"
+						onclick="setFieldChange(true);"
+						>
+						<f:selectItems value="#{MultiCriterionAddBackingBean.bandingMethodOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="bandingMethod" id="bandingMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{MultiCriterionAddBackingBean.processSubmit}" 
+           rendered="#{MultiCriterionAddBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{MultiCriterionAddBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{MultiCriterionAddBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return onCancel()" 
+           rendered="#{MultiCriterionAddBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{MultiCriterionAddBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,2502 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerDemographics.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          indvCordInd_changed();
+          enableButton();
+          processSexCodeChange();
+          masterRecordChangePayNameCode_changed();
+          physicalRefInd_changed();
+          enableRepAgreemInd();
+          replaceAgreementInd_changed();
+          enableEFTAllocationButtons();
+	  if(getById("ProducerAlternateNamesNameRecords_SelectedRows")!=null)	
+          onLoadSelect("ProducerAlternateNamesNameRecords");
+	  if(getById("AgentPersonalClientCentricData_SelectedRows")!=null)	
+          onLoadSelect("AgentPersonalClientCentricData");
+	  if(getById("AddressMainAgentAddress_SelectedRows")!=null)	
+          onLoadSelect("AddressMainAgentAddress");
+	  if(getById("AcrHindexModel_SelectedRows")!=null)	
+          onLoadSelect("AcrHindexModel");
+	  if(getById("AgentPersonalAllocationArea_SelectedRows")!=null)	
+          onLoadSelect("AgentPersonalAllocationArea");
+
+		  prepareAgreementDisplayGroupModalDialogControls();
+		  hideAgreementDisplayGroupModalDialog();
+          if (isAgreementDisplayGroupModalDialogRendered())
+          	displayAgreementDisplayGroupModalDialog();
+
+		  prepareAdditionalEFTAllocationModalDialogControls();
+		  hideAdditionalEFTAllocationModalDialog();
+          if (isAdditionalEFTAllocationModalDialogRendered())
+          	displayAdditionalEFTAllocationModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerDemographics_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerDemographics" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerDemographicsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerDemographicsBackingBean" value="#{ProducerDemographicsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerDemographicsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerDemographicsBackingBean.scrollOffset}" />
+		<h:inputHidden id="selectedPanelIndex" value="#{ProducerDemographicsBackingBean.selectedPanelIndex}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operationMasterRecCh" value="#{ProducerDemographicsBackingBean.operationMasterRecCh}" />
+        <h:inputHidden id="operationCommNum" value="#{ProducerDemographicsBackingBean.operationCommNum}" />
+        <h:inputHidden id="operationAddress" value="#{ProducerDemographicsBackingBean.operationAddress}" />
+        <h:inputHidden id="addressDelete" value="#{ProducerDemographicsBackingBean.addressDelete}" />
+        <h:inputHidden id="commNumDelete" value="#{ProducerDemographicsBackingBean.commNumDelete}" />
+        <h:inputHidden id="taxNumber" value="#{ProducerDemographicsBackingBean.taxNumber}" />
+        <h:inputHidden id="operationProdAltNames" value="#{ProducerDemographicsBackingBean.operationProdAltNames}" />
+        <h:inputHidden id="prodAltNameDelete" value="#{ProducerDemographicsBackingBean.prodAltNameDelete}" />
+        <h:inputHidden id="operationPayInformation" value="#{ProducerDemographicsBackingBean.operationPayInformation}" />
+        <h:inputHidden id="hiddenAmountPercentRadio" value="#{ProducerDemographicsBackingBean.hiddenAmountPercentRadio}" />
+        <h:inputHidden id="agreementIndexDialogVisible" value="#{ProducerDemographicsBackingBean.agreementIndexDialogVisible}" />
+        <h:inputHidden id="isPaymentMethodEFT" value="#{ProducerDemographicsBackingBean.isPaymentMethodEFT}" />
+        <h:inputHidden id="isShowConfirmationBoxTrue" value="#{ProducerDemographicsBackingBean.isShowConfirmationBoxTrue}" />
+        <h:inputHidden id="isAdditionalEFTAllocationDialogVisible" value="#{ProducerDemographicsBackingBean.isAdditionalEFTAllocationDialogVisible}" />
+        <h:inputHidden id="isEFTRecordAddedUpdated" value="#{ProducerDemographicsBackingBean.isEFTRecordAddedUpdated}" />
+        <h:inputHidden id="isPaymentMethodCheck" value="#{ProducerDemographicsBackingBean.isPaymentMethodCheck}" />
+        <h:inputHidden id="eftOperation" value="#{ProducerDemographicsBackingBean.eftOperation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		<tr>
+			<td>
+			<p:accordionPanel id="demographicsPanel" activeIndex="#{ProducerDemographicsBackingBean.selectedPanelIndex}" onTabChange="return onTabChange(panel)">
+				<p:tab title=" #{msg.producerAlternateNamesGroup} " id="producerAlternateNames" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ProducerAlternateNamesNameRecordsDiv" width="75%">
+		<a name="alternateNamesIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="ProducerAlternateNamesNameRecords_SelectedRows" 
+                        value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsSelectedRows}"
+                        immediate="true" 
+                        valueChangeListener="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsSelectedRowChanged}" >
+							<p:ajax id="producerNameIndexAjaxSupport" event="change" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); onAjaxComplete();setFieldChange(true);" />
+            </h:inputText>                                         
+        </div>
+        <a:dataTable id="ProducerAlternateNamesNameRecords" 
+           width="75%"
+           columnClasses="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsTableModel}"
+		   page="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ProducerAlternateNamesNameRecords', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerNameIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerAlternateNamesProducerAlternateNamesNameRecordsAprNameTypeR}" fieldName="aprNameTypeR" tableId="ProducerAlternateNamesNameRecords" sorter="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsSorter}"/>
+					</f:facet>
+					<s:inputText id="producerAlternateNamesProducerAlternateNamesNameRecordsAprNameTypeR" styleClass="text" value="#{row.aprNameTypeR}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerAlternateNamesProducerAlternateNamesNameRecordsFormattedProducerName}" fieldName="formattedProducerName" tableId="ProducerAlternateNamesNameRecords" sorter="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsSorter}"/>
+					</f:facet>
+					<s:inputText id="producerAlternateNamesProducerAlternateNamesNameRecordsFormattedProducerName" styleClass="text" value="#{row.formattedProducerName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProducerAlternateNamesNameRecordsScroller"
+								tableId="ProducerAlternateNamesNameRecords"
+								tableComponent="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsTableComponent}"
+								rendered="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<p:commandButton id="addAltName" widgetVar="addAltName_ButtonWidget" styleClass="button"   action="#{ProducerDemographicsBackingBean.addAltName}" value="#{msg.addAltName}"  immediate="false"  onclick="onAddProducerNameClick()" update="@form,:errorMessages" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="indvCordIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.indvCordInd}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="indvCordInd" value="#{ProducerDemographicsBackingBean.indvCordInd}" styleClass="radioLabel"
+						onclick="setFieldChange(true); indvCordInd_changed();
+; "
+						>
+						<f:selectItems value="#{ProducerDemographicsBackingBean.indvCordIndOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="indvCordInd" id="indvCordIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsAprNameTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerAlternateNamesNameRecordsAprNameType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:selectOneMenu id="producerAlternateNamesNameRecordsAprNameType" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.aprNameType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerAlternateNamesNameRecordsAprNameTypeSelectItems" value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecordsAprNameTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerAlternateNamesNameRecordsAprNameType" id="producerAlternateNamesNameRecordsAprNameTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsPrefixLabel"
+					  value="#{msg.producerAlternateNamesNameRecordsPrefix}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="producerAlternateNamesNameRecordsPrefix" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.prefix}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerAlternateNamesNameRecordsPrefix" id="producerAlternateNamesNameRecordsPrefixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsFirstNameLabel"
+					  value="#{msg.producerAlternateNamesNameRecordsFirstName}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="producerAlternateNamesNameRecordsFirstName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.firstName}"  required="false"  maxlength="25" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerAlternateNamesNameRecordsFirstName" id="producerAlternateNamesNameRecordsFirstNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsMiddleNameLabel"
+					  value="#{msg.producerAlternateNamesNameRecordsMiddleName}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="producerAlternateNamesNameRecordsMiddleName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.middleName}"  required="false"  maxlength="25" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerAlternateNamesNameRecordsMiddleName" id="producerAlternateNamesNameRecordsMiddleNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsLastNameLabel"
+					  value="#{msg.producerAlternateNamesNameRecordsLastName}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="producerAlternateNamesNameRecordsLastName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.lastName}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerAlternateNamesNameRecordsLastName" id="producerAlternateNamesNameRecordsLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsSuffixLabel"
+					  value="#{msg.producerAlternateNamesNameRecordsSuffix}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="producerAlternateNamesNameRecordsSuffix" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.suffix}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerAlternateNamesNameRecordsSuffix" id="producerAlternateNamesNameRecordsSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsCorporateNameLabel"
+					  value="#{msg.producerAlternateNamesNameRecordsCorporateName}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="producerAlternateNamesNameRecordsCorporateName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.corporateName}"  required="false"  maxlength="80" size="141" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerAlternateNamesNameRecordsCorporateName" id="producerAlternateNamesNameRecordsCorporateNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="lastChgOperatordateGroup"/>
+		<table  id="lastChgOperatordateGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsLastChgOperatorLabel"
+					  value="#{msg.producerAlternateNamesNameRecordsLastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerAlternateNamesNameRecordsLastChgOperator" styleClass="text" value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.lastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerAlternateNamesNameRecordsLastChgOperator" id="producerAlternateNamesNameRecordsLastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAlternateNamesNameRecordsLastChgDateLabel"
+					  value="#{msg.producerAlternateNamesNameRecordsLastChgDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerAlternateNamesNameRecordsLastChgDate" value="#{ProducerDemographicsBackingBean.producerAlternateNamesNameRecords.lastChgDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="producerAlternateNamesNameRecordsLastChgDate" id="producerAlternateNamesNameRecordsLastChgDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.masterRecordChangeGroup} " id="masterRecordChange" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="mainGroupMasterRecordChange"/>
+		<table  id="mainGroupMasterRecordChange"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeSexCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.masterRecordChangeSexCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="masterRecordChangeSexCode" value="#{ProducerDemographicsBackingBean.masterRecordChange.sexCode}" styleClass="radioLabel"
+						onclick="setFieldChange(true); processSexCodeChange();
+; "
+						>
+						<f:selectItems value="#{ProducerDemographicsBackingBean.masterRecordChangeSexCodeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="masterRecordChangeSexCode" id="masterRecordChangeSexCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="taxDataGroup"/>
+		<table  id="taxDataGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeTaxNumberLabel"
+					  value="#{msg.masterRecordChangeTaxNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="masterRecordChangeTaxNumber" styleClass="text" value="#{ProducerDemographicsBackingBean.masterRecordChange.taxNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="masterRecordChangeTaxNumber" id="masterRecordChangeTaxNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeCorptaxnumLabel"
+					  value="#{msg.masterRecordChangeCorptaxnum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="masterRecordChangeCorptaxnum" styleClass="text" value="#{ProducerDemographicsBackingBean.masterRecordChange.corptaxnum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="masterRecordChangeCorptaxnum" id="masterRecordChangeCorptaxnumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangePayNameCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.masterRecordChangePayNameCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="masterRecordChangePayNameCode" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.masterRecordChange.payNameCode}" 
+onchange="setFieldChange(true);;enableButton();
+masterRecordChangePayNameCode_changed();
+;">
+						<f:selectItems id="masterRecordChangePayNameCodeSelectItems" value="#{ProducerDemographicsBackingBean.masterRecordChangePayNameCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="masterRecordChangePayNameCode" id="masterRecordChangePayNameCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeNationalProdNoLabel"
+					  value="#{msg.masterRecordChangeNationalProdNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeNationalProdNo" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.nationalProdNo}"  required="false"  maxlength="10" size="13" 
+ onblur=";blurUnitControl(this,10,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="masterRecordChangeNationalProdNo" id="masterRecordChangeNationalProdNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeNamePrefixLabel"
+					  value="#{msg.masterRecordChangeNamePrefix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeNamePrefix" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.namePrefix}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeNamePrefix" id="masterRecordChangeNamePrefixMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeFirstNameLabel"
+					  value="#{msg.masterRecordChangeFirstName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeFirstName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.firstName}"  required="false"  maxlength="25" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeFirstName" id="masterRecordChangeFirstNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeMiddleNameLabel"
+					  value="#{msg.masterRecordChangeMiddleName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeMiddleName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.middleName}"  required="false"  maxlength="25" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeMiddleName" id="masterRecordChangeMiddleNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeLastNameLabel"
+					  value="#{msg.masterRecordChangeLastName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeLastName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.lastName}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeLastName" id="masterRecordChangeLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeNameSuffixLabel"
+					  value="#{msg.masterRecordChangeNameSuffix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeNameSuffix" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.nameSuffix}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeNameSuffix" id="masterRecordChangeNameSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeNickNameLabel"
+					  value="#{msg.masterRecordChangeNickName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeNickName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.nickName}"  required="false"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeNickName" id="masterRecordChangeNickNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeSpouseNameLabel"
+					  value="#{msg.masterRecordChangeSpouseName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeSpouseName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.spouseName}"  required="false"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeSpouseName" id="masterRecordChangeSpouseNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeCorporateNameLabel"
+					  value="#{msg.masterRecordChangeCorporateName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeCorporateName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.corporateName}"  required="false"  maxlength="80" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeCorporateName" id="masterRecordChangeCorporateNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeBirthDateLabel"
+					  value="#{msg.masterRecordChangeBirthDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="masterRecordChangeBirthDate"
+                                style="white-space:nowrap"
+                                widgetVar="masterRecordChangeBirthDate_DateWidget"
+                                value="#{ProducerDemographicsBackingBean.masterRecordChange.birthDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="masterRecordChangeBirthDate" id="masterRecordChangeBirthDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeOverCtrNumberLabel"
+					  value="#{msg.masterRecordChangeOverCtrNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeOverCtrNumber" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.overCtrNumber}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeOverCtrNumber" id="masterRecordChangeOverCtrNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterRecordChangeUserArea1Label"
+					  value="#{msg.masterRecordChangeUserArea1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterRecordChangeUserArea1" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.masterRecordChange.userArea1}"  required="false"  maxlength="60" size="106" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="masterRecordChangeUserArea1" id="masterRecordChangeUserArea1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mprPodEligibilityLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.mprPodEligibility}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="mprPodEligibility" value="#{ProducerDemographicsBackingBean.mprPodEligibility}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="mprPodEligibility" id="mprPodEligibilityMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.communicationNumberGroup} " id="communicationNumber" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AgentPersonalClientCentricDataDiv" width="75%">
+		<a name="clientCentricData"/>
+        <div style="visibility: hidden">
+           <h:inputText id="AgentPersonalClientCentricData_SelectedRows" 
+                        value="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataSelectedRows}"
+                        immediate="true" 
+                        valueChangeListener="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataSelectedRowChanged}" >
+							<p:ajax id="commNumbersIndexAjaxSupport" event="change" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); onAjaxComplete();setFieldChange(true);" />
+            </h:inputText>                                         
+        </div>
+        <a:dataTable id="AgentPersonalClientCentricData" 
+           width="75%"
+           columnClasses="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataTableModel}"
+		   page="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AgentPersonalClientCentricData', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.commNumbersIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerDemographicsBackingBean.generateExcelFileToExportAgentPersonalClientCentricDataData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalClientCentricDataCommunicationType}" fieldName="communicationType" tableId="AgentPersonalClientCentricData" sorter="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalClientCentricDataCommunicationType" styleClass="text" value="#{row.communicationType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalClientCentricDataCommunicationNum}" fieldName="communicationNum" tableId="AgentPersonalClientCentricData" sorter="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalClientCentricDataCommunicationNum" styleClass="text" value="#{row.communicationNum}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AgentPersonalClientCentricDataScroller"
+								tableId="AgentPersonalClientCentricData"
+								tableComponent="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataTableComponent}"
+								rendered="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<p:commandButton id="add" widgetVar="add_ButtonWidget" styleClass="button"   action="#{ProducerDemographicsBackingBean.addCommNum}" value="#{msg.add}"  immediate="false"  update="@form,:errorMessages" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalClientCentricDataCommunicationTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalClientCentricDataCommunicationType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalClientCentricDataCommunicationType" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.agentPersonalClientCentricData.communicationType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalClientCentricDataCommunicationTypeSelectItems" value="#{ProducerDemographicsBackingBean.agentPersonalClientCentricDataCommunicationTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalClientCentricDataCommunicationType" id="agentPersonalClientCentricDataCommunicationTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalClientCentricDataCommunicationNumLabel"
+					  value="#{msg.agentPersonalClientCentricDataCommunicationNum}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="agentPersonalClientCentricDataCommunicationNum" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.agentPersonalClientCentricData.communicationNum}"  required="false"  maxlength="50" size="32" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentPersonalClientCentricDataCommunicationNum" id="agentPersonalClientCentricDataCommunicationNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.addressGroup} " id="address" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AddressMainAgentAddressDiv" width="75%">
+		<a name="address"/>
+        <div style="visibility: hidden">
+           <h:inputText id="AddressMainAgentAddress_SelectedRows" 
+                        value="#{ProducerDemographicsBackingBean.addressMainAgentAddressSelectedRows}"
+                        immediate="true" 
+                        valueChangeListener="#{ProducerDemographicsBackingBean.addressMainAgentAddressSelectedRowChanged}" >
+							<p:ajax id="addressesIndexAjaxSupport" event="change" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); onAjaxComplete();setFieldChange(true);" />
+            </h:inputText>                                         
+        </div>
+        <a:dataTable id="AddressMainAgentAddress" 
+           width="75%"
+           columnClasses="#{ProducerDemographicsBackingBean.addressMainAgentAddressColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDemographicsBackingBean.addressMainAgentAddressTableModel}"
+		   page="#{ProducerDemographicsBackingBean.addressMainAgentAddressDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AddressMainAgentAddress', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.addressesIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressAddressTypeRHeaderText" value="#{msg.addressMainAddressMainAgentAddressAddressTypeR}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressAddressTypeR" styleClass="text" value="#{row.addressTypeR}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressAgentProfileHeaderText" value="#{msg.addressMainAddressMainAgentAddressAgentProfile}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressReferRecordTypeRHeaderText" value="#{msg.addressMainAddressMainAgentAddressReferRecordTypeR}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressReferRecordTypeR" styleClass="text" value="#{row.referRecordTypeR}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressReferAddressIdHeaderText" value="#{msg.addressMainAddressMainAgentAddressReferAddressId}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressReferAddressId" styleClass="text" value="#{row.referAddressId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressReferAddressTypeRHeaderText" value="#{msg.addressMainAddressMainAgentAddressReferAddressTypeR}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressReferAddressTypeR" styleClass="text" value="#{row.referAddressTypeR}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AddressMainAgentAddressScroller"
+								tableId="AddressMainAgentAddress"
+								tableComponent="#{ProducerDemographicsBackingBean.addressMainAgentAddressTableComponent}"
+								rendered="#{ProducerDemographicsBackingBean.addressMainAgentAddressTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<p:commandButton id="addBtn" widgetVar="addBtn_ButtonWidget" styleClass="button"   action="#{ProducerDemographicsBackingBean.addAddress}" value="#{msg.addBtn}"  immediate="false"  update="@form,:errorMessages" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.addressDetailGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.addressType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="addressType" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.addressType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="addressTypeSelectItems" value="#{ProducerDemographicsBackingBean.addressTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="addressType" id="addressTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="physicalReferLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.physicalRefer}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="physicalRefer" value="#{ProducerDemographicsBackingBean.physicalRefer}" styleClass="radioLabel"
+						onclick="setFieldChange(true); physicalRefInd_changed();
+; "
+						>
+						<f:selectItems value="#{ProducerDemographicsBackingBean.physicalReferOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="physicalRefer" id="physicalReferMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerProfileLabel"
+					  value="#{msg.producerProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerProfile" styleClass="textInput" immediate="true" valueChangeListener="#{ProducerDemographicsBackingBean.onProducerProfileChange}" value="#{ProducerDemographicsBackingBean.producerProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+>
+ 
+						<p:ajax id="producerProfileAjaxSupport" event="change" process="@this" update=":errorMessages,effectiveDate" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); setFieldChange(true);onAjaxComplete()" />
+					</s:inputText>
+
+					<p:message for="producerProfile" id="producerProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="referRecordTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.referRecordType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="referRecordType" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.referRecordType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="referRecordTypeSelectItems" value="#{ProducerDemographicsBackingBean.referRecordTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="referRecordType" id="referRecordTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="getAgreementBtn" styleClass="button"  action="#{ProducerDemographicsBackingBean.getAgreement}" value="#{msg.getAgreementBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceAgreementInd" value="#{ProducerDemographicsBackingBean.replaceAgreementInd}" onclick="setFieldChange(true);;replaceAgreementInd_changed();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceAgreementInd" id="replaceAgreementIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceAgreementIndLabel"
+					  value="#{msg.replaceAgreementInd}"
+					/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{ProducerDemographicsBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="referAddressIdLabel"
+					  value="#{msg.referAddressId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="referAddressId" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.referAddressId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="referAddressId" id="referAddressIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="referAddressTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.referAddressType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="referAddressType" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.referAddressType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="referAddressTypeSelectItems" value="#{ProducerDemographicsBackingBean.referAddressTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="referAddressType" id="referAddressTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<p:commandButton id="getAddressBtn" widgetVar="getAddressBtn_ButtonWidget" styleClass="button"   action="#{ProducerDemographicsBackingBean.getAddress}" value="#{msg.getAddressBtn}"  immediate="false"  onclick="inquireAddress()" update="@form,:errorMessages" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="invalidAddressIndLabel"
+					  value="#{msg.invalidAddressInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="invalidAddressInd" value="#{ProducerDemographicsBackingBean.invalidAddressInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="invalidAddressInd" id="invalidAddressIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.addressGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="compNameLabel"
+					  value="#{msg.compName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="compName" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.compName}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="compName" id="compNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressLine1Label"
+					  value="#{msg.addressLine1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressLine1" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.addressLine1}"  required="false"  maxlength="35" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressLine1" id="addressLine1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressLine2Label"
+					  value="#{msg.addressLine2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressLine2" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.addressLine2}"  required="false"  maxlength="35" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressLine2" id="addressLine2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressLine3Label"
+					  value="#{msg.addressLine3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressLine3" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.addressLine3}"  required="false"  maxlength="35" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressLine3" id="addressLine3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressLine4Label"
+					  value="#{msg.addressLine4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressLine4" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.addressLine4}"  required="false"  maxlength="35" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressLine4" id="addressLine4Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="zipCodeGroup"/>
+		<table  id="zipCodeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="38" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="zipPrefixLabel"
+					  value="#{msg.zipPrefix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="zipPrefix" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.zipPrefix}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="zipPrefix" id="zipPrefixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="zipSuffix" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.zipSuffix}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="zipSuffix" id="zipSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="zipSuffixLabel"
+					  value="#{msg.zipSuffix}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cityCodeLabel"
+					  value="#{msg.cityCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="cityCode" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.cityCode}"  required="false"  maxlength="30" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="cityCode" id="cityCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="stateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.stateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="stateCode" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.stateCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="stateCodeSelectItems" value="#{ProducerDemographicsBackingBean.stateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="stateCode" id="stateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="countryCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.countryCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="countryCode" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.countryCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="countryCodeSelectItems" value="#{ProducerDemographicsBackingBean.countryCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="countryCode" id="countryCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="doNotMailLabel"
+					  value="#{msg.doNotMail}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="doNotMail" value="#{ProducerDemographicsBackingBean.doNotMail}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="doNotMail" id="doNotMailMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.paymentInformationGroup} " id="paymentInformation" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="payInformationDetailGroup"/>
+		<table  id="payInformationDetailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="paymentMethodLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.paymentMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="paymentMethod" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.paymentMethod}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="paymentMethodSelectItems" value="#{ProducerDemographicsBackingBean.paymentMethodOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="paymentMethod" id="paymentMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="eftIndOrgLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.eftIndOrg}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="eftIndOrg" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.eftIndOrg}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="eftIndOrgSelectItems" value="#{ProducerDemographicsBackingBean.eftIndOrgOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="eftIndOrg" id="eftIndOrgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="statementMethodLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.statementMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="statementMethod" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.statementMethod}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="statementMethodSelectItems" value="#{ProducerDemographicsBackingBean.statementMethodOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="statementMethod" id="statementMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="frequencyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.frequencyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="frequencyCode" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.frequencyCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="frequencyCodeSelectItems" value="#{ProducerDemographicsBackingBean.frequencyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="frequencyCode" id="frequencyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accountNumberOrgLabel"
+					  value="#{msg.accountNumberOrg}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accountNumberOrg" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.accountNumberOrg}"  required="false"  maxlength="68" size="78" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="accountNumberOrg" id="accountNumberOrgMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transitRoutingNumberLabel"
+					  value="#{msg.transitRoutingNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transitRoutingNumber" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.transitRoutingNumber}"  required="false"  maxlength="9" size="11" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transitRoutingNumber" id="transitRoutingNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="eftstatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.eftstatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="eftstatus" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.eftstatus}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="eftstatusSelectItems" value="#{ProducerDemographicsBackingBean.eftstatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="eftstatus" id="eftstatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastPaymentDateLabel"
+					  value="#{msg.lastPaymentDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="lastPaymentDate" value="#{ProducerDemographicsBackingBean.lastPaymentDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastPaymentDate" id="lastPaymentDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nextPayDateLabel"
+					  value="#{msg.nextPayDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="nextPayDate" value="#{ProducerDemographicsBackingBean.nextPayDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="nextPayDate" id="nextPayDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" align="center" class="fieldMarker">
+					<h:commandButton id="additionalEFTAllocations" styleClass="button"  action="#{ProducerDemographicsBackingBean.showAdditionalEFTAllocations}" value="#{msg.additionalEFTAllocations}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalLastChangeOperatorLabel"
+					  value="#{msg.agentPersonalLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalLastChangeOperator" styleClass="text" value="#{ProducerDemographicsBackingBean.agentPersonal.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalLastChangeOperator" id="agentPersonalLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalLastChangeDateLabel"
+					  value="#{msg.agentPersonalLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalLastChangeDate" value="#{ProducerDemographicsBackingBean.agentPersonal.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agentPersonalLastChangeDate" id="agentPersonalLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+			</p:accordionPanel>
+			</td>
+		</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerDemographicsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProducerDemographicsBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerDemographicsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerDemographicsBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{ProducerDemographicsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerDemographicsBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{ProducerDemographicsBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerDemographicsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerDemographicsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{ProducerDemographicsBackingBean}" dialogId="agreementDisplayGroupModalDialog" cappedDialogId="AgreementDisplayGroupModalDialog" title="Agreement Address Index">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="agreementDisplayGroup"/>
+		<table  id="agreementDisplayGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="displayAgreementLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.displayAgreement}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="displayAgreement" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerDemographicsBackingBean.filterAgreements}"  value="#{ProducerDemographicsBackingBean.displayAgreement}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="displayAgreementSelectItems" value="#{ProducerDemographicsBackingBean.displayAgreementOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="displayAgreement" id="displayAgreementMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AcrHindexModelDiv" width="75%">
+		<a name="agentCommission"/>
+        <h:inputHidden id="AcrHindexModel_SelectedRows" 
+                       value="#{ProducerDemographicsBackingBean.acrHindexModelSelectedRows}" />
+        <a:dataTable id="AcrHindexModel" 
+           width="75%"
+           columnClasses="#{ProducerDemographicsBackingBean.acrHindexModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDemographicsBackingBean.acrHindexModelTableModel}"
+		   page="#{ProducerDemographicsBackingBean.acrHindexModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AcrHindexModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agreementIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerDemographicsBackingBean.generateExcelFileToExportAcrHindexModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelAgentProfile}" fieldName="agentProfile" tableId="AcrHindexModel" sorter="#{ProducerDemographicsBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="AcrHindexModel" sorter="#{ProducerDemographicsBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelContractTypeCode}" fieldName="contractTypeCode" tableId="AcrHindexModel" sorter="#{ProducerDemographicsBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelContractTypeCode" styleClass="text" value="#{row.contractTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.acrHindexModelEffectiveDte}" fieldName="effectiveDte" tableId="AcrHindexModel" sorter="#{ProducerDemographicsBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelSuperiorAgentId}" fieldName="superiorAgentId" tableId="AcrHindexModel" sorter="#{ProducerDemographicsBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelSuperiorAgentId" styleClass="text" value="#{row.superiorAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelSuperiorAgtPro}" fieldName="superiorAgtPro" tableId="AcrHindexModel" sorter="#{ProducerDemographicsBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelSuperiorAgtPro" styleClass="text" value="#{row.superiorAgtPro}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.acrHindexModelTerminationDte}" fieldName="terminationDte" tableId="AcrHindexModel" sorter="#{ProducerDemographicsBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.terminationDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.acrHindexModelUserArea1}" fieldName="userArea1" tableId="AcrHindexModel" sorter="#{ProducerDemographicsBackingBean.acrHindexModelSorter}"/>
+					</f:facet>
+					<s:inputText id="acrHindexModelUserArea1" styleClass="text" value="#{row.userArea1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AcrHindexModelScroller"
+								tableId="AcrHindexModel"
+								tableComponent="#{ProducerDemographicsBackingBean.acrHindexModelTableComponent}"
+								rendered="#{ProducerDemographicsBackingBean.acrHindexModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{ProducerDemographicsBackingBean}" dialogId="additionalEFTAllocationModalDialog" cappedDialogId="AdditionalEFTAllocationModalDialog" title="Additional EFT Allocations">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AdditionalEFTAllocation"/>
+		<table  id="additionalEFTAllocation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AgentPersonalAllocationAreaDiv" width="75%">
+		<a name="AdditionalEFTAllocationIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AgentPersonalAllocationArea_SelectedRows" 
+                        value="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AgentPersonalAllocationArea" 
+           width="75%"
+           columnClasses="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaTableModel}"
+		   page="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AgentPersonalAllocationArea', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.additionalEFTAllocationsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalAllocationAreaEftPriorityNumber}" fieldName="eftPriorityNumber" tableId="AgentPersonalAllocationArea" sorter="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalAllocationAreaEftPriorityNumber" styleClass="text" value="#{row.eftPriorityNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalAllocationAreaAllocationType}" fieldName="allocationType" tableId="AgentPersonalAllocationArea" sorter="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalAllocationAreaAllocationType" styleClass="text" value="#{row.allocationType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalAllocationAreaAllocationAmount}" fieldName="allocationAmount" tableId="AgentPersonalAllocationArea" sorter="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalAllocationAreaAllocationAmount" value="#{row.allocationAmount}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalAllocationAreaEftAccountType}" fieldName="eftAccountType" tableId="AgentPersonalAllocationArea" sorter="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalAllocationAreaEftAccountType" styleClass="text" value="#{row.eftAccountType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalAllocationAreaTransRouteNum}" fieldName="transRouteNum" tableId="AgentPersonalAllocationArea" sorter="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalAllocationAreaTransRouteNum" styleClass="text" value="#{row.transRouteNum}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalAllocationAreaAccountNum}" fieldName="accountNum" tableId="AgentPersonalAllocationArea" sorter="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalAllocationAreaAccountNum" styleClass="text" value="#{row.accountNum}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalAllocationAreaEftStatus}" fieldName="eftStatus" tableId="AgentPersonalAllocationArea" sorter="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalAllocationAreaEftStatus" styleClass="text" value="#{row.eftStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AgentPersonalAllocationAreaScroller"
+								tableId="AgentPersonalAllocationArea"
+								tableComponent="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaTableComponent}"
+								rendered="#{ProducerDemographicsBackingBean.agentPersonalAllocationAreaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addAdditionalEFT" styleClass="button"  action="#{ProducerDemographicsBackingBean.addAdditionalEFT}" value="#{msg.addAdditionalEFT}" immediate="false"  onclick="return onAddEFTClick()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="removeAdditionalEFT" styleClass="button"  action="#{ProducerDemographicsBackingBean.removeAdditionalEFT}" value="#{msg.removeAdditionalEFT}" immediate="false"  onclick="return onRemoveEFTClick()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AdditionalEFTAllocationDetails"/>
+		<table  id="additionalEFTAllocationDetails"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="priorityNumberLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.priorityNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="priorityNumber" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.priorityNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="1" size="2" 
+ onblur=";blurUnitControl(this,1,-1);" 
+ onchange="setFieldChange(true);enableEFTAllocationButtons();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="priorityNumber" id="priorityNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="paymentAccountLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.paymentAccount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="paymentAccount" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.paymentAccount}" 
+onchange="setFieldChange(true);;enableEFTAllocationButtons();
+;">
+						<f:selectItems id="paymentAccountSelectItems" value="#{ProducerDemographicsBackingBean.paymentAccountOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="paymentAccount" id="paymentAccountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="amountPercentRadioLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.amountPercentRadio}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="amountPercentRadio" value="#{ProducerDemographicsBackingBean.amountPercentRadio}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); enableEFTAllocationButtons();
+;clearPercentCurrency('amountPercentRadio'); "
+						>
+						<f:selectItems value="#{ProducerDemographicsBackingBean.amountPercentRadioOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="amountPercentRadio" id="amountPercentRadioMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="allocationAmountLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.allocationAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="allocationAmount" styleClass="textInput numberText" value="#{ProducerDemographicsBackingBean.allocationAmount}" maxlength="13" required="true" 
+					             onblur="blurPercentCurrencyControl(this,'amountPercentRadio', 3, 2, 9, 2);" onchange="setFieldChange(true); ;enableEFTAllocationButtons();
+;">
+                         <a:percentcurrencyConverter scale="2"/>
+               		</s:inputText>
+					<h:outputScript>getById("allocationAmount").controller= "amountPercentRadio"
+						blurPercentCurrencyControl(getById("allocationAmount"),'amountPercentRadio', 3, 2, 9, 2);
+					</h:outputScript>
+
+					<p:message for="allocationAmount" id="allocationAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transRouteNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.transRouteNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transRouteNumber" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.transRouteNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="9" size="11" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableEFTAllocationButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="transRouteNumber" id="transRouteNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accountNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.accountNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accountNumber" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.accountNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="68" size="78" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableEFTAllocationButtons();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="accountNumber" id="accountNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="statusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.status}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="status" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.status}" 
+onchange="setFieldChange(true);;enableEFTAllocationButtons();
+;">
+						<f:selectItems id="statusSelectItems" value="#{ProducerDemographicsBackingBean.statusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="status" id="statusMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="refreshEFTAllocation" styleClass="button"  action="#{ProducerDemographicsBackingBean.refreshEFTAllocation}" value="#{msg.refreshEFTAllocation}" immediate="false"  onclick="return onRefreshEFTClick()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="resetAdditionalEFT" styleClass="button"  action="#{ProducerDemographicsBackingBean.resetAdditionalEFT}" value="#{msg.resetAdditionalEFT}" immediate="false"  onclick="return onResetEFTClick()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

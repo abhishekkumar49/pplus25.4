@@ -1,0 +1,1033 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ErrorEvents.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchType_changed(this);
+          typeOfDate_changed();
+          enableButton(this);
+	  if(getById("ErrorEventReverrIndexLine_SelectedRows")!=null)	
+          onLoadSelect("ErrorEventReverrIndexLine");
+
+		  prepareValidationErrorInfoModalDialogControls();
+		  hideValidationErrorInfoModalDialog();
+          if (isValidationErrorInfoModalDialogRendered())
+          	displayValidationErrorInfoModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ErrorEvents_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ErrorEvents" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ErrorEventsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ErrorEventsBackingBean" value="#{ErrorEventsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ErrorEventsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ErrorEventsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="fieldChangeVal" value="#{ErrorEventsBackingBean.fieldChangeVal}" />
+        <h:inputHidden id="enableNextBtn" value="#{ErrorEventsBackingBean.enableNextBtn}" />
+        <h:inputHidden id="enablePrevBtn" value="#{ErrorEventsBackingBean.enablePrevBtn}" />
+        <h:inputHidden id="isValidationErrorInfoDialogVisible" value="#{ErrorEventsBackingBean.isValidationErrorInfoDialogVisible}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="first"/>
+		<table  id="first"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{ErrorEventsBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{ErrorEventsBackingBean.PendingEventsSearchOptionChanged}"						onclick="setFieldChange(true); searchType_changed(this);
+;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{ErrorEventsBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="typeOfDateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.typeOfDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="typeOfDate" value="#{ErrorEventsBackingBean.typeOfDate}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); typeOfDate_changed();
+; "
+						>
+						<f:selectItems value="#{ErrorEventsBackingBean.typeOfDateOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="typeOfDate" id="typeOfDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="second"/>
+		<table  id="second"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="searchCompanyCode" styleClass="textInput"   value="#{ErrorEventsBackingBean.searchCompanyCode}" 
+onchange="setFieldChange(true);;enableButton(this);
+;">
+						<f:selectItems id="searchCompanyCodeSelectItems" value="#{ErrorEventsBackingBean.searchCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="searchCompanyCode" id="searchCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="errorCdLabel"
+					  value="#{msg.errorCd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="errorCd" styleClass="textInput"  value="#{ErrorEventsBackingBean.errorCd}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton(this);
+;">
+ 
+					</s:inputText>
+
+					<p:message for="errorCd" id="errorCdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accountIdLabel"
+					  value="#{msg.accountId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accountId" styleClass="textInput"  value="#{ErrorEventsBackingBean.accountId}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton(this);
+;">
+ 
+					</s:inputText>
+
+					<p:message for="accountId" id="accountIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="numberOfDaysLabel"
+					  value="#{msg.numberOfDays}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="numberOfDays" styleClass="textInput"  value="#{ErrorEventsBackingBean.numberOfDays}"  required="false"  maxlength="4" size="5" 
+ onblur=";blurUnitControl(this,4,-1);" 
+ onchange="setFieldChange(true);enableButton(this);
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="numberOfDays" id="numberOfDaysMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originatorCodeLabel"
+					  value="#{msg.originatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="originatorCode" styleClass="textInput"  value="#{ErrorEventsBackingBean.originatorCode}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton(this);
+;">
+ 
+					</s:inputText>
+
+					<p:message for="originatorCode" id="originatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startDateLabel"
+					  value="#{msg.startDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="startDate"
+                                style="white-space:nowrap"
+                                widgetVar="startDate_DateWidget"
+                                value="#{ErrorEventsBackingBean.startDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton(this);
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton(this);
+;" />
+                    </s:calendar>
+
+					<p:message for="startDate" id="startDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerIdLabel"
+					  value="#{msg.producerId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerId" styleClass="textInput"  value="#{ErrorEventsBackingBean.producerId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton(this);
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerId" id="producerIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{ErrorEventsBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton(this);
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton(this);
+;" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="eventTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.eventType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="eventType" styleClass="textInput"   value="#{ErrorEventsBackingBean.eventType}" 
+onchange="setFieldChange(true);;enableButton(this);
+;">
+						<f:selectItems id="eventTypeSelectItems" value="#{ErrorEventsBackingBean.eventTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="eventType" id="eventTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="showPrimaryErrorsOnlyLabel"
+					  value="#{msg.showPrimaryErrorsOnly}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="showPrimaryErrorsOnly" value="#{ErrorEventsBackingBean.showPrimaryErrorsOnly}" immediate="true" valueChangeListener="#{ErrorEventsBackingBean.showPrimaryErrorsOnlyChanged}"   
+					>
+						<p:ajax id="showPrimaryErrorsOnlyAjaxSupport" event="click" process="@this" update=":errorMessages,showPrimaryErrorsOnly" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); setFieldChange(true);onAjaxComplete()" />
+					</s:selectBooleanCheckbox>
+
+					<p:message for="showPrimaryErrorsOnly" id="showPrimaryErrorsOnlyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="resultFilterGroup"/>
+		<table  id="resultFilterGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="80%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="revDelIndicator" value="#{ErrorEventsBackingBean.revDelIndicator}" immediate="true" valueChangeListener="#{ErrorEventsBackingBean.showRevDelIndChanged}"   
+					>
+						<p:ajax id="revDelIndicatorAjaxSupport" event="click" process="@this" update=":errorMessages,revDelIndicator" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); setFieldChange(true);onAjaxComplete()" />
+					</s:selectBooleanCheckbox>
+
+					<p:message for="revDelIndicator" id="revDelIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="revDelIndicatorLabel"
+					  value="#{msg.revDelIndicator}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="searchBtn" styleClass="button"  action="#{ErrorEventsBackingBean.processSearch}" value="#{msg.searchBtn}" immediate="false"    />
+						<p:tooltip for="searchBtn" value="#{msg.searchBtn__tooltip}" />
+
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ErrorEventReverrIndexLineDiv" width="90%">
+		<a name="IndexGroup"/>
+        <h:inputHidden id="ErrorEventReverrIndexLine_SelectedRows" 
+                       value="#{ErrorEventsBackingBean.errorEventReverrIndexLineSelectedRows}" />
+        <a:dataTable id="ErrorEventReverrIndexLine" 
+           width="90%"
+           columnClasses="#{ErrorEventsBackingBean.errorEventReverrIndexLineColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ErrorEventsBackingBean.errorEventReverrIndexLineTableModel}"
+		   page="#{ErrorEventsBackingBean.errorEventReverrIndexLineDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ErrorEventReverrIndexLine', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.errorEventsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ErrorEventsBackingBean.generateExcelFileToExportErrorEventReverrIndexLineData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineDeletedRevisedInd}" fieldName="deletedRevisedInd" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineDeletedRevisedInd" styleClass="text" value="#{row.deletedRevisedInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineCompanyCode}" fieldName="companyCode" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLinePolicyNumber}" fieldName="policyNumber" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLinePolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineCoverageSeqNum}" fieldName="coverageSeqNum" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineCoverageSeqNum" styleClass="text" value="#{row.coverageSeqNum}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineTrxCode}" fieldName="trxCode" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineReversalCode}" fieldName="reversalCode" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineReversalCode" styleClass="text" value="#{row.reversalCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineErrorCode}" fieldName="errorCode" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineErrorCode" styleClass="text" value="#{row.errorCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineErrorMessage}" fieldName="errorMessage" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineErrorMessage" styleClass="text" value="#{row.errorMessage}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineAgentId}" fieldName="agentId" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineEffDate}" fieldName="effDate" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineProcessDate}" fieldName="processDate" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineTrxAmount}" fieldName="trxAmount" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineTrxAmount" value="#{row.trxAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineOriginatorCode}" fieldName="originatorCode" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineOriginatorCode" styleClass="text" value="#{row.originatorCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.errorEventErrorEventReverrIndexLineDaysOnFile}" fieldName="daysOnFile" tableId="ErrorEventReverrIndexLine" sorter="#{ErrorEventsBackingBean.errorEventReverrIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="errorEventErrorEventReverrIndexLineDaysOnFile" styleClass="text" value="#{row.daysOnFile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ErrorEventReverrIndexLineScroller"
+								tableId="ErrorEventReverrIndexLine"
+								tableComponent="#{ErrorEventsBackingBean.errorEventReverrIndexLineTableComponent}"
+								rendered="#{ErrorEventsBackingBean.errorEventReverrIndexLineTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="10%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="detailBtn" styleClass="button"  action="#{ErrorEventsBackingBean.viewDetail}" value="#{msg.detailBtn}" immediate="false"    />
+						<p:tooltip for="detailBtn" value="#{msg.detailBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="validationError" styleClass="button"  action="#{ErrorEventsBackingBean.showValidationErrors}" value="#{msg.validationError}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="nextBtn" styleClass="button"  action="#{ErrorEventsBackingBean.getNextSetOfRecords}" value="#{msg.nextBtn}" immediate="false"    />
+						<p:tooltip for="nextBtn" value="#{msg.nextBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="prevBtn" styleClass="button"  action="#{ErrorEventsBackingBean.getPreviousSetOfRecords}" value="#{msg.prevBtn}" immediate="false"    />
+						<p:tooltip for="prevBtn" value="#{msg.prevBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="exportAllRecordsBtn" styleClass="button"  action="#{ErrorEventsBackingBean.exportAllRecords}" value="#{msg.exportAllRecordsBtn}" immediate="false"  onclick="return enablePrimaryErrorCheck()"  onblur="stopWaiting();"  />
+						<p:tooltip for="exportAllRecordsBtn" value="#{msg.exportAllRecordsBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ErrorEventsBackingBean.submit}" 
+           actionListener="#{ErrorEventsBackingBean.validateSubmitEvent}" 
+           rendered="#{ErrorEventsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ErrorEventsBackingBean.processCancel}" 
+           onclick="return onClick()" 
+           rendered="#{ErrorEventsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ErrorEventsBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{ErrorEventsBackingBean.validateDeleteEvent}" 
+           rendered="#{ErrorEventsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ErrorEventsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{ErrorEventsBackingBean}" dialogId="validationErrorInfoModalDialog" cappedDialogId="ValidationErrorInfoModalDialog" title="Error Events - Validation Error Info">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ValidationErrorInfo"/>
+		<table  id="validationErrorInfo"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Rtrxs2TobroModelDiv" width="100%">
+		<a name="ValidationErrorInfoIndex"/>
+        <a:dataTable id="Rtrxs2TobroModel" 
+           width="100%"
+           columnClasses="#{ErrorEventsBackingBean.rtrxs2TobroModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ErrorEventsBackingBean.rtrxs2TobroModelTableModel}"
+		   page="#{ErrorEventsBackingBean.rtrxs2TobroModelDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.validationErrorInfoGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ErrorEventsBackingBean.generateExcelFileToExportRtrxs2TobroModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelProducerGroup}" fieldName="producerGroup" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelProducerGroup" styleClass="text" value="#{row.producerGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelLevel1AgentRoleCode}" fieldName="level1AgentRoleCode" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelLevel1AgentRoleCode" styleClass="text" value="#{row.level1AgentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelLevel1AgentId}" fieldName="level1AgentId" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelLevel1AgentId" styleClass="text" value="#{row.level1AgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelLevel1AgentProfile}" fieldName="level1AgentProfile" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelLevel1AgentProfile" styleClass="text" value="#{row.level1AgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelHierarchyAgentId}" fieldName="hierarchyAgentId" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelHierarchyAgentId" styleClass="text" value="#{row.hierarchyAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelHierarchyAgentProfile}" fieldName="hierarchyAgentProfile" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelHierarchyAgentProfile" styleClass="text" value="#{row.hierarchyAgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelErrorCode}" fieldName="errorCode" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelErrorCode" styleClass="text" value="#{row.errorCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelErrorMessage}" fieldName="errorMessage" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelErrorMessage" styleClass="text" value="#{row.errorMessage}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelStateCode}" fieldName="stateCode" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.rtrxs2TobroModelValidationDate}" fieldName="validationDate" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.validationDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelLicenseLoa}" fieldName="licenseLoa" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelLicenseLoa" styleClass="text" value="#{row.licenseLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelApptLoa}" fieldName="apptLoa" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelApptLoa" styleClass="text" value="#{row.apptLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelCountyCode}" fieldName="countyCode" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelCountyCode" styleClass="text" value="#{row.countyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelFinraSeriesCode}" fieldName="finraSeriesCode" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelFinraSeriesCode" styleClass="text" value="#{row.finraSeriesCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelProductTraining}" fieldName="productTraining" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelProductTraining" styleClass="text" value="#{row.productTraining}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelCompanyCode}" fieldName="companyCode" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelPolicyNumber}" fieldName="policyNumber" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxs2TobroModelTransactionCd}" fieldName="transactionCd" tableId="Rtrxs2TobroModel" sorter="#{ErrorEventsBackingBean.rtrxs2TobroModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxs2TobroModelTransactionCd" styleClass="text" value="#{row.transactionCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="Rtrxs2TobroModelScroller"
+								tableId="Rtrxs2TobroModel"
+								tableComponent="#{ErrorEventsBackingBean.rtrxs2TobroModelTableComponent}"
+								rendered="#{ErrorEventsBackingBean.rtrxs2TobroModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

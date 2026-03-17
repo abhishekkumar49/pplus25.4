@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ContractRestNamespace">
+  <resultMap id="ContractDigestResult" type="ContractDigest">
+    <result property="masterId" column="MASTER_ID"/>
+    <result property="policyStatus" column="POLICY_STATUS"/>
+    <result property="restrictionCode" column="RESTRICTION_CODE"/>
+    <result property="suspendCode" column="SUSPEND_CODE"/>
+    <result property="roleCode" column="ROLE_CODE"/>
+    <result property="directoryId" column="DIRECTORY_ID"/>
+    <result property="productCode" column="PRODUCT_CODE"/>
+    <result property="companyCode" column="COMPANY_CODE"/>
+    <result property="lineOfBusinessCode" column="LOB_CODE"/>
+    <result property="statutoryCompanyCode" column="STAT_COMPANY_CODE"/>
+    <result property="tamraAggrInd" column="TAMRA_AGGR_IND"/>
+    <result property="policyEffDate" column="POLICY_EFF_DATE" typeHandler="com.csc.fsg.life.dbutils.mybatis.DoubleDateTypeHandler"/>
+    <result property="contractEffDate" column="CONTRACT_EFF_DATE"/>
+  </resultMap>
+
+  <select id="selectContractsByOwnerDirectoryId" parameterType="PortfolioInquiryRequest" resultMap="ContractDigestResult">
+    <if test="initializeCounters"/>
+
+    <if test="accumAnnuitySupported">
+      <if test="incrementNbrOfSelectStatements"/>
+        select CONTRACT.MASTER_ID        as MASTER_ID,
+               CONTRACT.POLICY_STATUS    as POLICY_STATUS,
+               CONTRACT.RESTRICTION_CODE as RESTRICTION_CODE,
+               CONTRACT.SUSPEND_CODE     as SUSPEND_CODE,
+               ROLE.ROLE_CODE            as ROLE_CODE,
+               ROLE.DIRECTORY_ID         as DIRECTORY_ID,
+               CONTRACT.PRODUCT_CODE     as PRODUCT_CODE,
+               ROLE.COMPANY_CODE         as COMPANY_CODE,
+               CONTRACT.LINE_OF_BUS_CD   as LOB_CODE,
+               CONTRACT.STATRY_CO_CD     as STAT_COMPANY_CODE,
+               CONTRACT.TAMRA_AGGR_IND   as TAMRA_AGGR_IND,
+               POLICY_EFF_DATE           as POLICY_EFF_DATE,
+               '1776-07-04'              as CONTRACT_EFF_DATE
+          from ${schema}.ROLES ROLE,
+               ${schema}.CONTF CONTRACT
+         where ROLE.COMPANY_CODE = CONTRACT.COMPANY_CODE
+           and ROLE.MASTER_ID = CONTRACT.MASTER_ID
+           and ROLE.ROLE_CODE in ('OWN')
+           and ROLE.DIRECTORY_ID = #{directoryId}
+    </if>
+
+    <if test="payoutSupported">
+      <if test="nbrOfSelectStatements gt nbrOfUnionStatments">
+        <if test="incrementNbrOfUnionStatements"/>
+        union all
+      </if>
+      <if test="incrementNbrOfSelectStatements"/>
+        select CONTRACT.MASTER_ID        as MASTER_ID,
+               CONTRACT.CONTRACT_STATUS  as POLICY_STATUS,
+               CONTRACT.RESTRICTION_CODE as RESTRICTION_CODE,
+               CONTRACT.SUSPEND_CODE     as SUSPEND_CODE,
+               ROLE.ROLE_CODE            as ROLE_CODE,
+               ROLE.DIRECTORY_ID         as DIRECTORY_ID,
+               CONTRACT.PRODUCT_CODE     as PRODUCT_CODE,
+               ROLE.COMPANY_CODE         as COMPANY_CODE,
+               CONTRACT.LINE_OF_BUSINESS as LOB_CODE,
+               CONTRACT.STATUTORY_COMPANY_CODE as STAT_COMPANY_CODE,
+               ''                        as TAMRA_AGGR_IND,
+               integer(0)                as POLICY_EFF_DATE,
+               CONTRACT_EFF_DATE         as CONTRACT_EFF_DATE
+          from ${schema}.ROLES ROLE,
+               ${schema}.CONTY CONTRACT
+         where ROLE.COMPANY_CODE = CONTRACT.COMPANY_CODE
+           and ROLE.MASTER_ID = CONTRACT.MASTER_ID
+           and ROLE.ROLE_CODE in ('OWN')
+           and ROLE.DIRECTORY_ID = #{directoryId}
+    </if>
+
+    <if test="tradSupported">
+      <if test="nbrOfSelectStatements gt nbrOfUnionStatments">
+        <if test="incrementNbrOfUnionStatements"/>
+        union all
+      </if>
+      <if test="incrementNbrOfSelectStatements"/>
+        select CONTRACT.MASTER_ID        as MASTER_ID,
+               CONTRACT.POLICY_STATUS    as POLICY_STATUS,
+               CONTRACT.RESTRICTION_CODE as RESTRICTION_CODE,
+               CONTRACT.SUSPEND_CODE     as SUSPEND_CODE,
+               ROLE.ROLE_CODE            as ROLE_CODE,
+               ROLE.DIRECTORY_ID         as DIRECTORY_ID,
+               CONTRACT.PRODUCT_CODE     as PRODUCT_CODE,
+               ROLE.COMPANY_CODE         as COMPANY_CODE,
+               CONTRACT.LINE_OF_BUS_CD   as LOB_CODE,
+               CONTRACT.STATRY_CO_CD     as STAT_COMPANY_CODE,
+               ''                        as TAMRA_AGGR_IND,
+               POLICY_EFF_DATE           as POLICY_EFF_DATE,
+               '1776-07-04'              as CONTRACT_EFF_DATE
+          from ${schema}.ROLES ROLE,
+               ${schema}.CONTT CONTRACT
+         where ROLE.COMPANY_CODE = CONTRACT.COMPANY_CODE
+           and ROLE.MASTER_ID = CONTRACT.MASTER_ID
+           and ROLE.ROLE_CODE in ('OWN')
+           and ROLE.DIRECTORY_ID = #{directoryId}
+    </if>
+
+    <if test="universalLifeSupported">
+      <if test="nbrOfSelectStatements gt nbrOfUnionStatments">
+        <if test="incrementNbrOfUnionStatements"/>
+        union all
+      </if>
+      <if test="incrementNbrOfSelectStatements"/>
+        select CONTRACT.MASTER_ID        as MASTER_ID,
+               CONTRACT.POLICY_STATUS    as POLICY_STATUS,
+               CONTRACT.RESTRICTION_CODE as RESTRICTION_CODE,
+               CONTRACT.SUSPEND_CODE     as SUSPEND_CODE,
+               ROLE.ROLE_CODE            as ROLE_CODE,
+               ROLE.DIRECTORY_ID         as DIRECTORY_ID,
+               CONTRACT.PRODUCT_CODE     as PRODUCT_CODE,
+               ROLE.COMPANY_CODE         as COMPANY_CODE,
+               CONTRACT.LINE_OF_BUS_CD   as LOB_CODE,
+               CONTRACT.STATRY_CO_CD     as STAT_COMPANY_CODE,
+               CONTRACT.TAMRA_AGGR_IND   as TAMRA_AGGR_IND,
+               POLICY_EFF_DATE           as POLICY_EFF_DATE,
+               '1776-07-04'              as CONTRACT_EFF_DATE
+          from ${schema}.ROLES ROLE,
+               ${schema}.CONTE CONTRACT
+         where ROLE.COMPANY_CODE = CONTRACT.COMPANY_CODE
+           and ROLE.MASTER_ID = CONTRACT.MASTER_ID
+           and ROLE.ROLE_CODE in ('OWN')
+           and ROLE.DIRECTORY_ID = #{directoryId}
+    </if>
+  </select>
+</mapper>

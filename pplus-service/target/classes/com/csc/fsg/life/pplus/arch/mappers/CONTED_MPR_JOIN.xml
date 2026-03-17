@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1246, T0199, PPLUS-2809, ENH1291 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CONTED_MPR">
+	
+	<resultMap id="CONTED_MPR_Result" type="CONTED_MPR">
+		<result property="mstrCompanyCode" column="MSTR_COMPANY_CODE" />
+		<result property="mstrAgentId" column="MSTR_AGENT_ID" />
+		<result property="stateCode" column="STATE_CODE" />			
+		<result property="productTraining" column="PRODUCT_TRAINING" />
+		<result property="ceuEffectiveDt" column="CEU_EFFECTIVE_DT" />
+		<result property="ceuExpirationDt" column="CEU_EXPIRATION_DT" />
+		<result property="firstName" column="FIRST_NAME" />
+		<result property="lastName" column="LAST_NAME" />
+		<result property="corporateName" column="CORPORATE_NAME" />	
+		<result property="payNameCode" column="PAY_NAME_CODE" />
+		<result property="nationalProdNo" column="NATIONAL_PROD_NO" />		
+		<result property="regSubmitDate" column="REGISTRATION_SUBMIT_DT" />
+		<result property="registrationStatus" column="REGISTRATION_STATUS" />
+		<result property="courCompDate" column="COURSE_COMPLETION_DT" />
+	</resultMap>
+	
+	<select id="selectListFromContedMpr" resultMap="CONTED_MPR_Result" parameterType="CONTED_MPR">
+		
+		SELECT 
+			CON.MSTR_COMPANY_CODE,	
+			CON.MSTR_AGENT_ID,	
+			CON.STATE_CODE,	
+			CON.PRODUCT_TRAINING,	
+			CON.CEU_EFFECTIVE_DT,	
+			CON.CEU_EXPIRATION_DT,
+			CON.REGISTRATION_SUBMIT_DT,
+			CON.REGISTRATION_STATUS,
+			CON.COURSE_COMPLETION_DT,
+			MPR.FIRST_NAME as FIRST_NAME,
+			MPR.LAST_NAME as LAST_NAME,
+			MPR.CORPORATE_NAME as CORPORATE_NAME,
+			MPR.PAY_NAME_CODE as PAY_NAME_CODE,
+			MPR.NATIONAL_PROD_NO as NATIONAL_PROD_NO
+		FROM ${schema}.CONTED CON, ${schema}.MPR MPR 
+		<where>
+		    	CON.MSTR_AGENT_ID=MPR.MSTR_AGENT_ID    
+				AND CON.MSTR_COMPANY_CODE=MPR.MSTR_COMPANY_CODE
+    	    <if test="mstrAgentId != null">
+        	 	AND CON.MSTR_AGENT_ID = #{mstrAgentId}
+    		</if>
+    	    <if test="stateCode != null">
+        	 	AND CON.STATE_CODE = #{stateCode}
+    		</if>
+    	    <if test="productTraining != null">
+        	 	AND CON.PRODUCT_TRAINING = #{productTraining}
+    		</if>
+    	    <if test="startCeuEffectiveDt != null">
+        	 	AND <![CDATA[ CON.CEU_EFFECTIVE_DT >= #{startCeuEffectiveDt}]]>
+    		</if>
+    	    <if test="endCeuEffectiveDt != null">
+        	 	AND <![CDATA[ CON.CEU_EFFECTIVE_DT <= #{endCeuEffectiveDt}]]>
+    		</if>
+    	    <if test="startCeuExpirationDt != null">
+        	 	AND <![CDATA[ CON.CEU_EXPIRATION_DT >= #{startCeuExpirationDt}]]>
+    		</if>
+    	    <if test="endCeuExpirationDt != null">
+        	 	AND  <![CDATA[ CON.CEU_EXPIRATION_DT <= #{endCeuExpirationDt}]]> 
+    		</if>
+    		
+			 <if test="page == 'N'.toString()">
+	    	  	AND (( CON.MSTR_AGENT_ID > #{mstrAgentIdPagingKey} ) 
+	    	  			OR (CON.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND CON.STATE_CODE > #{stateCodePagingKey}) 
+	    	  			OR (CON.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND CON.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND CON.PRODUCT_TRAINING > #{productTrainingPagingKey}) 
+	    	  			OR (CON.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND CON.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND CON.PRODUCT_TRAINING = #{productTrainingPagingKey} 
+	    	  				AND <![CDATA[ CON.CEU_EFFECTIVE_DT > #{ceuEffectiveDtPagingKey}]]>))
+	    	  	
+			  </if> 
+		  
+			  <if test="page == 'P'.toString()">
+	    	  	AND (( <![CDATA[ CON.MSTR_AGENT_ID < #{mstrAgentIdPagingKey}]]> ) 
+	    	  			OR (CON.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND <![CDATA[ CON.STATE_CODE < #{stateCodePagingKey}]]>) 
+	    	  			OR (CON.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND CON.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND <![CDATA[ CON.PRODUCT_TRAINING < #{productTrainingPagingKey}]]>) 
+	    	  			OR (CON.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND CON.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND CON.PRODUCT_TRAINING = #{productTrainingPagingKey} 
+	    	  				AND <![CDATA[ CON.CEU_EFFECTIVE_DT < #{ceuEffectiveDtPagingKey}]]>))
+	    	  	
+			  </if>
+		</where>
+		   
+		  ORDER BY 
+		  		<if test="page == 'P'.toString()">
+		  			CON.MSTR_AGENT_ID DESC,
+		  			CON.STATE_CODE DESC,
+		 		    CON.PRODUCT_TRAINING DESC,
+		 		    CON.CEU_EFFECTIVE_DT DESC 
+		  		</if> 
+		  		<if test="page != 'P'.toString()">
+		  			CON.MSTR_AGENT_ID ASC,
+		  			CON.STATE_CODE ASC,
+		 		    CON.PRODUCT_TRAINING ASC,
+		 		    CON.CEU_EFFECTIVE_DT ASC 
+		  		</if>
+		 		   
+		  <if test="page != 'A'.toString()">
+		  		FETCH FIRST 401 ROWS ONLY
+		  </if> 
+	</select>
+</mapper>

@@ -1,0 +1,201 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="BatchEventsIndex.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+	  if(getById("BatchEventsIndexPresentation_SelectedRows")!=null)	
+          onLoadSelect("BatchEventsIndexPresentation");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/batchevent/BatchEventsIndex_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.batchevent.BatchEventsIndex" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{BatchEventsIndexBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="BatchEventsIndexBackingBean" value="#{BatchEventsIndexBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{BatchEventsIndexBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{BatchEventsIndexBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+		<div style="margin-top:7px;" align="center" id="BatchEventsIndexPresentationDiv" width="60%">
+		<a name="batchEvents"/>
+        <h:inputHidden id="BatchEventsIndexPresentation_SelectedRows" 
+                       value="#{BatchEventsIndexBackingBean.batchEventsIndexPresentationSelectedRows}" />
+        <a:dataTable id="BatchEventsIndexPresentation" 
+           width="60%"
+           columnClasses="#{BatchEventsIndexBackingBean.batchEventsIndexPresentationColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{BatchEventsIndexBackingBean.batchEventsIndexPresentationTableModel}"
+		   page="#{BatchEventsIndexBackingBean.batchEventsIndexPresentationDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'BatchEventsIndexPresentation', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="batchEventsIndexPresentationBatchIdHeaderText" value="#{msg.batchEventsIndexPresentationBatchId}" />
+					</f:facet>
+					<s:inputText id="batchEventsIndexPresentationBatchId" styleClass="text" value="#{row.batchId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+						>
+					<f:facet name="header">
+						<h:outputText id="batchEventsIndexPresentationPercentCompleteHeaderText" value="#{msg.batchEventsIndexPresentationPercentComplete}" />
+					</f:facet>
+					<s:inputText id="batchEventsIndexPresentationPercentComplete" value="#{row.percentComplete}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:percentConverter scale="0" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="batchEventsIndexPresentationTimeStampHeaderText" value="#{msg.batchEventsIndexPresentationTimeStamp}" />
+					</f:facet>
+					<s:inputText id="batchEventsIndexPresentationTimeStamp" styleClass="text" value="#{row.timeStamp}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="TimestampConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="BatchEventsIndexPresentationScroller"
+								tableId="BatchEventsIndexPresentation"
+								tableComponent="#{BatchEventsIndexBackingBean.batchEventsIndexPresentationTableComponent}"
+								rendered="#{BatchEventsIndexBackingBean.batchEventsIndexPresentationTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdViewDetails" styleClass="button"  action="#{BatchEventsIndexBackingBean.viewBatchEventDetails}" value="#{msg.cmdViewDetails}" immediate="false"  onclick="return onCmdViewDetailsClick()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdCancelEvent" styleClass="button"  action="#{BatchEventsIndexBackingBean.cancelBatchEvent}" value="#{msg.cmdCancelEvent}" immediate="false"  onclick="return onCmdCancelEventClick()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdMarkAsReceived" styleClass="button"  action="#{BatchEventsIndexBackingBean.markBatchEventAsReceived}" value="#{msg.cmdMarkAsReceived}" immediate="false"  onclick="return onCmdMarkAsReceivedClick()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdRefresh" styleClass="button"  action="#{BatchEventsIndexBackingBean.refreshBatchEventList}" value="#{msg.cmdRefresh}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{BatchEventsIndexBackingBean.submit}" 
+           actionListener="#{BatchEventsIndexBackingBean.validateSubmitEvent}" 
+           rendered="#{BatchEventsIndexBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{BatchEventsIndexBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{BatchEventsIndexBackingBean.delete}" 
+           actionListener="#{BatchEventsIndexBackingBean.validateDeleteEvent}" 
+           rendered="#{BatchEventsIndexBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{BatchEventsIndexBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

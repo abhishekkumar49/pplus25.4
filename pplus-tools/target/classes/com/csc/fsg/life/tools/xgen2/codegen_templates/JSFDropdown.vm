@@ -1,0 +1,82 @@
+## Modifications: ENH855, ENH957, T0117, ENH1132, ENH1132B, T0180, ENH1220
+##
+#set($customCond = $field.CustomOnChangeJavaCondition)
+#set($isConditionalSubmit = $field.hasCustomConditionsWithConditionalSubmit())
+#set($customDisableCond = $field.CustomDisableJavaCondition)
+#set($customHideCond = $field.CustomHideJavaCondition)
+#set($hasDisableAndSetValueCond = $field.hasDisableAndSetValueConditions())
+#set($isSecured = ${field.secured})
+#if($field.DynamicLabel) 
+#set($labelValue="#{${backingBean}.${id}Label}")
+#else 
+#set($labelValue="#{msg.$id}")
+#end
+#if($field.InTable)
+#set($tableName = $generator.lowerCaseFirstChar($group.tableName))
+				<h:column 
+#if($field.ConditionallyHidden) 
+						rendered="#{${backingBean}.${id}Rendered#if($isSecured) and ${backingBean}.${id}Allowed#end}"
+#elseif($isSecured)
+						rendered="#{${backingBean}.${id}Allowed}"
+#end
+						>
+					<f:facet name="header">
+#if($group.TableSort)
+						<a:sortHeader label="$labelValue" fieldName="$fieldLeaf" tableId="$group.tableName" sorter="#{${backingBean}.${tableName}Sorter}"/>
+#else
+						<h:outputText id="${id}HeaderText" value="$labelValue" />
+#end
+					</f:facet>
+#if($field.ReadOnly)
+					<s:inputText value="#{row.$fieldLeaf}" inTable="true" disabled="#{booleanProxy.trueValue}"
+#if($isSecured)
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+#else
+					<s:selectOneMenu id="$id" value="#{row.$fieldLeaf}" inTable="true" styleClass="textInput" #if(!${customCond.rerender})onchange="setFieldChange(true);$generator.renderCustomConditionCall($field);#if($customCond)this.form.onsubmit();this.form.submit();#end"#end#if(${hasCustomDisableCond}) disabled="#{row.${customDisableCond.function}}"#end#if($customHideCond) rendered="#{row.${customHideCond.function}}"#end#if($customCond) immediate="true"#if($field.rowOptionsUnique) valueChangeListener="#{row.${customCond.function}}"#else valueChangeListener="#{$backingBean.${customCond.function}}"#end #end#if(!$group.rowTabbing) tabindex="#{(rowCount * $fieldIndex) + rowIndex}"#end
+#if($isSecured)
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+						>
+#if($field.rowOptionsUnique)
+						<f:selectItems id="${id}SelectItems" value="#{row.${id}Options}"/>
+#else
+						<f:selectItems id="${id}SelectItems" value="#{${backingBean}.${id}Options}"/>
+#end
+#if(${customCond.rerender})
+						<p:ajax id="${id}AjaxSupport" event="change" #if(${customCond.rerender.ajaxSingle})process="@this"#else process="@form"#end #if(${customCond.rerender.rerender}) update="${customCond.rerender.rerender}"#end onstart="onAjaxSubmit()" oncomplete="#if(${customCond.rerender.onRerenderComplete})${customCond.rerender.onRerenderComplete};#end setFieldChange(true);onAjaxComplete()" />
+#end
+					</s:selectOneMenu>
+#end
+				</h:column>
+#else
+#if($field.ReadOnly)
+					<s:inputText id="$id" value="#{${backingBean}.$value}" styleClass="text" disabled="#{booleanProxy.trueValue}" #if($customHideCond) rendered="#{${backingBean}.${customHideCond.function}}"#end
+#if($isSecured)
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+#else
+					<s:selectOneMenu id="$id" styleClass="textInput" #if($hasDisableAndSetValueCond) valueChangeListener="#{$backingBean.${field.valueChangeListenerName}}" #end #if($customCond) immediate="true" valueChangeListener="#{$backingBean.${customCond.function}}" #end value="#{${backingBean}.$value}" 
+#if($field.hasHideObjectConditions())
+ rendered="#{${backingBean}.${id}Rendered}"
+#end
+#if($isSecured)
+	auth="#{${backingBean}.${id}Auth}" 
+#end					    
+#if($field.hasDisableObjectConditions())
+ disabled="#{${backingBean}.${id}Disabled}"
+#end
+#if(!${customCond.rerender})onchange="setFieldChange(true);$generator.renderAbstractFieldConditionCall($field);$generator.renderCustomConditionCall($field);#if($isConditionalSubmit)if($field.getFirstConditionalSubmitExpression()){#end#if($customCond)this.form.onsubmit();this.form.submit();#if($isConditionalSubmit)}#end#end"#end#if(${hasCustomDisableCond}) disabled="#{row.${customDisableCond.function}}"#end#if($customHideCond) rendered="#{${backingBean}.${customHideCond.function}}"#end>
+						<f:selectItems id="${id}SelectItems" value="#{${backingBean}.${id}Options}"/>
+#if(${customCond.rerender})
+						<p:ajax id="${id}AjaxSupport" event="change" #if(${customCond.rerender.ajaxSingle})process="@this"#else process="@form"#end#if(${customCond.rerender.rerender}) update="${customCond.rerender.rerender}"#end onstart="onAjaxSubmit()" oncomplete="setFieldChange(true);onAjaxComplete();#if(${customCond.rerender.onRerenderComplete})${customCond.rerender.onRerenderComplete};#end" />
+#end
+					</s:selectOneMenu>
+#end
+#end

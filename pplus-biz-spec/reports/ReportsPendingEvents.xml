@@ -1,0 +1,489 @@
+<?xml version="1.0"?>
+<!-- edited with XML Spy v4.4 U (http://www.xmlspy.com) by Romano (CSC Financial Services Group) -->
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" trx=" " name="Reports - Pending Events" menuitem="Pending Events" menu="producer"
+	functional.area="reports" business.function="pending" business.event="pendingevents">
+	<revision.history>
+		<modification number="ENH1267"/>
+		<modification number="PPLUS-2117"/>
+		<modification number="ENH1220P"/>
+		<modification number="ENH1152"/>
+		<modification number="PPLUS-2581"/>
+		<modification number="ENH1296"/>
+		<modification number="ENH1291"/>
+		<modification number="PPLUSDEV-8458"/>
+	</revision.history>
+	<dev.details.uc addeventtype="N" axPackage="producer" deleteeventtype="N" generateBO="N" id="PendingEvents" event.condition.handler="PendingEventsEventConditionHandler" custom.init.code="initCustom()">
+		<custom.include name="PendingEvents.js" type="javascript" />
+		<business.object package="np" name="PendingEventsInq" />
+		<business.object name="PendingEventsInqDcIndexLine" package="np" />
+		<business.object name="ApproverModel" package="np"/>
+ 	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="hiddenGroup">
+			<field name="fieldChangeVal" picsize="1" datatype="boolean" readonly="yes" properties="conditional" controltype="text">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" readonly="yes" name="enableNextBtn" properties="conditional" datatype="text" picsize="3">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" readonly="yes" name="enablePrevBtn" properties="conditional" datatype="text" picsize="3">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="SearchType">
+			<field name="searchType" label="" picsize="8" readonly="no" properties="optional" datatype="text" controltype="radio">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="PendingEventsSearchOption" />
+				<conditions>
+					<custom.cond function="pendingEventsSearchOptionChanged" type="java" action="onclick"></custom.cond>
+				</conditions>
+			</field>
+			<field name="criteriaDisabled" picsize="5" datatype="boolean" readonly="yes" properties="conditional" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+			</field>
+			<field name="deleteStatus" label="" picsize="15" readonly="no" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="isUserIdPresent" label="" picsize="15" readonly="no" properties="optional" datatype="boolean" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="withdrawApproval" label="" picsize="15" readonly="no" properties="optional" datatype="boolean" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="isAlreadyApprover" label="" picsize="15" readonly="no" properties="optional" datatype="boolean" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" readonly="yes" name="operation" properties="conditional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		
+		<group name="SearchCriteria">
+			<field name="searchCompanyCode" label="Company Code" picsize="8" readonly="no" properties="optional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="Search_Company_Code" />
+				<conditions>
+					<custom.cond function="criteriasDisabled" type="javascript" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field name="masterId" label="Policy" picsize="15" readonly="conditional" properties="conditional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				
+			</field>
+			<field name="agentId" label="Producer" picsize="10" readonly="conditional" properties="conditional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="criteriasDisabled" type="javascript" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field name="dcTrx" label="Event" picsize="4" readonly="conditional" properties="conditional" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="PendingEventCode" />
+				<conditions>
+					<custom.cond function="criteriasDisabled" type="javascript" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field name="agentProfile" label="Profile" picsize="3" readonly="conditional" properties="conditional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="criteriasDisabled" type="javascript" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field name="originatorCode" label="Originator" picsize="10" readonly="conditional" properties="conditional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="criteriasDisabled" type="javascript" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field name="effectiveDate" label="Effective Date" picsize="8" readonly="conditional" properties="conditional" datatype="date" controltype="date">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>					
+					<custom.cond function="criteriasDisabled" type="javascript" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isSearchForApprover" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="resultFilterGroup">
+			<field name="revDelIndicator" label="Display Revised/Deleted Records" picsize="1" readonly="no" properties="optional" datatype="boolean" controltype="checkbox">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref=""/>
+				<conditions>
+					<custom.cond function="showRevDelIndChanged" type="java" action="onclick">
+						<rerender on.rerender.complete="onLoadMain()">
+							<rerender.messages/>
+							<rerender.element name="revDelIndicator"/>
+						</rerender>
+					 </custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="IndexGroup" occurrence="99">
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.deletedRevisedInd" label="R/D" picsize="8" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.approvalInd" label="Approved/Pending" picsize="8" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values  ref = "ApprovalIndicator"/>
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.companyCode" label="Company Code" picsize="8" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.policyNumber" label="Policy" picsize="8" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.agentId" label="Producer" picsize="8" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.agentProfile" label="Profile" picsize="8" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.effectiveDate" label="Effective Date" picsize="8" readonly="yes" properties="optional" datatype="date" controltype="date">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.trxCode" label="Event" picsize="8" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.trxAmount" label="Trans Amount" picsize="9.2" readonly="yes" properties="optional" datatype="currency" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="PendingEventsInq.PendingEventsInqDcIndexLine.originatorCode" label="Last Changed ID" picsize="8" readonly="yes" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		<group name="ApproverInfo" >
+			<field controltype="text" datatype="boolean" label="" name="isApproverInfoDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text" label="Transaction" name="transactionCode" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="currency" label="Transaction Amount" name="transactionAmount" picsize="9.2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Approvers Needed" name="numOfApprovers" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Original User ID" name="originalUserId" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+		</group>
+		<group name="ApproverInfoIndex" occurrence="10">
+			<field controltype="text" datatype="text" label="Approver" name="ApproverModel.approverUserId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Approval Date" name="ApproverModel.approvalDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page title="Pending Events">
+				<pgroup layout="1col" name="hiddenGroup">
+					<pfield name="fieldChangeVal" hide="Y"/>
+					<pfield name="enableNextBtn" hide="Y"/>
+					<pfield name="enablePrevBtn" hide="Y"/>
+				</pgroup>
+				<pgroup layout="1col" name="SearchType" width="75%">
+					<pfield name="searchType" vertical="Y" align="left" />
+					<pfield name="criteriaDisabled" hide="Y"/>
+					<pfield name="deleteStatus" hide="Y"/>
+					<pfield name="isUserIdPresent" hide="Y"/>
+					<pfield name="withdrawApproval" hide="Y"/>
+					<pfield name="isAlreadyApprover" hide="Y"/>
+					<pfield name="operation" hide="Y"/>
+				</pgroup>
+				<pgroup layout="2col" name="SearchCriteria" width="75%">
+					<blank row.col="1.1"/>
+					<pfield name="agentId" row.col="1.2"/>
+					<pfield name="searchCompanyCode" row.col="2.1"/>
+					<pfield name="agentProfile" row.col="2.2"/>
+					<pfield name="masterId" row.col="3.1"/>
+					<pfield name="effectiveDate" row.col="3.2"/>
+					<pfield name="dcTrx" row.col="4.1"/>
+					<blank row.col="4.2"/>
+					<pfield name="originatorCode" row.col="5.1"/>
+					<pfield name="isSearchForApprover" hide="Y"/>
+				</pgroup>
+				<pgroup name="resultFilterGroup" layout="4col" width="85%" align="left">
+					<blank row.col="1.1"/>
+					<blank row.col="1.2"/>
+					<blank row.col="1.3"/>
+					<pfield name="revDelIndicator" row.col="1.4" flip="Y"/>
+				</pgroup>
+				<pgroup layout="4col" width="90%" align="left">
+					<pgroup layout="1col" width="30%" align="right">
+						<button type="other" name="searchBtn" label="Search" action="processSearch()">
+							<description>Used for performing search</description>
+						</button>
+					</pgroup>
+					<pgroup layout="1col" width="30%" align="left">
+						<button type="other" name="searchForApproval" label="Search for Approval" action="displayPendingTransactions()">
+						<description/>
+						</button>
+					</pgroup>
+					<pgroup layout="1col"></pgroup>
+				</pgroup>
+				<pgroup heading="N" label="" layout="2col" width="100%">
+					<pgroup layout="table" name="IndexGroup" heading="Y" width="80%" table.pageable="Y" table.rows="10" label= "Pending Events Index" align="center" >
+					<dev.details.pgroup use.selection.event="Y" selection="single" postSelectionCallback="loadComponents"  />
+				</pgroup>
+				<pgroup layout="1col" width="20%" align="left">
+					<button name="viewApprovers" type="other" label="View Approvers" action="showApprovers()">
+						 	<description/>
+					</button>
+					<button name="approveWithdraw" type="other" label="Approve/Withdraw" action="processApproveWithdraw()" onclick="onApproveWithdraw()">
+						 	<description/>
+					</button>		 	
+				 	<button name="viewButton" type="other" label="View Detail" action="processView()" >
+						 	<description/>
+					</button>	
+					<button name="delete" type="other" label="Delete" action="processDelete()" onclick="onDelete()" >
+						 	<description/>
+					</button>	
+					<button type="other" name="exportAllRecordsBtn" label="Export All Records" action="exportAllRecords()" align="center">
+							<description>Used Exporting All Records Records</description>
+					</button>
+				 </pgroup>
+				 <pgroup layout="2col" width="25%" align="center">
+					<button type="other" name="prevBtn" label="Prev Set of Records" action="getPreviousSetOfRecords()" align="center">
+						<description>Used for performing Previous set of Records</description>
+					</button>
+					<button type="other" name="nextBtn" label="Next Set of Records" action="getNextSetOfRecords()" align="center">
+						<description>Used for performing Next set of Records</description>
+					</button>
+				</pgroup>
+				 </pgroup>
+				 <pgroup border="Y" heading="N" label="" layout="1col" width="50%" modal.dialog="Y">
+				 		<pgroup layout="composite.group" width="75%">
+				 			<pgroup label="Approver Info" name="ApproverInfo" align="center" layout="1col" heading="N" width="75%">
+				 				<pfield name="transactionCode" row.col="1.1"/>
+				 				<pfield name="transactionAmount" row.col="2.1"/>
+				 				<pfield name="numOfApprovers" row.col="3.1"/>
+								<pfield name="isApproverInfoDialogVisible" hide="Y" />
+							</pgroup>
+						</pgroup>
+					<pgroup align="center" border="N" heading="N" height="150" width="75%" label="" layout="table" name="ApproverInfoIndex" vspace.before="1" table.rows="5"
+						table.pageable="Y">	
+							<pfield name="ApproverModel.approverUserId"/>
+							<pfield name="ApproverModel.approvalDate"/>
+							<dev.details.pgroup />
+					</pgroup>
+				</pgroup>
+				
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

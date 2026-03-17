@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: PPLUS-72, T0199, PPLUS-2806, ENH1322 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="HierarchyManagement">
+  
+  <parameterMap id="TaxIdSearchParameter" type="TaxIdSearchModel">
+    <parameter property="companyCode" />
+    <parameter property="effectiveDate"  />
+    <parameter property="effectiveDate"  />
+    <parameter property="mstrAgentId" />
+  </parameterMap>
+
+  <resultMap id="TaxIdSearchResult" type="TaxIdSearchModel">
+    <result property="agentId" column="AGENT_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="agentProfile" column="AGENT_PROFILE" typeHandler="StringUpperCaseHandler" />
+  </resultMap>
+
+  <parameterMap id="NameSearchParameter" type="NameSearchModel">
+    <parameter property="companyCode" />
+    <parameter property="name" />
+    <parameter property="effectiveDate"  />
+    <parameter property="effectiveDate"  />
+  </parameterMap>
+
+  <resultMap id="NameSearchResult" type="NameSearchModel">
+    <result property="name" column="FORMATTED_PRODUCER_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="recordId" column="RECORD_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="recordType" column="RECORD_TYPE" typeHandler="StringUpperCaseHandler" />
+    <result property="agentProfile" column="AGENT_PROFILE" typeHandler="StringUpperCaseHandler" />
+  </resultMap>
+
+  <parameterMap id="DownlineSearchParameter" type="DownlineSearchModel">
+    <parameter property="recordType" />
+    <parameter property="companyCode" />
+    <parameter property="superiorAgentId" />
+    <parameter property="superiorAgtPro" />
+    <parameter property="hindexEffectiveDate" />
+    <parameter property="effectiveDate" />
+  </parameterMap>
+
+  <resultMap id="DownlineSearchResult" type="DownlineSearchModel">
+    <result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+    <result property="agentId" column="AGENT_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="agentProfile" column="AGENT_PROFILE" typeHandler="StringUpperCaseHandler" />
+    <result property="superiorAgentId" column="SUPERIOR_AGENT_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="superiorAgtPro" column="SUPERIOR_AGT_PRO" typeHandler="StringUpperCaseHandler" />
+    <result property="hindexTimeStamp" column="HINDEX_TIME_STAMP" />
+    <result property="hindexEffectiveDate" column="EFFECTIVE_DTE" />
+    <result property="lastName" column="LAST_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="firstName" column="FIRST_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="corporateName" column="CORPORATE_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="acrTimeStamp" column="ACR_TIME_STAMP" />
+    <result property="hierarchyLevel" column="HIERARCHY_LEVEL" />
+    <result property="acrTermDate" column="ACR_TERM_DATE" />
+    <result property="effectiveDate" column="EFFECTIVE_DTE"/>
+    <result property="contractTypeCode" column="CONTRACT_TYPE_CODE" typeHandler="StringUpperCaseHandler" />
+    <result property="billingPermission" column="BILLING_PERMISSION" typeHandler="StringUpperCaseHandler" />
+  </resultMap>
+
+  <resultMap id="ReportResult" type="ReportModel">
+    <result property="taskKey" column="TASK_KEY" />
+    <result property="superiorSeq" column="SUPERIOR_SEQ" />
+    <result property="agentId" column="AGENT_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="agentProfile" column="AGENT_PROFILE" typeHandler="StringUpperCaseHandler" />
+    <result property="superiorAgentId" column="SUPERIOR_AGENT_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="superiorAgtPro" column="SUPERIOR_AGT_PRO" typeHandler="StringUpperCaseHandler" />
+    <result property="superiorHierLev" column="SUPERIOR_HIER_LEV" />
+    <result property="hierarchyLevel" column="HIERARCHY_LEVEL" />
+    <result property="lastName" column="LAST_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="firstName" column="FIRST_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="corporateName" column="CORPORATE_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="supLastName" column="SUP_LAST_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="supFirstName" column="SUP_FIRST_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="supCorporateName" column="SUP_CORPORATE_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="contractType" column="CONTRACT_TYPE" typeHandler="StringUpperCaseHandler" />
+    <result property="subordAgentId" column="SUBORD_AGENT_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="subordAgentPro" column="SUBORD_AGENT_PRO" typeHandler="StringUpperCaseHandler" />
+    <result property="subHierLvl" column="SUB_HIER_LVL" />
+    <result property="subLastName" column="SUB_LAST_NAME" typeHandler="StringUpperCaseHandler" /> 
+    <result property="subFirstName" column="SUB_FIRST_NAME" typeHandler="StringUpperCaseHandler" /> 
+    <result property="subCorpName" column="SUB_CORP_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="subordinateInd" column="SUBORDINATE_IND" typeHandler="StringUpperCaseHandler" />  
+    <result property="subContractType" column="SUB_CONTRACT_TYPE" typeHandler="StringUpperCaseHandler" />
+  </resultMap>
+
+  <select id="selectListHmTaxIdSearch" parameterMap="TaxIdSearchParameter" resultMap="TaxIdSearchResult">
+    <![CDATA[
+      SELECT DISTINCT APR.AGENT_ID, 
+                      ACR.AGENT_PROFILE 
+
+        FROM ${schema}.APR APR,
+             ${schema}.ACR ACR
+
+       WHERE APR.COMPANY_CODE = ?
+         AND APR.COMPANY_CODE = ACR.COMPANY_CODE 
+         AND APR.AGENT_ID=ACR.AGENT_ID 
+         AND ACR.TERMINATION_DTE > ? 
+         AND ACR.EFFECTIVE_DTE <= ? 
+         AND APR.MSTR_AGENT_ID = ?
+       ORDER BY APR.AGENT_ID, ACR.AGENT_PROFILE
+    ]]>
+  </select>
+
+  <select id="selectListHmNameSearch" parameterMap="NameSearchParameter" resultMap="NameSearchResult">
+    <![CDATA[
+      SELECT NAMES.FORMATTED_PRODUCER_NAME, 
+             NAMES.RECORD_ID, 
+             NAMES.RECORD_TYPE,
+             ACR.AGENT_PROFILE
+             
+        FROM ${schema}.NAMES NAMES, 
+             ${schema}.ACR ACR   
+             
+       WHERE NAMES.COMPANY_CODE = ?
+         AND NAMES.FORMATTED_PRODUCER_NAME LIKE ?   
+         AND NAMES.RECORD_TYPE = 1
+         AND NAMES.RECORD_ID = ACR.AGENT_ID
+         AND NAMES.COMPANY_CODE = ACR.COMPANY_CODE
+         AND ACR.EFFECTIVE_DTE <= ?
+         AND ACR.TERMINATION_DTE > ?
+    ]]>
+  </select>
+  
+  <select id="selectListHmDownlineSearch" parameterMap="DownlineSearchParameter" resultMap="DownlineSearchResult">
+    <![CDATA[
+      SELECT HINDEX.COMPANY_CODE, 
+             HINDEX.AGENT_ID, 
+             HINDEX.AGENT_PROFILE, 
+             HINDEX.SUPERIOR_AGENT_ID, 
+             HINDEX.SUPERIOR_AGT_PRO, 
+             HINDEX.TIME_STAMP HINDEX_TIME_STAMP, 
+             HINDEX.EFFECTIVE_DTE, 
+             MPR.LAST_NAME, 
+             MPR.FIRST_NAME, 
+             MPR.CORPORATE_NAME, 
+             ACR.TIME_STAMP ACR_TIME_STAMP, 
+             ACR.HIERARCHY_LEVEL, 
+             ACR.TERMINATION_DTE ACR_TERM_DATE, 
+             ACR.EFFECTIVE_DTE,
+             ACR.CONTRACT_TYPE_CODE,
+             ACR.BILLING_PERMISSION  
+             
+        FROM ${schema}.HINDEX HINDEX, 
+             ${schema}.APR APR, 
+             ${schema}.MPR MPR, 
+             ${schema}.ACR ACR 
+             
+       WHERE HINDEX.RECORD_TYPE = ? 
+         AND HINDEX.COMPANY_CODE = ? 
+         AND HINDEX.SUPERIOR_AGENT_ID = ? 
+         AND HINDEX.SUPERIOR_AGT_PRO = ? 
+         AND HINDEX.EFFECTIVE_DTE <= ? 
+         AND APR.COMPANY_CODE = HINDEX.COMPANY_CODE 
+         AND APR.AGENT_ID = HINDEX.AGENT_ID 
+         AND MPR.MSTR_AGENT_ID = APR.MSTR_AGENT_ID 
+         AND MPR.MSTR_COMPANY_CODE = APR.MSTR_COMPANY_CODE 
+         AND ACR.COMPANY_CODE = HINDEX.COMPANY_CODE 
+         AND ACR.AGENT_ID = HINDEX.AGENT_ID 
+         AND ACR.AGENT_PROFILE = HINDEX.AGENT_PROFILE 
+         AND ACR.TERMINATION_DTE = (SELECT COALESCE(MIN(TERMINATION_DTE), '0001-01-01')  
+                                      FROM ${schema}.ACR 
+                                     WHERE COMPANY_CODE = HINDEX.COMPANY_CODE 
+                                       AND AGENT_ID = HINDEX.AGENT_ID 
+                                       AND AGENT_PROFILE = HINDEX.AGENT_PROFILE 
+                                       AND TERMINATION_DTE > ?
+                                       AND EFFECTIVE_DTE  = HINDEX.EFFECTIVE_DTE 
+                                       )
+     
+       ORDER BY ACR.HIERARCHY_LEVEL DESC, 
+                HINDEX.AGENT_ID, 
+                HINDEX.AGENT_PROFILE   
+    ]]>
+  </select>
+
+  <select id="selectListHmReport" resultMap="ReportResult">
+    <![CDATA[
+      SELECT PRTSP.TASK_KEY,
+             PRTSP.SUPERIOR_SEQ,
+             PRTSP.AGENT_ID,
+             PRTSP.AGENT_PROFILE,
+             PRTSP.SUPERIOR_AGENT_ID,
+             PRTSP.SUPERIOR_AGT_PRO,
+             PRTSP.SUPERIOR_HIER_LEV,
+             PRTSP.HIERARCHY_LEVEL,
+             PRTSP.LAST_NAME,
+             PRTSP.FIRST_NAME,
+             PRTSP.CORPORATE_NAME,
+             PRTSP.SUP_LAST_NAME,
+             PRTSP.SUP_FIRST_NAME,
+             PRTSP.SUP_CORPORATE_NAME,
+             PRTSP.CONTRACT_TYPE,
+             PRTSB.SUBORD_AGENT_ID,
+             PRTSB.SUBORD_AGENT_PRO,
+             PRTSB.HIERARCHY_LEVEL SUB_HIER_LVL,
+             PRTSB.LAST_NAME SUB_LAST_NAME,
+             PRTSB.FIRST_NAME SUB_FIRST_NAME,
+             PRTSB.CORPORATE_NAME SUB_CORP_NAME,
+             PRTSB.SUBORDINATE_IND,
+             PRTSB.CONTRACT_TYPE SUB_CONTRACT_TYPE
+
+        FROM ${schema}.PRTSUP PRTSP,
+             ${schema}.PRTSUB PRTSB
+
+       WHERE PRTSP.TASK_KEY = #{taskKey}
+         AND PRTSP.TASK_KEY=PRTSB.TASK_KEY
+         AND PRTSP.SUPERIOR_SEQ=PRTSB.SUPERIOR_SEQ
+         AND PRTSP.AGENT_ID=PRTSB.AGENT_ID
+         AND PRTSP.AGENT_PROFILE=PRTSB.AGENT_PROFILE
+         ORDER BY PRTSP.SUPERIOR_SEQ, PRTSB.SUBORD_AGENT_ID, PRTSB.SUBORD_AGENT_PRO
+       ]]>
+  </select>
+  
+  <delete id="deleteFromPRTSUB" parameterType="ReportModel">
+    DELETE FROM ${schema}.PRTSUB 
+     WHERE TASK_KEY = #{taskKey} 
+  </delete>
+  
+  <delete id="deleteFromPRTSUP" parameterType="ReportModel">
+    DELETE FROM ${schema}.PRTSUP 
+     WHERE TASK_KEY = #{taskKey} 
+  </delete>
+  
+</mapper>

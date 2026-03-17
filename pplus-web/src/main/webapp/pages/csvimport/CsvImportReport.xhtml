@@ -1,0 +1,263 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="CsvImport.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+	  if(getById("OutputSummary_SelectedRows")!=null)	
+          onLoadSelect("OutputSummary");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/csvimport/CsvImportReport_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.csvimport.CsvImportReport" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CsvImportBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CsvImportBackingBean" value="#{CsvImportBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CsvImportBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CsvImportBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="importStatusGroup"/>
+		<table  id="importStatusGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="importPercentageCompleteLabel"
+					  value="#{msg.importPercentageComplete}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="importPercentageComplete" value="#{CsvImportBackingBean.importPercentageComplete}" disabled="#{booleanProxy.trueValue}"
+					>
+                         <a:percentConverter scale="0" displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="importPercentageComplete" id="importPercentageCompleteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdMarkAsReceived" styleClass="button"  action="#{CsvImportBackingBean.markAsReceived}" value="#{msg.cmdMarkAsReceived}" immediate="false"  onclick="return onMarkAsReceivedClick()"   disabled="#{CsvImportBackingBean.markAsReceivedDisabled}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="OutputSummaryDiv" width="50%">
+		<a name="outputReportGroup"/>
+        <h:inputHidden id="OutputSummary_SelectedRows" 
+                       value="#{CsvImportBackingBean.outputSummarySelectedRows}" />
+        <a:dataTable id="OutputSummary" 
+           width="50%"
+           rendered="#{CsvImportBackingBean.notProcessingByServiceManager}"
+           columnClasses="#{CsvImportBackingBean.outputSummaryColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CsvImportBackingBean.outputSummaryTableModel}"
+		   page="#{CsvImportBackingBean.outputSummaryDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'OutputSummary', false, event);"
+		   var="row">
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="outputSummaryEntityTypeTextHeaderText" value="#{msg.outputSummaryEntityTypeText}" />
+					</f:facet>
+					<s:inputText value="#{row.entityTypeText}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="outputSummaryValidCountHeaderText" value="#{msg.outputSummaryValidCount}" />
+					</f:facet>
+					<s:inputText id="outputSummaryValidCount" styleClass="text" value="#{row.validCount}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="outputSummaryWarningCountHeaderText" value="#{msg.outputSummaryWarningCount}" />
+					</f:facet>
+					<s:inputText id="outputSummaryWarningCount" styleClass="text" value="#{row.warningCount}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="outputSummaryInvalidCountHeaderText" value="#{msg.outputSummaryInvalidCount}" />
+					</f:facet>
+					<s:inputText id="outputSummaryInvalidCount" styleClass="text" value="#{row.invalidCount}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="OutputSummaryScroller"
+								tableId="OutputSummary"
+								tableComponent="#{CsvImportBackingBean.outputSummaryTableComponent}"
+								rendered="#{CsvImportBackingBean.outputSummaryTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{CsvImportBackingBean.processingByServiceManager}">
+
+		<a name="outputNotification"/>
+		<table  id="outputNotification"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.theAboveInformationWillBePeriodicallyRefreshed}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{CsvImportBackingBean.notProcessingByServiceManager}">
+
+		<a name="outputDownloadControls"/>
+		<table  id="outputDownloadControls"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdDownload" styleClass="button"  action="#{CsvImportBackingBean.downloadReport}" value="#{msg.cmdDownload}" immediate="false"  onclick="return onCmdDownloadClick()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CsvImportBackingBean.submit}" 
+           actionListener="#{CsvImportBackingBean.validateSubmitEvent}" 
+           rendered="#{CsvImportBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{CsvImportBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CsvImportBackingBean.delete}" 
+           actionListener="#{CsvImportBackingBean.validateDeleteEvent}" 
+           rendered="#{CsvImportBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CsvImportBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

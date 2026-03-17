@@ -1,0 +1,858 @@
+<!-- Modifications: T0180, PPLUS-653, PPLUS-654, PPLUS-655, T0192, ENH1220P, PPLUSDEV-8494, PPLUSDEV-8580, T0234, T0271 -->
+
+<ui:composition template="/template.xhtml" 
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a="http://www.csc-fsg.com/accelerator"
+				xmlns:s="http://www.csc-fsg.com/secure">  
+
+  <ui:define name="includes">
+  <h:outputStylesheet library="css" name="cscStyle.css" />
+ 	<style>
+	 		@font-face {
+   			font-family: 'OpenSansRegular';
+    		src: url('resources/fonts/OpenSans-regular.ttf') format('truetype');
+		}
+	</style>
+    <h:outputScript>
+    //<![CDATA[
+     
+     var initialHeight;
+    
+     /**
+      *  This function is called automatically after the page body
+      *  has completed loading.
+      */
+      function onLoadMain()
+      {
+          var panel = getById("searchPanel");
+          initialHeight = panel.clientHeight;
+          resizePanels();
+          var contentDiv = getById("content");
+          jQuery(window).on("resize", function(){setTimeout(resizePanels, 1)});
+          jQuery(window).on("unload", function(){setTimeout(detachCustomEventHandlers, 1)});
+      }
+
+      /**
+       * Adjust width of each panel used to host a hierarchy tree, so that the total width
+       * does not exceed that available.
+       */
+      function resizePanels()
+      {
+          var contentDiv = getById("content");
+          var searchPanel = getById("searchPanel");
+          var mainToolbar = getById("mainform:mainToolbar");
+          
+          var adjustedWidth = (contentDiv.clientWidth - searchPanel.clientWidth) / 2 - 15;
+          if (adjustedWidth < 1)
+              adjustedWidth = 1;
+          
+          var adjustedHeight = contentDiv.clientHeight - mainToolbar.clientHeight - 60;
+          if (adjustedHeight < initialHeight)
+              adjustedHeight = initialHeight;
+
+          searchPanel.style.height = adjustedHeight + "px";
+
+          var sourcePanel = getById("sourceTreePanel");
+          sourcePanel.style.width = adjustedWidth + "px";
+          sourcePanel.style.height = adjustedHeight + "px";
+          var targetPanel = getById("targetTreePanel");
+          targetPanel.style.width = adjustedWidth + "px";
+          targetPanel.style.height = adjustedHeight + "px";
+      }
+
+      /**
+       * Deactivate custom event handlers.
+       */
+      function detachCustomEventHandlers()
+      {
+          var contentDiv = getById("content");
+          contentDiv.detachEvent("onresize", resizePanels);
+          window.detachEvent("onunload", detachCustomEventHandlers);
+      }
+      
+      /**
+       * Initialize applicable input fields, and display 
+       * the Locate modal panel.
+       */
+      function showLocatePanel(locateRequestOrigin)
+      {
+          var origin = getById("locateRequestOrigin");
+          var producerIdInput = getById("locateProduceId");
+          var producerProfileInput = getById("locateProduceProfile"); 
+
+          origin.value = locateRequestOrigin;
+          producerIdInput.value = "";
+          producerProfileInput.value = "";
+          PF('locatePanel_DialogWidget').show();
+          producerIdInput.focus();     
+      }
+        
+      /**
+       * Hide the Locate modal panel. 
+       */
+      function hideLocatePanel()
+      {
+          PF('locatePanel_DialogWidget').hide();
+      }
+
+      /**
+       * Show the All Changes modal panel. 
+       */
+      function showAllChangesPanel()
+      {
+          var isHierarchyChanged = getById("isHierarchyChanged");
+          if (isHierarchyChanged != null && isHierarchyChanged.value == "true")
+              PF('allChangesPanel_DialogWidget').show();
+          
+          onAjaxComplete();
+      }
+
+      /**
+       * Show the All Changes modal panel in 
+       * the process results presentation mode. 
+       */
+      function showResultsPanel()
+      {
+          var changesProcessingComplete = getById("isChangesProcessingComplete");
+          if (changesProcessingComplete != null && changesProcessingComplete.value == "true")
+              PF('allChangesPanel_DialogWidget').show();
+          
+          onAjaxComplete();
+      }
+      
+      /**
+       * Hide the All Changes modal panel. 
+       */
+      function hideAllChangesPanel()
+      {
+          var changesProcessingComplete = getById("isChangesProcessingComplete");
+          if (changesProcessingComplete != null && changesProcessingComplete.value == "true")
+          {
+              onAjaxSubmit();
+              clearProcessedChanges();
+          }
+              
+         PF('allChangesPanel_DialogWidget').hide();
+      }
+
+      /**
+       * Respond to click on the Exit button.
+       */
+      function onExitClick()
+      {
+          if (confirmCancel())
+          {
+              wait();
+              return true;
+          }
+          else
+          {
+              return false;
+          }
+      }
+
+      /**
+       * Respond to click on the Cancel button.
+       */
+      function onCancelClick()
+      {
+          if (confirmCancel())
+          {
+              onAjaxSubmit();              
+              return true;
+          }   
+          else
+          {
+              return false;
+          }   
+      }
+      
+      function onProcessClick()	{
+		if (!isSubmitAuthority) {
+	        alert("Submit ability is disabled due to security.");
+	        return false;
+	    }
+	    return true;
+	 }
+
+   //]]>
+	</h:outputScript>
+    <h:outputScript library="scripts" name="popup.js" />
+    
+    <style>
+      .gridColumnTopAlignment { 
+          vertical-align: top;
+      }
+
+      .gridColumnWidth50Percent {
+          width: 50%;
+          height: 100%;
+      }
+      
+      .findIcon {
+          background-image: url("#{facesContext.externalContext.request.contextPath}/resources/images/find.svg") !important;
+      }
+    </style>   
+      
+  </ui:define>
+  
+  <ui:define name="bundle">
+    <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.hierarchy.HierarchyManagement" var="msg" />
+  </ui:define>
+  
+  <ui:define name="title">
+    #{msg.pageTitle}
+  </ui:define>
+  
+  <ui:define name="init">
+    <a:InitBean bean="#{HierarchyManagementBackingBean}" />
+  </ui:define>
+  
+  <ui:define name="body">
+    <a:viewScopeExtender id="HierarchyManagementBackingBean" value="#{HierarchyManagementBackingBean}" />
+    <p>
+      <p:messages ajaxRendered="true" id="errorMessages" showDetail="true" showSummary="false" styleClass="globalError" />
+    </p>
+    
+    <h:form id="mainform" ajaxSubmit="true">
+      <h:inputHidden id="fieldChangeInd" value="#{HierarchyManagementBackingBean.fieldChangeInd}" />
+      <h:inputHidden id="scrollOffset" value="#{HierarchyManagementBackingBean.scrollOffset}" />
+      
+      <h:panelGrid id="hierarchyPanelGrid" columns="3" width="100%" height="100%" 
+                   columnClasses="gridColumnTopAlignment,gridColumnWidth50Percent,gridColumnWidth50Percent">
+                   
+        <p:panel id="searchPanel" header="#{msg.searchInput}" style="width:100%">
+      
+          <table cellpadding="0" cellspacing="0">
+            <tbody>
+              <tr>
+                <td class="textLabel" style="text-align:left">
+                  <h:outputText id="companyCodeLabel" value="#{msg.companyCode}" />
+                      <span class="textLabelRequired">*</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h:selectOneMenu id="companyCode" styleClass="textInput" onchange="setFieldChange(true)"
+                                   value="#{HierarchyManagementBackingBean.companyCode}"
+                                   disabled="#{HierarchyManagementBackingBean.source.treeRendered}">
+                    <f:selectItems id="companyCodeSelectItems" value="#{HierarchyManagementBackingBean.companyCodeOptions}" />
+                  </h:selectOneMenu>
+                  <p:message id="companyCodeMessage" for="companyCode" showDetail="true" showSummary="false" />
+                </td>
+              </tr>
+              
+              <tr>
+                <td><p:spacer height="1" /></td>
+              </tr>
+              
+              <tr>
+                <td class="textLabel" style="text-align:left">
+                  <h:outputText id="effectiveDateLabel" value="#{msg.effectiveDate}" />
+                  <span class="textLabelRequired">*</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{HierarchyManagementBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="${required}"
+                                onchange="setFieldChange(true);"
+                                disabled="#{HierarchyManagementBackingBean.source.treeRendered}" >
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();" />
+                    </s:calendar>               
+                  
+                  <p:message id="effectiveDateMessage" for="effectiveDate" showDetail="true" showSummary="false" />
+                </td>
+              </tr>
+              
+              <tr>
+                <td><p:spacer height="1" /></td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <p:tabView activeIndex="#{HierarchyManagementBackingBean.fromToTabActiveIndex}">
+                    <p:tab title="#{msg.from}" disabled="#{HierarchyManagementBackingBean.source.treeRendered}">
+                      <table cellpadding="0" cellspacing="0" width="100%">
+                        <tbody>
+                          <tr>
+                            <td class="textLabel" style="text-align:left">
+                              <h:outputText id="sourceTaxIdLabel" value="#{msg.taxId}" />
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <h:inputText id="sourceTaxId" styleClass="textInput"
+                                           value="#{HierarchyManagementBackingBean.source.taxId}" 
+                                           maxlength="10" size="12" onchange="setFieldChange(true)" />
+                              <p:message for="sourceTaxId" showDetail="true" showSummary="false" />
+                              <p:spacer width="3" />
+                              <p:commandButton id="cmdSourceProducerByTaxIdSearch" icon="findIcon" immediate="false"
+                                               action="#{HierarchyManagementBackingBean.searchSourceProducerByTaxId}"
+                                               update=":errorMessages,:mainform:searchPanel" onclick="onAjaxSubmit()" oncomplete="onAjaxComplete()" />
+                            </td>
+                          </tr>
+                          
+                          <tr>
+                            <td><p:spacer height="1" /></td>
+                          </tr>
+                          
+                          <tr>
+                            <td class="textLabel" style="text-align:left">
+                              <h:outputText id="sourceProducerNameLabel" value="#{msg.producerName}" />
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <p:autoComplete id="sourceProducerName" styleClass="textInput"
+                                           value="#{HierarchyManagementBackingBean.source.name}" 
+                                           maxlength="10" size="12" onchange="setFieldChange(true)" 
+                                           completeMethod="#{HierarchyManagementBackingBean.getProducerNameSuggestions}"
+										   var="result"
+									       update="errorMessages,companyCode,companyCodMessage,effectiveDate,effectiveDateMessage"
+									       itemValue="#{result}"
+									       itemLabel="#{result}"
+									       converter="DisplayConverter"
+									       onstart="if(document.isWaitingForCompletion){document.isWaitingForCompletion=null;onAjaxComplete();}else{onAjaxSubmit();document.isWaitingForCompletion=true;}" 
+									       oncomplete="onAjaxComplete()" >
+									   <p:column>
+          									<h:outputText value="#{result}" />
+        							   </p:column>
+        							   <p:ajax event="itemSelect" listener="#{HierarchyManagementBackingBean.onSelectSourceProducerName}" update=":mainform:searchPanel" />
+                                </p:autoComplete>           
+                                            
+                              <p:message for="sourceProducerName" showDetail="true" showSummary="false" />
+                            </td>
+                          </tr>
+                          
+                          <tr>
+                            <td><p:spacer height="1" /></td>
+                          </tr>
+                          
+                          <tr>
+                            <td class="textLabel" style="text-align:left"><h:outputText id="sourceProducerIdLabel" value="#{msg.producerId}" /></td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <h:inputText id="sourceProducerId" styleClass="textInput"
+                                           rendered="#{!HierarchyManagementBackingBean.source.idSelectRendered}"
+                                           value="#{HierarchyManagementBackingBean.source.id}" 
+                                           maxlength="10" size="10" onchange="setFieldChange(true)" />
+                              <p:message for="sourceProducerId" showDetail="true" showSummary="false" 
+                                         rendered="#{!HierarchyManagementBackingBean.source.idSelectRendered}" />
+
+                              <h:selectOneMenu id="sourceProducerIdSelect" styleClass="textInput"
+                                               rendered="#{HierarchyManagementBackingBean.source.idSelectRendered}"
+                                               value="#{HierarchyManagementBackingBean.source.id}">
+                                <p:ajax id="sourceProducerIdSelectAjaxSupport" event="change" process="@this"
+                                		listener="#{HierarchyManagementBackingBean.source.clearProfile}" 
+                                		update="sourceProducerProfileSelect" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete()" />
+                                <f:selectItems id="sourceProducerIdSelectItems" 
+                                               value="#{HierarchyManagementBackingBean.source.idOptions}" />
+                              </h:selectOneMenu>
+                              <p:message for="sourceProducerIdSelect" showDetail="true" showSummary="false"
+                                         rendered="#{HierarchyManagementBackingBean.source.idSelectRendered}" />
+                            </td>
+                          </tr>
+                          
+                          <tr>
+                            <td><p:spacer height="1" /></td>
+                          </tr>
+                          
+                          <tr>
+                            <td class="textLabel" style="text-align:left">
+                              <h:outputText id="sourceProducerProfileLabel" value="#{msg.producerProfile}" />
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <h:inputText id="sourceProducerProfile" styleClass="textInput"
+                                           rendered="#{!HierarchyManagementBackingBean.source.profileSelectRendered}"
+                                           value="#{HierarchyManagementBackingBean.source.profile}" 
+                                           maxlength="3" size="3" onchange="setFieldChange(true)" />
+                              <p:message for="sourceProducerProfile" showDetail="true" showSummary="false"
+                                         rendered="#{!HierarchyManagementBackingBean.source.profileSelectRendered}" />
+
+                              <h:selectOneMenu id="sourceProducerProfileSelect" styleClass="textInput" onchange="setFieldChange(true)"
+                                               rendered="#{HierarchyManagementBackingBean.source.profileSelectRendered}"
+                                               value="#{HierarchyManagementBackingBean.source.profile}">
+                                <f:selectItems id="sourceProducerProfileSelectItems" 
+                                               value="#{HierarchyManagementBackingBean.source.profileOptions}" />
+                              </h:selectOneMenu>
+                              <p:message for="sourceProducerProfileSelect" showDetail="true" showSummary="false" 
+                                         rendered="#{HierarchyManagementBackingBean.source.profileSelectRendered}" />
+                            </td>
+                          </tr>
+                          
+                          <tr>
+                            <td><p:spacer height="10" /></td>
+                          </tr>
+                          
+                          <tr>
+                            <td style="text-align:center">
+                              <p:commandButton id="cmdSourceSearch" styleClass="button" value="#{msg.search}" immediate="false"
+                                               action="#{HierarchyManagementBackingBean.uplineSearchSource}" 
+                                               update=":errorMessages,:mainform:searchPanel,:mainform:sourceTreePanel,:mainform:mainToolbar"
+                                               onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();" />
+                            </td>
+                          </tr>
+                           <tr>
+                            <td><p:spacer height="0.001" /></td>
+                          </tr>
+                          <tr>
+                            <td style="text-align:center">
+                              <p:commandButton id="cmdSourceClear" styleClass="button" value="#{msg.clear}" immediate="false"
+                                               action="#{HierarchyManagementBackingBean.clearSearchSourcePanel}" 
+                                               update=":mainform:searchPanel" 
+                                               onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();" />
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </p:tab>
+                    
+                    <p:tab title="#{msg.to}" disabled="#{!HierarchyManagementBackingBean.source.treeRendered}">
+                      <table cellpadding="0" cellspacing="0" width="100%">
+                        <tbody>
+                          <tr>
+                            <td class="textLabel" style="text-align:left">
+                              <h:outputText id="targetTaxIdLabel" value="#{msg.taxId}" />
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <h:inputText id="targetTaxId" styleClass="textInput" 
+                                           value="#{HierarchyManagementBackingBean.target.taxId}" 
+                                           maxlength="10" size="12" onchange="setFieldChange(true)" />
+                              <p:message for="targetTaxId" showDetail="true" showSummary="false" />
+                              <p:spacer width="3" />
+                              <p:commandButton id="cmdTargetProducerByTaxIdSearch" icon="findIcon" immediate="false"
+                                               action="#{HierarchyManagementBackingBean.searchTargetProducerByTaxId}"
+                                               update=":errorMessages,:mainform:searchPanel" onclick="onAjaxSubmit()" oncomplete="onAjaxComplete()" />
+                            </td>
+                          </tr>
+                          
+                          <tr>
+                            <td><p:spacer height="1" /></td>
+                          </tr>
+                          
+                          <tr>
+                            <td class="textLabel" style="text-align:left">
+                              <h:outputText id="targetProducerNameLabel" value="#{msg.producerName}" />
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <p:autoComplete id="targetProducerName" styleClass="textInput"
+                                           value="#{HierarchyManagementBackingBean.target.name}" 
+                                           maxlength="10" size="12" onchange="setFieldChange(true)" 
+                                           completeMethod="#{HierarchyManagementBackingBean.getProducerNameSuggestions}"
+										   var="result"
+									       update="errorMessages,companyCodMessage,effectiveDateMessage"
+									       itemValue="#{result}"
+									       itemLabel="#{result}"
+									       converter="DisplayConverter"
+									       onstart="if(document.isWaitingForCompletion){document.isWaitingForCompletion=null;onAjaxComplete();}else{onAjaxSubmit();document.isWaitingForCompletion=true;}" 
+									       oncomplete="onAjaxComplete()" >
+									   <p:column>
+          									<h:outputText value="#{result}" />
+        							   </p:column>
+        							   <p:ajax event="itemSelect" listener="#{HierarchyManagementBackingBean.onSelectTargetProducerName}" update=":mainform:searchPanel" />
+                                </p:autoComplete>          
+                              
+                              <p:message for="targetProducerName" showDetail="true" showSummary="false" />
+                            </td>
+                          </tr>
+                          
+                          <tr>
+                            <td><p:spacer height="1" /></td>
+                          </tr>
+                          
+                          <tr>
+                            <td class="textLabel" style="text-align:left">
+                              <h:outputText id="targetProducerIdLabel" value="#{msg.producerId}" />
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <h:inputText id="targetProducerId" styleClass="textInput"
+                                           rendered="#{!HierarchyManagementBackingBean.target.idSelectRendered}"
+                                           value="#{HierarchyManagementBackingBean.target.id}" 
+                                           maxlength="10" size="10" onchange="setFieldChange(true)" />
+                              <p:message for="targetProducerId" showDetail="true" showSummary="false"
+                                         rendered="#{!HierarchyManagementBackingBean.target.idSelectRendered}" />
+
+                              <h:selectOneMenu id="targetProducerIdSelect" styleClass="textInput"
+                                               rendered="#{HierarchyManagementBackingBean.target.idSelectRendered}"
+                                               value="#{HierarchyManagementBackingBean.target.id}">
+                                <p:ajax id="targetProducerIdSelectAjaxSupport" event="change" process="@this"
+                                		listener="#{HierarchyManagementBackingBean.target.clearProfile}" 
+                                		update="targetProducerProfileSelect" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete()" />
+                                <f:selectItems id="targetProducerIdSelectItems" 
+                                               value="#{HierarchyManagementBackingBean.target.idOptions}" />
+                              </h:selectOneMenu>
+                              <p:message for="targetProducerIdSelect" showDetail="true" showSummary="false" 
+                                         rendered="#{HierarchyManagementBackingBean.target.idSelectRendered}" />
+                            </td>
+                          </tr>
+                          
+                          <tr>
+                            <td><p:spacer height="1" /></td>
+                          </tr>
+                          
+                          <tr>
+                            <td class="textLabel" style="text-align:left">
+                              <h:outputText id="targetProducerProfileLabel" value="#{msg.producerProfile}" />
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <h:inputText id="targetProducerProfile" styleClass="textInput"
+                                           rendered="#{!HierarchyManagementBackingBean.target.profileSelectRendered}"
+                                           value="#{HierarchyManagementBackingBean.target.profile}" 
+                                           maxlength="3" size="3" onchange="setFieldChange(true)" />
+                              <p:message for="targetProducerProfile" showDetail="true" showSummary="false"
+                                         rendered="#{!HierarchyManagementBackingBean.target.profileSelectRendered}" />
+
+                              <h:selectOneMenu id="targetProducerProfileSelect" styleClass="textInput" onchange="setFieldChange(true)"
+                                               rendered="#{HierarchyManagementBackingBean.target.profileSelectRendered}"
+                                               value="#{HierarchyManagementBackingBean.target.profile}">
+                                <f:selectItems id="targetProducerProfileSelectItems" 
+                                               value="#{HierarchyManagementBackingBean.target.profileOptions}" />
+                              </h:selectOneMenu>
+                              <p:message for="targetProducerProfileSelect" showDetail="true" showSummary="false" 
+                                         rendered="#{HierarchyManagementBackingBean.target.profileSelectRendered}" />
+                            </td>
+                          </tr>
+                          
+                          <tr>
+                            <td><p:spacer height="5" /></td>
+                          </tr>
+                          
+                          <tr>
+                            <td style="text-align:center">
+                              <p:commandButton id="cmdTargetSearch" styleClass="button" value="#{msg.search}" immediate="false"
+                                               action="#{HierarchyManagementBackingBean.uplineSearchTarget}" 
+                                               update=":errorMessages,:mainform:searchPanel,:mainform:targetTreePanel,:mainform:cmdUndo,:mainform:cmdShowAllChanges,:mainform:cmdProcess" 
+                                               onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();" />
+                            </td>
+                          </tr>
+                          <tr>
+                            <td><p:spacer height="0.001" /></td>
+                          </tr>
+                          <tr>
+                            <td style="text-align:center">
+                              <p:commandButton id="cmdTargetClear" styleClass="button" value="#{msg.clear}" immediate="false"
+                                               action="#{HierarchyManagementBackingBean.clearSearchTargetPanel}"
+                                               update=":mainform:searchPanel" 
+                                               onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();" />
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+
+                    </p:tab>
+                  </p:tabView>
+                  
+                </td>
+              </tr>
+            </tbody>
+            
+          </table>
+                    
+          <p:spacer height="8" />
+          
+          <p:panel>
+            <f:facet name="header">
+              <div>
+                #{msg.selectProcess}
+              </div>
+            </f:facet>
+      
+            <h:selectOneRadio id="processType"
+                              layout="pageDirection" 
+                              value="#{HierarchyManagementBackingBean.processType}" 
+                              styleClass="radioLabel"
+                              onchange="setFieldChange(true)">
+              <f:selectItems value="#{HierarchyManagementBackingBean.processTypeOptions}" />
+            </h:selectOneRadio>
+            <p:message for="processType" showDetail="true" showSummary="false" />
+          </p:panel>
+        </p:panel>
+        
+        <p:panel id="sourceTreePanel" header="#{HierarchyManagementBackingBean.source.sourceTreeViewLabel}" style="width:100%; height:100%; overflow:auto">
+         	<a:hierarchyTree id="source"
+                           	 isSourceHierarchy="true"
+                             msg="#{msg}"
+                             treeView="#{HierarchyManagementBackingBean.source}"
+                             showLocatePanel="showLocatePanel('SOURCE')" 
+                             containerComponentsToRerender="sourceTreePanel,:mainform:searchPanel" />
+        </p:panel>
+        
+        <p:panel id="targetTreePanel" header="#{HierarchyManagementBackingBean.target.targetTreeViewLabel}" style="width:100%; height:100%; overflow:auto">
+          	<a:hierarchyTree id="target" 
+                             isSourceHierarchy="false"
+                             msg="#{msg}"
+                             treeView="#{HierarchyManagementBackingBean.target}"
+                             showLocatePanel="showLocatePanel('TARGET')" 
+                             containerComponentsToRerender="targetTreePanel,:mainform:searchPanel" />
+        </p:panel>
+      </h:panelGrid>
+
+      <p:spacer height="10" />
+      
+      <p:toolbar id="mainToolbar">
+        <p:toolbarGroup align="left">
+          <div>
+          	<span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <p:commandButton id="cmdCopyCheckboxes" styleClass="button" 
+                             value="#{msg.copyCheckboxes}" immediate="false"
+                             update=":errorMessages,:mainform"
+                             disabled="#{!HierarchyManagementBackingBean.source.treeRendered}"
+                             action="#{HierarchyManagementBackingBean.source.copyCheckboxes}" 
+                             onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();" />
+                             
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            
+            <p:commandButton id="cmdClearCheckboxes" styleClass="button" 
+                             value="#{msg.clearCheckboxes}" immediate="false"
+                             update=":errorMessages,:mainform"
+                             disabled="#{!HierarchyManagementBackingBean.source.treeRendered}"
+                             action="#{HierarchyManagementBackingBean.clearAllTreeInput}"
+                             onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();" />
+             
+          </div>
+        </p:toolbarGroup>
+        <p:separator/>
+               
+        <p:toolbarGroup align="right">
+          <div>
+            <p:commandButton id="cmdUndo" styleClass="button" 
+                             value="#{msg.undo}" immediate="false"
+                             disabled="#{!HierarchyManagementBackingBean.target.treeRendered}"
+                             action="#{HierarchyManagementBackingBean.undo}" 
+                             update=":errorMessages,searchPanel,sourceTreePanel,targetTreePanel,mainToolbar" 
+                             onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();" />
+            
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            
+            <p:commandButton id="cmdShowAllChanges" styleClass="button" 
+                               value="#{msg.showAllChanges}" immediate="false"
+                               disabled="#{!HierarchyManagementBackingBean.target.treeRendered}"
+                               action="#{HierarchyManagementBackingBean.showAllChanges}" 
+                               update=":errorMessages,searchPanel,:allChangesPanel" 
+                               onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();setTimeout(showAllChangesPanel, 50)" />
+                               
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator">
+                <span class="ui-icon ui-icon-grip-dotted-vertical" />
+            </span>
+                              
+            <p:commandButton id="cmdProcess" styleClass="button" 
+          					 value="#{msg.process}" immediate="false" 
+          					 disabled="#{!HierarchyManagementBackingBean.target.treeRendered}"
+          					 action="#{HierarchyManagementBackingBean.process}" 
+          				     update="searchPanel,sourceTreePanel,:allChangesPanel"
+          					 onclick="return onProcessClick();onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();setTimeout(showResultsPanel, 50)" 
+          					 rendered="#{HierarchyManagementBackingBean.cmdProcessAllowed}"/>
+          	<span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+          </div>
+        </p:toolbarGroup>
+        
+        <p:toolbarGroup align="right">
+          <div>
+            <p:commandButton id="cmdExit" styleClass="button" 
+                             rendered="#{HierarchyManagementBackingBean.exitButtonRendered}"
+                             value="#{msg.exit}" immediate="true"
+                             action="#{HierarchyManagementBackingBean.showAgreements}" 
+                             onclick="if (!onExitClick()) return false" />
+            
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            
+            <p:commandButton id="cmdCancel" styleClass="button" 
+                             value="#{msg.cancel}" immediate="false"
+                             action="#{HierarchyManagementBackingBean.cancel}"
+                             update=":errorMessages,:mainform,:locatePanel,:allChangesPanel"
+                             onclick="if (!onCancelClick()) return false" oncomplete="onAjaxComplete();onLoadMain();" />
+            
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator"></span>
+            <span class="ui-separator">
+                <span class="ui-icon ui-icon-grip-dotted-vertical" />
+            </span>
+          </div>
+        </p:toolbarGroup>
+      </p:toolbar>
+    </h:form>
+
+    <p:dialog id="locatePanel" header="#{msg.locatePanelHeader}" widgetVar="locatePanel_DialogWidget" resizable="true" modal="true" appendTo="@(body)">
+    <!-- locatePanel resides here, rather than inside the component <a:hierarchyTree>, 
+         due to the requirement, that it must contain its own form element in order 
+         to submit contents.
+         Access to locatePanel is parametrised by providing value of the attribute 
+         "showLocatePanel" of the component <a:hierarchyTree>. -->
+         
+      <f:facet name="header">
+        <h:outputText value="#{msg.locatePanelHeader}" />
+      </f:facet>
+  
+      <f:facet name="controls">
+        <h:panelGroup>
+          <h:graphicImage value="/resources/images/close.svg" 
+                          style="cursor:pointer" onclick="hideLocatePanel()" />
+        </h:panelGroup>
+      </f:facet>
+  
+      <h:form id="locateform" ajaxSubmit="true">
+        <h:inputHidden id="locateRequestOrigin" value="#{HierarchyManagementBackingBean.locateRequestOrigin}" />
+      
+        <table style="margin: 5px;" cellpadding="1" cellspacing="0" align="center" >
+          <tr>
+            <td class="textLabel">
+              <h:outputText id="locateProduceIdLabel" 
+                            value="#{msg.locatePanelProducerId}" />
+            </td>
+            <td>
+              <h:inputText id="locateProduceId" styleClass="textInput"
+                           required="false" value="#{HierarchyManagementBackingBean.locateId}"  
+                           maxlength="10" size="12" onchange="setFieldChange(true)" />
+              <p:message for="locateProduceId" showDetail="true" showSummary="false" />
+            </td>
+          </tr>
+              
+          <tr>
+            <td class="textLabel">
+              <h:outputText id="locateProduceProfileLabel" 
+                            value="#{msg.locatePanelProducerProfile}" />
+            </td>
+            <td>
+              <h:inputText id="locateProduceProfile" styleClass="textInput" 
+                           required="false" value="#{HierarchyManagementBackingBean.locateProfile}"
+                           maxlength="3" size="3" onchange="setFieldChange(true)" />
+              <p:message for="locateProduceProfile" showDetail="true" showSummary="false" />
+            </td>
+          </tr>
+              
+          <tr>
+            <td colspan="2" align="center">
+              <p:spacer height="10" />
+              <br />
+              <p:commandButton id="cmdLocate" immediate="false" styleClass="button" 
+                                 value="#{msg.locatePanelButtonLabel}"
+                                 process="@form" 
+                                 update=":errorMessages,@([id$=Tree]),:mainform:sourceTreePanel,:mainform:targetTreePanel"
+                                 action="#{HierarchyManagementBackingBean.locate}" 
+                                 onclick="onAjaxSubmit()"
+                                 oncomplete="hideLocatePanel(); onAjaxComplete();resizePanels();" />
+            </td>
+          </tr>
+        </table>
+      </h:form>    
+    </p:dialog>
+    
+    <p:dialog id="allChangesPanel" widgetVar="allChangesPanel_DialogWidget" resizable="true" modal="true" appendTo="@(body)"
+    		  header="#{HierarchyManagementBackingBean.changesProcessingComplete ? msg.allChangesPanelHeader_Results : msg.allChangesPanelHeader_AllChanges}">
+      <f:facet name="header">
+        <h:outputText value="#{HierarchyManagementBackingBean.changesProcessingComplete ? msg.allChangesPanelHeader_Results : msg.allChangesPanelHeader_AllChanges}" />
+      </f:facet>
+  
+      <f:facet name="controls">
+        <h:panelGroup>
+          <!-- In response to a click on this graphic image, the function 
+               hideAllChangesPanel() is not called directly, because under certain 
+               conditions it may result in calling clearProcessedChanges(), which 
+               requires that the action be originating from inside a form container. -->
+          <h:graphicImage value="/resources/images/close.svg" 
+                          style="cursor:pointer" onclick="getById('allChangesForm:allChangesOk').click()" />
+        </h:panelGroup>
+      </f:facet>
+    
+      <h:form id="allChangesForm"> 
+        <h:inputHidden id="isHierarchyChanged" value="#{HierarchyManagementBackingBean.hierarchyChanged}" />
+        <h:inputHidden id="isChangesProcessingComplete" value="#{HierarchyManagementBackingBean.changesProcessingComplete}" />
+        
+        <table cellpadding="0" cellspacing="0">
+          <tr>
+            <td>
+              <div style="height: 16em; overflow-y:auto"> 
+                <p:dataTable id="allChangesTable" value="#{HierarchyManagementBackingBean.allChanges}" var="row" >                
+                  	  <p:column rendered="#{HierarchyManagementBackingBean.changesProcessingComplete}" headerText="#{msg.allChangesResult}" styleClass="plainText">
+                        <h:outputText value="#{row.result}" styleClass="plainText" />
+                 	  </p:column>
+                      <p:column headerText="#{msg.allChangesProducerId}" styleClass="plainText">
+                        <h:outputText value="#{row.sourceData.model.agentId}" styleClass="plainText" />
+                      </p:column>
+                      <p:column headerText="#{msg.allChangesProducerProfile}" styleClass="plainText">
+                        <h:outputText value="#{row.sourceData.model.agentProfile}" styleClass="plainText" />
+                      </p:column>
+                      <p:column rendered="#{!HierarchyManagementBackingBean.changesProcessingComplete}" headerText="#{msg.allChangesName}" styleClass="plainText">
+                        <h:outputText value="#{row.sourceData.nodeAgentName}" styleClass="plainText" />
+                      </p:column>
+                      <p:column rendered="#{!HierarchyManagementBackingBean.changesProcessingComplete}" headerText="#{msg.allChangesLevel}" styleClass="plainText">
+                        <h:outputText value="#{row.sourceData.model.hierarchyLevel}" styleClass="plainText" />
+                      </p:column>
+                      <p:column rendered="#{HierarchyManagementBackingBean.changesProcessingComplete}" headerText="#{msg.allChangesMessage}" styleClass="plainText">
+                        <h:outputText value="#{row.message}" styleClass="plainText" />
+                      </p:column>
+                </p:dataTable>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td align="center">
+              <p:spacer height="8" />
+              <br />
+              <p:commandButton id="allChangesOk" styleClass="button" value="#{msg.allChangesOk}" 
+                                 onclick="hideAllChangesPanel(); return false" />
+            </td>
+          </tr>
+        </table>
+        
+        <p:remoteCommand name="clearProcessedChanges" action="#{HierarchyManagementBackingBean.clearProcessedChanges}" 
+    				 oncomplete="onAjaxComplete()">  
+    	</p:remoteCommand>
+    
+      </h:form>
+    </p:dialog>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{HierarchyManagementBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+          
+  </ui:define>
+  
+</ui:composition>

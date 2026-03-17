@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBJO">
+
+	<resultMap id="TOBJOResult" type="TOBJO">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="stateCode" column="STATE_CODE" typeHandler="HighValueStringHandler"/>
+		<result property="variationCode1" column="VARIATION_CODE_1" typeHandler="HighValueStringHandler"/>
+		<result property="variationCode2" column="VARIATION_CODE_2" typeHandler="HighValueStringHandler"/>
+		<result property="planCode" column="PLAN_CODE" typeHandler="HighValueStringHandler"/>
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="licenseAloa1Code" column="LICENSE_ALOA1_CODE" />
+		<result property="licenseAloa2Code" column="LICENSE_ALOA2_CODE" />
+		<result property="licenseAloa3Code" column="LICENSE_ALOA3_CODE" />
+		<result property="licenseAloa4Code" column="LICENSE_ALOA4_CODE" />
+		<result property="licenseAloa5Code" column="LICENSE_ALOA5_CODE" />
+	</resultMap>
+
+
+	<select id="selectByPrimaryKeyFromTOBJO" resultMap="TOBJOResult" parameterType="TOBJO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			VARIATION_CODE_1,	
+			VARIATION_CODE_2,	
+			RTRIM(PLAN_CODE) as PLAN_CODE,	
+			EFFECTIVE_DATE,	
+			RTRIM(LICENSE_ALOA1_CODE) as LICENSE_ALOA1_CODE,	
+			RTRIM(LICENSE_ALOA2_CODE) as LICENSE_ALOA2_CODE,	
+			RTRIM(LICENSE_ALOA3_CODE) as LICENSE_ALOA3_CODE,	
+			RTRIM(LICENSE_ALOA4_CODE) as LICENSE_ALOA4_CODE,	
+			RTRIM(LICENSE_ALOA5_CODE) as LICENSE_ALOA5_CODE	
+		FROM ${schema}.TOBJO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			STATE_CODE = #{stateCode} AND			
+			VARIATION_CODE_1 = #{variationCode1} AND			
+			VARIATION_CODE_2 = #{variationCode2} AND			
+			PLAN_CODE = #{planCode} AND			
+			EFFECTIVE_DATE = #{effectiveDate} AND			
+			LICENSE_ALOA1_CODE = #{licenseAloa1Code} AND			
+			LICENSE_ALOA2_CODE = #{licenseAloa2Code} AND			
+			LICENSE_ALOA3_CODE = #{licenseAloa3Code} AND			
+			LICENSE_ALOA4_CODE = #{licenseAloa4Code} AND			
+			LICENSE_ALOA5_CODE = #{licenseAloa5Code}
+	</select>
+	
+	<select id="selectListFromTOBJO" resultMap="TOBJOResult" parameterType="TOBJO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			VARIATION_CODE_1,	
+			VARIATION_CODE_2,	
+			RTRIM(PLAN_CODE) as PLAN_CODE,	
+			EFFECTIVE_DATE,	
+			RTRIM(LICENSE_ALOA1_CODE) as LICENSE_ALOA1_CODE,	
+			RTRIM(LICENSE_ALOA2_CODE) as LICENSE_ALOA2_CODE,	
+			RTRIM(LICENSE_ALOA3_CODE) as LICENSE_ALOA3_CODE,	
+			RTRIM(LICENSE_ALOA4_CODE) as LICENSE_ALOA4_CODE,	
+			RTRIM(LICENSE_ALOA5_CODE) as LICENSE_ALOA5_CODE	
+		FROM ${schema}.TOBJO
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="stateCode != null">
+				AND (STATE_CODE = #{stateCode,typeHandler=HighValueStringHandler} 
+              	OR STATE_CODE = #{wildCard_3,typeHandler=HighValueStringHandler})
+			</if>
+			<if test="productCode != null and productCode != ''">
+				AND ((VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  VARIATION_CODE_2 = #{variationCode2,typeHandler=HighValueStringHandler})
+              	OR (VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler})
+              	OR (VARIATION_CODE_1 = #{wildCard_1,typeHandler=HighValueStringHandler}      AND  VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler}))
+             </if>
+    	    <if test="planCode != null">
+				AND (PLAN_CODE = #{planCode,typeHandler=HighValueStringHandler} 
+              	OR PLAN_CODE = #{wildCard_6,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="effectiveDate != null">
+				AND	<![CDATA[EFFECTIVE_DATE <= #{effectiveDate}]]>
+			</if>
+		</where>
+		ORDER BY STATE_CODE        ASC                  
+         ,    VARIATION_CODE_1     ASC                  
+         ,    VARIATION_CODE_2     ASC                  
+         ,    PLAN_CODE            ASC                  
+         ,    EFFECTIVE_DATE       DESC                 
+		
+	</select>
+</mapper>

@@ -1,0 +1,347 @@
+<?xml version="1.0"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY" name="Producer History Detail" menu="not.on.menus" trx=" " menuitem=" "
+	functional.area="producer" business.function="performance" business.event="historyDetail">
+	<revision.history>
+		<mod.comment reference="ENH1146" author="aprasad23" type="add" source="BASE.ENHANCEMENT" change.date="2/17/2014" comment="FlexComp Compensation"></mod.comment>
+		<mod.comment reference="PPREL14-945" author="hbhakuni" type="modified" source="SPR" change.date="06/25/2014" comment="PPREL14-945"></mod.comment>
+		<modification number="ENH1243"/>
+		<modification number="PPLUS1404"/>
+		<modification number="PPLUS1817"/>
+		<modification number="T0202"/>
+		<modification number="ENH1267"/>
+		<modification number="PPLUS-2423"/>
+		<modification number="ENH1280"/>
+		<modification number="ENH1285"/>
+		<modification number="PPLUSDEV-7339"/>
+		<modification number="ENH1319"/>
+		<modification number="ENH0789"/>
+		<modification number="PPLUSDEV-8218" />
+		<modification number="PPLUSDEV-8398" />
+		<modification number="PPLUSDEV-8443"/>
+		<modification number="ENH1331"/>
+		<modification number="ENH1523"/>
+	</revision.history>
+	<dev.details.uc id="ProducerHistoryDetail" axPackage="producer" generateBO="N" inquiryeventtype="N" addeventtype="N" updateeventtype="N" deleteeventtype="N" generateService="N">
+		<business.object name="AgthistModel" package="np"/>
+		<business.object name="ProdHistDetail" package="np"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N" updateable="N"/>
+			<error.events applicable="N" updateable="N"/>
+			<history type="None" reversable="N"/>
+			<page.errors/>
+			<preserve.page.state page="producer.history"/>
+			<preserve.page.state page="policy.history"/>
+			<preserve.page.state page="precalc.comp.history"/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="eventDetails">
+			<field name="AgthistModel.transId" picsize="4" readonly="yes" label="Pay Event" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.policyNumber" picsize="15" readonly="yes" label="Policy Number" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.policyDuration" picsize="2" readonly="yes" label="Policy Duration" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.originalTrxCode" picsize="4" readonly="yes" label="Original Trx" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.effectiveDte" picsize="8" readonly="yes" label="Effective Date" properties="optional" datatype="date" controltype="date">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.processDte" picsize="8" readonly="yes" label="Process Date" properties="optional" datatype="date" controltype="date">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.realAmountPaid" picsize="9.2" readonly="yes" label="Amount Paid" properties="optional" datatype="currency" controltype="text">
+				<dev.details.f/>
+			</field>
+			<!-- <field name="AgthistModel.productType" picsize="10" readonly="yes" label="Product Type" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field> -->
+			<field name="AgthistModel.paymentEffecDate" picsize="8" readonly="yes" label="Payment Effective Date" properties="optional" datatype="date" controltype="date">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.coveragePlanCode" picsize="6" readonly="yes" label="Plan Code" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.otherRealAmount" picsize="9.2" readonly="yes" label="Other Account Impact" properties="optional" datatype="currency" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.coverageSeqNo" picsize="2" readonly="yes" label="Coverage/Sequence" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.payIndicator" picsize="1" readonly="yes" label="Paid?" properties="optional" datatype="boolean" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.premiumAmount" picsize="9.2" readonly="yes" label="Premium" properties="optional" datatype="currency" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.reversalCode" picsize="1" readonly="yes" label="Reversal" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.debitCreditCode" picsize="1" readonly="yes" label="Debit/Credit" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.contraPremiumInd" picsize="1" readonly="yes" label="Contra Indicator" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.bonusPlanId" label="Plan" datatype="text" controltype="text" readonly="yes" properties="optional" picsize="20">
+				<dev.details.f presentation.only="N"/>
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="AgthistModel.reasonCode" picsize="2" readonly="yes" label="Reason Code" properties="optional" datatype="text" controltype="text">
+				<dev.details.f />
+				<allowable.values ref="AdjReasonCode"/>
+			</field>
+			<!--<field name="AgthistModel.miscDescription" picsize="20" readonly="yes" label="Add1 Description" properties="optional" datatype="text" controltype="text">
+				<dev.details.f presentation.only="N"/>
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			
+		--></group>
+		<group name="paidProducerDetails">
+			<field name="AgthistModel.basisAmount" picsize="9.2" readonly="yes" label="Basis Amount" properties="optional" datatype="currency" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.agentId" picsize="10" readonly="yes" label="Paid Producer ID" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.paidAgentProfile" picsize="3" readonly="yes" label="Paid Producer Profile" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.paidAgentLevel" picsize="2" readonly="yes" label="Paid Producer Level" properties="optional" datatype="number" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.paidAgtRoleCd" picsize="2" readonly="yes" label="Paid Producer Role" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="RoleCode"/>
+			</field>
+			<field name="AgthistModel.commPctSplit" picsize="3.2" readonly="yes" label="% Split" properties="optional" datatype="percent" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.commissionRate" picsize="6.5" readonly="yes" label="Comm Rate" properties="optional" datatype="real.number" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.advancePlanCode" picsize="6" readonly="yes" label="Advance Plan" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="advRateOrNumOfMths" picsize="10" readonly="yes" label="Advance/Chargeback Rules" properties="optional" datatype="text" controltype="text">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field name="AgthistModel.vestingPercent" picsize="8.3" readonly="yes" label="Vesting %" properties="optional" datatype="percent" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.commCalcRule" picsize="1" readonly="yes" label="Comm Calc Rule" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.fundNumber" picsize="3" readonly="yes" label="Fund" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.commOptionCode" picsize="4" readonly="yes" label="Comm Option Code" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.surrenderedComm" picsize="9.2" readonly="yes" label="Surr Comm" properties="optional" datatype="currency" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.commRteVarCdeA" picsize="2" readonly="yes" label="Comm Rate Var A" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.commRteVarCdeB" picsize="2" readonly="yes" label="Comm Rate Var B" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.commRteVarCdeC" picsize="2" readonly="yes" label="Comm Rate Var C" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.skipCalcInd" picsize="1" readonly="yes" label="Skip Commission Calc" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.entryDefCode" picsize="1" readonly="yes" label="Calculation Basis" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.flexCompPctSplit" picsize="7.4" readonly="yes" label="FlexComp Percent Split" properties="optional" datatype="percent" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.advanceBasis" picsize="20" readonly="yes" label="Advance Basis Definition" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="AdvanceBasis"/>
+			</field>
+			<field name="AgthistModel.withHoldingState1" picsize="3" readonly="yes" label="State Withholding 1" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.withHoldingState2" picsize="3" readonly="yes" label="State Withholding 2" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.withHoldingState3" picsize="3" readonly="yes" label="State Withholding 3" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.withHoldingState4" picsize="3" readonly="yes" label="State Withholding 4" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.withHoldingState5" picsize="3" readonly="yes" label="State Withholding 5" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.cbrcCode" picsize="3" readonly="yes" label="CBRC Code" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.teamID" picsize="10" readonly="yes" label="Team ID" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.payMethod" picsize="20" readonly="yes" label="Payment Method" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+				<allowable.values ref="ACRPaymentMethod"/>
+			</field>
+		</group>
+		<group name="accountDetails">
+			<field name="AgthistModel.miscDescription" picsize="40" readonly="yes" label="Misc Description" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.paymentAccount" picsize="2" readonly="yes" label="Payment Account" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.accountNumber" picsize="20" readonly="yes" label="G/L Acct Num" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.checkDate" picsize="8" readonly="yes" label="Check Date" properties="optional" datatype="date" controltype="date">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.checkNumber" picsize="6" readonly="yes" label="Check Num" properties="optional" datatype="number" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.accountType" picsize="1" readonly="yes" label="Account Type" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.routingNumber" picsize="9" readonly="yes" label="Routing Number" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.accountNum" picsize="68" readonly="yes" label="Account Number" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.productType" picsize="10" readonly="yes" label="Product Type" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+		</group>
+		<group name="additionalProducerDetails">
+			<field name="AgthistModel.paySubordAgent" picsize="13" readonly="yes" label="Subordinate Agt" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.paySubordLevel" picsize="2" readonly="yes" label="Subordinate Agt Lvl" properties="optional" datatype="number" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.agentNumEarned" picsize="13" readonly="yes" label="Agent Number Earned" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.tradePtnrIdNum" picsize="20" readonly="yes" label="Trading Partner ID" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.tradePtnrCtlNum" picsize="30" readonly="yes" label="Trading Partner Cntl Num" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.applCtlNum" picsize="20" readonly="yes" label="Appl Cntl Num" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.clrngHouseName" picsize="30" readonly="yes" label="Clearing House Name" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.clrngHousCtlNum" picsize="30" readonly="yes" label="Clearing House Cntl Num" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.admnPostNumber" picsize="12" readonly="yes" label="Admin Post Number" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.distrCustActNum" picsize="30" readonly="yes" label="Distr Cust Acct Num" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.distrTrxIdNum" picsize="30" readonly="yes" label="Distr Trx ID Num" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.assigneeTaxId" picsize="16" readonly="yes" label="Assignee Tax ID" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.detCompElement" picsize="6" readonly="yes" label="Comp Element" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.detCompEleDesc" picsize="6" readonly="yes" label="Comp Element Descr" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.debitCreditAgentId" picsize="10" readonly="yes" label="Debt Management Debit/Credit Producer ID" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="AgthistModel.positionTypeInd" picsize="2" readonly="yes" label="Postion Type" properties="optional" datatype="text" controltype="text">
+				<dev.details.f/>
+			</field>
+		</group>
+		<group name="indexGroup" occurrence="99">
+			<field name="ProdHistDetail.receiverId" picsize="15" label="Account Number " datatype="text" readonly="yes" properties="optional" controltype="text">
+			
+				<dev.details.f />
+				<allowable.values />
+				<conditions>
+				</conditions>
+				
+			</field>
+			  <field name="ProdHistDetail.statCompany" picsize="3" label="Statutory Company" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProdHistDetail.amountPaid" picsize="9.2" label="Amount Paid" datatype="currency" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProdHistDetail.basicAmount" picsize="9.2" label="Basic Amount " datatype="currency" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProdHistDetail.writingAgentId" picsize="10" label="Writing Agent Id" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProdHistDetail.writingAgentProfile" picsize="3" label="Writing Agent Profile" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProdHistDetail.paidProducerProfile" picsize="3" label="Paid Producer Profile" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+			<field name="ProdHistDetail.debitCreditCode" picsize="1" label="Credit/Debit" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page title="Producer History Detail">
+				<pgroup layout="composite.group" width="100%">
+					<pgroup name="eventDetails" label="Event Details" layout="3col" width="100%" border="Y" heading="Y"/>
+					<pgroup name="paidProducerDetails" label="Paid Producer Details" layout="3col" width="100%" border="Y" heading="Y"/>
+					<pgroup name="accountDetails" label="Account Details" layout="3col" width="100%" border="Y" heading="Y"/>
+					<pgroup name="additionalProducerDetails" label="Additional Producer Details" layout="3col" width="100%" border="Y" heading="Y"/>
+				</pgroup>
+				<pgroup layout="2col" align="center" width="40%">
+					<button name="cmdShowPolicyHistory" label="Policy History" type="other" action="showPolicyHistory()">
+						<description/>
+						<custom.cond type="java" function="showPolicyHistoryDisabled" action="disable"/>
+					</button>
+					<button name="cmdShowProducerHistoryIndex" label="Producer History" type="other" action="showProducerHistoryIndex()">
+						<description/>
+					</button>
+				</pgroup>
+				<pgroup name="indexGroup" layout="table" border="N" heading="N"  >
+					<dev.details.pgroup sort="Y" selection="single" use.selection.event="Y"/>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

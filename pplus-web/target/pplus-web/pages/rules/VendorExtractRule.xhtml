@@ -1,0 +1,448 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="VendorExtractRule.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+          enableButton();
+	  if(getById("VenextModel_SelectedRows")!=null)	
+          onLoadSelect("VenextModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/VendorExtractRule_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.VendorExtractRule" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{VendorExtractRuleBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="VendorExtractRuleBackingBean" value="#{VendorExtractRuleBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{VendorExtractRuleBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{VendorExtractRuleBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{VendorExtractRuleBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="VenextModelDiv" width="75%">
+		<a name="ExtractRulesIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="VenextModel_SelectedRows" 
+                        value="#{VendorExtractRuleBackingBean.venextModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{VendorExtractRuleBackingBean.venextModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="VenextModel" 
+           width="75%"
+           columnClasses="#{VendorExtractRuleBackingBean.venextModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{VendorExtractRuleBackingBean.venextModelTableModel}"
+		   page="#{VendorExtractRuleBackingBean.venextModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'VenextModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.vendorExtractRulesGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.venextModelVendorId}" fieldName="vendorId" tableId="VenextModel" sorter="#{VendorExtractRuleBackingBean.venextModelSorter}"/>
+					</f:facet>
+					<s:inputText id="venextModelVendorId" styleClass="text" value="#{row.vendorId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.venextModelExtractType}" fieldName="extractType" tableId="VenextModel" sorter="#{VendorExtractRuleBackingBean.venextModelSorter}"/>
+					</f:facet>
+					<s:inputText id="venextModelExtractType" styleClass="text" value="#{row.extractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.venextModelCourseId}" fieldName="courseId" tableId="VenextModel" sorter="#{VendorExtractRuleBackingBean.venextModelSorter}"/>
+					</f:facet>
+					<s:inputText id="venextModelCourseId" styleClass="text" value="#{row.courseId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.venextModelVendorCourseId}" fieldName="vendorCourseId" tableId="VenextModel" sorter="#{VendorExtractRuleBackingBean.venextModelSorter}"/>
+					</f:facet>
+					<s:inputText id="venextModelVendorCourseId" styleClass="text" value="#{row.vendorCourseId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.venextModelExtractFrequency}" fieldName="extractFrequency" tableId="VenextModel" sorter="#{VendorExtractRuleBackingBean.venextModelSorter}"/>
+					</f:facet>
+					<s:inputText id="venextModelExtractFrequency" styleClass="text" value="#{row.extractFrequency}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.venextModelNextExtractDate}" fieldName="nextExtractDate" tableId="VenextModel" sorter="#{VendorExtractRuleBackingBean.venextModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.nextExtractDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.venextModelLastExtractDate}" fieldName="lastExtractDate" tableId="VenextModel" sorter="#{VendorExtractRuleBackingBean.venextModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.lastExtractDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="VenextModelScroller"
+								tableId="VenextModel"
+								tableComponent="#{VendorExtractRuleBackingBean.venextModelTableComponent}"
+								rendered="#{VendorExtractRuleBackingBean.venextModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{VendorExtractRuleBackingBean.processAdd}" value="#{msg.add}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.vendorExtractDetailGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vendorIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.vendorId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="vendorId" styleClass="textInput"   value="#{VendorExtractRuleBackingBean.vendorId}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="vendorIdSelectItems" value="#{VendorExtractRuleBackingBean.vendorIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="vendorId" id="vendorIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="extractFrequencyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.extractFrequencyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="extractFrequencyCode" styleClass="textInput"   value="#{VendorExtractRuleBackingBean.extractFrequencyCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="extractFrequencyCodeSelectItems" value="#{VendorExtractRuleBackingBean.extractFrequencyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="extractFrequencyCode" id="extractFrequencyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="extractTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.extractType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="extractType" styleClass="textInput"   value="#{VendorExtractRuleBackingBean.extractType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="extractTypeSelectItems" value="#{VendorExtractRuleBackingBean.extractTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="extractType" id="extractTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nextExtractDateLabel"
+					  value="#{msg.nextExtractDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="nextExtractDate"
+                                style="white-space:nowrap"
+                                widgetVar="nextExtractDate_DateWidget"
+                                value="#{VendorExtractRuleBackingBean.nextExtractDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="nextExtractDate" id="nextExtractDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="courseIdLabel"
+					  value="#{msg.courseId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="courseId" styleClass="textInput"  value="#{VendorExtractRuleBackingBean.courseId}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="courseId" id="courseIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastExtractDateLabel"
+					  value="#{msg.lastExtractDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="lastExtractDate" value="#{VendorExtractRuleBackingBean.lastExtractDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastExtractDate" id="lastExtractDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vendorCourseIdLabel"
+					  value="#{msg.vendorCourseId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="vendorCourseId" styleClass="textInput"  value="#{VendorExtractRuleBackingBean.vendorCourseId}"  required="false"  maxlength="50" size="88" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="vendorCourseId" id="vendorCourseIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChgOperatorLabel"
+					  value="#{msg.lastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="lastChgOperator" styleClass="text" value="#{VendorExtractRuleBackingBean.lastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChgOperator" id="lastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChgDateLabel"
+					  value="#{msg.lastChgDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="lastChgDate" value="#{VendorExtractRuleBackingBean.lastChgDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastChgDate" id="lastChgDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{VendorExtractRuleBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{VendorExtractRuleBackingBean.validateSubmitEvent}" 
+           rendered="#{VendorExtractRuleBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{VendorExtractRuleBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{VendorExtractRuleBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{VendorExtractRuleBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{VendorExtractRuleBackingBean.validateDeleteEvent}" 
+           rendered="#{VendorExtractRuleBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{VendorExtractRuleBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

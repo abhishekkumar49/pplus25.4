@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1146, T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBWO">
+	
+	<resultMap id="TOBWOResult" type="TOBWO">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="productGrouping" column="PRODUCT_GROUPING" />
+		<result property="schemaGroup" column="SCHEMA_GROUP" />
+		<result property="occurNumber" column="OCCUR_NUMBER" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="flexCompSchemaType" column="FLEX_COMP_SCHEMA_TYPE" />
+	</resultMap>
+	
+	<resultMap id="TOBWOResultSchemaGroup" type="TOBWO">
+		<result property="schemaGroup" column="SCHEMA_GROUP" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromTOBWO" resultMap="TOBWOResult" parameterType="TOBWO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_GROUPING) as PRODUCT_GROUPING,	
+			SCHEMA_GROUP,	
+			OCCUR_NUMBER,	
+			EFFECTIVE_DATE,	
+			RTRIM(FLEX_COMP_SCHEMA_TYPE) as FLEX_COMP_SCHEMA_TYPE	
+		FROM ${schema}.TOBWO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_GROUPING = #{productGrouping} AND			
+			SCHEMA_GROUP = #{schemaGroup} AND			
+			OCCUR_NUMBER = #{occurNumber} AND			
+			EFFECTIVE_DATE = #{effectiveDate} AND			
+			FLEX_COMP_SCHEMA_TYPE = #{flexCompSchemaType}
+	</select>
+	
+	<select id="selectListFromTOBWO" resultMap="TOBWOResult" parameterType="TOBWO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_GROUPING) as PRODUCT_GROUPING,	
+			SCHEMA_GROUP,	
+			OCCUR_NUMBER,	
+			EFFECTIVE_DATE,	
+			RTRIM(FLEX_COMP_SCHEMA_TYPE) as FLEX_COMP_SCHEMA_TYPE	
+		FROM ${schema}.TOBWO
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="productGrouping != null">
+        	 	AND PRODUCT_GROUPING = #{productGrouping}
+    		</if>
+    	    <if test="schemaGroup != null">
+        	 	AND SCHEMA_GROUP = #{schemaGroup}
+    		</if>
+    	    <if test="occurNumber != null">
+        	 	AND OCCUR_NUMBER = #{occurNumber}
+    		</if>
+    	    <if test="effectiveDate != null">
+        	 	AND EFFECTIVE_DATE = #{effectiveDate}
+    		</if>
+    	    <if test="flexCompSchemaType != null">
+        	 	AND FLEX_COMP_SCHEMA_TYPE = #{flexCompSchemaType}
+    		</if>
+    	  </where>
+	</select>
+	
+	<select id="selectSchemaGroups" resultMap="TOBWOResultSchemaGroup" parameterType="TOBWO">
+		SELECT 
+			DISTINCT SCHEMA_GROUP	
+			FROM ${schema}.TOBWO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_GROUPING = #{productGrouping} AND
+			<foreach item="item" collection="schemaTypes" open="(" separator="OR" close=")"> 
+       				FLEX_COMP_SCHEMA_TYPE = #{item} 
+  			</foreach> 
+	</select>
+</mapper>

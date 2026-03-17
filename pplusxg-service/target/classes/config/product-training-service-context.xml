@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0258 -->
+<beans xmlns="http://www.springframework.org/schema/beans" 
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xmlns:task="http://www.springframework.org/schema/task"
+		xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd 							http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd">
+
+	<task:scheduled-tasks>
+   		 <task:scheduled ref="producerTrainingInputAdapter" method="monitorProductTrainingDir" fixed-delay="60000"/>
+    </task:scheduled-tasks>
+	
+	<bean id="producerTrainingInputAdapter" class="com.csc.fsg.life.pplus.producttraining.ProducerTrainingInputAdapter" >
+		<property name="configBean" ref = "productTrainingConfigBean" />
+	</bean>
+		
+	<bean id="productTrainingConfigBean" class="com.csc.fsg.life.pplus.producttraining.ProductTrainingConfigBean" init-method="init" scope="singleton">
+		<property name="productTrainingDir" value="C:\ProductTraining" />
+		<property name="location" value="http://cscwasehc002:9085/xgws/services/ProductTraining" />
+		<property name="username" value="aprasad2" />
+		<property name="password" value="aprasad2" />
+		<property name="portOperation" value="service" />
+		<property name="debugLevel" value="0" />
+		<property name="namespace" value="http://pplus.csc.com/producttraining" />
+		<property name="actor" value="" />
+		<property name="timeout" value="1000000" />
+	</bean>
+	
+</beans>

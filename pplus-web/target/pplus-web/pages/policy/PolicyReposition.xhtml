@@ -1,0 +1,485 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyReposition.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyReposition_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyReposition" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyRepositionBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyRepositionBackingBean" value="#{PolicyRepositionBackingBean}"/>
+
+   	 <a:viewScopeExtender id="PendingEventsBackingBean" value="#{PendingEventsBackingBean}"/>
+   	 <a:viewScopeExtender id="ErrorEventsBackingBean" value="#{ErrorEventsBackingBean}"/>
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyRepositionBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyRepositionBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="archiveDate" value="#{PolicyRepositionBackingBean.archiveDate}" converter="DateConverter" />
+        <h:inputHidden id="operation" value="#{PolicyRepositionBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="general"/>
+		<table  id="general"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.policyRepositionGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="repositionTrxEffectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.repositionTrxEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="repositionTrxEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="repositionTrxEffectiveDate_DateWidget"
+                                value="#{PolicyRepositionBackingBean.repositionTrx.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="repositionTrxEffectiveDate" id="repositionTrxEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="repositionTrxRepositionTrxTransactionInformationProcessDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.repositionTrxRepositionTrxTransactionInformationProcessDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="repositionTrxRepositionTrxTransactionInformationProcessDate"
+                                style="white-space:nowrap"
+                                widgetVar="repositionTrxRepositionTrxTransactionInformationProcessDate_DateWidget"
+                                value="#{PolicyRepositionBackingBean.repositionTrx.repositionTrxTransactionInformation.processDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="repositionTrxRepositionTrxTransactionInformationProcessDate" id="repositionTrxRepositionTrxTransactionInformationProcessDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="restrictionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.restrictionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="restrictionCode" styleClass="textInput"   value="#{PolicyRepositionBackingBean.restrictionCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="restrictionCodeSelectItems" value="#{PolicyRepositionBackingBean.restrictionCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="restrictionCode" id="restrictionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="repositionTrxRepositionTrxTransactionInformationReasonMsgLabel"
+					  value="#{msg.repositionTrxRepositionTrxTransactionInformationReasonMsg}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="repositionTrxRepositionTrxTransactionInformationReasonMsg" styleClass="textInput"  value="#{PolicyRepositionBackingBean.repositionTrx.repositionTrxTransactionInformation.reasonMsg}"  required="false"  maxlength="61" size="107" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="repositionTrxRepositionTrxTransactionInformationReasonMsg" id="repositionTrxRepositionTrxTransactionInformationReasonMsgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="realTimeGroup"/>
+		<table  id="realTimeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="34%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processAsLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.processAs}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="processAs" styleClass="textInput"   value="#{PolicyRepositionBackingBean.processAs}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="processAsSelectItems" value="#{PolicyRepositionBackingBean.processAsOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="processAs" id="processAsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyRepositionBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{PolicyRepositionBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyRepositionBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PolicyRepositionBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{PolicyRepositionBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyRepositionBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{PolicyRepositionBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyRepositionBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+        <h:commandButton id="cmdReturnToPending" immediate="true"
+                         rendered="#{NavigationHistory.returnToPendingEventsApplicable}"
+                         action="#{NavigationHistory.returnToPendingEvents}" />
+        <h:commandButton id="cmdReturnToError" immediate="true"
+                         rendered="#{NavigationHistory.returnToErrorEventsApplicable}"
+                         action="#{NavigationHistory.returnToErrorEvents}" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyRepositionBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

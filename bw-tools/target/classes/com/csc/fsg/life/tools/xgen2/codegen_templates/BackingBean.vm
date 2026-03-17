@@ -1,0 +1,1311 @@
+## Modifications: ENH860, ENHT0085, ENH855, ENH907, ENH835, T0180, ENH1146, ENH1220
+##
+package $useCaseSpec.PtPackage;
+
+import java.util.*;
+import java.text.DecimalFormat;
+import jakarta.faces.component.*;
+import jakarta.faces.component.html.*;
+import jakarta.faces.event.*;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.*;
+
+// logging
+import org.apache.commons.logging.Log; 
+import org.apache.commons.logging.LogFactory;
+
+// security
+import com.csc.fsg.life.security.authorization.permissions.*;
+import com.csc.fsg.life.security.authorization.resourceidentity.*;
+import com.csc.fsg.life.webapp.security.authorization.AuthorizationLevel;
+
+// utilities
+import com.csc.fsg.life.webapp.util.SelectHelper;
+import com.csc.fsg.life.webapp.util.SortHelper;
+import com.csc.fsg.life.webapp.util.LifeInitBean;
+import com.csc.fsg.life.webapp.util.FacesUtils;
+import com.csc.fsg.life.webapp.util.CustomHtmlDataTable;
+#if ($useCaseSpec.WizardStyle)
+import com.csc.fsg.life.webapp.wizard.*;
+#end
+import com.csc.fsg.life.context.UserContext;
+import com.csc.fsg.life.biz.service.ServiceParam;
+import com.csc.fsg.life.biz.exception.BusinessException;
+import com.csc.fsg.life.avm.AllowableValuesHelper;
+$generator.renderProjectImports()
+
+#if($useCaseSpec.generateService())
+// business services
+import ${useCaseSpec.bizServicePackage}.${useCaseSpec.Id}Service;
+#end
+#if($useCaseSpec.ReturnNavigation)
+
+import com.csc.fsg.life.webapp.bw.session.*;
+import com.csc.fsg.life.webapp.bw.producer.*;
+#end
+
+/**
+ * Basic backing bean for the $useCaseSpec.id event.
+ */
+@SuppressWarnings("unused")
+public class $generator.BackingBeanName 
+    extends $xgenprops.BaseBackingBean 
+    implements LifeInitBean#if(${generator.hasMaskedFields()}), ${generator.BackingBeanName}Interface#end 
+{
+    /** Standard Apache Commons Logger. */
+	protected static Log log = LogFactory.getLog("com.csc.fsg");
+	
+	/** Use Case ID for the page. */
+	public static final String USE_CASE_ID = "$useCaseSpec.useCaseId";
+	
+	/** Business Event Type. */
+	private static final String BUSINESS_EVENT_TYPE = "$useCaseSpec.businessEventType";
+	
+#set($objects = $generator.BusinessObjects)
+#foreach($object in $objects)
+	/** $object Business Object. */
+	protected $object $generator.lowerCaseFirstChar($object);
+	
+#end
+#set($colobjects = $generator.CollectionBusinessObjects)
+#foreach($colobject in $colobjects)
+#set($boDataGroup = ${generator.getDataGroupForBusinessObjectName(${colobject}, true, false)})
+#if(!${useCaseSpec.isTableOfSuggestions(${boDataGroup.name})})
+	/** List supporting table for object ${colobject}. */
+	protected List $generator.lowerCaseFirstChar($colobject) = new ArrayList();
+#if($generator.isTableAddFundTrueForName($colobject))
+	protected List $generator.lowerCaseFirstChar($colobject)ExtendedList = new ArrayList();
+	protected FundExtendedList $generator.lowerCaseFirstChar($colobject)ExtendedListModel = null;
+#end	
+
+#end
+#end
+#set($presentationFields = $generator.PresentationOnlyFields)
+#foreach($presentationField in $presentationFields)
+#if(${presentationField.suggestionBox})
+#set($type = ${useCaseSpec.getGroup(${presentationField.suggestionBox.listOfSuggestions}).tableClass})
+#else
+#set($type = $generator.getJboDataType($presentationField))
+#end
+#if(!$presentationField.hasControlValue() && ${presentationField.controlType} != 9)
+#if($presentationField.controlType == 8)
+	/** Presentation only field for property ${presentationField.BOFieldName}. */
+	protected org.primefaces.model.DualListModel ${presentationField.BOFieldName}DualList;
+#else
+	/** Presentation only field for property ${presentationField.BOFieldName}. */
+	protected $type $presentationField.BOFieldName;
+#end
+#end
+
+	
+#end
+#if ($useCaseSpec.WizardStyle)
+
+	/** Short view id of the first page in the wizard. */
+	protected String firstPageId = "$generator.FirstPageViewId";
+	
+	/** Short view id of the last page in the wizard. */
+	protected String lastPageId = "$generator.LastPageViewId";
+#end
+
+	/**
+	 * Lifecycle method used to initialize any beans prior to page load.
+	 * @throws BusinessException If there is an exception during initialization.
+	 */
+	@Override
+	public void init() throws BusinessException
+	{
+		if (isInitialized())
+			return;
+
+		super.init();
+		submitAuthority = checkAuthority();
+		
+#if($useCaseSpec.trxCode)
+		// Set Trx Code(s) for this event
+		setTrx("$useCaseSpec.trxCode");
+		
+#end
+#foreach($object in $objects)
+		${generator.lowerCaseFirstChar($object)} = ($object)initObject(${generator.lowerCaseFirstChar($object)}, ${object}.class);
+#end
+
+#set($firstDefault = true)
+#foreach($choiceList in $generator.choiceLists)
+#set($id = $choiceList.BOFieldName)
+#set($type = $generator.getJboDataType($choiceList))
+#if($choiceList.presentationOnly && $choiceList.allowableValuesSpec.hasRef() && !$choiceList.hasControlValue())
+#if($firstDefault)
+		
+		// Presentation only default values
+#set($firstDefault = false)
+#end
+#if($type != "List")
+#if($type == "Long")
+		$id = SelectHelper.getDefaultValueLong(getUserContext(), "$!{choiceList.allowableValuesSpec.ref}");
+#else
+		$id = SelectHelper.getDefaultValue(getUserContext(), "$!{choiceList.allowableValuesSpec.ref}");
+#end
+#end
+#end
+#end
+#if ($useCaseSpec.WizardStyle)
+		
+		// build the wizard
+		buildWizard();
+		
+#end
+#if($useCaseSpec.hasDefaultCompanyField())
+		// Set default Company Code for this event
+#if($useCaseSpec.DCApplicable || $useCaseSpec.REApplicable) 
+		if (!isFromDcRc())
+			${generator.getFieldSetter("$useCaseSpec.DefaultCompanyField", "getDefaultCompanyCode()")};
+#else
+		${generator.getFieldSetter("$useCaseSpec.DefaultCompanyField", "getDefaultCompanyCode()")};
+#end
+
+#end
+		setInitialized(true);	
+	}
+#if ($useCaseSpec.quickView)
+
+	/**
+	 * This method is used to indicate that the page is displayed 
+	 * in a quick view tab.
+	 * 
+	 * @return A flag indicating that the page supported by this  
+	 *         backing bean is rendered in a quick view tab.
+	 */
+	@Override
+	protected boolean isQuickView()
+	{
+		return true;
+	}
+#end
+
+#if($useCaseSpec.PendingEventReturnNavigation)
+	/**
+	 * This method is used to indicate that this page supports 
+	 * direct return navigation to the Pending Events page.
+	 * 
+	 * @return A flag indicating that this page supports 
+	 *         direct return navigation to the Pending Events page. 
+	 */
+	@Override
+	protected boolean isNavigationToPendingEventsSupported()
+	{
+		return true;
+	}
+	
+#end
+#if($useCaseSpec.ErrorEventReturnNavigation)
+	/**
+	 * This method is used to indicate that this page supports 
+	 * direct return navigation to the Error Events page.
+	 * 
+	 * @return A flag indicating that this page supports 
+	 *         direct return navigation to the Error Events page. 
+	 */
+	@Override
+	protected boolean isNavigationToErrorEventsSupported()
+	{
+		return true;
+	}
+	
+#end
+## create getter for business service
+#if($useCaseSpec.generateService())
+	/**
+	 * Gets the ${generator.ServiceName} business service.
+	 * @return The service.
+	 */
+	public ${generator.ServiceName} get${generator.ServiceName}() {
+		return (${generator.ServiceName})getService("$generator.lowerCaseFirstChar($generator.ServiceName)");
+	}
+#end
+## create getters and setters for business objects
+#foreach($object in $objects)
+
+	/**
+	 * Returns the ${object} business object.
+	 * @return the ${object} business object.
+	 * @see #set${object}
+	 */
+	public $object get${object}() {
+		return $generator.lowerCaseFirstChar($object);
+	}
+	
+	/**
+	 * Sets the ${object} business object.
+	 * @param $generator.lowerCaseFirstChar($object) the new value for the ${object} business object.
+	 * @see #get${object}
+	 */
+	public void set${object}(${object} $generator.lowerCaseFirstChar($object)) {
+		this.$generator.lowerCaseFirstChar($object) = $generator.lowerCaseFirstChar($object);
+	}
+#end
+## create getters for objects named in groups associated with the attribute control.group
+#set($controlledobjects = $generator.getUseCaseObjects(false,true))
+#foreach($controlledobject in $controlledobjects)
+#set($controllingobject = $generator.getControllingObjectName(${controlledobject}))
+
+	/**
+	 * Returns the business object, 
+	 * to which the object ${controlledobject} is mapped to.
+	 * @return the ${controllingobject} business object.
+	 */
+	public $controllingobject get${controlledobject}() {
+		return $generator.lowerCaseFirstChar($controllingobject);
+	}
+#end
+## create getters for collection objects named in groups associated with the attribute control.group
+#set($controlledobjects = $generator.getUseCaseObjects(true,true))
+#foreach($controlledobject in $controlledobjects)
+#set($controllingobject = $generator.getControllingObjectName(${controlledobject}))
+
+	/**
+	 * Returns a list of business objects, 
+	 * to which the object ${controlledobject} is mapped to.
+	 * @return the list of ${controllingobject} objects. 
+	 */
+	public List get${controlledobject}() {
+		return $generator.lowerCaseFirstChar($controllingobject);
+	}
+#end
+#foreach($colobject in $colobjects)
+#set($coDataGroup = ${generator.getDataGroupForBusinessObjectName(${colobject}, true, false)})
+
+#if(!${useCaseSpec.isTableOfSuggestions(${coDataGroup.name})})
+	/**
+	 * Returns the list of ${colobject} objects. 
+	 * @return the list of ${colobject} objects. 
+	 */
+	public List get${colobject}() {
+		return $generator.lowerCaseFirstChar($colobject);
+	}
+#if($generator.isTableAddFundTrueForName($colobject))	
+
+	/**
+	 * Returns data model for $generator.lowerCaseFirstChar($colobject)ExtendedList.
+	 * @return FundExtendedList 
+	 */
+	public FundExtendedList get${colobject}ExtendedListModel() {
+		if ($generator.lowerCaseFirstChar($colobject)ExtendedListModel != null)
+			return $generator.lowerCaseFirstChar($colobject)ExtendedListModel;
+		
+		FundExtendedListSelectionListener selectionListener = new FundExtendedListSelectionListener()
+		{
+			public void onApplyFundSelections(List selectedFunds)
+			{
+				applyExtended${colobject}Selections(selectedFunds);
+			}
+		};
+		
+		$generator.lowerCaseFirstChar($colobject)ExtendedListModel = new FundExtendedList($generator.lowerCaseFirstChar($colobject)ExtendedList, $generator.lowerCaseFirstChar($colobject), selectionListener);
+		return $generator.lowerCaseFirstChar($colobject)ExtendedListModel;
+	}
+	
+	/**
+	 * Respond to selection of funds from the extended fund list.
+	 */
+	protected void applyExtended${colobject}Selections(List selectedFunds) {
+		${generator.lowerCaseFirstChar($colobject)}.addAll(selectedFunds);
+		${generator.lowerCaseFirstChar($colobject)}ExtendedListModel = null;
+	}
+#end	
+#end
+#end
+#foreach($presentationField in $presentationFields)
+#if(${presentationField.controlType} == 9)
+ #set($fileUploadComponentExist = "Yes")
+#end
+#if(${presentationField.controlType} != 9)
+#if(${presentationField.suggestionBox})
+#set($type = ${useCaseSpec.getGroup(${presentationField.suggestionBox.listOfSuggestions}).tableClass})
+#else
+#set($type = $generator.getJboDataType($presentationField))
+#end
+#if ($presentationField.hasControlValue() && $presentationField.hasAllowableValues())
+#set($returnType = "String")
+#else
+#set($returnType = $type)
+#end
+#set($cappedFieldName = $generator.capitalizeFirstChar($presentationField.BOFieldName))
+
+#if(${presentationField.controlType} == 8)
+	
+	public org.primefaces.model.DualListModel get${cappedFieldName}DualList()
+	{
+		return ${presentationField.BOFieldName}DualList;
+	}
+	
+	public void set${cappedFieldName}DualList(org.primefaces.model.DualListModel value) {
+
+		${presentationField.BOFieldName}DualList = value;
+	}
+#else
+	/**
+	 * Returns the $cappedFieldName presentation only field.  This field is not
+	 * directly associated with a business object.
+	 * @return the $cappedFieldName presentation only field.
+#if(!$presentationField.hasControlValue())
+	 * @see #set$cappedFieldName
+#end
+	 */
+	public $returnType get$cappedFieldName()
+	{
+#if($presentationField.hasControlValue())
+#if($type == "String" && $presentationField.hasAllowableValues())
+		String coreValue = $generator.getPresentationFieldControlValue($presentationField);
+		String avmRef = "$presentationField.getAllowableValuesSpec().getRef()";
+		return AllowableValuesHelper.getDisplayValue(getUserContext(), avmRef, coreValue);
+#elseif($type == "Long" && $presentationField.hasAllowableValues())
+		Long coreValue = $generator.getPresentationFieldControlValue($presentationField);
+		String avmRef = "$presentationField.getAllowableValuesSpec().getRef()";
+		DecimalFormat formatter = new DecimalFormat("$presentationField.getFormatMask()");
+		return AllowableValuesHelper.getDisplayValue(getUserContext(), avmRef, formatter.format(coreValue));
+#else
+		return $generator.getPresentationFieldControlValue($presentationField);
+#end
+#else
+		return $presentationField.BOFieldName;
+#end
+	}
+		
+	/**
+	 * Sets the $cappedFieldName presentation only field.  This field is not
+	 * directly associated with a business object.
+	 * @param value the new value for the $cappedFieldName presentation only field.
+#if(!$presentationField.hasControlValue())
+	 * @see #get$cappedFieldName
+#end
+	 */
+	public void set$cappedFieldName($type value) {
+#if($presentationField.hasControlValue())
+		; // Do nothing as value shouldn't be updated this way.
+#else
+		$presentationField.BOFieldName = value;
+#end
+	}
+#end
+#end
+#end
+
+## create getters for field JSF components
+#set($bfields = ${generator.BoundFields})
+#foreach($bfield in ${bfields})
+#set($cappedFieldName = ${generator.capitalizeFirstChar(${bfield.FieldUIComponentName})})
+
+##
+## Since Mojarra 2.1.22, component binding is no longer used to access
+## JSF components, because it may result in error
+## java.lang.IllegalStateException: Component ID has already been
+## found in the view, when binding to property of a bean in scope
+## other than request.
+## This behavior is consistent with JSF 2.1 specification strongly
+## recommending that binding not be used with non-request-scoped beans,
+## and JSF 2.2 specification stating outright that such bindings cannot
+## work correctly (see specification section 3.1.5 Component Bindings).
+## As a alternative, component references are obtained directly 
+## from the component tree.
+##
+	/**
+	 * Returns the JSF UI component for the ${cappedFieldName} field.
+	 * @return the JSF UI component for the ${cappedFieldName} field.
+	 */
+	public UIInput get${cappedFieldName}() {
+#set($formName = "mainform")
+#if(${bfield.isInsideModalDialog()})
+#set($formName = ${bfield.parent.modalDialogContainer.buildModalDialogIdRoot()} + "ModalDialogModalDialogForm")
+#end
+		return FacesUtils.getViewInputComponent("${formName}:${generator.buildFieldId(${bfield})}");
+	}
+#end
+
+#foreach($fieldMappedToListElement in $generator.FieldsMappedToListElements)
+#set($type = $generator.getJboDataType($fieldMappedToListElement))
+#set($id = $fieldMappedToListElement.nameToId($fieldMappedToListElement.name))
+#set($name = $generator.capitalizeFirstChar($id))
+	
+	/**
+	 * Get the value of ${name} from the appropriate element in the parent list.
+	 * @return the value.
+	 */
+	public $type get${name}()
+	{
+		${fieldMappedToListElement.BOMappedListName} obj = 
+			(${fieldMappedToListElement.BOMappedListName})$generator.getGetterForFieldInList($fieldMappedToListElement);
+			
+		if (obj != null)
+			return obj.get${generator.capitalizeFirstChar($fieldMappedToListElement.BOMappedFieldName)}();
+			
+		return null;
+	}
+	
+	/**
+	 * Set the value of ${name} on the appropriate element in the parent list.
+	 * @param value The new value.
+	 */
+	public void set${name}($type value) throws BusinessObjectException
+	{
+		${fieldMappedToListElement.BOMappedListName} obj = 
+			(${fieldMappedToListElement.BOMappedListName})$generator.getGetterForFieldInList($fieldMappedToListElement);
+			
+		if (obj != null)
+			obj.set${generator.capitalizeFirstChar($fieldMappedToListElement.BOMappedFieldName)}(value);
+	}
+#end
+#foreach($group in $groupList)
+#if($group.DynamicHeading)
+    /**
+	 * Get dynamic group heading.  This is used to create the text for the
+	 * $generator.getFieldNameAsId($group.getLabel()) group of fields.
+	 * @return the heading.
+	 */
+    public String get${generator.capitalizeFirstChar($generator.getFieldNameAsId($group.getLabel()))}Label() {
+		return "Dynamic";
+	}
+#end
+#if($group.layoutDesc == "table")
+#set($tableName = $generator.lowerCaseFirstChar($group.tableName))
+#set($cappedTableName = $generator.capitalizeFirstChar($group.tableName))
+#if(${group.tablePageable})
+
+    /**
+	 * Returns the JSF UI component for the ${group.tableName} table.
+	 * @return the JSF UI component for the ${group.tableName} table.
+	 */
+	public CustomHtmlDataTable get${cappedTableName}TableComponent() {
+		return FacesUtils.getViewHtmlTableComponent("mainform:${group.tableName}"); 
+	}
+#end
+#if(${group.tableDynamic})
+	
+	/** Stores the dynamic columns. */
+	protected List columns = new ArrayList();
+	
+    /**
+	 * @return the dynamic columns for the ${group.tableName} table.
+	 */
+	public List getColumns() {
+		return columns;
+	}
+#end
+
+	/**
+	 * @return Comma-delimited list of CSS class names to be applied to each column.<br>
+	 *         For tables featuring conditionally-rendered columns, this list 
+	 *         is dynamically adjusted to reflect only visible columns.
+	 */
+	public String get${cappedTableName}ColumnClasses()
+	{
+		StringBuilder buf = new StringBuilder();
+
+#foreach($column in ${group.allFields})
+#if(!${column.hidden})
+#set($indent = "")
+#if(${column.conditionallyHidden})
+#set($indent = "	")
+#set($columnId = $generator.getFieldNameAsId(${column.name}))
+		if (is${generator.capitalizeFirstChar(${columnId})}Rendered())
+#end
+${indent}		buf.append("${generator.getColumnClass(${column})},");
+#end
+#end
+
+		// Remove the trailing ',' character
+		if (buf.length() > 0)
+			buf.deleteCharAt(buf.length() - 1);
+
+		return buf.toString();
+	}
+#foreach($column in ${group.allFields})
+#if(${column.conditionallyHidden})
+#set($columnId = $generator.getFieldNameAsId(${column.name}))
+
+	/**
+	 * Default implementation of the method used to indicate whether 
+	 * the column <code>${columnId}</code> should be rendered.
+	 * <p>
+	 * This method is intended to be overridden in a subclass.
+	 *
+	 * @return A flag indicating whether the column 
+	 *         <code>${columnId}</code> should be rendered.
+	 */
+	public boolean is${generator.capitalizeFirstChar(${columnId})}Rendered()
+	{
+		return true;
+	}
+#end
+#end
+#if($group.isTableSelectable())
+
+	/**
+	 * Selected rows for ${tableName} table.
+	 */
+	private String ${tableName}SelectedRows="";
+
+    /**
+	 * Returns the string of selected rows ID's for the ${group.tableName} table.  
+	 * If more than one row is selected they are comma separated.
+	 * @return the string of selected rows. 
+	 * @see #set${cappedTableName}SelectedRows
+	 */
+		public String get${cappedTableName}SelectedRows() {
+		return ${tableName}SelectedRows;
+	}
+
+    /**
+	 * Clears all select rows.
+	 * @param e The even that triggered the clear.
+	 */
+	public void ${tableName}ClearSelectedRows(ActionEvent e) {
+		//${tableName}SelectedRows = "";
+	}
+	
+    /**
+	 * Sets the selected rows for the ${group.tableName} table. 
+	 * @param value the new selected rows.
+	 * @see #get${cappedTableName}SelectedRows
+	 */
+	public void set${cappedTableName}SelectedRows(String value) {
+		${tableName}SelectedRows = value;
+	}
+	
+	/**
+	 * Get the selected object from table ${tableName}.
+	 * @return the selected object from table ${tableName}.
+	 */
+	protected ${group.DataGroup.TableClass} get${cappedTableName}SelectedObject()
+	{
+		String rowIndex = parseSelectedTableRowIds(get${cappedTableName}SelectedRows());
+		if (rowIndex == null || rowIndex.trim().length() == 0)
+			return null;
+						   
+		return (${group.DataGroup.TableClass}) ${tableName}TableModel.get(Integer.parseInt(rowIndex));
+	}
+#end
+#if($group.tablePageable)
+
+	private int ${tableName}DataScrollerPage = 1;
+    
+    public int get${cappedTableName}DataScrollerPage() {
+    	return ${tableName}DataScrollerPage;
+    }
+    
+    public void set${cappedTableName}DataScrollerPage(int page) {
+    	this.${tableName}DataScrollerPage = page;
+    }
+    
+    /**
+     *	Clears the selected page for the corresponding data scroller.
+     */
+    public void ${tableName}DataClearSelectedPage() {
+    	${tableName}DataScrollerPage = 1;
+    }
+    
+    /**
+     *	Set the ${group.tableName}DataScroller to the last page.
+     */
+    public void set${cappedTableName}DataScrollerToLastPage()
+    {
+    	get${cappedTableName}TableComponent().gotoLastPage();
+    }
+    
+#end
+
+
+#if($group.tableExport != "N")
+
+	public String ${tableName}GenerateCSVFile()
+	{
+		return "";
+	}
+
+#end
+
+#if($group.tableCustomRowClasses == "Y")
+	/**
+	 * @return Comma-delimited list of CSS class names to be applied to each row.<br>
+	 *         For tables featuring conditionally styled rows, this list 
+	 *         has to be dynamically adjusted .
+	 */
+	
+	public String get${cappedTableName}RowClasses()
+	{
+		return "rowOdd,rowEven";
+	}
+
+#end
+
+#if($group.isTableDoubleClick())
+
+	/**
+	 * Row double clicked by user.
+	 */
+	private String ${tableName}DblClickRow;
+
+    /**
+	 * Returns the row ID of the row that was double clicked.
+	 * @return the row ID of the row that was double clicked.
+	 * @see #set${cappedTableName}DblClickRow
+	 */
+	public String get${cappedTableName}DblClickRow() {
+		return ${tableName}DblClickRow;
+	}
+
+    /**
+	 * Sets the double click row.
+	 * @param value The row ID of the row that was double clicked.
+	 * @see #get${cappedTableName}DblClickRow
+	 */
+	public void set${cappedTableName}DblClickRow(String value) {
+		${tableName}DblClickRow = value;
+	}
+
+	/**
+	 * Get the row object for the row double clicked from table ${tableName}.
+	 * @return the row object for the row double clicked from table ${tableName}.
+	 */
+    protected ${group.DataGroup.TableClass} get${cappedTableName}DblClickObject()
+	{
+		String rowIndex = parseSelectedTableRowIds(get${cappedTableName}DblClickRow());
+		if (rowIndex == null || rowIndex.trim().length() == 0)
+			return null;
+						   
+		return (${group.DataGroup.TableClass}) ${tableName}TableModel.get(Integer.parseInt(rowIndex));
+	}
+#end
+	
+	/**
+	 * Sorter for ${tableName} table.
+	 */
+#if($group.hasSortCol())
+	protected SortHelper ${tableName}Sorter = new SortHelper("${group.SortColName}", ${group.TableSortDir});
+#else
+	protected SortHelper ${tableName}Sorter = new SortHelper();
+#end
+
+    /**
+	 * Returns the SortHelper object for the ${group.tableName} table.
+	 * @return the SortHelper object for the ${group.tableName} table.
+	 * @see com.csc.fsg.life.webapp.util.SortHelper
+	 */
+	public SortHelper get${cappedTableName}Sorter() {
+		return ${tableName}Sorter;
+	}
+	
+    /**
+	 * Data model for ${tableName} table.
+	 */
+	protected List ${tableName}TableModel = null;
+
+    /**
+	 * Returns the data model for the ${tableName} table.
+	 * @return the data model for the ${tableName} table.
+	 */
+	public List get${cappedTableName}TableModel()
+	{	
+		List valuesBO = $generator.getTableGetter($group);
+
+		// Build a new list so sorting doesn't affect business object.
+		${tableName}TableModel = new ArrayList();
+		for(int i = 0; i < valuesBO.size(); i++) {
+			${tableName}TableModel.add(valuesBO.get(i));
+		}
+
+		// Sort list
+		${tableName}Sorter.sort(${tableName}TableModel);
+
+		return ${tableName}TableModel;
+	}
+	
+$generator.renderTableButtons($group, $tableName)
+#end
+#end
+#foreach($choiceList in $generator.choiceLists)
+#set($id = $choiceList.nameToId($choiceList.name))
+#set($name = $generator.capitalizeFirstChar($id))
+#if(${choiceList.getControlType()} != 8)
+	/**
+	 * Build list of choices for ${id}.
+	 * @return the list of choices.
+	 */
+	public List<SelectItem> get${name}Options()
+	{
+#if($choiceList.presentationOnly)
+#foreach($presentationField in $presentationFields)
+#if($presentationField.name == $choiceList.name)
+		return SelectHelper.setUpSelectItem(getUserContext(), "$!{choiceList.allowableValuesSpec.ref}");
+#end
+#end	
+#elseif($choiceList.inTable)
+		return SelectHelper.setUpSelectItem(getUserContext(), ${choiceList.BOListClassName}.class, "${choiceList.BOFieldName}");
+#else
+#set($choicebo = $generator.getTableGetter(${choiceList}))
+#set($cappedChoiceFieldName = $generator.capitalizeFirstChar($choiceList.BOFieldName))
+		return SelectHelper.setUpSelectItem(getUserContext(), ${choicebo}, "${choiceList.BOFieldName}", ${choicebo}.get${cappedChoiceFieldName}());
+#end
+	}
+#end
+#end
+####
+####  Render support for suggestion boxes for all elements indicated in the use case.
+####
+#foreach($field in $useCaseSpec.fieldsWithSuggestionBoxes)
+#set($suggestionsGroupName = ${field.suggestionBox.listOfSuggestions})
+#set($suggestionItemClass = ${useCaseSpec.getGroup(${suggestionsGroupName}).tableClass})
+	/**
+	 * Get a list of suggestions for ${field.simpleId}.
+	 * <p>
+	 * This method should be overridden in a subclass, in order to provide 
+	 * the actual data.
+	 *
+	 * @param partialInput
+	 *        The partial input accumulated in the text control associated with 
+	 *        the suggestion box, from which this method call is originating.
+	 *
+	 * @return The list of items used to populate the suggestion box
+	 *         associated with ${field.simpleId}.   
+	 */
+	public List<${suggestionItemClass}> get${field.methodId}Suggestions(String partialInput) {
+		return new ArrayList<${suggestionItemClass}>();
+	}
+
+#end
+##
+##  Macro used to upshift the first character of the given string
+##
+#macro( capitalize $string)
+#set($firstChar=$string.substring(0,1).toUpperCase())
+#set($remainingCharacters=$string.substring(1))
+${firstChar}${remainingCharacters}#end
+#set($groupCount = 1)
+#foreach($page in $pages)
+#foreach($group in $page.AllPgroups)
+#if($group.isInsideModalDialog())
+ #set($modalDialogExist = "Yes")
+#end
+#if($group.layoutDesc == "panel.bar")
+#if($groupCount == 1)
+    // Utility to retrieve the index of the selected Accordion Panel Tab.
+    protected String selectedPanelIndex = "0";
+    
+    /**
+	 * @return the selectedPanelIndex
+	 */
+	public String getSelectedPanelIndex() {
+		return selectedPanelIndex;
+	}
+
+	/**
+	 * @param selectedPanelIndex the selectedPanelIndex to set
+	 */
+	public void setSelectedPanelIndex(String selectedPanelIndex) {
+		this.selectedPanelIndex = selectedPanelIndex;
+	}
+	
+#end
+#set($groupCount = $groupCount+1)
+#set( $subgroups = $group.getAllFieldsInLayoutOrder(false, false) )
+#foreach( $subgrp in $subgroups )
+#if($subgrp.hasRendered(true))
+#set($id = $generator.getFieldNameAsId($subgrp.label))
+	protected boolean $subgrp.Rendered = true;
+	
+	/**
+	 * Override in derived class if necessary to programmatically determine when 
+	 * the #capitalize($id) panelBarItem is rendered.
+	 */
+	public void render#capitalize($subgrp.Rendered)(boolean $subgrp.Rendered) {	
+		this.$subgrp.Rendered = $subgrp.Rendered;
+	}
+
+	/**
+	 * Override in derived class if necessary to programmatically determine when 
+	 * the #capitalize($id) panelBarItem is rendered.
+	 * @return true unless changed.
+	 */
+	public boolean is#capitalize($subgrp.Rendered)() {
+		return $subgrp.Rendered;
+	}
+	
+#end
+#end
+#end
+#end
+#end
+#if($modalDialogExist == "Yes")
+	protected String componentsToRerender;
+	
+	/**
+	 * @return Comma-delimited list of components to be rerendered on submitting
+	 *         the modal dialog.
+	 */
+	public String getComponentsToRerender() {	
+		if(componentsToRerender == null || componentsToRerender.trim().equals(""))
+			return ":mainform";
+		return componentsToRerender;
+	}
+	
+	/**
+	 * Set the Comma-delimited list of components to be rerendered on submitting
+	 * the modal dialog.
+	 */
+	public void setComponentsToRerender(String value) {
+		componentsToRerender = value;
+	}
+#end
+#if($fileUploadComponentExist == "Yes")
+	protected String componentsToRerenderOnFileUpload;
+	
+	/**
+	 * @return Comma-delimited list of components to be rerendered on uploading a file.
+	 */
+	public String getComponentsToRerenderOnFileUpload() {	
+		if(componentsToRerenderOnFileUpload == null || componentsToRerenderOnFileUpload.trim().equals(""))
+			return ":mainform";
+		return componentsToRerenderOnFileUpload;
+	}
+	
+	/**
+	 * Set the Comma-delimited list of components to be rerendered on uploading a file.
+	 */
+	public void setComponentsToRerenderOnFileUpload(String value) {
+		componentsToRerenderOnFileUpload = value;
+	}
+#end
+#if ($useCaseSpec.StandardStyle || $useCaseSpec.PopupStyle)
+
+	/**
+	 * Override in derived class if necessary to programmatically determine when 
+	 * the submit button is rendered.
+	 * @return true unless the page has been successfully submitted.
+	 */
+	public boolean isSubmitRendered() {	return !isSuccessful(); }
+
+	/**
+	 * Override in derived class if necessary to programmatically determine when 
+	 * the delete button is rendered.
+	 * @return true unless the page has been successfully submitted.
+	 */
+	public boolean isDeleteRendered() {	return !isSuccessful(); }
+	
+#elseif ($useCaseSpec.WizardStyle)
+    
+    /**
+	 * Sets the short view id of the first page in the wizard.
+	 * @param firstPageId the ID of the first page.
+	 */
+	public void setFirstPageId(String firstPageId) {
+		this.firstPageId = firstPageId;
+	}
+
+    /**
+	 * Sets the short view id of the last page in the wizard.
+	 * @param lastPageId the ID of the last page.
+	 */
+	public void setLastPageId(String lastPageId) {
+		this.lastPageId = lastPageId;
+	}
+	
+    /**
+	 * Initializes the wizard navigation tree.
+	 */
+    protected void buildWizard()
+    {
+    	// build wizard
+        wizard = new Wizard();
+        
+#foreach($page in $pages)
+#set($multipleInstancesAllowed=$page.areMultipleInstancesAllowed())
+#if ($page.displayConditional)
+        wizard.addPage("$page.Id", $multipleInstancesAllowed, $page.Level, "$page.Name", "", is${page.id}Active(), false);
+#elseif ($page.display == "Y")
+        wizard.addPage("$page.Id", $multipleInstancesAllowed, $page.Level, "$page.Name", "", true, false);
+#end
+#end
+
+		wizard.onActivationComplete();
+		wizard.setFirstSelected();
+    }
+#if($useCaseSpec.WizardStyle && $useCaseSpec.UsingMutiplePageInstances)
+    
+    /**
+     * Manage instances of those pages, which support multiple occurrences, 
+     * while navigating from one page to another.
+     *
+     * @return the page ID to navigate to.
+     */
+	@Override
+    public String navigate()
+    {
+#foreach($page in $pages)
+#if($page.areMultipleInstancesAllowed())
+#set($pageId=$page.Id)
+    	int currentCountOf${pageId} = wizard.getPageOccurrenceCount("${pageId}");
+        int targetCountOf${pageId} = get${pageId}TargetCount();
+    	
+    	for (int i = currentCountOf${pageId}; i < targetCountOf${pageId}; i++)
+    		wizard.incrementPageOccurrences("${pageId}");
+    	for (int i = currentCountOf${pageId}; i > targetCountOf${pageId}; i--)
+    		wizard.decrementPageOccurrences("${pageId}");
+
+#end
+#end
+        String response = super.navigate();
+        WizardPage page;
+        
+#foreach($page in $pages)
+#if($page.areMultipleInstancesAllowed())
+#set($pageId=$page.Id)
+        page = wizard.getSelected();
+        if (page.getId().equals("${pageId}"))
+            on${pageId}Selection(page.getOccurrenceNbr());
+
+#end
+#end
+        return response;
+    }
+#foreach($page in $pages)
+#if($page.areMultipleInstancesAllowed())
+#set($pageId=$page.Id)
+
+    /**
+     * @return Default number of instances of page ${pageId}. 
+     */
+    protected int get${pageId}TargetCount() {
+        return 1;
+    }
+
+    /**
+     * Default implementation of response to user navigating 
+     * to the indicated occurrence of page ${pageId}.
+     * 
+     * @param occurrenceNbr
+     *        The selected occurrence of page ${pageId}.
+     */
+    protected void on${pageId}Selection(int occurrenceNbr) {
+    }
+#end
+#end
+#end
+    
+    /**
+	 * Update the state of the conditional pages within the wizard.
+	 */
+	@Override
+    protected void updateWizardState()
+    {
+#foreach($page in $pages)
+#if ($page.displayConditional)
+        wizard.activatePage("$page.Id", is${page.id}Active());
+#end
+#end
+
+		wizard.onActivationComplete();
+
+		// set the selected page
+		if (getSelectedPageId() != null)
+			wizard.setSelected(getSelectedPageId(), getSelectedPageOccurrenceNbr());
+    }
+    
+#foreach($page in $pages)
+#if ($page.displayConditional)
+	/**
+	 * Returns true if the ${page.id} page should be displayed in the navigation tree.
+	 * @return true if the ${page.id} page should be displayed in the navigation tree.
+	 */
+    protected boolean is${page.id}Active() {
+#if ($page.hasDisplayTrigger())
+		return ${generator.getFieldGetter("${page.displayTrigger}")};
+#else
+    	return false;
+#end    	
+    }
+    
+#end
+#end
+	/**
+	 * Determines whether or not the "Next" button is rendered.
+	 * @return true if the next button is rendered.
+	 */
+	public boolean isNextRendered() { 
+		String viewId = getCurrentViewShortId();
+		return !viewId.equalsIgnoreCase(lastPageId);
+	}
+	
+	/**
+	 * Determines whether or not the "Previous" button is rendered.
+	 * @return true if the previous button is rendered.
+	 */
+	public boolean isPreviousRendered() { 
+		String viewId = getCurrentViewShortId();
+		return !viewId.equalsIgnoreCase(firstPageId);
+	}
+	
+	/**
+	 * Determines whether or not the "Finish" button is rendered.
+	 * @return true if the finish button is rendered.
+	 */
+    public boolean isFinishRendered() {
+		String viewId = getCurrentViewShortId();
+		return viewId.equalsIgnoreCase(lastPageId);
+	}
+    
+    /** 
+	 * Is the submit button enabled?
+	 * @return true
+	 */
+	@Override
+	public boolean isSubmitRendered() {	
+		return true;
+	}
+#end
+####
+#### If necessary, override the rendered method for 
+#### remove restrict and remove suspend.
+####
+#if($firstPage.getRemoveRestrict())
+
+	/**
+	 * Renders the remove restriction control if policy is restricted.
+	 * @return true if the  Remove restriction control should be rendered.
+	 */
+	@Override
+	public boolean isRemoveRestrictRendered()
+	{
+		return isRestricted();
+	}
+#end
+#if($firstPage.getRemoveSuspend())
+
+	/**
+	 * Renders the remove suspend control if policy is restricted.
+	 * @return true if the  Remove suspend control should be rendered.
+	 */
+	@Override
+	public boolean isRemoveSuspendRendered()
+	{
+#if($firstPage.hasRemoveSuspendCode())
+#set($suspendCodes = $firstPage.removeSuspendCode)
+#set($count = 1)
+		return#foreach($sc in $suspendCodes)
+#if($count == 1) isSuspendedWithCode("$sc")#else || isSuspendedWithCode("$sc")#end
+#set($count = $count + 1)
+#end
+;
+#else
+		return isSuspended();
+#end
+	}
+#end
+####
+####  Generate condtion logic.
+####
+    $generator.renderConditions()
+#if($useCaseSpec.AddEvent)
+
+	/**
+	 * Invoke the business service to perform the add.
+	 * @return The JSF navigation ID to forward to.  Returns 'failure' on 
+	 * error, and 'success' on success.
+	 */
+	public String add() {
+		
+		// delegate to business service for add processing
+ 		try {
+ 			ServiceParam param = buildServiceParam();
+ 			
+#set($objectSeparator = "")
+			get${generator.ServiceName}().add(param, #foreach($object in $objects)${objectSeparator}${generator.lowerCaseFirstChar($object)}#set($objectSeparator = ", ")#end);
+
+			// transaction processed successfully
+			setSuccessful(true);
+			setFieldChangeInd(false);
+			FacesUtils.addInfoMessage(baseErrorUtil.getMessage("transaction_successful"));
+	 	} catch (BusinessException e) {
+	 		FacesUtils.addErrorMessages(e);
+            saveMessages();
+	 		return "failure";
+		} catch (Exception e) {
+			log.error(e.getMessage());		
+	 		FacesUtils.addErrorMessage(baseErrorUtil.getMessage("transaction_error", e.getMessage()));
+            saveMessages();
+			return "failure";
+		}
+ 		
+		return "success";
+	}
+#end
+#if($useCaseSpec.UpdateEvent)
+
+	/**
+	 * Invoke the business service to perform the update.
+	 * @return The JSF navigation ID to forward to.  Returns 'failure' on 
+	 * error, and 'success' on success.
+	 */
+	public String update() {
+		
+		// delegate to business service for update processing
+ 		try {
+ 			ServiceParam param = buildServiceParam();
+ 			
+#set($objectSeparator = "")
+			get${generator.ServiceName}().update(param, #foreach($object in $objects)${objectSeparator}${generator.lowerCaseFirstChar($object)}#set($objectSeparator = ", ")#end);
+
+			// transaction processed successfully
+			setSuccessful(true);
+			setFieldChangeInd(false);
+	 		FacesUtils.addInfoMessage(baseErrorUtil.getMessage("transaction_successful"));
+	 	} catch (BusinessException e) {
+	 		FacesUtils.addErrorMessages(e);
+            saveMessages();
+	 		return "failure";
+		} catch (Exception e) {
+			log.error(e.getMessage());
+	 		FacesUtils.addErrorMessage(baseErrorUtil.getMessage("transaction_error", e.getMessage()));
+            saveMessages();
+			return "failure";
+		}
+ 		
+		return "success";
+	}
+#end
+#if($useCaseSpec.DeleteEvent)
+
+	/**
+	 * Invoke the business service to perform the delete.
+	 * @return The JSF navigation ID to forward to.  Returns 'failure' on 
+	 * error, and 'success' on success.
+	 */
+	public String delete() {
+		
+		// delegate to business service for delete processing
+ 		try {
+ 			ServiceParam param = buildServiceParam();
+ 			
+#set($objectSeparator = "") 			
+			get${generator.ServiceName}().delete(param, #foreach($object in $objects)${objectSeparator}${generator.lowerCaseFirstChar($object)}#set($objectSeparator = ", ")#end);
+
+			// transaction processed successfully
+			setSuccessful(true);
+			setFieldChangeInd(false);
+			FacesUtils.addInfoMessage(baseErrorUtil.getMessage("transaction_successful"));
+	 	} catch (BusinessException e) {
+	 		FacesUtils.addErrorMessages(e);
+            saveMessages();
+	 		return "failure";
+		} catch (Exception e) {
+			log.error(e.getMessage());
+	 		FacesUtils.addErrorMessage(baseErrorUtil.getMessage("transaction_error", e.getMessage()));
+            saveMessages();
+			return "failure";
+		}
+ 		
+		return "success";
+	}
+#end
+#if($useCaseSpec.SuccessfulEventCallbackSupported)
+
+    /**
+     * Callback that can be overridden to perform special
+     * processing after a successful event.
+     *
+     * @exception BusinessException Thrown if a failure occurs 
+     *            during processing. 
+     */
+    @Override
+    protected void onSuccessfulEvent() 
+        throws BusinessException
+    {
+        super.onSuccessfulEvent();
+#if($useCaseSpec.hasDefaultCompanyField())
+
+		// Set default Company Code from this event to be used in other pages
+		setDefaultCompanyCode(${generator.getFieldGetter("$useCaseSpec.DefaultCompanyField")});
+#end
+#if($useCaseSpec.ReturnNavigation)
+
+        BWSessionData sessionData = (BWSessionData) getSessionData();
+        BWNavigationHistory navigationHistory = sessionData.getNavigationHistory();
+#end
+#if($useCaseSpec.PendingEventReturnNavigation)
+
+        if (navigationHistory.isReturnToPendingEventsApplicable())
+		{
+			PendingEventsCustomBackingBean pendingEventsBean = (PendingEventsCustomBackingBean) FacesUtils.getManagedBean("PendingEventsBackingBean");
+			if (pendingEventsBean != null)
+				pendingEventsBean.scheduleEventListRefresh();
+		}
+#end
+#if($useCaseSpec.ErrorEventReturnNavigation)
+
+        if (navigationHistory.isReturnToErrorEventsApplicable())
+		{
+			ErrorEventsCustomBackingBean errorEventsBean = (ErrorEventsCustomBackingBean) FacesUtils.getManagedBean("ErrorEventsBackingBean");
+			if (errorEventsBean != null)
+				errorEventsBean.scheduleEventListRefresh();
+		}
+#end
+    }
+#end
+
+    /**
+	 * Returns Use Case ID used for security for this use case.
+	 * @return Use Case ID used for security for this use case.
+	 */
+	@Override
+	public String getUseCaseId() {
+		return USE_CASE_ID;
+	}
+
+    /**
+	 * Returns the business event type for this event.
+	 * @return the business event type for this event.
+	 */
+	@Override
+	public String getBusinessEventType() {
+		return BUSINESS_EVENT_TYPE;
+	}
+	
+#foreach($securedField in $generator.SecuredFields)
+#set($securedFieldId = $generator.capitalizeFirstChar($generator.buildFieldId($securedField)))
+	/**
+	 * Perform security check to see if the field {@code ${securedField.name}}
+	 * should be disabled/enabled/hidden.
+	 */
+	public String get${securedFieldId}Auth()
+	{
+		FieldAclIdentity fieldAclIdentity = FieldAclIdentity.getInstance(getUserContext(), USE_CASE_ID, "${securedField.name}");
+		AuthorizationLevel authorizationLevel = getAuthorizationLevel(fieldAclIdentity, true);
+		return authorizationLevel.toString();
+	}
+
+	/**
+	 * Perform security check to see if the field {@code ${securedField.name}}
+	 * should be rendered.
+	 */
+	public boolean is${securedFieldId}Allowed()
+	{
+		FieldAclIdentity fieldInquiryAclIdentity = FieldAclIdentity.getInstance(getUserContext(), USE_CASE_ID, "${securedField.name}");
+		boolean isAuthorizedToView = performSecurityCheck(fieldInquiryAclIdentity, PermissionsList.READ, true);
+		return isAuthorizedToView;
+	}
+	
+#end
+#foreach($securedButton in ${generator.securedButtons})
+#set($securedButtonName = ${generator.capitalizeFirstChar(${securedButton.name})})
+	/**
+	 * Perform security check to see if the button {@code ${securedButton.name}}
+	 * should be rendered.
+	 */
+	public boolean is${securedButtonName}Allowed()
+	{
+		ButtonAclIdentity aclIdentity = ButtonAclIdentity.getInstance(getUserContext(), USE_CASE_ID, "${securedButton.name}");
+		boolean isAuthorizedToUse = performSecurityCheck(aclIdentity, PermissionsList.GENERAL, true);
+		return isAuthorizedToUse;
+	}
+	
+#end
+}

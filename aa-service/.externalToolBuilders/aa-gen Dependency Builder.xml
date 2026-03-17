@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="aa-gen Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="aa-service.target.workspace" location="${aa-service.root}/target/workspace" />
+	<mkdir dir="${aa-service.target.workspace}" />
+	<property name="aa-gen.zip.file" location="${aa-service.target.workspace}/aa-gen-service.zip" />
+	<property name="aa-gen.path.file" location="${aa-service.target.workspace}/aa-gen-service-path.txt" />
+
+	<condition property="aa-gen.present">
+		<and>
+			<available file="${workspace.root.dir}/aa-gen" type="dir" />
+			<available file="${workspace.root.dir}/aa-web" type="dir" />
+		</and>
+	</condition>
+
+	<target name="build" unless="aa-gen.present">
+		<antcall target="get.aa-gen.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean" unless="aa-gen.present">
+		<echo level="info" message="[aa-service] Cleaning staged aa-gen service source files..." />
+		<antcall target="delete.aa-service.target.workspace" />
+		<delete file="${aa-gen.zip.file}" failonerror="false" />
+		<delete file="${aa-gen.path.file}" failonerror="false" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+	<target name="delete.aa-service.target.workspace">
+		<delete includeEmptyDirs="true" failonerror="false">
+			<fileset dir="${aa-service.root}/src/main/java-generated" includes="*/" />
+		</delete>
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.aa-gen.from.zip" unless="aa-gen.root">
+		<if>
+			<available file="${aa-gen.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${aa-gen.path.file}" property="aa-gen.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${aa-gen.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[aa-service] Getting aa-gen service dependency..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="aa-gen.location" from="${project.pom.properties.aa-gen.groupId}:aa-gen:zip:service" />
+				<echo level="info" message="${aa-gen.location}" file="${aa-gen.path.file}" />
+				<var name="aa-gen.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${aa-gen.path.file}" property="aa-gen.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${aa-gen.zip.file.from.repos}" />
+			<targetfiles path="${aa-gen.zip.file}" />
+			<sequential>
+				<echo level="info" message="[aa-service] Extracting aa-gen service source files from zip..." />
+				<copy file="${aa-gen.zip.file.from.repos}" tofile="${aa-gen.zip.file}" overwrite="true" preservelastmodified="true" />
+				<antcall target="delete.aa-service.target.workspace" />
+				<unzip src="${aa-gen.zip.file}" dest="${aa-service.root}" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="aa-service/target/workspace" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-service/src/main/java-generated" depth="infinite" />
+	</target>
+</project>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0234 -->
+<project name="bw-biz-spec Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="bw-tools.target.workspace" location="${bw-tools.root}/target/workspace" />
+	<mkdir dir="${bw-tools.target.workspace}" />
+	<property name="bw-biz-spec.zip.file" location="${bw-tools.target.workspace}/bw-biz-spec-dtd.zip" />
+	<property name="bw-biz-spec.path.file" location="${bw-tools.target.workspace}/bw-biz-spec-dtd-path.txt" />
+	<available property="bw-biz-spec.root" file="${workspace.root.dir}/bw-biz-spec" value="${workspace.root.dir}/bw-biz-spec" type="dir" />
+
+	<target name="build">
+		<antcall target="get.bw-biz-spec.from.dir" />
+		<antcall target="get.bw-biz-spec.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${bw-tools.target.workspace}/bw-biz-spec" type="dir" />
+				<available file="${bw-biz-spec.zip.file}" type="file" />
+				<available file="${bw-biz-spec.path.file}" type="file" />
+			</or>
+			<then>
+				<echo level="info" message="[bw-tools] Cleaning staged bw-biz-spec dtd files..." />
+				<antcall target="delete.bw-tools.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.bw-tools.target.workspace">
+		<delete dir="${bw-tools.target.workspace}/bw-biz-spec" failonerror="false" />
+		<delete file="${bw-biz-spec.zip.file}" failonerror="false" />
+		<delete file="${bw-biz-spec.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.bw-biz-spec.from.dir" if="bw-biz-spec.root">
+		<mkdir dir="${bw-tools.target.workspace}/bw-biz-spec" />
+		<delete file="${bw-biz-spec.zip.file}" failonerror="false" />
+		<delete file="${bw-biz-spec.path.file}" failonerror="false" />
+		<outofdate>
+			<sourcefiles>
+				<fileset dir="${bw-biz-spec.root}" includes="*.dtd" />
+			</sourcefiles>
+			<mapper type="glob" dir="${bw-biz-spec.root}" from="*.dtd" to="${bw-tools.target.workspace}/bw-biz-spec/*.dtd" />
+			<sequential>
+				<echo level="info" message="[bw-tools] Staging bw-biz-spec dtd files from directory..." />
+				<antcall target="delete.bw-tools.target.workspace" />
+				<copy todir="${bw-tools.target.workspace}/bw-biz-spec" preservelastmodified="true">
+					<fileset dir="${bw-biz-spec.root}">
+						<include name="*.dtd" />
+					</fileset>
+				</copy>
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="get.bw-biz-spec.from.zip" unless="bw-biz-spec.root">
+		<if>
+			<available file="${bw-biz-spec.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${bw-biz-spec.path.file}" property="bw-biz-spec.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${bw-biz-spec.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[bw-tools] Getting bw-biz-spec dtd dependency..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="bw-biz-spec.location" from="${project.pom.properties.bw-biz-spec.groupId}:bw-biz-spec:zip:dtd" />
+				<echo level="info" message="${bw-biz-spec.location}" file="${bw-biz-spec.path.file}" />
+				<var name="bw-biz-spec.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${bw-biz-spec.path.file}" property="bw-biz-spec.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${bw-biz-spec.zip.file.from.repos}" />
+			<targetfiles path="${bw-biz-spec.zip.file}" />
+			<sequential>
+				<echo level="info" message="[bw-tools] Staging bw-biz-spec dtd files from zip..." />
+				<copy file="${bw-biz-spec.zip.file.from.repos}" tofile="${bw-biz-spec.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${bw-tools.target.workspace}/bw-biz-spec" failonerror="false" />
+				<unzip src="${bw-biz-spec.zip.file}" dest="${bw-tools.target.workspace}/bw-biz-spec" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="bw-tools/target/workspace" depth="infinite" />
+	</target>
+</project>

@@ -1,0 +1,598 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerHistoryNonFinancial.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchTypeOption_changed(getCheckedRadioByName("searchTypeOption"));
+          searchOptionChanged();
+	  if(getById("NonFinancialRecordList_SelectedRows")!=null)	
+          onLoadSelect("NonFinancialRecordList");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerHistoryNonFinancial_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function searchTypeOption_changed(obj)
+    {
+        if (getById("searchTypeOption") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "A")
+        {
+            var obj = getById("userIdField");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("userIdField");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("startDte");
+            if (obj != null) {
+               disableDate("startDte");
+            }
+        }
+		else {
+			var obj = getById("startDte");
+            if (obj != null) {
+                enableDate("startDte");
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("endDte");
+            if (obj != null) {
+               disableDate("endDte");
+            }
+        }
+		else {
+			var obj = getById("endDte");
+            if (obj != null) {
+                enableDate("endDte");
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("histRecType");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("histRecType");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("fieldLabel");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("fieldLabel");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerHistoryNonFinancial" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerHistoryNonFinancialBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerHistoryNonFinancialBackingBean" value="#{ProducerHistoryNonFinancialBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerHistoryNonFinancialBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerHistoryNonFinancialBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="searchOptiongroup"/>
+		<table  id="searchOptiongroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="6"> #{msg.searchCriteriaGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeOptionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchTypeOption}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="searchTypeOption" value="#{ProducerHistoryNonFinancialBackingBean.searchTypeOption}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); searchTypeOption_changed(this);searchOptionChanged();
+; "
+						>
+						<f:selectItems value="#{ProducerHistoryNonFinancialBackingBean.searchTypeOptionOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchTypeOption" id="searchTypeOptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="userIdFieldLabel"
+					  value="#{msg.userIdField}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="userIdField" styleClass="textInput"  value="#{ProducerHistoryNonFinancialBackingBean.userIdField}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="userIdField" id="userIdFieldMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startDteLabel"
+					  value="#{msg.startDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="startDte"
+                                style="white-space:nowrap"
+                                widgetVar="startDte_DateWidget"
+                                value="#{ProducerHistoryNonFinancialBackingBean.startDte}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="startDte" id="startDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDteLabel"
+					  value="#{msg.endDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDte"
+                                style="white-space:nowrap"
+                                widgetVar="endDte_DateWidget"
+                                value="#{ProducerHistoryNonFinancialBackingBean.endDte}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="endDte" id="endDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="histRecTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.histRecType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="histRecType" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerHistoryNonFinancialBackingBean.onFieldChange}"  value="#{ProducerHistoryNonFinancialBackingBean.histRecType}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="histRecTypeSelectItems" value="#{ProducerHistoryNonFinancialBackingBean.histRecTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="histRecType" id="histRecTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fieldLabelLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.fieldLabel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="fieldLabel" styleClass="textInput"   value="#{ProducerHistoryNonFinancialBackingBean.fieldLabel}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="fieldLabelSelectItems" value="#{ProducerHistoryNonFinancialBackingBean.fieldLabelOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="fieldLabel" id="fieldLabelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{ProducerHistoryNonFinancialBackingBean.toSearch}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="NonFinancialRecordListDiv" width="75%">
+		<a name="historyRecordTable"/>
+		<div style="visibility: hidden">
+           <h:inputText id="NonFinancialRecordList_SelectedRows" 
+                        value="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="NonFinancialRecordList" 
+           width="75%"
+           columnClasses="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListTableModel}"
+		   page="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'NonFinancialRecordList', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.historyRecordGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerHistoryNonFinancialBackingBean.generateExcelFileToExportNonFinancialRecordListData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListHistRecType}" fieldName="histRecType" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListHistRecType" styleClass="text" value="#{row.histRecType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey1}" fieldName="key1" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey1" styleClass="text" value="#{row.key1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey2}" fieldName="key2" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey2" styleClass="text" value="#{row.key2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey3}" fieldName="key3" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey3" styleClass="text" value="#{row.key3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey4}" fieldName="key4" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey4" styleClass="text" value="#{row.key4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey5}" fieldName="key5" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey5" styleClass="text" value="#{row.key5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListFieldLabel}" fieldName="fieldLabel" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListFieldLabel" styleClass="text" value="#{row.fieldLabel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListProcessedDte}" fieldName="processedDte" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processedDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListAgentId}" fieldName="agentId" tableId="NonFinancialRecordList" sorter="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="NonFinancialRecordListScroller"
+								tableId="NonFinancialRecordList"
+								tableComponent="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListTableComponent}"
+								rendered="#{ProducerHistoryNonFinancialBackingBean.nonFinancialRecordListTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerHistoryNonFinancialBackingBean.processSubmit}" 
+           actionListener="#{ProducerHistoryNonFinancialBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerHistoryNonFinancialBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerHistoryNonFinancialBackingBean.processCancel}" 
+           rendered="#{ProducerHistoryNonFinancialBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerHistoryNonFinancialBackingBean.processDelete}" 
+           actionListener="#{ProducerHistoryNonFinancialBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerHistoryNonFinancialBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerHistoryNonFinancialBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

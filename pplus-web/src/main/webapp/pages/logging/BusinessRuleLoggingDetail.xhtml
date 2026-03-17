@@ -1,0 +1,408 @@
+<ui:composition template="/popup.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/popupbuttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="HostLogging.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/logging/BusinessRuleLoggingDetail_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.logging.BusinessRuleLoggingDetail" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{HostLoggingBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="HostLoggingBackingBean" value="#{HostLoggingBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{HostLoggingBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{HostLoggingBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+        <ui:fragment>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.businessRuleInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogSequenceNoLabel"
+					  value="#{msg.vlogtModelLogSequenceNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogSequenceNo" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logSequenceNo}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="vlogtModelLogSequenceNo" id="vlogtModelLogSequenceNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogEndTimestampLabel"
+					  value="#{msg.vlogtModelLogEndTimestamp}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogEndTimestamp" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logEndTimestamp}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="TimestampConverter"/>
+					</s:inputText>
+
+					<p:message for="vlogtModelLogEndTimestamp" id="vlogtModelLogEndTimestampMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogElapsedTimeLabel"
+					  value="#{msg.vlogtModelLogElapsedTime}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="vlogtModelLogElapsedTime" value="#{HostLoggingBackingBean.vlogtModel.logElapsedTime}" disabled="true"
+					>
+                         <a:unitConverter scale="6"/>
+               		</s:inputText>
+
+					<p:message for="vlogtModelLogElapsedTime" id="vlogtModelLogElapsedTimeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogTaskIdLabel"
+					  value="#{msg.vlogtModelLogTaskId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogTaskId" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logTaskId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogTaskId" id="vlogtModelLogTaskIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxTableIdLabel"
+					  value="#{msg.vlogtModelLogItaxTableId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogItaxTableId" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logItaxTableId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxTableId" id="vlogtModelLogItaxTableIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxRequestTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.vlogtModelLogItaxRequestType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="vlogtModelLogItaxRequestType" value="#{HostLoggingBackingBean.vlogtModel.logItaxRequestType}" styleClass="text" disabled="#{booleanProxy.trueValue}" 
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxRequestType" id="vlogtModelLogItaxRequestTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxEntryNumberLabel"
+					  value="#{msg.vlogtModelLogItaxEntryNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="vlogtModelLogItaxEntryNumber" value="#{HostLoggingBackingBean.vlogtModel.logItaxEntryNumber}" styleClass="text" disabled="#{booleanProxy.trueValue}" 
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxEntryNumber" id="vlogtModelLogItaxEntryNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxCompanyCodeLabel"
+					  value="#{msg.vlogtModelLogItaxCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogItaxCompanyCode" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logItaxCompanyCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxCompanyCode" id="vlogtModelLogItaxCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxPlanCodeLabel"
+					  value="#{msg.vlogtModelLogItaxPlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogItaxPlanCode" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logItaxPlanCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxPlanCode" id="vlogtModelLogItaxPlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxProductCodeLabel"
+					  value="#{msg.vlogtModelLogItaxProductCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogItaxProductCode" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logItaxProductCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxProductCode" id="vlogtModelLogItaxProductCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxEffectiveDateLabel"
+					  value="#{msg.vlogtModelLogItaxEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="vlogtModelLogItaxEffectiveDate" value="#{HostLoggingBackingBean.vlogtModel.logItaxEffectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxEffectiveDate" id="vlogtModelLogItaxEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxReturnStatusLabel"
+					  value="#{msg.vlogtModelLogItaxReturnStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogItaxReturnStatus" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logItaxReturnStatus}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxReturnStatus" id="vlogtModelLogItaxReturnStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxIssueStateLabel"
+					  value="#{msg.vlogtModelLogItaxIssueState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogItaxIssueState" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logItaxIssueState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxIssueState" id="vlogtModelLogItaxIssueStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxLobLabel"
+					  value="#{msg.vlogtModelLogItaxLob}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogItaxLob" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logItaxLob}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxLob" id="vlogtModelLogItaxLobMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogtModelLogItaxFundNumberLabel"
+					  value="#{msg.vlogtModelLogItaxFundNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogtModelLogItaxFundNumber" styleClass="text" value="#{HostLoggingBackingBean.vlogtModel.logItaxFundNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogtModelLogItaxFundNumber" id="vlogtModelLogItaxFundNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="BusinessRuleLoggingDetailItemDiv">
+		<a name="BusinessRuleLoggingItemDetail"/>
+        <a:dataTable id="BusinessRuleLoggingDetailItem" 
+           columnClasses="#{HostLoggingBackingBean.businessRuleLoggingDetailItemColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{HostLoggingBackingBean.businessRuleLoggingDetailItemTableModel}"
+		   page="#{HostLoggingBackingBean.businessRuleLoggingDetailItemDataScrollerPage}"
+		   rows="20"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.businessRuleDetailsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{HostLoggingBackingBean.generateExcelFileToExportBusinessRuleLoggingDetailItemData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.businessRuleLoggingDetailItemFieldName}" fieldName="fieldName" tableId="BusinessRuleLoggingDetailItem" sorter="#{HostLoggingBackingBean.businessRuleLoggingDetailItemSorter}"/>
+					</f:facet>
+					<s:inputText id="businessRuleLoggingDetailItemFieldName" styleClass="text" value="#{row.fieldName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.businessRuleLoggingDetailItemValue}" fieldName="value" tableId="BusinessRuleLoggingDetailItem" sorter="#{HostLoggingBackingBean.businessRuleLoggingDetailItemSorter}"/>
+					</f:facet>
+					<s:inputText id="businessRuleLoggingDetailItemValue" styleClass="text" value="#{row.value}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="BusinessRuleLoggingDetailItemScroller"
+								tableId="BusinessRuleLoggingDetailItem"
+								tableComponent="#{HostLoggingBackingBean.businessRuleLoggingDetailItemTableComponent}"
+								rendered="#{HostLoggingBackingBean.businessRuleLoggingDetailItemTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="rulesDetailBack" styleClass="button"  action="#{HostLoggingBackingBean.rulesDetailBack}" value="#{msg.rulesDetailBack}" immediate="false"    />
+						<p:tooltip for="rulesDetailBack" value="#{msg.rulesDetailBack__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{HostLoggingBackingBean.submit}" 
+           actionListener="#{HostLoggingBackingBean.validateSubmitEvent}" 
+           rendered="#{HostLoggingBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{HostLoggingBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{HostLoggingBackingBean.delete}" 
+           actionListener="#{HostLoggingBackingBean.validateDeleteEvent}" 
+           rendered="#{HostLoggingBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{HostLoggingBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

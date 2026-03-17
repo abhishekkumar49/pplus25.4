@@ -1,0 +1,1264 @@
+<!-- Modifications: T0180, PPLUS-526, PPLUS-626, PPLUS-628, ENH1220P, ENH1281, PPLUSDEV-5088 -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">  
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<!-- Include common button bar -->
+        <table cellpadding="0" cellspacing="0" border="0" width="50%" height="100%" align="right">
+        <tr>
+          <td style="padding-left: 15;">
+             <input class="buttonTiny" type="button" name="cancelbutton" id="cancelbutton" value="Cancel" onClick="cancelOnClick()"/>
+          </td>
+          <td width="33%" align="center">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="deletebutton" id="deletebutton" value="Delete" 
+                onclick="deleteOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>          
+          <td width="33%" align="right">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="submitbutton" id="submitbutton" value="Submit" 
+                onClick="submitOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>
+        </tr>
+        </table>
+  </ui:define>
+
+  <ui:define name="includes">
+  
+  	<style type="text/css">
+		.TreeContainer {
+			overflow: auto;
+			height : 280px;
+		}
+		.hierDropdownWidth {
+			width : 400px;
+		}
+		
+	</style>
+
+    <h:outputScript>
+    //<![CDATA[ 
+    
+   	/**
+     *  This function is called automatically after the page body
+     *  has completed loading.
+     */
+	function onLoadMain() {
+    	
+    	enabledisableButtons();
+    	
+		if (getById("PhysicalHierarchyACRSearchResult_SelectedRows") != null)
+			onLoadSelect("PhysicalHierarchyACRSearchResult");
+		
+		if (getById("locateDisabled").value == "true") {
+			enableDisbaleLocate(true, true);
+		} else {
+			enableDisbaleLocate(false, false);
+		}
+		
+		if (getById("undoBtnDisabled").value == "true") {
+			if (getById("undo") != null)
+				getById("undo").disabled = true;
+		} else {
+			if (getById("undo") != null)
+				getById("undo").disabled = false;
+		}
+		
+		if (getById("submitBtnDisabled").value == "true") {
+			getById("submitbutton").disabled = true;
+		} else {
+			getById("submitbutton").disabled = false;
+		}
+		displayModalDialog();
+	}
+    
+    function enabledisableButtons(){
+		getById("deletebutton").disabled = true;
+		if(getById("fieldChangeInd").value == "false")
+			getById("cancelbutton").disabled = true;
+		else
+			getById("cancelbutton").disabled = false;
+    }
+    
+    function displayModalDialog(){
+		if(getById("aggregationModalDialogVisible").value == "true"){
+			displayAggregationDialog();
+		} 
+		if(getById("hierarchyModalDialogVisible").value == "true"){
+			displayHierarchyDialog();
+		} 
+	}
+    
+	function deleteOnClick() {
+		var conf = confirm("Are you sure you want to delete the Virtual hierarchy");
+		if (conf == true) {
+			getById('Delete').click();
+			return true;
+		} else
+			return false;
+	}
+
+	function cancelOnClick() {
+		var fieldChanged = getById("fieldChangeInd").value;
+		if (fieldChanged == "false")
+			getById('Cancel').click();
+		else if (confirm("Are you sure you want to cancel your changes?"))
+			getById('Cancel').click();
+	}
+
+	function submitOnClick() {
+		if (!isSubmitAuthority) {
+        	alert("Submit ability is disabled due to security.");
+        	return;
+    	}
+		getById('Submit').click();
+	}
+
+	function onCompleteUndoReq() {
+		
+		if (getById("submitBtnDisabled").value == "true") {
+			getById("submitbutton").disabled = true;
+		} else {
+			getById("submitbutton").disabled = false;
+		}
+		
+		if (getById("undoBtnDisabled").value == "true") {
+			if (getById("undo") != null)
+				getById("undo").disabled = true;
+		} else {
+			if (getById("undo") != null)
+				getById("undo").disabled = false;
+		}
+	}
+	
+	function onNodeDrop(event, ui) {
+		var draggable = ui.draggable, //draggable element, a jQuery object
+		helper = ui.helper, //helper element of draggable, a jQuery object
+		position = ui.position, //position of draggable helper
+		offset = ui.offset; //absolute position of draggable helper
+		if (getById("undo") != null)
+			getById("undo").disabled = false;
+		getById("submitbutton").disabled = false;
+		getById("submitBtnDisabled").value = "false";
+	}
+	
+	function removeOnClick() {
+		var nodeType = getById("nodeType").value;
+		var conf = confirm("Are you sure you want to remove the "+nodeType);
+		if (conf == true) {
+			return true;
+		} else
+			return false;
+	}
+	
+	function enableDisbaleLocate(locAgent, locate) {
+		getById("locAgent").disabled = locAgent;
+		getById("locate").disabled = locate;
+	}
+	
+	function displayHierarchyDialog() {
+		prepareHierarchyModalDialogControls();
+		displayHierarchyModalDialog();
+	}
+
+	function displayAggregationDialog() {
+		prepareAggregationModalDialogControls();
+		displayAggregationModalDialog();
+	}
+
+	function prepareHierarchyModalDialogControls() { 
+	 if (getById("locateAgent") != null)
+		getById("locateAgent").disabled = true;
+	
+	 if (getById("hierarchyModalDialogSubmitButton") != null) {
+		getById("hierarchyModalDialogSubmitButton").value = "Save";
+		//if (getById("viewMode").value == "true")
+		//	getById("hierarchyModalDialogSubmitButton").disabled = true;
+	 }
+   }
+
+	/**
+	 * A callback method invoked by the Hierarchy modal dialog when it is
+	 * submitted.
+	 */
+	function onHierarchyModalDialogSubmit() {
+		hideHierarchyModalDialog();
+	}
+
+	/**
+	 * A callback method invoked by the Hierarchy modal dialog when it is
+	 * closed.
+	 */
+	function onHierarchyModalDialogClose() {
+	}
+
+	/**
+	 * Prepare all applicable display attributes in anticipation of display of
+	 * the Aggregation modal dialog.
+	 */
+	function prepareAggregationModalDialogControls() {
+		if (getById("locateAgent") != null)
+			getById("locateAgent").disabled = true;
+		
+		if (getById("aggregationModalDialogSubmitButton") != null) {
+			getById("aggregationModalDialogSubmitButton").value = "Save";
+			//if (getById("viewMode").value == "true")
+			//	getById("aggregationModalDialogSubmitButton").disabled = true;
+		}
+	}
+	
+	function enableLocateAgent(id) {
+		getById(id).disabled = false;
+	}
+
+	/**
+	 * A callback method invoked by the Aggregation modal dialog when it is
+	 * submitted.
+	 */
+	function onAggregationModalDialogSubmit() {
+		hideAggregationModalDialog();
+	}
+
+	/**
+	 * A callback method invoked by the Aggregation modal dialog when it is
+	 * closed.
+	 */
+	function onAggregationModalDialogClose() {
+	}
+
+	/**
+	 *  Show the online help dialog.
+	 */
+	function showHelp(fieldId) {
+		window
+				.open(
+						"#{facesContext.externalContext.requestContextPath}/pages/hierarchy/VirtualHierarchyManagement_Help.html#"
+								+ fieldId,
+						"help",
+						"location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+	}
+	
+	//]]>
+    </h:outputScript>
+
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.hierarchy.VirtualHierarchyManagement" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{VirtualHierarchyManagementBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="VirtualHierarchyManagementBackingBean" value="#{VirtualHierarchyManagementBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+      <h:form id="mainform" oncomplete="onAjaxComplete();">
+       <h:panelGroup id="hiddenGroup" layout="block" style="margin-top:7px;">
+	        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+			<h:inputHidden id="fieldChangeInd" value="#{VirtualHierarchyManagementBackingBean.fieldChangeInd}" />
+		    <h:inputHidden id="scrollOffset" value="#{VirtualHierarchyManagementBackingBean.scrollOffset}" />
+		    <h:inputHidden id="locateDisabled" value="#{VirtualHierarchyManagementBackingBean.locateDisabled}" />
+		    <h:inputHidden id="undoBtnDisabled" value="#{VirtualHierarchyManagementBackingBean.undoBtnDisabled}" />
+		    <h:inputHidden id="submitBtnDisabled" value="#{VirtualHierarchyManagementBackingBean.submitBtnDisabled}" />
+		    <h:inputHidden id="nodeType" value="#{VirtualHierarchyManagementBackingBean.nodeType}" />
+			<h:inputHidden id="aggregationModalDialogVisible" value="#{VirtualHierarchyManagementBackingBean.aggregationModalDialogVisible}" />
+			<h:inputHidden id="hierarchyModalDialogVisible" value="#{VirtualHierarchyManagementBackingBean.hierarchyModalDialogVisible}" />
+		</h:panelGroup>
+		
+		<h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="effDate"/>
+		<table  id="effDate"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="effectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td>
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{VirtualHierarchyManagementBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="true"
+                                onchange="setFieldChange(true);enabledisableButtons();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enabledisableButtons();" />
+                    </s:calendar>
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td width="250px"></td>
+			</tr>
+
+		</table>
+       </h:panelGroup>
+
+        <h:panelGroup id="SearchPanelGroup" layout="block" style="margin-top:7px;">
+        
+		<a name="SearchGroup"/>
+		<table  id="searchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%">
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="sourceCompanyLabel" styleClass="textLabelRequired" value="#{msg.sourceCompany}"/>
+				</td>
+				<td >
+					<h:selectOneMenu id="sourceCompany" styleClass="textInput" value="#{VirtualHierarchyManagementBackingBean.sourceCompany}" 
+ 						immediate="true" valueChangeListener="#{VirtualHierarchyManagementBackingBean.onSourceCompanyChange}"
+ 						disabled="#{VirtualHierarchyManagementBackingBean.sourceCompanyDisabled}">
+						<f:selectItems id="sourceCompanySelectItems" value="#{VirtualHierarchyManagementBackingBean.companyOptions}"/>
+						<p:ajax event="change" process="@this" update="SearchPanelGroup,AgentIndexGroup,buttonGroup" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onLoadMain();onAjaxComplete();"/>
+					</h:selectOneMenu>
+					<p:message for="sourceCompany" id="sourceCompanyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				
+				<td class="textLabel">
+					<h:outputLabel id="targetCompanyLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.targetCompany}"
+					/>
+				</td>
+				<td>
+					<h:selectOneMenu id="targetCompany" styleClass="textInput" value="#{VirtualHierarchyManagementBackingBean.targetCompany}"
+						valueChangeListener="#{VirtualHierarchyManagementBackingBean.onTargetCompanyChange}" immediate="true">
+						<f:selectItems id="targetCompanySelectItems" value="#{VirtualHierarchyManagementBackingBean.companyOptions}"/>
+						<p:ajax event="change" process="@this" update="SearchPanelGroup,AgentIndexGroup,buttonGroup" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onLoadMain();onAjaxComplete();"/>
+					</h:selectOneMenu>
+
+					<p:message for="targetCompany" id="targetCompanyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="sourceHierarchyLabel" styleClass="textLabelRequired"
+					  value="#{msg.sourceHierarchy}" />
+				</td>
+				<td class="hierDropdownWidth">
+					<h:selectOneMenu id="sourceHierarchy" styleClass="textInput" value="#{VirtualHierarchyManagementBackingBean.sourceHierarchy}" 
+ 						immediate="true" valueChangeListener="#{VirtualHierarchyManagementBackingBean.onSourceHierarchyChange}"
+ 						disabled="#{VirtualHierarchyManagementBackingBean.sourceHierarchyDisabled}">
+						<f:selectItems id="sourceHierarchySelectItems" value="#{VirtualHierarchyManagementBackingBean.sourceHierarchyOptions}"/>
+						<p:ajax event="change" process="@this" 
+								update="SearchPanelGroup,sourceTreePanel,targetTreePanel,locateDisabled,:mainform:locatePanel,AgentIndexGroup,buttonGroup" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onLoadMain();onAjaxComplete();"/>
+					</h:selectOneMenu>
+
+					<p:message for="sourceHierarchy" id="sourceHierarchyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<h:outputLabel id="targetHierarchyLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.targetHierarchy}"
+					/>
+				</td>
+				<td class="hierDropdownWidth">
+					<h:selectOneMenu id="targetHierarchy" styleClass="textInput" value="#{VirtualHierarchyManagementBackingBean.targetHierarchy}" 
+ 						immediate="true" valueChangeListener="#{VirtualHierarchyManagementBackingBean.onTargetHierarchyChange}"
+ 						disabled="#{VirtualHierarchyManagementBackingBean.targetHierarchyDisabled}">
+						<f:selectItems id="targetHierarchySelectItems" value="#{VirtualHierarchyManagementBackingBean.targetHierarchyOptions}"/>
+						<p:ajax event="change" process="@this" 
+								update="SearchPanelGroup,sourceTreePanel,targetTreePanel,locateDisabled,:mainform:locatePanel,AgentIndexGroup,buttonGroup" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onLoadMain();onAjaxComplete();"/>
+					</h:selectOneMenu>
+
+					<p:message for="targetHierarchy" id="targetHierarchyMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="includeSubordinatesLabel"
+					  value="#{msg.includeSubordinates}"
+					/>
+				</td>
+				<td align="left">
+					<h:selectBooleanCheckbox id="includeSubordinates" value="#{VirtualHierarchyManagementBackingBean.includeSubordinates}"  immediate="true" valueChangeListener="#{VirtualHierarchyManagementBackingBean.onincludeSubordinates}"  onclick="setFieldChange(true);;;this.form.onsubmit();this.form.submit();"   >
+					<p:ajax event="change" process="@this" 
+								update=":mainform:includeSubordinates" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onLoadMain();onAjaxComplete();"/>
+					</h:selectBooleanCheckbox>
+
+					<p:message for="includeSubordinates" id="includeSubordinatesMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					
+				</td>
+				<td class="hierDropdownWidth">
+					
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+         <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="sourceHierarchySummaryGroup"/>
+		<table id="sourceHierarchySummaryGroup"  style="margin: 5px auto;" cellpadding="0" cellspacing="0" align="center" width="95%">
+			<tr>
+				<td>
+				<p:panel id="sourceTreePanel" style="width:475px;overflow:auto" styleClass="TreeContainer">
+					<f:facet name="header">
+         				<h:outputLabel id="sourceTreeLabel"
+					  value="#{msg.sourceTreePanel}"/>
+          			</f:facet>
+          			
+          			<p:tree id="sourceTree" var="nodeData" 
+              				dynamic="true" cache="false"
+              				rendered="#{VirtualHierarchyManagementBackingBean.srcTreeRendered}"
+              				value="#{VirtualHierarchyManagementBackingBean.srcTreeModel}" selectionMode="single">
+              			
+              			<p:ajax event="expand" onstart="onAjaxSubmit();" oncomplete="onAjaxComplete();" update=":errorMessages" 
+                    			listener="#{VirtualHierarchyManagementBackingBean.onSourceNodeExpand}"/>
+                    			
+                    	<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete()"
+              					update=":errorMessages,sourceTree" listener="#{VirtualHierarchyManagementBackingBean.onSourceTreeNodeSelection}"/>
+                    			
+              			<p:treeNode type="PHYSICALHIER" icon="blue_folder_open">
+								<h:outputText value="#{nodeData.nodeLabel}" />
+						</p:treeNode>
+						
+						<p:treeNode type="AGGREGATION" icon="#{nodeData.dragged ? 'dragged' : 'blue_folder_open'}">
+							<p:outputPanel>
+								<h:outputText value="#{nodeData.nodeLabel}" />
+								<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="AGGREGATION"/>
+							</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="AGENCY" icon="#{nodeData.dragged ? 'dragged' : 'agency'}">
+							<p:outputPanel>			 
+								<h:outputText value="#{nodeData.nodeLabel}" />
+								<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="AGENCY"/>
+							</p:outputPanel>	
+						</p:treeNode>
+						
+						<p:treeNode type="ACR" icon="#{nodeData.dragged ? 'dragged' : 'producer'}">
+							<p:outputPanel>		 
+								<h:outputText value="#{nodeData.nodeLabel}" />
+								<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="ACR"/>
+							</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="MOREROWSIND" icon="blue_folder_open">
+								<h:outputText value="#{nodeData.nodeLabel}" />
+						</p:treeNode>
+						
+					</p:tree>
+				</p:panel>
+				</td>
+				
+				<td>
+				 <p:panel id="targetTreePanel" style="width:475px;overflow:auto" styleClass="TreeContainer">
+					<f:facet name="header">
+         				<h:outputLabel id="targetTreeLabel"
+					  value="#{msg.targetTreePanel}"/>
+          			</f:facet>
+          			
+          			<p:tree id="targetTree" var="nodeData" 
+          					rendered="#{VirtualHierarchyManagementBackingBean.targetTreeRendered}"
+              				dynamic="true" selectionMode="single" cache="false"
+              				value="#{VirtualHierarchyManagementBackingBean.targetTreeModel}">
+              				
+              			<p:ajax event="expand" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete()"
+              					update=":errorMessages,targetTree" 
+                    			listener="#{VirtualHierarchyManagementBackingBean.onTargetNodeExpand}"/>
+                    			
+                    	<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onLoadMain();onAjaxComplete()" process="@form"
+              					update=":errorMessages,targetTree,:mainform:buttonGroup,:mainform:hiddenGroup,:mainform:AgentIndexGroup" 
+                    			listener="#{VirtualHierarchyManagementBackingBean.onTargetTreeNodeSelection}"/>
+                    			
+                    	<p:treeNode type="VIRTUALHIER" icon="blue_folder_open">
+							<p:outputPanel>		
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGGREGATION">
+							   		<p:ajax listener="#{VirtualHierarchyManagementBackingBean.onNodeDrop}" 
+							   				update=":errorMessages,:mainform:sourceTree,targetTree"
+							   				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+							<p:outputPanel>
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGENCY" >
+							   		<p:ajax listener="#{VirtualHierarchyManagementBackingBean.onNodeDrop}" 
+							   				update=":errorMessages,:mainform:sourceTree,targetTree"
+							   				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+							<p:outputPanel>
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="ACR" >
+							   		<p:ajax listener="#{VirtualHierarchyManagementBackingBean.onNodeDrop}" update=":errorMessages,:mainform:sourceTree,targetTree"
+							   				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+							<h:outputText value="#{nodeData.nodeLabel}" />
+						</p:treeNode>
+						
+						<p:treeNode type="AGGREGATION" icon="#{nodeData.droppedOrAdded ? 'dropped' : 'blue_folder_open'}">
+							<p:outputPanel>		
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGGREGATION">
+							   		<p:ajax listener="#{VirtualHierarchyManagementBackingBean.onNodeDrop}" 
+							   				update=":errorMessages,:mainform:sourceTree,targetTree"
+							   				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+							<p:outputPanel>
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGENCY">
+							   		<p:ajax listener="#{VirtualHierarchyManagementBackingBean.onNodeDrop}" 
+							   				update=":errorMessages,:mainform:sourceTree,targetTree"
+							   				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+							<p:outputPanel>
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="ACR">
+							   		<p:ajax listener="#{VirtualHierarchyManagementBackingBean.onNodeDrop}" 
+							   				update=":errorMessages,:mainform:sourceTree,targetTree"
+							   				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+							<p:outputPanel>		
+								<h:outputText value="#{nodeData.nodeLabel}" />
+								<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="AGGREGATION"/>
+							</p:outputPanel>
+							
+						</p:treeNode>
+						
+						<p:treeNode type="AGENCY" icon="#{nodeData.dragged ? 'dragged' : (nodeData.droppedOrAdded ? 'dropped' : 'agency')}">
+							<p:outputPanel>
+								<h:outputText value="#{nodeData.nodeLabel}" />
+								<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="AGENCY"/>
+							</p:outputPanel>
+							<p:outputPanel>							
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="ACR">
+							    	<p:ajax listener="#{VirtualHierarchyManagementBackingBean.onNodeDrop}" 
+							    			update=":errorMessages,:mainform:sourceTree,targetTree"
+							    			onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="ACR"
+									icon="#{nodeData.dragged ? 'dragged' : (nodeData.droppedOrAdded ? 'droppedagent' : 'producer')}">
+							<p:outputPanel>
+								<h:outputText value="#{nodeData.nodeLabel}" />
+								<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="ACR"/>
+							</p:outputPanel>
+							<p:outputPanel>	
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="ACR">
+							   		<p:ajax listener="#{VirtualHierarchyManagementBackingBean.onNodeDrop}" 
+							   				update=":errorMessages,:mainform:sourceTree,targetTree"
+							   				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="MOREROWSIND" icon="blue_folder_open">
+								<h:outputText value="#{nodeData.nodeLabel}" />
+						</p:treeNode>
+              			
+					</p:tree>
+				</p:panel>
+				</td>
+				<td class="textLabel">
+
+				</td>
+			</tr>
+		</table>
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup id="buttonGroup" layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="55%" >
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="newHierarchy"
+							styleClass="button"
+							value="#{msg.newHier}" immediate="false"
+							disabled="#{VirtualHierarchyManagementBackingBean.newHierBtnDisabled}"
+							action = "#{VirtualHierarchyManagementBackingBean.newHierarchy}" 
+							rendered="#{VirtualHierarchyManagementBackingBean.cmdNewHierarchyAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="newAggregation" styleClass="button"  
+									 action="#{VirtualHierarchyManagementBackingBean.newAggregation}" 
+									 value="#{msg.newAggregation}" immediate="false" 
+									 disabled="#{VirtualHierarchyManagementBackingBean.newAggregationBtnDisabled}"
+									 rendered="#{VirtualHierarchyManagementBackingBean.cmdNewAggregationAllowed}" />
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="assignAgreements" styleClass="button"  
+									 action="#{VirtualHierarchyManagementBackingBean.assignAgreements}" 
+									 value="#{msg.assignAgreements}" immediate="false" 
+									 disabled="#{VirtualHierarchyManagementBackingBean.assignAgreementsBtnDisabled}"
+									 rendered="#{VirtualHierarchyManagementBackingBean.cmdAssignAgreementsAllowed}" />
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="modify" styleClass="button"
+							value="#{msg.modify}" immediate="false" 
+							disabled="#{VirtualHierarchyManagementBackingBean.modifyBtnDisabled}"
+							action="#{VirtualHierarchyManagementBackingBean.modify}"
+							oncomplete="onAjaxComplete();" 
+							rendered="#{VirtualHierarchyManagementBackingBean.cmdModifyAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<p:commandButton id="undo" styleClass="button"  
+									 action="#{VirtualHierarchyManagementBackingBean.undo}" 
+									 value="#{msg.undo}" immediate="false" 
+									 update="undoBtnDisabled,submitBtnDisabled,sourceTree,targetTree"
+									 oncomplete="onCompleteUndoReq();" 
+									 rendered="#{VirtualHierarchyManagementBackingBean.cmdUndoAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="remove" styleClass="button"  
+									 action="#{VirtualHierarchyManagementBackingBean.remove}" 
+									 value="#{msg.remove}" immediate="false" 
+									 reRender="submitBtnDisabled"
+									 disabled="#{VirtualHierarchyManagementBackingBean.removeBtnDisabled}"
+									 onclick="return removeOnClick();" 
+									 rendered="#{VirtualHierarchyManagementBackingBean.cmdRemoveAllowed}"/>
+				</td>
+			</tr>
+		</table>
+
+       </h:panelGroup>
+				</td>
+				<td colspan="2"></td>
+			</tr>
+		</table>
+       </h:panelGroup>
+
+        <h:panelGroup id="locatePanel" layout="block" style="margin-top:7px;">
+
+		<a name="LocateGroup"/>
+		<table  id="locateGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="55%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.locateGroup} </td>
+		  </tr>
+			<tr>
+				<td>
+  					<h:selectOneRadio id="locateHier" value="#{VirtualHierarchyManagementBackingBean.locateHier}" styleClass="radioLabel"
+                        layout="pageDirection" onclick="setFieldChange(true);">
+						<f:selectItems value="#{VirtualHierarchyManagementBackingBean.locateHierOptions}"/>
+					</h:selectOneRadio>
+					<p:message for="locateHier" id="locateHierMsg" showDetail="true" showSummary="false"/>
+				</td>
+				
+				<td>
+					<h:outputLabel id="locAgentLabel"
+					  value="#{msg.locAgent}"
+					/>
+					<h:inputText id="locAgent" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.locAgent}" required="false" maxlength="10" size="13"  onblur=";" 
+ 						onchange="setFieldChange(true);;">
+					</h:inputText>
+
+					<p:message for="locAgent" id="locAgentMsg" showDetail="true" showSummary="false"/>
+					
+				</td>
+				<td>
+					<p:commandButton id="locate" styleClass="button" action="#{VirtualHierarchyManagementBackingBean.locate}" 
+									 value="#{msg.locate}" immediate="false" oncomplete="onLoadMain();onAjaxComplete();"
+									 update="AgentIndexGroup,buttonGroup"/>
+				</td>
+			</tr>
+		</table>
+
+       </h:panelGroup>
+		
+		<h:panelGroup id="AgentIndexGroup">
+		<div style="margin-top:7px;" align="center" id="PhysicalHierarchyACRSearchResultDiv" width="75%">
+		<a name="AgentIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyACRSearchResult_SelectedRows" 
+                        value="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSelectedRows}" 
+                        immediate="true" 
+                        valueChangeListener="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSelectedRowChanged}" >
+                        <p:ajax event="change" process="@this" update="sourceTreePanel,targetTreePanel,hiddenGroup,buttonGroup" onstart="onAjaxSubmit();" 
+						   oncomplete="setFieldChange(true);onAjaxComplete();onLoadMain();"/>
+            </h:inputText>
+        </div>
+        <a:dataTable id="PhysicalHierarchyACRSearchResult" 
+           width="75%"
+           columnClasses="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultTableModel}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyACRSearchResult', false, event);"
+		   var="row"
+		   rendered="#{VirtualHierarchyManagementBackingBean.agentTableRendered}">>
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agentListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentID}" fieldName="agentID" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentID" value="#{row.agentID}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultProfile}" fieldName="profile" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultProfile" value="#{row.profile}"/>
+				</h:column>
+				
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentName}" fieldName="agentName" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentName" value="#{row.agentName}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultHierLevel}" fieldName="hierLevel" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultHierLevel" value="#{row.hierLevel}"/>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultEffectiveDate}" fieldName="effectiveDate" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.effDate}">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultTerminationDate}" fieldName="terminationDate" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.termDate}">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultSupAgent}" fieldName="supAgent" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultSupAgent" value="#{row.supAgent}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultSupProfile}" fieldName="supProfile" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultSupProfile" value="#{row.supProfile}"/>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyACRSearchResultScroller"
+								tableId="PhysicalHierarchyACRSearchResult"
+								tableComponent="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultTableComponent}"
+								rendered="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		<br></br>
+		<p:commandButton id="clear" styleClass="button" action="#{VirtualHierarchyManagementBackingBean.processClear}" value="#{msg.clear}" immediate="false" 
+						 rendered="#{VirtualHierarchyManagementBackingBean.clearBtnRendered}" 
+						 update="AgentIndexGroup,locAgent,buttonGroup,locateHier,sourceTree,targetTree"
+						 oncomplete="onLoadMain();onAjaxComplete();"/>
+		</div>
+		 </h:panelGroup>
+		
+		<div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{VirtualHierarchyManagementBackingBean.processSubmit}" 
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{VirtualHierarchyManagementBackingBean.processCancel}" 
+           rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{VirtualHierarchyManagementBackingBean.processDelete}" 
+           id="Delete" value="Delete"  immediate="false" />
+	</div>
+	  
+     </h:form>
+	   <a:modalDialog backingBean="#{VirtualHierarchyManagementBackingBean}" dialogId="aggregationModalDialog" cappedDialogId="AggregationModalDialog" title="Aggregation Details">
+
+        <h:panelGroup layout="block" style="margin-top:7px;" id="aggregationPanel">
+
+		<a name="aggregation"/>
+		<table  id="aggregation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  	<tr class="textTitleBar">
+				<td colspan="2"> <h:outputLabel id="aggregationLabel" value="#{VirtualHierarchyManagementBackingBean.aggregationLabel}" /> 
+				</td>
+		  	</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoEffDateLabel"
+					  value="#{msg.virtualHierarchySourceInfoEffDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="virtualHierarchySourceInfoEffDate" value="#{VirtualHierarchyManagementBackingBean.effectiveDate}" styleClass="text">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+
+					<p:message for="virtualHierarchySourceInfoEffDate" id="virtualHierarchySourceInfoEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoSourceInfoOidLabel"
+                      styleClass="textLabelRequired" value="#{msg.aggregationIDLabel}"/>
+				</td>
+				<td>
+					<h:inputText id="virtualHierarchySourceInfoSourceInfoOid" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo.sourceInfoID}" required="true" maxlength="8" size="10"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{VirtualHierarchyManagementBackingBean.disabledID}">
+					</h:inputText>
+
+					<p:message for="virtualHierarchySourceInfoSourceInfoOid" id="virtualHierarchySourceInfoSourceInfoOidMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoSourceInfoNameLabel"
+                      styleClass="textLabelRequired" value="#{msg.aggregationNameLabel}" />
+				</td>
+				<td>
+					<h:inputText id="virtualHierarchySourceInfoSourceInfoName" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo.sourceInfoName}" required="true" maxlength="40" size="71"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{VirtualHierarchyManagementBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="virtualHierarchySourceInfoSourceInfoName" id="virtualHierarchySourceInfoSourceInfoNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="selectedHierarchyNameLabel"
+					  value="#{msg.selectedHierarchyName}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="selectedHierarchyName" value="#{VirtualHierarchyManagementBackingBean.targetHierarchyName}" styleClass="text"/>
+
+					<p:message for="selectedHierarchyName" id="selectedHierarchyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoSourceInfoResponsibleLabel"
+					  value="#{msg.virtualHierarchySourceInfoSourceInfoResponsible}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="virtualHierarchySourceInfoSourceInfoResponsible" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo.sourceInfoResponsible}" required="false" maxlength="10" size="10"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{VirtualHierarchyManagementBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="virtualHierarchySourceInfoSourceInfoResponsible" id="virtualHierarchySourceInfoSourceInfoResponsibleMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoSourceInfoAssignmentLabel"
+					  value="#{msg.virtualHierarchySourceInfoSourceInfoAssignment}"
+					/>
+				</td>
+				<td>
+				 <table cellpadding="5" cellspacing="0">
+                  <tr>
+			                    <td>
+					<h:inputText id="virtualHierarchySourceInfoSourceInfoAssignment" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo.sourceInfoAssignment}" required="false" maxlength="10" size="10"  onblur=";" 
+ 						onchange="setFieldChange(true);enableLocateAgent('locateAgent');" disabled="#{VirtualHierarchyManagementBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="virtualHierarchySourceInfoSourceInfoAssignment" id="virtualHierarchySourceInfoSourceInfoAssignmentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td>
+					<p:commandButton id="locateAgent" styleClass="button"  action="#{VirtualHierarchyManagementBackingBean.locateAgentList}" 
+					value="#{msg.locate}" immediate="false" 
+					update="PhysicalHierarchyAgentList" 
+					oncomplete="onAjaxComplete();">
+					</p:commandButton>
+								
+				</td>
+				</tr></table></td>
+			</tr>
+
+		</table>
+
+      <div style="margin-top:7px;" align="center" id="PhysicalHierarchyAgentListDiv" width="100%">
+		<a name="AgentListIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyAgentList_SelectedRows" 
+                        value="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSelectedRowChanged}" >
+                        
+            </h:inputText>
+        </div>
+        <a:dataTable id="PhysicalHierarchyAgentList" 
+           width="75%"
+           columnClasses="#{VirtualHierarchyManagementBackingBean.physicalHierarchyACRSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListTableModel}"
+		   rows="5"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyAgentList', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agentListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentID}" fieldName="agentID" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentID" value="#{row.agentID}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentName}" fieldName="agentName" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentName" value="#{row.agentName}"/>
+				</h:column>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agent_company}" fieldName="agentCompany" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyAgentSearchResultAgentCompany" value="#{row.agentCompany}"/>
+				</h:column>
+			
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultEffectiveDate}" fieldName="effectiveDate" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.effectiveDate}"/>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultTerminationDate}" fieldName="terminationDate" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.terminationDate}"/>
+			</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyAgentListScroller"
+								tableId="PhysicalHierarchyAgentList"
+								tableComponent="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListTableComponent}"
+								rendered="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+	</div>
+       </h:panelGroup>
+ 		<tr> 
+ 			<td align="center">
+					<p:commandButton id="clearAgentList" styleClass="button" action="#{VirtualHierarchyManagementBackingBean.clearAgentList}" value="#{msg.clear}" immediate="false" 
+						   rendered="#{VirtualHierarchyManagementBackingBean.clearAgentListBtnRendered}" 
+						   update="PhysicalHierarchyAgentList" onclick="onAjaxSubmit()"
+						   oncomplete="onAjaxComplete();">
+					</p:commandButton>
+			</td>	
+		</tr>
+
+   </a:modalDialog>
+ 
+  <a:modalDialog backingBean="#{VirtualHierarchyManagementBackingBean}" dialogId="hierarchyModalDialog" cappedDialogId="HierarchyModalDialog" title="Virtual Hierarchy">
+
+        <h:panelGroup layout="block" style="margin-top:7px;" id="hierarchyPanel">
+
+		<a name="hierarchy"/>
+		<table  id="hierarchy"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  	<tr class="textTitleBar">
+				<td colspan="2"> <h:outputLabel id="hierarchyLabel" value="#{VirtualHierarchyManagementBackingBean.hierarchyLabel}" /> 
+				</td>
+		  	</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoEffDateLabel"
+					  value="#{msg.virtualHierarchySourceInfoEffDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="virtualHierarchySourceInfoEffDate" value="#{VirtualHierarchyManagementBackingBean.effectiveDate}" styleClass="text">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+
+					<p:message for="virtualHierarchySourceInfoEffDate" id="virtualHierarchySourceInfoEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoSourceInfoIDLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.virtualHierarchySourceInfoSourceInfoID}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="virtualHierarchySourceInfoSourceInfoID" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo.sourceInfoID}" required="true" maxlength="10" size="15"  onblur=";" 
+ 						onchange="setFieldChange(true);;" disabled="#{VirtualHierarchyManagementBackingBean.disabledID}">
+					</h:inputText>
+
+					<p:message for="virtualHierarchySourceInfoSourceInfoID" id="virtualHierarchySourceInfoSourceInfoIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoSourceInfoNameLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.virtualHierarchySourceInfoSourceInfoName}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="virtualHierarchySourceInfoSourceInfoName" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo.sourceInfoName}" required="true" maxlength="80" size="79"  onblur=";" 
+ 						onchange="setFieldChange(true);;" disabled="#{VirtualHierarchyManagementBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="virtualHierarchySourceInfoSourceInfoName" id="virtualHierarchySourceInfoSourceInfoNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="targetCompanyNameLabel"
+					  value="#{msg.targetCompanyName}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="targetCompanyName" value="#{VirtualHierarchyManagementBackingBean.targetCompanyName}" styleClass="text"/>
+
+					<p:message for="targetCompanyName" id="targetCompanyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoSourceInfoResponsibleLabel"
+					  value="#{msg.virtualHierarchySourceInfoSourceInfoResponsible}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="virtualHierarchySourceInfoSourceInfoResponsible" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo.sourceInfoResponsible}" required="false" maxlength="10" size="10"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{VirtualHierarchyManagementBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="virtualHierarchySourceInfoSourceInfoResponsible" id="virtualHierarchySourceInfoSourceInfoResponsibleMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="virtualHierarchySourceInfoSourceInfoAssignmentLabel"
+					  value="#{msg.virtualHierarchySourceInfoSourceInfoAssignment}"
+					/>
+				</td>
+				<td>
+				 <table cellpadding="5" cellspacing="0">
+                  <tr>
+			                    <td>
+					<h:inputText id="virtualHierarchySourceInfoSourceInfoAssignment" styleClass="textInput"  value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo.sourceInfoAssignment}" required="false" maxlength="10" size="10"  onblur=";" 
+ 						onchange="setFieldChange(true);enableLocateAgent('locateAgent');" disabled="#{VirtualHierarchyManagementBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="virtualHierarchySourceInfoSourceInfoAssignment" id="virtualHierarchySourceInfoSourceInfoAssignmentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td>
+								<p:commandButton id="locateAgent" styleClass="button"  action="#{VirtualHierarchyManagementBackingBean.locateAgentList}" 
+								value="#{msg.locate}" immediate="false" 
+								update="PhysicalHierarchyAgentList" onclick="onAjaxSubmit()" 
+								oncomplete="onAjaxComplete();">
+								</p:commandButton>
+								
+							</td>
+							</tr></table>
+							</td>
+			</tr>
+		</table>
+
+       <div style="margin-top:7px;" align="center" id="PhysicalHierarchyAgentListDiv" width="100%">
+		<a name="AgentListIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyAgentList_SelectedRows" 
+                        value="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSelectedRows}" 
+                         onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSelectedRowChanged}" >
+                     
+            </h:inputText>
+        </div>
+        <a:dataTable id="PhysicalHierarchyAgentList" 
+           width="75%"
+           columnClasses="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListTableModel}"
+		   rows="5"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyAgentList', false, event);"
+		   var="row"
+		   rendered="#{VirtualHierarchyManagementBackingBean.agentListTableRendered}">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agentListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentID}" fieldName="agentID" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentID" value="#{row.agentID}"/>
+				</h:column>
+	
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentName}" fieldName="agentName" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentName" value="#{row.agentName}"/>
+				</h:column>
+				
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultEffectiveDate}" fieldName="effectiveDate" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.effectiveDate}">
+						
+					</h:outputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultTerminationDate}" fieldName="terminationDate" tableId="PhysicalHierarchyAgentList" sorter="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.terminationDate}">
+						
+					</h:outputText>
+				</h:column>
+				
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyAgentListScroller"
+								tableId="PhysicalHierarchyAgentList"
+								tableComponent="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListTableComponent}"
+								rendered="#{VirtualHierarchyManagementBackingBean.physicalHierarchyAgentListTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+	</div>
+	
+       </h:panelGroup>
+ 	 <tr> 
+ 		<td align="center">
+			<p:commandButton id="clearAgentList" styleClass="button" action="#{VirtualHierarchyManagementBackingBean.clearAgentList}" value="#{msg.clear}" immediate="true" 
+				   rendered="#{VirtualHierarchyManagementBackingBean.clearAgentListBtnRendered}" 
+				   update="PhysicalHierarchyAgentList" onclick="onAjaxSubmit()" oncomplete="onAjaxComplete();">
+			</p:commandButton>
+		</td>	
+	</tr>
+   </a:modalDialog>
+ 
+ 	<h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{VirtualHierarchyManagementBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

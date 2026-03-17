@@ -1,0 +1,932 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="VolumeReplicationProcess.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/help/home/VolumeReplicationProcess_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.aa.home.VolumeReplicationProcess" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{VolumeReplicationProcessBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="VolumeReplicationProcessBackingBean" value="#{VolumeReplicationProcessBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{VolumeReplicationProcessBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{VolumeReplicationProcessBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="export" value="#{VolumeReplicationProcessBackingBean.export}" />
+        <h:inputHidden id="advanceRecordCount" value="#{VolumeReplicationProcessBackingBean.advanceRecordCount}" />
+        <h:inputHidden id="abcRecordCount" value="#{VolumeReplicationProcessBackingBean.abcRecordCount}" />
+        <h:inputHidden id="policyDeleteRecordCount" value="#{VolumeReplicationProcessBackingBean.policyDeleteRecordCount}" />
+        <h:inputHidden id="policyAddRecordCount" value="#{VolumeReplicationProcessBackingBean.policyAddRecordCount}" />
+        <h:inputHidden id="paymentRecordCount" value="#{VolumeReplicationProcessBackingBean.paymentRecordCount}" />
+        <h:inputHidden id="retainedCommissionRecordCount" value="#{VolumeReplicationProcessBackingBean.retainedCommissionRecordCount}" />
+        <h:inputHidden id="covAddRecordCount" value="#{VolumeReplicationProcessBackingBean.covAddRecordCount}" />
+        <h:inputHidden id="coiRecordCount" value="#{VolumeReplicationProcessBackingBean.coiRecordCount}" />
+        <h:inputHidden id="terminationRecordCount" value="#{VolumeReplicationProcessBackingBean.terminationRecordCount}" />
+        <h:inputHidden id="policyKeyChangeRecordCount" value="#{VolumeReplicationProcessBackingBean.policyKeyChangeRecordCount}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchBy"/>
+		<table  id="searchBy"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber1Label"
+					  value="#{msg.policyNumber1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber1" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber1}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber1" id="policyNumber1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber1Label"
+					  value="#{msg.startingPolicyNumber1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber1" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber1}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber1" id="startingPolicyNumber1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate1Label"
+					  value="#{msg.timesToReplicate1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate1" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate1}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate1" id="timesToReplicate1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber2Label"
+					  value="#{msg.policyNumber2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber2" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber2}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber2" id="policyNumber2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber2Label"
+					  value="#{msg.startingPolicyNumber2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber2" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber2}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber2" id="startingPolicyNumber2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate2Label"
+					  value="#{msg.timesToReplicate2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate2" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate2}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate2" id="timesToReplicate2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber3Label"
+					  value="#{msg.policyNumber3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber3" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber3}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber3" id="policyNumber3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber3Label"
+					  value="#{msg.startingPolicyNumber3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber3" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber3}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber3" id="startingPolicyNumber3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate3Label"
+					  value="#{msg.timesToReplicate3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate3" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate3}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate3" id="timesToReplicate3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber4Label"
+					  value="#{msg.policyNumber4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber4" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber4}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber4" id="policyNumber4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber4Label"
+					  value="#{msg.startingPolicyNumber4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber4" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber4}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber4" id="startingPolicyNumber4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate4Label"
+					  value="#{msg.timesToReplicate4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate4" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate4}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate4" id="timesToReplicate4Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber5Label"
+					  value="#{msg.policyNumber5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber5" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber5}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber5" id="policyNumber5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber5Label"
+					  value="#{msg.startingPolicyNumber5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber5" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber5}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber5" id="startingPolicyNumber5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate5Label"
+					  value="#{msg.timesToReplicate5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate5" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate5}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate5" id="timesToReplicate5Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber6Label"
+					  value="#{msg.policyNumber6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber6" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber6}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber6" id="policyNumber6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber6Label"
+					  value="#{msg.startingPolicyNumber6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber6" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber6}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber6" id="startingPolicyNumber6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate6Label"
+					  value="#{msg.timesToReplicate6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate6" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate6}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate6" id="timesToReplicate6Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber7Label"
+					  value="#{msg.policyNumber7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber7" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber7}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber7" id="policyNumber7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber7Label"
+					  value="#{msg.startingPolicyNumber7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber7" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber7}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber7" id="startingPolicyNumber7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate7Label"
+					  value="#{msg.timesToReplicate7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate7" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate7}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate7" id="timesToReplicate7Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber8Label"
+					  value="#{msg.policyNumber8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber8" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber8}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber8" id="policyNumber8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber8Label"
+					  value="#{msg.startingPolicyNumber8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber8" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber8}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber8" id="startingPolicyNumber8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate8Label"
+					  value="#{msg.timesToReplicate8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate8" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate8}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate8" id="timesToReplicate8Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber9Label"
+					  value="#{msg.policyNumber9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber9" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber9}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber9" id="policyNumber9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber9Label"
+					  value="#{msg.startingPolicyNumber9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber9" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber9}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber9" id="startingPolicyNumber9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate9Label"
+					  value="#{msg.timesToReplicate9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate9" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate9}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate9" id="timesToReplicate9Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumber10Label"
+					  value="#{msg.policyNumber10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber10" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.policyNumber10}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber10" id="policyNumber10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startingPolicyNumber10Label"
+					  value="#{msg.startingPolicyNumber10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="startingPolicyNumber10" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.startingPolicyNumber10}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="startingPolicyNumber10" id="startingPolicyNumber10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="timesToReplicate10Label"
+					  value="#{msg.timesToReplicate10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="timesToReplicate10" styleClass="textInput"  value="#{VolumeReplicationProcessBackingBean.timesToReplicate10}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="timesToReplicate10" id="timesToReplicate10Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="exportAllRecordsBtn" styleClass="button"  action="#{VolumeReplicationProcessBackingBean.processExport}" value="#{msg.exportAllRecordsBtn}" immediate="false"   onblur="stopWaiting();"  />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{VolumeReplicationProcessBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{VolumeReplicationProcessBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{VolumeReplicationProcessBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{VolumeReplicationProcessBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{VolumeReplicationProcessBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           rendered="#{VolumeReplicationProcessBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{VolumeReplicationProcessBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

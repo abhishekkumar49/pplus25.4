@@ -1,0 +1,407 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="OfficeHistoryNFDetail.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/organization/OfficeHistoryNFDetail_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.organization.OfficeHistoryNFDetail" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{OfficeHistoryNFDetailBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="OfficeHistoryNFDetailBackingBean" value="#{OfficeHistoryNFDetailBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{OfficeHistoryNFDetailBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{OfficeHistoryNFDetailBackingBean.scrollOffset}" />
+		<h:inputHidden id="selectedPanelIndex" value="#{OfficeHistoryNFDetailBackingBean.selectedPanelIndex}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="disablingFlag" value="#{OfficeHistoryNFDetailBackingBean.disablingFlag}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="detailsgroup"/>
+     	<table  id="detailsgroup"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="75%">
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="changeTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.changeType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="changeType" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.changeType}"  required="false"  maxlength="30" size="30" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="changeType" id="changeTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="userIdLabel"
+					  value="#{msg.userId}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="userId" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.userId}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="userId" id="userIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="key1Label"
+					  value="#{msg.key1}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="key1" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.key1}"  required="false"  maxlength="15" size="30" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="key1" id="key1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processedDateLabel"
+					  value="#{msg.processedDate}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+
+                    <s:calendar id="processedDate"
+                                style="white-space:nowrap"
+                                widgetVar="processedDate_DateWidget"
+                                value="#{OfficeHistoryNFDetailBackingBean.processedDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="processedDate" id="processedDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="key2Label"
+					  value="#{msg.key2}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="key2" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.key2}"  required="false"  maxlength="15" size="30" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="key2" id="key2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processedTimeLabel"
+					  value="#{msg.processedTime}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="processedTime" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.processedTime}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="processedTime" id="processedTimeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="key3Label"
+					  value="#{msg.key3}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="key3" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.key3}"  required="false"  maxlength="15" size="30" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="key3" id="key3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="key4Label"
+					  value="#{msg.key4}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="key4" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.key4}"  required="false"  maxlength="15" size="30" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="key4" id="key4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="key5Label"
+					  value="#{msg.key5}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="key5" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.key5}"  required="false"  maxlength="15" size="30" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="key5" id="key5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="fieldGroup"/>
+		<table  id="fieldGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fieldLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.field}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputText id="field" styleClass="textInput"  value="#{OfficeHistoryNFDetailBackingBean.field}"  required="false"  maxlength="40" size="71" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="field" id="fieldMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		<tr>
+			<td>
+			<p:accordionPanel id="officeHistoryNonFinancialDetailPanel" activeIndex="#{OfficeHistoryNFDetailBackingBean.selectedPanelIndex}" >
+				<p:tab title=" #{msg.officeHistoryNonFinancialChangeDetailsGroup} " id="officeHistoryNonFinancialChangeDetails" rendered="#{OfficeHistoryNFDetailBackingBean.historyChangeType}">
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="oldValueLabel"
+					  value="#{msg.oldValue}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+ 					<s:inputText id="oldValue" styleClass="text" value="#{OfficeHistoryNFDetailBackingBean.oldValue}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="oldValue" id="oldValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="newValueLabel"
+					  value="#{msg.newValue}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+ 					<s:inputText id="newValue" styleClass="text" value="#{OfficeHistoryNFDetailBackingBean.newValue}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="newValue" id="newValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="oldValueAreaLabel"
+					  value="#{msg.oldValueArea}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputTextarea id="oldValueArea" rows="10" cols="30" value="#{OfficeHistoryNFDetailBackingBean.oldValueArea}" required="false" styleClass="textInput" onchange="setFieldChange(true);;;"
+					/>
+
+					<p:message for="oldValueArea" id="oldValueAreaMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="newValueAreaLabel"
+					  value="#{msg.newValueArea}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputTextarea id="newValueArea" rows="10" cols="30" value="#{OfficeHistoryNFDetailBackingBean.newValueArea}" required="false" styleClass="textInput" onchange="setFieldChange(true);;;"
+					/>
+
+					<p:message for="newValueArea" id="newValueAreaMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+			</p:accordionPanel>
+			</td>
+		</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="disablingFlagGroup"/>
+		<table  id="disablingFlagGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{OfficeHistoryNFDetailBackingBean.processSubmit}" 
+           actionListener="#{OfficeHistoryNFDetailBackingBean.validateSubmitEvent}" 
+           rendered="#{OfficeHistoryNFDetailBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{OfficeHistoryNFDetailBackingBean.processCancel}" 
+           rendered="#{OfficeHistoryNFDetailBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{OfficeHistoryNFDetailBackingBean.processDelete}" 
+           actionListener="#{OfficeHistoryNFDetailBackingBean.validateDeleteEvent}" 
+           rendered="#{OfficeHistoryNFDetailBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{OfficeHistoryNFDetailBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,582 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="AddressTemplateMaintenance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+
+		  prepareCascadingModalDialogControls();
+		  hideCascadingModalDialog();
+          if (isCascadingModalDialogRendered())
+          	displayCascadingModalDialog();
+
+		  prepareCascadingUpdateReportModalDialogControls();
+		  hideCascadingUpdateReportModalDialog();
+          if (isCascadingUpdateReportModalDialogRendered())
+          	displayCascadingUpdateReportModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/template/AddressTemplateMaintenance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.template.AddressTemplateMaintenance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{AddressTemplateMaintenanceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="AddressTemplateMaintenanceBackingBean" value="#{AddressTemplateMaintenanceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{AddressTemplateMaintenanceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{AddressTemplateMaintenanceBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="statusMessage" value="#{AddressTemplateMaintenanceBackingBean.statusMessage}" />
+        <h:inputHidden id="isCascadingDialogVisible" value="#{AddressTemplateMaintenanceBackingBean.isCascadingDialogVisible}" />
+        <h:inputHidden id="operation" value="#{AddressTemplateMaintenanceBackingBean.operation}" />
+        <h:inputHidden id="isCascadingUpdateReportDialogVisible" value="#{AddressTemplateMaintenanceBackingBean.isCascadingUpdateReportDialogVisible}" />
+        <h:inputHidden id="successfulRecords" value="#{AddressTemplateMaintenanceBackingBean.successfulRecords}" />
+        <h:inputHidden id="totalErrCount" value="#{AddressTemplateMaintenanceBackingBean.totalErrCount}" />
+        <h:inputHidden id="currentPage" value="#{AddressTemplateMaintenanceBackingBean.currentPage}" />
+        <h:inputHidden id="selectedRecordsCount" value="#{AddressTemplateMaintenanceBackingBean.selectedRecordsCount}" />
+        <h:inputHidden id="selectAllClicked" value="#{AddressTemplateMaintenanceBackingBean.selectAllClicked}" />
+        <h:inputHidden id="totalRecordCount" value="#{AddressTemplateMaintenanceBackingBean.totalRecordCount}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="addressGroup"/>
+		<table  id="addressGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="560" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.addressInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.primaryAddress}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailCompNameLabel"
+					  value="#{msg.addressDetailCompName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressDetailCompName" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.addressDetail.compName}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressDetailCompName" id="addressDetailCompNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailAddressLine1Label"
+                      styleClass="textLabelRequired"
+					  value="#{msg.addressDetailAddressLine1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressDetailAddressLine1" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.addressDetail.addressLine1}"  required="#{!empty param['mainform:Submit']}"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressDetailAddressLine1" id="addressDetailAddressLine1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailAddressLine2Label"
+					  value="#{msg.addressDetailAddressLine2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressDetailAddressLine2" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.addressDetail.addressLine2}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressDetailAddressLine2" id="addressDetailAddressLine2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailAddressLine3Label"
+					  value="#{msg.addressDetailAddressLine3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressDetailAddressLine3" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.addressDetail.addressLine3}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressDetailAddressLine3" id="addressDetailAddressLine3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailAddressLine4Label"
+					  value="#{msg.addressDetailAddressLine4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressDetailAddressLine4" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.addressDetail.addressLine4}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressDetailAddressLine4" id="addressDetailAddressLine4Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="zipCodeGroup"/>
+		<table  id="zipCodeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="22" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailZipPostalCodeLabel"
+					  value="#{msg.addressDetailZipPostalCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressDetailZipPostalCode" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.addressDetail.zipPostalCode}"  required="false"  maxlength="5" size="7" 
+ onblur=";blurUnitControl(this,5,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="addressDetailZipPostalCode" id="addressDetailZipPostalCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="zipSuffix" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.zipSuffix}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="zipSuffix" id="zipSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="zipSuffixLabel"
+					  value="#{msg.zipSuffix}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailCityCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.addressDetailCityCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressDetailCityCode" styleClass="textInput"  value="#{AddressTemplateMaintenanceBackingBean.addressDetail.cityCode}"  required="#{!empty param['mainform:Submit']}"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="addressDetailCityCode" id="addressDetailCityCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailStateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.addressDetailStateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="addressDetailStateCode" styleClass="textInput"   value="#{AddressTemplateMaintenanceBackingBean.addressDetail.stateCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="addressDetailStateCodeSelectItems" value="#{AddressTemplateMaintenanceBackingBean.addressDetailStateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="addressDetailStateCode" id="addressDetailStateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressDetailCountryCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.addressDetailCountryCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="addressDetailCountryCode" styleClass="textInput"   value="#{AddressTemplateMaintenanceBackingBean.addressDetail.countryCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="addressDetailCountryCodeSelectItems" value="#{AddressTemplateMaintenanceBackingBean.addressDetailCountryCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="addressDetailCountryCode" id="addressDetailCountryCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="doNotMailLabel"
+					  value="#{msg.doNotMail}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="doNotMail" value="#{AddressTemplateMaintenanceBackingBean.doNotMail}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="doNotMail" id="doNotMailMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{AddressTemplateMaintenanceBackingBean.processSubmit}" 
+           actionListener="#{AddressTemplateMaintenanceBackingBean.validateSubmitEvent}" 
+           rendered="#{AddressTemplateMaintenanceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{AddressTemplateMaintenanceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{AddressTemplateMaintenanceBackingBean.processDelete}" 
+           actionListener="#{AddressTemplateMaintenanceBackingBean.validateDeleteEvent}" 
+           rendered="#{AddressTemplateMaintenanceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{AddressTemplateMaintenanceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{AddressTemplateMaintenanceBackingBean}" dialogId="cascadingModalDialog" cappedDialogId="CascadingModalDialog" title="Cascade Producer Record">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Cascading"/>
+		<table  id="cascading"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmMsgLabel"
+					  value="#{msg.confirmMsg}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="confirmMsg" styleClass="text" value="#{AddressTemplateMaintenanceBackingBean.confirmMsg}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="confirmMsg" id="confirmMsgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CascadingDetails"/>
+		<table  id="cascadingDetails"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cascadingActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.cascadingAction}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="cascadingAction" styleClass="textInput"   value="#{AddressTemplateMaintenanceBackingBean.cascadingAction}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="cascadingActionSelectItems" value="#{AddressTemplateMaintenanceBackingBean.cascadingActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="cascadingAction" id="cascadingActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{AddressTemplateMaintenanceBackingBean}" dialogId="cascadingUpdateReportModalDialog" cappedDialogId="CascadingUpdateReportModalDialog" title="Cascade Update Report">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CascadingUpdateReport"/>
+		<table  id="cascadingUpdateReport"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cascadeUpdateReportMessageLabel"
+					  value="#{msg.cascadeUpdateReportMessage}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="cascadeUpdateReportMessage" styleClass="text" value="#{AddressTemplateMaintenanceBackingBean.cascadeUpdateReportMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="cascadeUpdateReportMessage" id="cascadeUpdateReportMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="successfulRecordMessageLabel"
+					  value="#{msg.successfulRecordMessage}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="successfulRecordMessage" styleClass="text" value="#{AddressTemplateMaintenanceBackingBean.successfulRecordMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="successfulRecordMessage" id="successfulRecordMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="errorRecordMessageLabel"
+					  value="#{msg.errorRecordMessage}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="errorRecordMessage" styleClass="text" value="#{AddressTemplateMaintenanceBackingBean.errorRecordMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="errorRecordMessage" id="errorRecordMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="90%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="CascadingErrorRecordDiv" width="100%">
+		<a name="ErrorListIndex"/>
+        <a:dataTable id="CascadingErrorRecord" 
+           width="100%"
+           columnClasses="#{AddressTemplateMaintenanceBackingBean.cascadingErrorRecordColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AddressTemplateMaintenanceBackingBean.cascadingErrorRecordTableModel}"
+		   page="#{AddressTemplateMaintenanceBackingBean.cascadingErrorRecordDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.cascadingErrorRecordErrorMessage}" fieldName="errorMessage" tableId="CascadingErrorRecord" sorter="#{AddressTemplateMaintenanceBackingBean.cascadingErrorRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="cascadingErrorRecordErrorMessage" styleClass="textInput" value="#{row.errorMessage}" inTable="true" size="106" onchange="setFieldChange(true);"
+
+					             maxlength="60">
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CascadingErrorRecordScroller"
+								tableId="CascadingErrorRecord"
+								tableComponent="#{AddressTemplateMaintenanceBackingBean.cascadingErrorRecordTableComponent}"
+								rendered="#{AddressTemplateMaintenanceBackingBean.cascadingErrorRecordTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

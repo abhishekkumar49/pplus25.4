@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="XGBATCH_TEMP">
+
+	<resultMap id="XGBATCH_TEMPResult" type="XGBATCH_TEMP">
+    	<result property="messageKey" column="MESSAGE_KEY" />
+    	<result property="sequenceNo" column="SEQUENCE_NO" />
+    	<result property="dataArea" column="DATA_AREA" />
+  </resultMap>
+
+  <select id="selectByPrimaryKeyFromXGBATCHTEMP" parameterType="XGBATCH_TEMP" resultMap="XGBATCH_TEMPResult">
+    SELECT RTRIM(MESSAGE_KEY) as MESSAGE_KEY,	
+           SEQUENCE_NO,	
+           DATA_AREA	
+      FROM ${schema}.XGBATCH_TEMP 
+     WHERE MESSAGE_KEY = #{messageKey} 
+       AND SEQUENCE_NO = #{sequenceNo}			
+  </select>
+
+  <select id="selectListFromXGBATCHTEMP" parameterType="XGBATCH_TEMP" resultMap="XGBATCH_TEMPResult">
+    SELECT RTRIM(MESSAGE_KEY) as MESSAGE_KEY,	
+           SEQUENCE_NO,
+           DATA_AREA
+      FROM ${schema}.XGBATCH_TEMP
+        <where>
+		    <if test="messageKey != null and messageKey != ''">
+        	 	AND MESSAGE_KEY = #{messageKey}
+    		</if>
+    	    <if test="sequenceNo != null and sequenceNo != ''">
+        	 	AND SEQUENCE_NO = #{sequenceNo}
+    		</if>
+        </where>
+     ORDER BY SEQUENCE_NO ASC
+  </select>
+
+  <insert id="insertXGBATCHTEMP" parameterType="XGBATCH_TEMP">
+    INSERT into ${schema}.XGBATCH_TEMP
+           (MESSAGE_KEY,  
+            SEQUENCE_NO,  
+            DATA_AREA) 
+    VALUES (#{messageKey}, 
+            #{sequenceNo}, 
+            #{dataArea})
+  </insert>
+
+  <delete id="deleteBatchEventFromXGBATCHTEMP" parameterType="BATCH_ID">
+    DELETE FROM ${schema}.XGBATCH_TEMP
+     WHERE MESSAGE_KEY = #{messageKey}
+  </delete>
+</mapper>

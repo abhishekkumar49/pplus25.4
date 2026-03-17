@@ -1,0 +1,619 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="CompanyPayRule.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+          enableButton();
+	  if(getById("PayFrequenciesMpayfreqInqReturnRec_SelectedRows")!=null)	
+          onLoadSelect("PayFrequenciesMpayfreqInqReturnRec");
+	  if(getById("PayFrequencyTrxCalendarAppointedArea_SelectedRows")!=null)	
+          onLoadSelect("PayFrequencyTrxCalendarAppointedArea");
+
+		  prepareSetPayDateModalDialogControls();
+		  hideSetPayDateModalDialog();
+          if (isSetPayDateModalDialogRendered())
+          	displaySetPayDateModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/CompanyPayRule_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.CompanyPayRule" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CompanyPayRuleBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CompanyPayRuleBackingBean" value="#{CompanyPayRuleBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CompanyPayRuleBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CompanyPayRuleBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{CompanyPayRuleBackingBean.operation}" />
+        <h:inputHidden id="calenderDateDisplayMode" value="#{CompanyPayRuleBackingBean.calenderDateDisplayMode}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PayFrequenciesMpayfreqInqReturnRecDiv" width="75%">
+		<a name="payRuleTable"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PayFrequenciesMpayfreqInqReturnRec_SelectedRows" 
+                        value="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PayFrequenciesMpayfreqInqReturnRec" 
+           width="75%"
+           columnClasses="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecTableModel}"
+		   page="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PayFrequenciesMpayfreqInqReturnRec', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.payRulesIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.payFrequenciesPayFrequenciesMpayfreqInqReturnRecFrequencyCode}" fieldName="frequencyCode" tableId="PayFrequenciesMpayfreqInqReturnRec" sorter="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecSorter}"/>
+					</f:facet>
+					<s:inputText id="payFrequenciesPayFrequenciesMpayfreqInqReturnRecFrequencyCode" styleClass="text" value="#{row.frequencyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.payFrequenciesPayFrequenciesMpayfreqInqReturnRecNextPayDate}" fieldName="nextPayDate" tableId="PayFrequenciesMpayfreqInqReturnRec" sorter="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.nextPayDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.payFrequenciesPayFrequenciesMpayfreqInqReturnRecFrequencyValue}" fieldName="frequencyValue" tableId="PayFrequenciesMpayfreqInqReturnRec" sorter="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecSorter}"/>
+					</f:facet>
+					<s:inputText id="payFrequenciesPayFrequenciesMpayfreqInqReturnRecFrequencyValue" styleClass="text" value="#{row.frequencyValue}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PayFrequenciesMpayfreqInqReturnRecScroller"
+								tableId="PayFrequenciesMpayfreqInqReturnRec"
+								tableComponent="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecTableComponent}"
+								rendered="#{CompanyPayRuleBackingBean.payFrequenciesMpayfreqInqReturnRecTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addPayRule" styleClass="button"  action="#{CompanyPayRuleBackingBean.processAdd}" value="#{msg.addPayRule}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payFrequencyTrxFrequencyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.payFrequencyTrxFrequencyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="payFrequencyTrxFrequencyCode" styleClass="textInput"   immediate="true" valueChangeListener="#{CompanyPayRuleBackingBean.onFrequencyValueChange}"  value="#{CompanyPayRuleBackingBean.payFrequencyTrx.frequencyCode}" 
+>
+						<f:selectItems id="payFrequencyTrxFrequencyCodeSelectItems" value="#{CompanyPayRuleBackingBean.payFrequencyTrxFrequencyCodeOptions}"/>
+						<p:ajax id="payFrequencyTrxFrequencyCodeAjaxSupport" event="change" process="@this" update=":errorMessages,:mainform" onstart="onAjaxSubmit()" oncomplete="setFieldChange(true);onAjaxComplete();initCustom();" />
+					</s:selectOneMenu>
+
+					<p:message for="payFrequencyTrxFrequencyCode" id="payFrequencyTrxFrequencyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payFrequencyTrxNextPayDateLabel"
+					  value="#{msg.payFrequencyTrxNextPayDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="payFrequencyTrxNextPayDate"
+                                style="white-space:nowrap"
+                                widgetVar="payFrequencyTrxNextPayDate_DateWidget"
+                                value="#{CompanyPayRuleBackingBean.payFrequencyTrx.nextPayDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="payFrequencyTrxNextPayDate" id="payFrequencyTrxNextPayDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payFrequencyTrxFrequencyValueLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.payFrequencyTrxFrequencyValue}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="payFrequencyTrxFrequencyValue" styleClass="textInput"   immediate="true" valueChangeListener="#{CompanyPayRuleBackingBean.onFrequencyValueChange}"  value="#{CompanyPayRuleBackingBean.payFrequencyTrx.frequencyValue}" 
+>
+						<f:selectItems id="payFrequencyTrxFrequencyValueSelectItems" value="#{CompanyPayRuleBackingBean.payFrequencyTrxFrequencyValueOptions}"/>
+						<p:ajax id="payFrequencyTrxFrequencyValueAjaxSupport" event="change" process="@this" update=":errorMessages,:mainform" onstart="onAjaxSubmit()" oncomplete="setFieldChange(true);onAjaxComplete();initCustom();" />
+					</s:selectOneMenu>
+
+					<p:message for="payFrequencyTrxFrequencyValue" id="payFrequencyTrxFrequencyValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="frequencyDayRangeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.frequencyDayRange}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="frequencyDayRange" styleClass="text" value="#{CompanyPayRuleBackingBean.frequencyDayRange}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="frequencyDayRange" id="frequencyDayRangeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="PayFrequencyTrxCalendarAppointedAreaDiv" width="75%">
+		<a name="calendarAppointedDateList"/>
+        <h:inputHidden id="PayFrequencyTrxCalendarAppointedArea_SelectedRows" 
+                       value="#{CompanyPayRuleBackingBean.payFrequencyTrxCalendarAppointedAreaSelectedRows}" />
+        <a:dataTable id="PayFrequencyTrxCalendarAppointedArea" 
+           width="75%"
+           columnClasses="#{CompanyPayRuleBackingBean.payFrequencyTrxCalendarAppointedAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompanyPayRuleBackingBean.payFrequencyTrxCalendarAppointedAreaTableModel}"
+		   page="#{CompanyPayRuleBackingBean.payFrequencyTrxCalendarAppointedAreaDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PayFrequencyTrxCalendarAppointedArea', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.scheduledPayDatesForCalenderYearGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.payFrequencyTrxPayFrequencyTrxCalendarAppointedAreaCalendarAppointedDate}" fieldName="calendarAppointedDate" tableId="PayFrequencyTrxCalendarAppointedArea" sorter="#{CompanyPayRuleBackingBean.payFrequencyTrxCalendarAppointedAreaSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.calendarAppointedDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PayFrequencyTrxCalendarAppointedAreaScroller"
+								tableId="PayFrequencyTrxCalendarAppointedArea"
+								tableComponent="#{CompanyPayRuleBackingBean.payFrequencyTrxCalendarAppointedAreaTableComponent}"
+								rendered="#{CompanyPayRuleBackingBean.payFrequencyTrxCalendarAppointedAreaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdDateAdd" styleClass="button"  action="#{CompanyPayRuleBackingBean.addDate}" value="#{msg.cmdDateAdd}" immediate="false"  onclick="return enableOnClick()"   disabled="#{CompanyPayRuleBackingBean.addDisabled}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdDateUpdate" styleClass="button"  action="#{CompanyPayRuleBackingBean.updateDate}" value="#{msg.cmdDateUpdate}" immediate="false"  onclick="return enableOnClick()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdDateDelete" styleClass="button"  action="#{CompanyPayRuleBackingBean.deleteDate}" value="#{msg.cmdDateDelete}" immediate="false"  onclick="return enableOnClick()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdDateClear" styleClass="button"  action="#{CompanyPayRuleBackingBean.clearDate}" value="#{msg.cmdDateClear}" immediate="false"  onclick="return enableOnClick()"   disabled="#{CompanyPayRuleBackingBean.addDisabled}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CompanyPayRuleBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{CompanyPayRuleBackingBean.validateSubmitEvent}" 
+           rendered="#{CompanyPayRuleBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{CompanyPayRuleBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{CompanyPayRuleBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CompanyPayRuleBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{CompanyPayRuleBackingBean.validateDeleteEvent}" 
+           rendered="#{CompanyPayRuleBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CompanyPayRuleBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{CompanyPayRuleBackingBean}" dialogId="setPayDateModalDialog" cappedDialogId="SetPayDateModalDialog" title="Schedule Pay Date">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="350" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="setPayDate"/>
+		<table  id="setPayDate"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="calendarAppointedDateLabel"
+					  value="#{msg.calendarAppointedDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="calendarAppointedDate"
+                                style="white-space:nowrap"
+                                widgetVar="calendarAppointedDate_DateWidget"
+                                value="#{CompanyPayRuleBackingBean.calendarAppointedDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="calendarAppointedDate" id="calendarAppointedDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

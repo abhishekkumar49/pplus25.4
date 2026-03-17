@@ -1,0 +1,328 @@
+<?xml version="1.0"?>
+<!-- Modifications: PPLUS-64, T0241, T0247 -->
+	
+<project name="Generator" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+	<import file="${basedir}/../aa-service/build-path.xml" optional="true" />
+	<import file="${basedir}/../aa-web/build-path.xml" optional="true" />
+
+	<available property="aa-biz-spec.root" file="${workspace.root.dir}/aa-biz-spec" value="${workspace.root.dir}/aa-biz-spec" type="dir" />
+	<property name="aa-biz-spec.root" value="${aa-gen.root}/target/workspace/aa-biz-spec" />
+	<property name="logger.quiet.tasks" value="@java@" />
+
+	<!-- genui related -->
+	<property name="genui.completed.file" location="${aa-gen.root}/target/genuiCompleted.txt" />
+	<property name="genui.debug" value="0" />
+	<property name="genui.generator" value="10" />
+	<!-- appProperties.props - genui configuration -->
+	<property name="genui.config.res" value="com/csc/fsg/life/tools/aagen/appProperties.props" />
+	<!-- metadata.xml - created by genui - used by gencopyobjects & gendataaccess -->
+	<property name="genui.metadata.file" location="${aa-gen.root}/copybooks/metadata.xml" />
+	<!-- navigationItems.xml - created by genui - used by aa application -->
+	<property name="genui.navigation.file" location="${aa-web.webapp}/WEB-INF/navigation/navigationItems.xml" />
+	<!-- faces-config-trx.xml - created by genui - used by aa application -->
+	<property name="genui.faces.config.trx.file" location="${aa-web.webapp}/WEB-INF/faces-config-trx.xml" />
+
+	<!-- gendataaccess related -->
+	<!-- dataModelSqlMapGenConfig.xml - gendataaccess configuration -->
+	<property name="gendataaccess.config.file.local" location="${aa-biz-spec.root}/daogen/aaDataModelSqlMapGenConfig.xml" />
+	<!-- gen_sqlmap.xml - static input file stored in cvs - used by gendataaccess -->
+	<property name="gendataaccess.sqlmap.file" location="${aa-biz-spec.root}/daogen/gen_sqlmap.xml" />
+
+	<condition property="do.aa-gen">
+		<and>
+			<available file="${workspace.root.dir}/aa-service" type="dir" />
+			<available file="${workspace.root.dir}/aa-web" type="dir" />
+		</and>
+	</condition>
+
+	<target name="build" description="Generate" if="do.aa-gen">
+		<if>
+			<not>
+				<available file="${genui.completed.file}" />
+			</not>
+			<then>
+				<property name="do.genui" value="true" />
+			</then>
+		</if>
+		<antcall target="genui.run" />
+		<if>
+			<isset property="do.genui" />
+			<then>
+				<runtarget target="eclipse.refresh" />
+			</then>
+			<else>
+				<echo level="info" message="[aa-gen] Generated code is up-to-date" />
+			</else>
+		</if>
+	</target>
+
+	<target name="gen" description="Generate">
+		<if>
+			<isset property="do.aa-gen" />
+			<then>
+				<delete file="${genui.completed.file}" failonerror="false" />
+				<if>
+					<isset property="eclipse.isAutoBuilding" />
+					<then>
+						<eclipse.refreshLocal resource="aa-gen/target" depth="infinite" />
+					</then>
+					<else>
+						<antcall target="build" />
+					</else>
+				</if>
+			</then>
+			<else>
+				<echo level="info" message="[aa-gen] Cannot run Generate unless both aa-service and aa-web are present" />
+			</else>
+		</if>
+	</target>
+
+	<target name="genui" description="Generate UI From Use Case(s)">
+		<if>
+			<isset property="do.aa-gen" />
+			<then>
+				<if>
+					<isset property="usecase" />
+					<then>
+						<property name="genui.usecase" value="${usecase}" />
+					</then>
+				</if>
+				<if>
+					<isset property="genui.usecase" />
+					<then>
+						<antcall target="genuifromusecase.run" />
+						<runtarget target="eclipse.refresh" />
+					</then>
+					<else>
+						<delete file="${genui.completed.file}" failonerror="false" />
+						<if>
+							<isset property="eclipse.isAutoBuilding" />
+							<then>
+								<eclipse.refreshLocal resource="aa-gen/target" depth="infinite" />
+							</then>
+							<else>
+								<property name="do.genui" value="true" />
+								<antcall target="genui.run" />
+								<runtarget target="eclipse.refresh" />
+							</else>
+						</if>
+					</else>
+				</if>
+			</then>
+			<else>
+				<echo level="info" message="[aa-gen] Cannot run Generate UI From Use Case(s) unless both aa-service and aa-web are present" />
+			</else>
+		</if>
+	</target>
+
+	<target name="gendataaccess" description="Generate Data Access Components">
+		<if>
+			<isset property="do.aa-gen" />
+			<then>
+				<property name="profile.id" value="gendataaccess" />
+				<antcall target="gendataaccess.run" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+			<else>
+				<echo level="info" message="[aa-gen] Cannot run Generate Generate Data Access Components unless aa-service and aa-web are present" />
+			</else>
+		</if>
+	</target>
+
+	<target name="clean" description="Cleans generator output" if="do.aa-gen">
+		<echo level="info" message="[aa-gen] Cleaning generator output..." />
+		<delete includeEmptyDirs="true" failonerror="false">
+			<!-- Generator output -->
+			<fileset file="${genui.metadata.file}" />
+			<fileset file="${genui.navigation.file}" />
+			<fileset file="${genui.faces.config.trx.file}" />
+
+			<fileset dir="${aa-service.root}/src/main/java-generated" includes="*/" />
+			<fileset file="${aa-service.root}/target/workspace/aa-gen.zip" />
+			<fileset file="${aa-service.root}/target/workspace/aa-gen-path.txt" />
+
+			<fileset dir="${aa-web.root}/src/main/java-generated" includes="*/" />
+			<fileset dir="${aa-web.root}/src/main/resources-generated" includes="*/" />
+			<fileset dir="${aa-web.webapp}/pages" includes="*/" />
+			<fileset file="${aa-web.root}/target/workspace/aa-gen.zip" />
+			<fileset file="${aa-web.root}/target/workspace/aa-gen-path.txt" />
+			<!-- Completion flags -->
+			<fileset file="${genui.completed.file}" />
+		</delete>
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="eclipse.refresh" description="Refreshes eclipse resources" if="eclipse.running">
+		<eclipse.refreshLocal resource="aa-gen/target" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-gen/copybooks" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-service/target/workspace" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-service/src/main/java-generated" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-service/src/main/resources-generated" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-web/target/workspace" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-web/src/main/java-generated" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-web/src/main/resources-generated" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-web/src/main/webapp/pages" depth="infinite" />
+		<eclipse.refreshLocal resource="aa-web/src/main/webapp/WEB-INF" depth="infinite" />
+	</target>
+
+	<target name="genuifromusecase.run" description="Generates UI from a use case" depends="get.gen.class.path" if="do.aa-gen">
+		<condition property="genui.usecase.name" value="${genui.usecase}">
+			<not>
+				<isset property="genui.usecase.name" />
+			</not>
+		</condition>
+		<echo level="info" message="[aa-gen] Generating UI for &quot;${genui.usecase.name}&quot; use case..." />
+		<property name="logger.indent" value="[aa-gen]   " />
+		<java classname="com.csc.fsg.life.tools.xgen2.UseCaseGenerator" classpath="${gen.class.path}" failonerror="true" fork="true">
+			<arg value="-props" />
+			<arg value="${genui.config.res}" />
+			<arg value="-debug" />
+			<arg value="${genui.debug}" />
+			<arg value="-rootdir" />
+			<arg value="${workspace.root.dir}/" />
+			<arg value="-overwrite" />
+			<arg value="-usecase" />
+			<arg value="${genui.usecase}" />
+			<arg value="-generator" />
+			<arg value="${genui.generator}" />
+		</java>
+	</target>
+
+	<macrodef name="genuifromlist">
+		<attribute name="file" />
+		<sequential>
+			<antcall target="genuifromlist">
+				<param name="listfile" value="@{file}" />
+			</antcall>
+		</sequential>
+	</macrodef>
+	<target name="genuifromlist" description="Generates UI from a list of use cases" depends="get.gen.class.path">
+		<property name="logger.indent" value="[aa-gen]     " />
+		<echo level="info" message="[aa-gen]   Processing &quot;${listfile}&quot; use case list..." />
+		
+		<echo level="info" message="" />
+		<echo level="info" message="*** gen.class.path: ${gen.class.path}" />
+		<echo level="info" message="" />
+		
+		<java classname="com.csc.fsg.life.tools.xgen2.UseCaseGenerator" classpath="${gen.class.path}" failonerror="true" fork="true">
+			<arg value="-props" />
+			<arg value="${genui.config.res}" />
+			<arg value="-debug" />
+			<arg value="${genui.debug}" />
+			<arg value="-rootdir" />
+			<arg value="${workspace.root.dir}/" />
+			<arg value="-usecaserootdir" />
+			<arg value="${aa-biz-spec.root}" />
+			<arg value="-overwrite" />
+			<arg value="-usecaselist" />
+			<arg file="${aa-biz-spec.root}/${listfile}" />
+			<arg value="-generator" />
+			<arg value="${genui.generator}" />
+		</java>
+	</target>
+
+	<target name="genui.run" description="Generates UI from use cases" if="do.genui">
+		<antcall target="clean" />
+		<echo level="info" message="[aa-gen] Generating UI from use cases..." />
+		<genuifromlist file="gen_list.txt" />
+		<mkdir dir="${aa-gen.root}/target" />
+		<echo level="info" message="Completed" file="${genui.completed.file}" />
+	</target>
+
+	<target name="gendataaccess.run" description="Generates data access components - DAOs, Models, and SQLMaps" depends="get.gen.class.path">
+		<echo level="info" message="[aa-gen] Generating data access components..." />
+		<!--
+		<echo level="info" message="" />
+		<echo level="info" message="*** gen.class.path: ${gen.class.path}" />
+		<echo level="info" message="" />
+		-->
+		<property name="logger.indent" value="[aa-gen]   " />
+		<java classname="com.csc.fsg.life.tools.database.GenerateSqlMapDataModelFromXml" classpath="${gen.class.path}" failonerror="true" fork="true">
+			<arg value="${gendataaccess.config.file.local}" />
+			<arg value="${genui.metadata.file}" />
+			<arg value="${gendataaccess.sqlmap.file}" />
+			<arg value="${workspace.root.dir}/" />
+		</java>
+	</target>
+
+	<target name="get.gen.class.path" unless="gen.class.path">
+		<echo level="info" message="[aa-gen] Getting dependencies..." />
+		<property name="profile.id" value="eclipse" />
+		<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+			<profile id="${profile.id}" />
+		</artifact:pom>
+		<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+		<if>
+			<available file="${workspace.root.dir}/../wp-ui-core/life-common/target/classes" type="dir" />
+			<then>
+				<path id="life-common.class.path.ref" path="${workspace.root.dir}/../wp-ui-core/life-common/target/classes" />
+			</then>
+			<else>
+				<propertycopy name="life-common.location" from="${project.pom.properties.life-common.groupId}:life-common:jar" />
+				<path id="life-common.class.path.ref" location="${life-common.location}" />
+			</else>
+		</if>
+		<if>
+			<available file="${workspace.root.dir}/../wp-ui-core/life-tools/target/classes" type="dir" />
+			<then>
+				<path id="life-tools.class.path.ref" path="${workspace.root.dir}/../wp-ui-core/life-tools/target/classes" />
+			</then>
+			<else>
+				<propertycopy name="life-tools.location" from="${project.pom.properties.life-tools.groupId}:life-tools:jar" />
+				<path id="life-tools.class.path.ref" location="${life-tools.location}" />
+			</else>
+		</if>
+		<if>
+			<available file="${workspace.root.dir}/aa-tools/target/classes" type="dir" />
+			<then>
+				<path id="aa-tools.class.path.ref" path="${workspace.root.dir}/aa-tools/target/classes" />
+			</then>
+			<else>
+				<propertycopy name="aa-tools.location" from="${project.pom.properties.aa-tools.groupId}:aa-tools:jar" />
+				<path id="aa-tools.class.path.ref" location="${aa-tools.location}" />
+			</else>
+		</if>
+		<path id="gen.class.path.ref">
+			<path refid="aa-tools.class.path.ref" />
+			<path refid="life-tools.class.path.ref" />
+			<path refid="life-common.class.path.ref" />
+			<pathelement location="${org.springframework:spring-core:jar}" />
+			<pathelement location="${org.springframework:spring-context:jar}" />
+			<pathelement location="${org.springframework:spring-beans:jar}" />
+			<pathelement location="${org.springframework:spring-orm:jar}" />
+			<pathelement location="${org.springframework:spring-expression:jar}" />
+			<pathelement location="${org.springframework:spring-tx:jar}" />
+			<pathelement location="${org.mybatis:mybatis:jar}" />
+			<pathelement location="${org.mybatis:mybatis-spring:jar}" />
+			<pathelement location="${org.springframework:spring-jdbc:jar}" />
+			<pathelement location="${org.apache.velocity:velocity-engine-core:jar}" />
+			<pathelement location="${org.apache.commons:commons-lang3:jar}" />
+			<pathelement location="${org.slf4j:slf4j-api:jar}" />
+			<pathelement location="${xerces:xercesImpl:jar}" />
+			<pathelement location="${commons-collections:commons-collections:jar}" />
+			<pathelement location="${org.apache.commons:commons-dbcp2:jar}" />
+			<pathelement location="${org.apache.commons:commons-pool2:jar}" />
+			<pathelement location="${commons-logging:commons-logging:jar}" />
+			<pathelement location="${com.ibm.db2:db2jcc:jar}" />
+			<pathelement location="${com.ibm.db2:db2jcc-license-cisuz:jar}" />
+			<pathelement location="${jakarta.annotation:jakarta.annotation-api:jar}" />
+		</path>
+		<if>
+			<equals arg1="${profile.id}" arg2="gendataaccess" />
+			<then>
+				<path id="gendataaccess.class.path.ref">
+					<path refid="gen.class.path.ref" />
+					<pathelement location="${org.springframework:spring-aop:jar}" />
+					<pathelement location="${org.springframework:spring-asm:jar}" />
+					<pathelement location="${org.springframework:spring-web:jar}" />
+					<pathelement location="${mf:mf:jar}" />
+				</path>
+				<property name="gen.class.path" refid="gendataaccess.class.path.ref" />
+			</then>
+			<else>
+				<property name="gen.class.path" refid="gen.class.path.ref" />
+			</else>
+		</if>
+	</target>
+</project>

@@ -1,0 +1,834 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerAchievements.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          goalLevel_changed();
+	  if(getById("AchievementArea_SelectedRows")!=null)	
+          onLoadSelect("AchievementArea");
+	  if(getById("ProducerGoalIndexGoalAchievementOccurs_SelectedRows")!=null)	
+          onLoadSelect("ProducerGoalIndexGoalAchievementOccurs");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerAchievements_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerAchievements" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerAchievementsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerAchievementsBackingBean" value="#{ProducerAchievementsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerAchievementsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerAchievementsBackingBean.scrollOffset}" />
+		<h:inputHidden id="selectedPanelIndex" value="#{ProducerAchievementsBackingBean.selectedPanelIndex}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ProducerAchievementsBackingBean.operation}" />
+        <h:inputHidden id="operationGoal" value="#{ProducerAchievementsBackingBean.operationGoal}" />
+        <h:inputHidden id="warning" value="#{ProducerAchievementsBackingBean.warning}" />
+        <h:inputHidden id="confirm" value="#{ProducerAchievementsBackingBean.confirm}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="mainGroup"/>
+		<table  id="mainGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		<tr>
+			<td>
+			<p:accordionPanel id="goalsAchievementsPanel" activeIndex="#{ProducerAchievementsBackingBean.selectedPanelIndex}" onTabChange="return onTabChange(panel)">
+				<p:tab title=" #{msg.achievementsGroup} " id="achievements" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AchievementAreaDiv" width="580">
+		<a name="agentAchievement"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AchievementArea_SelectedRows" 
+                        value="#{ProducerAchievementsBackingBean.achievementAreaSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerAchievementsBackingBean.achievementAreaSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AchievementArea" 
+           width="580"
+           columnClasses="#{ProducerAchievementsBackingBean.achievementAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerAchievementsBackingBean.achievementAreaTableModel}"
+		   page="#{ProducerAchievementsBackingBean.achievementAreaDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AchievementArea', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="achievementAreaAchievementCodeHeaderText" value="#{msg.achievementAreaAchievementCode}" />
+					</f:facet>
+					<s:inputText id="achievementAreaAchievementCode" styleClass="text" value="#{row.achievementCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="achievementAreaAchievementDateHeaderText" value="#{msg.achievementAreaAchievementDate}" />
+					</f:facet>
+					<s:inputText id="achievementAreaAchievementDate" styleClass="text" value="#{row.achievementDate}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="achievementAreaAchievementYearsHeaderText" value="#{msg.achievementAreaAchievementYears}" />
+					</f:facet>
+					<s:inputText id="achievementAreaAchievementYears" styleClass="text" value="#{row.achievementYears}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AchievementAreaScroller"
+								tableId="AchievementArea"
+								tableComponent="#{ProducerAchievementsBackingBean.achievementAreaTableComponent}"
+								rendered="#{ProducerAchievementsBackingBean.achievementAreaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{ProducerAchievementsBackingBean.processAdd}" value="#{msg.add}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="achievementsDetailGroup"/>
+		<table  id="achievementsDetailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="achievementCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.achievementCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="achievementCode" styleClass="textInput"   value="#{ProducerAchievementsBackingBean.achievementCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="achievementCodeSelectItems" value="#{ProducerAchievementsBackingBean.achievementCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="achievementCode" id="achievementCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="dateDetailGroup"/>
+		<table  id="dateDetailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.month}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.year}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="achievementMmRLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.achievementMmR}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="achievementMmR" styleClass="textInput"   value="#{ProducerAchievementsBackingBean.achievementMmR}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="achievementMmRSelectItems" value="#{ProducerAchievementsBackingBean.achievementMmROptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="achievementMmR" id="achievementMmRMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="achievementYyyyRLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.achievementYyyyR}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="achievementYyyyR" styleClass="textInput"   value="#{ProducerAchievementsBackingBean.achievementYyyyR}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="achievementYyyyRSelectItems" value="#{ProducerAchievementsBackingBean.achievementYyyyROptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="achievementYyyyR" id="achievementYyyyRMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalAchievementAreaAchievementYearsLabel"
+					  value="#{msg.agentPersonalAchievementAreaAchievementYears}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalAchievementAreaAchievementYears" styleClass="textInput"  value="#{ProducerAchievementsBackingBean.agentPersonalAchievementArea.achievementYears}"  required="false"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="agentPersonalAchievementAreaAchievementYears" id="agentPersonalAchievementAreaAchievementYearsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.goalsGroup} " id="goals" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ProducerGoalIndexGoalAchievementOccursDiv" width="90%">
+		<a name="agentGoalIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ProducerGoalIndexGoalAchievementOccurs_SelectedRows" 
+                        value="#{ProducerAchievementsBackingBean.producerGoalIndexGoalAchievementOccursSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerAchievementsBackingBean.producerGoalIndexGoalAchievementOccursSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ProducerGoalIndexGoalAchievementOccurs" 
+           width="90%"
+           columnClasses="#{ProducerAchievementsBackingBean.producerGoalIndexGoalAchievementOccursColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerAchievementsBackingBean.producerGoalIndexGoalAchievementOccursTableModel}"
+		   page="#{ProducerAchievementsBackingBean.producerGoalIndexGoalAchievementOccursDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ProducerGoalIndexGoalAchievementOccurs', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursGoalTypeHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursGoalType}" />
+					</f:facet>
+					<s:inputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursGoalType" styleClass="text" value="#{row.goalType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursAgentIdHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursAgentId}" />
+					</f:facet>
+					<s:inputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursAgentProfileHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursAgentProfile}" />
+					</f:facet>
+					<s:inputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursGoalAmountHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursGoalAmount}" />
+					</f:facet>
+					<s:inputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursGoalAmount" value="#{row.goalAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursActualAmountHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursActualAmount}" />
+					</f:facet>
+					<s:inputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursActualAmount" value="#{row.actualAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursBeginDateHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursBeginDate}" />
+					</f:facet>
+					<s:inputText value="#{row.beginDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursTargetDateHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursTargetDate}" />
+					</f:facet>
+					<s:inputText value="#{row.targetDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursStatusDateHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursStatusDate}" />
+					</f:facet>
+					<s:inputText value="#{row.statusDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="producerGoalIndexProducerGoalIndexGoalAchievementOccursAchievementDateHeaderText" value="#{msg.producerGoalIndexProducerGoalIndexGoalAchievementOccursAchievementDate}" />
+					</f:facet>
+					<s:inputText value="#{row.achievementDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProducerGoalIndexGoalAchievementOccursScroller"
+								tableId="ProducerGoalIndexGoalAchievementOccurs"
+								tableComponent="#{ProducerAchievementsBackingBean.producerGoalIndexGoalAchievementOccursTableComponent}"
+								rendered="#{ProducerAchievementsBackingBean.producerGoalIndexGoalAchievementOccursTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdAdd" styleClass="button"  action="#{ProducerAchievementsBackingBean.processAddGoal}" value="#{msg.cmdAdd}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="agentGoalDetail1"/>
+		<table  id="agentGoalDetail1"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordGoalLevelLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerGoalRecordGoalLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerGoalRecordGoalLevel" styleClass="textInput"   value="#{ProducerAchievementsBackingBean.producerGoalRecord.goalLevel}" 
+onchange="setFieldChange(true);;goalLevel_changed();
+;">
+						<f:selectItems id="producerGoalRecordGoalLevelSelectItems" value="#{ProducerAchievementsBackingBean.producerGoalRecordGoalLevelOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerGoalRecordGoalLevel" id="producerGoalRecordGoalLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="agentGoalDetail2"/>
+		<table  id="agentGoalDetail2"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordAgentIdLabel"
+					  value="#{msg.producerGoalRecordAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerGoalRecordAgentId" styleClass="textInput"  value="#{ProducerAchievementsBackingBean.producerGoalRecord.agentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerGoalRecordAgentId" id="producerGoalRecordAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordAgentProfileLabel"
+					  value="#{msg.producerGoalRecordAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerGoalRecordAgentProfile" styleClass="textInput"  value="#{ProducerAchievementsBackingBean.producerGoalRecord.agentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerGoalRecordAgentProfile" id="producerGoalRecordAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordGoalTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerGoalRecordGoalType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerGoalRecordGoalType" styleClass="textInput"   value="#{ProducerAchievementsBackingBean.producerGoalRecord.goalType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerGoalRecordGoalTypeSelectItems" value="#{ProducerAchievementsBackingBean.producerGoalRecordGoalTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerGoalRecordGoalType" id="producerGoalRecordGoalTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordGoalAmountLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.producerGoalRecordGoalAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerGoalRecordGoalAmount" styleClass="textInput numberText" value="#{ProducerAchievementsBackingBean.producerGoalRecord.goalAmount}" maxlength="18" size="19" required="true"
+					             onblur="blurCurrencyControl(this,11,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="producerGoalRecordGoalAmount" id="producerGoalRecordGoalAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordBeginDateLabel"
+					  value="#{msg.producerGoalRecordBeginDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerGoalRecordBeginDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerGoalRecordBeginDate_DateWidget"
+                                value="#{ProducerAchievementsBackingBean.producerGoalRecord.beginDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerGoalRecordBeginDate" id="producerGoalRecordBeginDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordTargetDateLabel"
+					  value="#{msg.producerGoalRecordTargetDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerGoalRecordTargetDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerGoalRecordTargetDate_DateWidget"
+                                value="#{ProducerAchievementsBackingBean.producerGoalRecord.targetDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerGoalRecordTargetDate" id="producerGoalRecordTargetDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="agentGoalDetail3"/>
+		<table  id="agentGoalDetail3"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordActualAmountLabel"
+					  value="#{msg.producerGoalRecordActualAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerGoalRecordActualAmount" styleClass="textInput numberText" value="#{ProducerAchievementsBackingBean.producerGoalRecord.actualAmount}" maxlength="18" size="19" required="false"
+					             onblur="blurCurrencyControl(this,11,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="producerGoalRecordActualAmount" id="producerGoalRecordActualAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordStatusDateLabel"
+					  value="#{msg.producerGoalRecordStatusDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerGoalRecordStatusDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerGoalRecordStatusDate_DateWidget"
+                                value="#{ProducerAchievementsBackingBean.producerGoalRecord.statusDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerGoalRecordStatusDate" id="producerGoalRecordStatusDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordAchievementDateLabel"
+					  value="#{msg.producerGoalRecordAchievementDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerGoalRecordAchievementDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerGoalRecordAchievementDate_DateWidget"
+                                value="#{ProducerAchievementsBackingBean.producerGoalRecord.achievementDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerGoalRecordAchievementDate" id="producerGoalRecordAchievementDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="agentGoalDetail4"/>
+		<table  id="agentGoalDetail4"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordLastChangeOperatorLabel"
+					  value="#{msg.producerGoalRecordLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerGoalRecordLastChangeOperator" styleClass="text" value="#{ProducerAchievementsBackingBean.producerGoalRecord.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerGoalRecordLastChangeOperator" id="producerGoalRecordLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGoalRecordLastChangeDateLabel"
+					  value="#{msg.producerGoalRecordLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerGoalRecordLastChangeDate" value="#{ProducerAchievementsBackingBean.producerGoalRecord.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="producerGoalRecordLastChangeDate" id="producerGoalRecordLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+			</p:accordionPanel>
+			</td>
+		</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerAchievementsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProducerAchievementsBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerAchievementsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerAchievementsBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{ProducerAchievementsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerAchievementsBackingBean.processDelete}" 
+           onclick="return onCancel()" 
+           actionListener="#{ProducerAchievementsBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerAchievementsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerAchievementsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

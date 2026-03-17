@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY.UPDATE" menuitem="General" name="Formula Builder General" menu="formulabuilder" trx="N/A" functional.area="formulabuilder" business.function="maintenance"
+	business.event="General">
+	<revision.history >
+		<modification number="ENH1220P"/>
+		<modification number="ENH1281"/>
+	</revision.history >
+	<dev.details.uc axPackage="formulabuilder" generateBO="N" generateService="N" id="FormulaBuilderGeneral" custom.init.code="initCustom()">
+		<custom.include name="FormulaBuilderGeneral.js" type="javascript" />
+		<business.object name="Formula" package="formulabuilder" />
+		<business.object name="FormulaVariable" package="formulabuilder" />
+		<business.object name="FormulaVariableData" package="formulabuilder" />
+		<business.object name="FormulaReturn" package="formulabuilder" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<event.disabling.conditions></event.disabling.conditions>
+		<group name="HiddenGroup">
+			<field label="" name="operation" picsize="10" datatype="text" readonly="conditional" properties="optional" controltype="text">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field label="" name="mainFormula" picsize="1" datatype="text" readonly="conditional" properties="optional" controltype="text">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field label="" name="codingChangedManually" picsize="1" datatype="text" readonly="conditional" properties="optional" controltype="text">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="FormulaGroup">
+			<field controltype="text" datatype="text" label="Formula Id" name="id" picsize="8" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+
+			</field>
+			<field controltype="text" datatype="text" label="Formula Name" name="label" picsize="100" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="onFormulaNameChange" type="java" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="FormulaCodingGroup">
+			<field controltype="textarea" datatype="text" label="" name="coding" picsize="16.109" properties="conditional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="onFormulaCodingChange(this, event)" type="javascript" action="onchange"></custom.cond>
+					<custom.cond function="onFormulaCodingChange" type="java" action="onchange">
+					</custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="FormulaVariableGroup" occurrence="99">
+			<field label="Resolved" name="FormulaVariableData.resolved" picsize="1" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f />
+			</field>
+			<field label="Variable Id" name="FormulaVariableData.id" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f />
+			</field>
+			<field label="Type" name="FormulaVariableData.type" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f />
+			</field>
+			<field label="Flow Type" name="FormulaVariableData.flow_type" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f />
+			</field>
+			<field label="Description" name="FormulaVariableData.description" picsize="20" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f />
+			</field>
+		</group>
+		<group name="VariableDetailsGroup">
+			<field controltype="text" datatype="text" label="Variable Id" name="variable" picsize="15" properties="required" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="variableIdDisabled" type="java" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Variable Label" name="varLabel" picsize="15" properties="required" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="variableLabelDisabled" type="java" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Type" name="type" picsize="20" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="dropdown" datatype="text" label="Variable Resolution Type" name="restype" picsize="15" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="resolutionDisabled" type="java" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Flow Type" name="flowType" picsize="15" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="flowTypeDisabled" type="java" action="disable"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Description" name="description" picsize="15" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="descriptionDisabled" type="java" action="disable"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+	</data>
+
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="Y" title="General">
+				<standard.buttons>
+					<submit action="processSubmit()" available="Y" />
+					<cancel action="processCancel()" onclick="onCancel()" />
+					<delete />
+				</standard.buttons>
+				<pgroup layout="1col" name="HiddenGroup">
+					<pfield name="operation" hide="Y"></pfield>
+					<pfield name="mainFormula" hide="Y"></pfield>
+					<pfield name="codingChangedManually" hide="Y"></pfield>
+				</pgroup>
+				<pgroup layout="composite.group" width="55%">
+					<pgroup layout="1col">
+						<label align="center" header="Y" bold="Y" row.col="1.1">FORMULA BUILDER</label>
+						<blank row.col="2.1" />
+						<blank row.col="3.1" />
+						<blank row.col="4.1" />
+					</pgroup>
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="composite.group" width="61%">
+					<pgroup label="" layout="2col" name="FormulaGroup" heading="N">
+						<pfield name="id" />
+						<pfield name="label" visible.picsize="20" />
+						<blank colspan="5" />
+					</pgroup>
+				</pgroup>
+				<pgroup layout="composite.group" width="55%">
+					<pgroup border="Y" heading="N" label="" layout="4col" name="FormulaCodingGroup" width="60%">
+						<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1">Formula Coding</label>
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<blank />
+						<pfield name="coding"></pfield>
+					</pgroup>
+					</pgroup>
+				<pgroup layout="1col" width="47%">
+					<label align="left" header="Y" bold="Y" colspan="1" row.col="1.1">Formula Variable</label>
+					<pgroup heading="N" label="" layout="table" name="FormulaVariableGroup" width="95%" height="150" table.customRowClasses="Y" table.pageable="Y" table.rows="10" align="left">
+						<dev.details.pgroup selection="single" sort="N" use.selection.event="Y">
+							<rerender on.rerender.complete="onLoadMain()">
+								<rerender.mainform/>
+								<rerender.messages/>
+							</rerender>
+						</dev.details.pgroup>
+						<pfield name="FormulaVariableData.resolved" align="left" />
+						<pfield name="FormulaVariableData.id" align="left" />
+						<pfield name="FormulaVariableData.type" align="left" />
+						<pfield name="FormulaVariableData.flow_type" align="left" />
+						<pfield name="FormulaVariableData.description" align="left" />
+					</pgroup>
+					<pgroup layout="6col">
+						<blank />
+						<button name="addVariable" type="other" label="Add Variable" action="processAddVariable()">
+							<description />
+							<custom.cond function="addVariableDisabled" type="java" action="disable"></custom.cond>
+							<custom.cond function="processAddVariable()" type="java" action="onclick">
+								<rerender on.rerender.complete="onLoadMain()">
+									<rerender.mainform/>
+									<rerender.messages/>
+								</rerender>
+							</custom.cond>
+						</button>
+						<button name="refreshVariable" type="other" label="Refresh Variable" action="processRefreshVariable()">
+							<description />
+							<custom.cond function="refreshVariableDisabled" type="java" action="disable"></custom.cond>
+							<custom.cond function="processRefreshVariable()" type="java" action="onclick">
+								<rerender on.rerender.complete="onLoadMain()">
+									<rerender.mainform/>
+									<rerender.messages/>
+								</rerender>
+							</custom.cond>
+						</button>
+						<button name="removeVariable" type="other" label="Remove Variable" action="processRemoveVariable()">
+							<description />
+							<custom.cond function="removeVariableDisabled" type="java" action="disable"></custom.cond>
+							<custom.cond function="processRemoveVariable()" type="java" action="onclick">
+								<rerender on.rerender.complete="onLoadMain()">
+									<rerender.mainform/>
+									<rerender.messages/>
+								</rerender>
+							</custom.cond>
+						</button>
+						<button name="assignTable" type="other" label="Assign Table" action="assignTable()">
+							<description />
+							<custom.cond function="assignTableDisabled" type="java" action="disable"></custom.cond>
+						</button>
+						<button name="assignFormula" type="other" label="Assign Formula" action="assignFormula()">
+							<description />
+							<custom.cond function="assignFormulaDisabled" type="java" action="disable"></custom.cond>
+						</button>
+					</pgroup>
+				</pgroup>
+
+				<pgroup layout="composite.group" width="60%">
+					<pgroup label="" layout="2col" name="VariableDetailsGroup" heading="N" align="left">
+						<label align="left" header="Y" bold="Y" row.col="1.1">Variable Details</label>
+						<blank row.col="1.2" />
+						<blank colspan="5" />
+						<next.field />
+						<next.field />
+						<next.field />
+						<next.field />
+						<next.field />
+						<blank />
+						<next.field />
+						<blank />
+					</pgroup>
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="2col" align="right">
+					<blank />
+					<blank />
+					<button name="save" type="other" label="Save" action="saveFormula()">
+						<description />
+						<custom.cond function="saveBtnRendered" type="java" action="hide"></custom.cond>
+						<custom.cond function="saveBtnDisabled" type="java" action="disable"></custom.cond>
+					</button>
+					<button name="close" type="cancel" label="Close" action="closeFormula()" onclick="confirmCancel()">
+						<description />
+						<custom.cond function="closeBtnRendered" type="java" action="hide"></custom.cond>
+					</button>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

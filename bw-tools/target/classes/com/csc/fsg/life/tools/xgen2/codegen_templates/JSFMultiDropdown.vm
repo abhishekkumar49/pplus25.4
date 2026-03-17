@@ -1,0 +1,32 @@
+## Modifications: TRAD022, ENH1050, ENH1132B, T0180, PPLUS-2612
+##
+#if (${field.ReadOnly})
+#set ($styleClass = "textInputDisabled")
+#else
+#set ($styleClass = "textInput")
+#end
+#if (${field.CustomOnDblclickCondition})
+#set ($q = '"')
+#set ($dblClickAttrib = "ondblclick=${q}${field.CustomOnDblclickCondition.Function}${q}")
+#else
+#set ($dblClickAttrib = "")
+#end
+#set($hasCustomDisableCond = ${generator.hasCustomDisableCondition(${field})})
+#if ($field.controlType == 3)
+				<s:selectManyListbox id="$id"#if(${field.readOnly}) disabled="#{booleanProxy.trueValue}"#else#if(${hasCustomDisableCond}) disabled="#{${generator.buildCustomDisableFunction(${backingBean}, ${field})}}"#end#end styleClass="$styleClass" value="#{${backingBean}.$value}" size="5" $dblClickAttrib #if(${field.hasFunctionalIdentifier()})auth="#{${backingBean}.${id}Auth}"#end #if(!${customCond.rerender})onchange="setFieldChange(true);$generator.renderCustomConditionCall($field);#if($customCond)this.form.onsubmit();this.form.submit();#end"#end>
+					<f:selectItems value="#{${backingBean}.${id}Options}"/>
+				</s:selectManyListbox>	
+#else
+				<p:pickList id="$id" value="#{${backingBean}.${id}DualList}" var="item"
+            		showSourceControls="false" showTargetControls="false" required="true" 
+            		itemLabel="#{item}" itemValue="#{item}" 
+            		addLabel="Copy" addAllLabel="Copy All"
+            		removeLabel="Remove" removeAllLabel="Remove All"
+					onTransfer="setFieldChange(true);$generator.renderCustomConditionCall($field);" #if($customHideCond) rendered="#{row.${customHideCond.function}}"#end>
+            
+            		<p:column style="text-align:left">
+    				   <h:outputText value="#{item}"/>
+  					</p:column>
+            
+        		</p:pickList>
+#end

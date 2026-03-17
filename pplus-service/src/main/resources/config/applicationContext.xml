@@ -1,0 +1,389 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1132B, ENH1146, ENH1247, ENH1246, ENH1146B, ENH1260, ENH1259, ENH1261, ENH1243, ENH1220P, 
+	 T0199, T0196, ENH1267, ENH1152, ENH1273, ENH1275, ENH1271, ENH1148, ENH1280, ENH1287 ,PPLUSDEV-5643, ENH1290, ENH1291, ENH1319
+	 ENH1319, ENH1301, ENH0789, PPLUS-61, ENH1331, ENH1322, ENH1382, ENH1391 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+       
+<!--
+	This document contains all the Spring managed beans (not including any beans
+	required for data access).  This includes but is not limited to the following
+	bean types:
+		1.  Business Objects
+		2.  Business Services
+		3.  Business Validations
+		4.  Security Manager
+		5.  Transaction Manager
+		6.  All configured aspects (AOP)
+ -->
+
+	<!-- Business Object Definitions -->
+	<bean id="searchRequest" class="com.csc.fsg.life.pplus.arch.bo.SearchRequestImpl" scope="prototype" />
+
+   <bean id="userContext" class="com.csc.fsg.life.pplus.context.PPlusUserContext" scope="prototype">
+<!-- 	  <property name="errorMessageManager" ref="errorMessageManager"/>  -->
+	  <property name="defaultCompanyCode"><value>CSC</value></property>
+      <property name="validateValues"><value>false</value></property>
+   </bean>
+   	
+   <!-- AVM manager -->
+   <bean id="avmManager" class="com.csc.fsg.life.avm.api.AVMManager" factory-method="getInstance" depends-on="applicationContextUtils avmCacheHandler">
+       <constructor-arg ref="AVMConfigBean"/>
+   </bean>
+   
+   <!-- Rules manager -->
+   <bean id="rulesManager" class="com.csc.fsg.life.avm.RulesManagerAvmImpl" factory-method="getInstance"/>
+
+   <!-- The bean responsible for configuration of MyBatis components at run time -->
+   <bean class="com.csc.fsg.life.common.config.MyBatisDynamicConfigurationBean">
+      <property name="configLocationPattern" value="classpath:com/csc/fsg/life/pplus/arch/config/mapper-config.xml"/>
+      <property name="typeAliasPackages">
+         <list>
+            <value>com.csc.fsg.life.pplus.arch.bo</value>
+         </list>
+      </property>
+      <property name="mapperLocationPatterns">
+         <list>
+            <value>classpath*:com/csc/fsg/life/pplus/arch/mappers/*.xml</value>
+         </list>
+      </property>
+   </bean>
+   
+   <!--  KEEP IN ALPHABETICAL ORDER  -->
+   
+   <bean id="acrHindexModel" class="com.csc.fsg.life.pplus.arch.bo.AcrHindexModelImpl" scope="prototype"/>
+   <bean id="acrModel" class="com.csc.fsg.life.pplus.arch.bo.AcrModelImpl" scope="prototype"/>
+    <bean id="acrPayModel" class="com.csc.fsg.life.pplus.arch.bo.AcrPayModelImpl" scope="prototype"/>
+   <bean id="acrs1Model" class="com.csc.fsg.life.pplus.arch.bo.Acrs1ModelImpl" scope="prototype" />
+   <bean id="acrs3Model" class="com.csc.fsg.life.pplus.arch.bo.Acrs3ModelImpl" scope="prototype" />
+   <bean id="activeSgnAgents" class="com.csc.fsg.life.pplus.arch.bo.ActiveSgnAgentsImpl" scope="prototype"/>
+   <bean id="addrModel" class="com.csc.fsg.life.pplus.arch.bo.AddrModelImpl" scope="prototype" />
+   <bean id="addressDetail" class="com.csc.fsg.life.pplus.producer.copyobject.AddressDetailCopyObject" scope="prototype"/>
+   <bean id="addressDetailUpdate" class="com.csc.fsg.life.pplus.producer.copyobject.AddressDetailUpdateCopyObject" scope="prototype"/>
+   <bean id="addressMain" class="com.csc.fsg.life.pplus.producer.copyobject.AddressMainCopyObject" scope="prototype"/>
+   <bean id="addrMprAprpfModel" class="com.csc.fsg.life.pplus.arch.bo.AddrMprAprpfModelImpl" scope="prototype"/>
+   <bean id="advancesDetail" class="com.csc.fsg.life.pplus.arch.bo.AdvancesDetailImpl" scope="prototype"/>
+   <bean id="advanceBalanceAdjustmentTrx" class="com.csc.fsg.life.pplus.policy.copyobject.AdvanceBalanceAdjustmentTrxCopyObject" scope="prototype"/>
+   <bean id="agency" class="com.csc.fsg.life.pplus.arch.bo.AgencyImpl" scope="prototype"/>
+   <bean id="agencyCB" class="com.csc.fsg.life.pplus.office.copyobject.AgencyCBCopyObject" scope="prototype"/>
+   <bean id="agencyModel" class="com.csc.fsg.life.pplus.arch.bo.AgencyModelImpl" scope="prototype"/>
+   <bean id="agentChangeTransaction" class="com.csc.fsg.life.pplus.policy.copyobject.AgentChangeTransactionCopyObject" scope="prototype"/>
+   <bean id="agentCommission" class="com.csc.fsg.life.pplus.policy.copyobject.AgentCommissionCopyObject" scope="prototype"/>
+   <bean id="agentCommissionAgentCommissionData" class="com.csc.fsg.life.pplus.policy.copyobject.AgentCommissionAgentCommissionDataCopyObject" scope="prototype"/>
+   <bean id="agentCommissionFlexCompData" class="com.csc.fsg.life.pplus.policy.copyobject.AgentCommissionFlexCompDataCopyObject" scope="prototype"/>
+   <bean id="agentCommissions" class="com.csc.fsg.life.pplus.policy.copyobject.AgentCommissionsCopyObject" scope="prototype"/>
+   <bean id="agentCommissionPlanTableOverrideData" class="com.csc.fsg.life.pplus.policy.copyobject.AgentCommissionPlanTableOverrideDataCopyObject" scope="prototype"/>
+   <bean id="agentCommissionTemplatePlanTableOverrideData" class="com.csc.fsg.life.pplus.producer.copyobject.AgentCommissionTemplatePlanTableOverrideDataCopyObject" scope="prototype"/>
+   <bean id="agentCommissionTemplate" class="com.csc.fsg.life.pplus.producer.copyobject.AgentCommissionTemplateCopyObject" scope="prototype"/>
+   <bean id="agentCommissionTemplates" class="com.csc.fsg.life.pplus.producer.copyobject.AgentCommissionTemplatesCopyObject" scope="prototype"/>
+   <bean id="agentCommissionTemplateUpdate" class="com.csc.fsg.life.pplus.producer.copyobject.AgentCommissionTemplateUpdateCopyObject" scope="prototype"/>
+   <bean id="agentCommissionTemplatesAcrData" class="com.csc.fsg.life.pplus.producer.copyobject.AgentCommissionTemplatesAcrDataCopyObject" scope="prototype"/>
+   <bean id="agentCommissiontemplateFlexCompData" class="com.csc.fsg.life.pplus.producer.copyobject.AgentCommissionTemplateFlexCompDataCopyObject" scope="prototype"/>
+   <bean id="agentCommissiontemplateUpdateFlexCompData" class="com.csc.fsg.life.pplus.producer.copyobject.AgentCommissionTemplateUpdateFlexCompDataCopyObject" scope="prototype"/>
+   <bean id="agentMassChange" class="com.csc.fsg.life.pplus.producer.copyobject.AgentMassChangeCopyObject" scope="prototype"/>
+   <bean id="massPolicyProducerOfficeChange" class="com.csc.fsg.life.pplus.producer.copyobject.MassPolicyProducerOfficeChangeCopyObject" scope="prototype"/>
+   <bean id="massPolicyProducerOfficeChangeTransactionInformation" class="com.csc.fsg.life.pplus.producer.copyobject.MassPolicyProducerOfficeChangeTransactionInformationCopyObject" scope="prototype"/>
+   <bean id="agentName" class="com.csc.fsg.life.pplus.producer.copyobject.AgentNameCopyObject" scope="prototype"/>
+   <bean id="stateEarnings" class="com.csc.fsg.life.pplus.producer.copyobject.StateEarningsCopyObject" scope="prototype"/>
+   <bean id="stateEarningsAgentStateEarnIndexArea" class="com.csc.fsg.life.pplus.producer.copyobject.StateEarningsAgentStateEarnIndexAreaCopyObject" scope="prototype"/>
+   <bean id="agentPersonalAgentPlan" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalAgentPlanCopyObject" scope="prototype"/>   
+   <bean id="agentPersonal" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalCopyObject" scope="prototype"/>
+   <bean id="agentPersonalClientCentricData" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalClientCentricDataCopyObject" scope="prototype"/>
+   <bean id="agentPersonalDeferredCommissionArea" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalDeferredCommissionAreaCopyObject" scope="prototype"/>
+   <bean id="agentPersonalPayInformation" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalPayInformationCopyObject" scope="prototype"/>
+   <bean id="agentPersonalSalaryAllowanceArea" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalSalaryAllowanceAreaCopyObject" scope="prototype"/>
+   <bean id="agentPolicyCommissionAdjustment" class="com.csc.fsg.life.pplus.policy.copyobject.AgentPolicyCommissionAdjustmentCopyObject" scope="prototype"/>
+   <bean id="agentPolicyCommissionAdjustmentTransactionData" class="com.csc.fsg.life.pplus.policy.copyobject.AgentPolicyCommissionAdjustmentTransactionDataCopyObject" scope="prototype"/>
+   <bean id="agentHierarchyChangeTrx" class="com.csc.fsg.life.pplus.producer.copyobject.AgentHierarchyChangeTrxCopyObject" scope="prototype"/>
+   <bean id="agentHierarchyChangeTrxTransactionInformationHistoryAgentDataOccurence" class="com.csc.fsg.life.pplus.producer.copyobject.AgentHierarchyChangeTrxTransactionInformationHistoryAgentDataOccurenceCopyObject" scope="prototype"/>
+   <bean id="agentHierarchyChangeTrxTransactionInformationCngTrnAgentOccurence" class="com.csc.fsg.life.pplus.producer.copyobject.AgentHierarchyChangeTrxTransactionInformationCngTrnAgentOccurenceCopyObject" scope="prototype"/>
+   <bean id="agentPersonalAchievementArea" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalAchievementAreaCopyObject" scope="prototype"/>
+   <bean id="agentPersonalAdd" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalAddCopyObject" scope="prototype"/>
+   <bean id="agentTemplate" class="com.csc.fsg.life.pplus.producer.copyobject.AgentTemplateCopyObject" scope="prototype"/>
+   <bean id="agentTemplates" class="com.csc.fsg.life.pplus.producer.copyobject.AgentTemplatesCopyObject" scope="prototype"/>   
+   <bean id="agentTemplateUpdate" class="com.csc.fsg.life.pplus.producer.copyobject.AgentTemplateUpdateCopyObject" scope="prototype"/>   
+   <bean id="agreementCustom" class="com.csc.fsg.life.pplus.arch.bo.AgreementCustomImpl" scope="prototype"/>
+   <bean id="agreementMain" class="com.csc.fsg.life.pplus.producer.copyobject.AgreementMainCopyObject" scope="prototype"/>
+   <bean id="agreementFlexCompData" class="com.csc.fsg.life.pplus.producer.copyobject.AgreementFlexCompDataCopyObject" scope="prototype"/>
+   <bean id="agtccModel" class="com.csc.fsg.life.pplus.arch.bo.AgtccModelImpl" scope="prototype" />
+   <bean id="agthistAhfs1ModelImpl" class="com.csc.fsg.life.pplus.arch.bo.AgthistAhfs1ModelImpl" scope="prototype" />
+   <bean id="agthistModel" class="com.csc.fsg.life.pplus.arch.bo.AgthistModelImpl" scope="prototype" />
+   <bean id="agthistAhfs1Model" class="com.csc.fsg.life.pplus.arch.bo.AgthistAhfs1ModelImpl" scope="prototype" />
+   <bean id="ahfs1Model" class="com.csc.fsg.life.pplus.arch.bo.Ahfs1ModelImpl" scope="prototype" />
+   <bean id="amiEFTAllocationArea" class="com.csc.fsg.life.pplus.producer.copyobject.AMIEFTAllocationAreaCopyObject" scope="prototype"/>
+   <bean id="amiAchievement" class="com.csc.fsg.life.pplus.producer.copyobject.AMIAchievementCopyObject" scope="prototype"/>
+   <bean id="amiCommissionAddress" class="com.csc.fsg.life.pplus.producer.copyobject.AMICommissionAddressCopyObject" scope="prototype"/>
+   <bean id="amiCommissionOption" class="com.csc.fsg.life.pplus.producer.copyobject.AMICommissionOptionCopyObject" scope="prototype"/> 
+   <bean id="amiCommissionOverride" class="com.csc.fsg.life.pplus.producer.copyobject.AMICommissionOverrideCopyObject" scope="prototype"/>
+   <bean id="amiCommunicationNumber" class="com.csc.fsg.life.pplus.producer.copyobject.AMICommunicationNumberCopyObject" scope="prototype"/>
+   <bean id="amiOfficeCommunicationNumber" class="com.csc.fsg.life.pplus.office.copyobject.AMIOfficeCommunicationNumberCopyObject" scope="prototype"/>
+   <bean id="amiTradingPartner" class="com.csc.fsg.life.pplus.producer.copyobject.AMITradingPartnerCopyObject" scope="prototype"/>
+   <bean id="apayModel" class="com.csc.fsg.life.pplus.arch.bo.ApayModelImpl" scope="prototype"/>
+   <bean id="applicationContextUtils" class="com.csc.fsg.life.common.util.ApplicationContextUtils" scope="singleton" />
+   <bean id="appointmentApptLoaMprLicenseModel" class="com.csc.fsg.life.pplus.arch.bo.AppointmentApptLoaMprLicenseModelImpl" scope="prototype"/>
+   <bean id="appointmentLoaModel" class="com.csc.fsg.life.pplus.arch.bo.AppointmentLoaModelImpl" scope="prototype"/> 
+   <bean id="appointmentRecord" class="com.csc.fsg.life.pplus.producer.copyobject.AppointmentRecordCopyObject" scope="prototype"/>
+   <!-- <bean id="appointmentRecordLineOfBusiness" class="com.csc.fsg.life.pplus.producer.copyobject.AppointmentRecordLineOfBusinessCopyObject" scope="prototype"/> -->
+   <bean id="appointmentRecords" class="com.csc.fsg.life.pplus.producer.copyobject.AppointmentRecordsCopyObject" scope="prototype"/>
+   <bean id="appointmentRecordsPplusApptRec" class="com.csc.fsg.life.pplus.producer.copyobject.AppointmentRecordsPplusApptRecCopyObject" scope="prototype"/>
+   <bean id="agtecmModel" class="com.csc.fsg.life.pplus.arch.bo.AgtecmModelImpl" scope="prototype"/> 
+ <!--   <bean id="appointmentLOARecord" class="com.csc.fsg.life.pplus.producer.copyobject.AppointmentLOARecordCopyObject" scope="prototype"/> -->
+ <!--   <bean id="appointmentAuthorizationRecord" class="com.csc.fsg.life.pplus.producer.copyobject.AppointmentAuthorizationRecordCopyObject" scope="prototype" /> -->
+   <bean id="appointmentAuthorization" class="com.csc.fsg.life.pplus.arch.bo.AppointmentAuthorizationImpl" scope="prototype" />
+   <bean id="apptctyModel" class="com.csc.fsg.life.pplus.arch.bo.ApptctyModelImpl" scope="prototype" />
+   <bean id="apptloaModel" class="com.csc.fsg.life.pplus.arch.bo.ApptloaModelImpl" scope="prototype" />
+   <bean id="apptModel" class="com.csc.fsg.life.pplus.arch.bo.ApptModelImpl" scope="prototype"/>
+   <bean id="apptsModel" class="com.csc.fsg.life.pplus.arch.bo.ApptsModelImpl" scope="prototype"/>
+   <bean id="aprModel" class="com.csc.fsg.life.pplus.arch.bo.AprModelImpl" scope="prototype"/>
+   <bean id="mprAprAprpfModel" class="com.csc.fsg.life.pplus.arch.bo.MprAprAprpfModelImpl" scope="prototype"/>
+   <bean id="aprAprpfModel" class="com.csc.fsg.life.pplus.arch.bo.AprAprpfModelImpl" scope="prototype"/>
+   <bean id="aprpfModel" class="com.csc.fsg.life.pplus.arch.bo.AprpfModelImpl" scope="prototype"/>
+   <bean id="balanceAdjustment" class="com.csc.fsg.life.pplus.producer.copyobject.BalanceAdjustmentCopyObject" scope="prototype"/>
+   <bean id="classicSearchRequest" class="com.csc.fsg.life.pplus.arch.bo.ClassicSearchRequestImpl" scope="prototype"/>
+   <bean id="cgrpModel" class="com.csc.fsg.life.pplus.arch.bo.CgrpModelImpl" scope="prototype"/>
+   <bean id="cgrps1Model" class="com.csc.fsg.life.pplus.arch.bo.Cgrps1ModelImpl" scope="prototype"/>
+   <bean id="ckptthldModel" class="com.csc.fsg.life.pplus.arch.bo.CkptthldModelImpl" scope="prototype"/>
+   <bean id="cngTrnAgentOccurrence" class="com.csc.fsg.life.pplus.producer.copyobject.CngTrnAgentOccurrenceCopyObject" scope="prototype"/>   
+   <bean id="companyRules" class="com.csc.fsg.life.pplus.office.copyobject.CompanyRulesCopyObject" scope="prototype"/>
+   <bean id="compfaModel" class="com.csc.fsg.life.pplus.arch.bo.CompfaModelImpl" scope="prototype"/>
+   <bean id="compModel" class="com.csc.fsg.life.pplus.arch.bo.CompModelImpl" scope="prototype" />
+   <bean id="contedMprModel" class="com.csc.fsg.life.pplus.arch.bo.ContedMprModelImpl" scope="prototype" />
+   <bean id="contedModel" class="com.csc.fsg.life.pplus.arch.bo.ContedModelImpl" scope="prototype" />
+   <bean id="contractInq" class="com.csc.fsg.life.pplus.producer.copyobject.ContractInqCopyObject" scope="prototype"/>
+   <bean id="contractCustom" class="com.csc.fsg.life.pplus.arch.bo.ContractCustomImpl" scope="prototype"/>   
+   <bean id="contractModel" class="com.csc.fsg.life.pplus.arch.bo.ContractModelImpl" scope="prototype"/>   
+   <bean id="contracts" class="com.csc.fsg.life.pplus.arch.copyobject.ContractsCopyObject" scope="prototype"/>
+   <bean id="contractsTemplate" class="com.csc.fsg.life.pplus.template.copyobject.ContractsTemplateCopyObject" scope="prototype"/>
+   <bean id="contractsTemplateContracts" class="com.csc.fsg.life.pplus.template.copyobject.ContractsTemplateContractsCopyObject" scope="prototype"/>
+   <bean id="contractTemplate" class="com.csc.fsg.life.pplus.template.copyobject.ContractTemplateCopyObject" scope="prototype"/>
+   <bean id="contractTemplateUpdate" class="com.csc.fsg.life.pplus.template.copyobject.ContractTemplateUpdateCopyObject" scope="prototype"/>
+   <bean id="coverageAddTrx" class="com.csc.fsg.life.pplus.producer.copyobject.CoverageAddTrxCopyObject" scope="prototype"/>
+   <bean id="coverageAddTrxTransactionInformationProducerInfo" class="com.csc.fsg.life.pplus.producer.copyobject.CoverageAddTrxTransactionInformationProducerInfoCopyObject" scope="prototype"/>
+   <bean id="covcommModel" class="com.csc.fsg.life.pplus.arch.bo.CovcommModelImpl" scope="prototype"/>
+   <bean id="countyIndex" class="com.csc.fsg.life.pplus.arch.bo.CountyIndexImpl" scope="prototype"/>
+   <bean id="ctltotModel" class="com.csc.fsg.life.pplus.arch.bo.CtltotModelImpl" scope="prototype" />
+   <bean id="ctltots2Model" class="com.csc.fsg.life.pplus.arch.bo.Ctltots2ModelImpl" scope="prototype" />
+   <bean id="distModel" class="com.csc.fsg.life.pplus.arch.bo.DistModelImpl" scope="prototype"/>
+   <bean id="dists1Model" class="com.csc.fsg.life.pplus.arch.bo.Dists1ModelImpl" scope="prototype"/>   
+   <bean id="distributor_definitionModel" class="com.csc.fsg.life.pplus.arch.bo.Distributor_definitionModelImpl" scope="prototype" />
+   <bean id="distributor_product_lineModel" class="com.csc.fsg.life.pplus.arch.bo.Distributor_product_lineModelImpl" scope="prototype" />
+   <bean id="distributorProdLineRecord" class="com.csc.fsg.life.pplus.producer.copyobject.DistributorProdLineRecordCopyObject" scope="prototype" />
+   <bean id="dtrxModel" class="com.csc.fsg.life.pplus.arch.bo.DtrxModelImpl" scope="prototype"/> 
+   <bean id="earnings" class="com.csc.fsg.life.pplus.arch.bo.EarningsImpl" scope="prototype"/>
+   <bean id="earningsIndex" class="com.csc.fsg.life.pplus.producer.copyobject.EarningsIndexCopyObject" scope="prototype"/>
+   <bean id="errorEvent" class="com.csc.fsg.life.pplus.arch.copyobject.ErrorEventCopyObject" scope="prototype"/>
+   <bean id="financialMaintenance" class="com.csc.fsg.life.pplus.producer.copyobject.FinancialMaintenanceCopyObject" scope="prototype"/>
+   <bean id="finraModel" class="com.csc.fsg.life.pplus.arch.bo.FinraModelImpl" scope="prototype" />
+   <bean id="flexCompSchemaData" class="com.csc.fsg.life.pplus.arch.bo.FlexCompSchemaDataImpl" scope="prototype" />
+   <bean id="goalItemBean" class="com.csc.fsg.life.pplus.arch.bo.GoalItemImpl" scope="prototype"/>
+   <bean id="hierValidation" class="com.csc.fsg.life.pplus.producer.copyobject.HierValidationCopyObject" scope="prototype"/>
+   <bean id="hindexModel" class="com.csc.fsg.life.pplus.arch.bo.HindexModelImpl" scope="prototype"/>
+   <bean id="idChange" class="com.csc.fsg.life.pplus.arch.copyobject.IdChangeCopyObject" scope="prototype"/>
+   <bean id="infohistModel" class="com.csc.fsg.life.pplus.arch.bo.InfohistModelImpl" scope="prototype"/>
+   <bean id="inquiryRequest" class="com.csc.fsg.life.pplus.arch.copyobject.InquiryRequestCopyObject" scope="prototype"/>
+   <bean id="license" class="com.csc.fsg.life.pplus.producer.copyobject.LicenseCopyObject" scope="prototype"/>
+   <bean id="licenseCtyStrmData" class="com.csc.fsg.life.pplus.producer.copyobject.LicenseCtyStrmDataCopyObject" scope="prototype"/>
+   <bean id="licloaModel" class="com.csc.fsg.life.pplus.arch.bo.LicloaModelImpl" scope="prototype" />
+   <bean id="licenseMain" class="com.csc.fsg.life.pplus.producer.copyobject.LicenseMainCopyObject" scope="prototype"/>
+   <bean id="licenseModel" class="com.csc.fsg.life.pplus.arch.bo.LicenseModelImpl" scope="prototype"/>
+   <bean id="licenseNum" class="com.csc.fsg.life.pplus.producer.copyobject.LicenseNumCopyObject" scope="prototype"/>
+   <bean id="licenseIndex" class="com.csc.fsg.life.pplus.arch.bo.LicenseIndexImpl" scope="prototype"/>
+   <bean id="licenseLicLoaMprModel" class="com.csc.fsg.life.pplus.arch.bo.LicenseLicLoaMprModelImpl" scope="prototype"/>
+   <bean id="licenseLoaModel" class="com.csc.fsg.life.pplus.arch.bo.LicenseLoaModelImpl" scope="prototype"/>
+   <bean id="mailingLabelRequestAdd" class="com.csc.fsg.life.pplus.producer.copyobject.MailingLabelRequestAddCopyObject" scope="prototype"/>
+   <bean id="massSupProdChange" class="com.csc.fsg.life.pplus.office.copyobject.MassSupProdChangeCopyObject" scope="prototype"/>
+   <bean id="massTermIndex" class="com.csc.fsg.life.pplus.arch.bo.MassTermIndexImpl" scope="prototype"/>
+   <bean id="massTerminationRecord" class="com.csc.fsg.life.pplus.producer.copyobject.MassTerminationRecordCopyObject" scope="prototype"/>
+   <bean id="masterRecordChange" class="com.csc.fsg.life.pplus.producer.copyobject.MasterRecordChangeCopyObject" scope="prototype"/>
+   <bean id="miscellaneousEarnings" class="com.csc.fsg.life.pplus.producer.copyobject.MiscellaneousEarningsCopyObject" scope="prototype"/>
+   <bean id="miscellaneousEarningsAccumEarnOcc" class="com.csc.fsg.life.pplus.producer.copyobject.MiscellaneousEarningsAccumEarnOccCopyObject" scope="prototype"/>
+   <bean id="mprModel" class="com.csc.fsg.life.pplus.arch.bo.MprModelImpl" scope="prototype"/>
+   <bean id="nameSearch" class="com.csc.fsg.life.pplus.arch.copyobject.NameSearchCopyObject" scope="prototype"/>
+   <bean id="notepadMain" class="com.csc.fsg.life.pplus.producer.copyobject.NotepadMainCopyObject" scope="prototype"/>
+   <bean id="notepad" class="com.csc.fsg.life.pplus.producer.copyobject.NotepadCopyObject" scope="prototype"/>
+   <bean id="npadModel" class="com.csc.fsg.life.pplus.arch.bo.NpadModelImpl" scope="prototype"/>
+   <bean id="participantNumberModel" class="com.csc.fsg.life.pplus.arch.bo.ParticipantNumberModelImpl" scope="prototype"/>
+   <bean id="payee" class="com.csc.fsg.life.pplus.arch.copyobject.PayeeCopyObject" scope="prototype"/>
+   <bean id="payeeMain" class="com.csc.fsg.life.pplus.producer.copyobject.PayeeMainCopyObject" scope="prototype"/>
+   <bean id="payFrequencies" class="com.csc.fsg.life.pplus.producer.copyobject.PayFrequenciesCopyObject" scope="prototype"/>
+   <bean id="payFrequency" class="com.csc.fsg.life.pplus.producer.copyobject.PayFrequencyCopyObject" scope="prototype"/>
+   <bean id="payFrequencyTrx" class="com.csc.fsg.life.pplus.producer.copyobject.PayFrequencyTrxCopyObject" scope="prototype"/>
+   <bean id="paymentTransaction" class="com.csc.fsg.life.pplus.policy.copyobject.PaymentTransactionCopyObject" scope="prototype"/>
+   <bean id="payFrequencyTrxCalendarAppointedArea" class="com.csc.fsg.life.pplus.producer.copyobject.PayFrequencyTrxCalendarAppointedAreaCopyObject" scope="prototype"/>
+   <bean id="pcrModel" class="com.csc.fsg.life.pplus.arch.bo.PcrModelImpl" scope="prototype"/>
+   <bean id="payeeModel" class="com.csc.fsg.life.pplus.arch.bo.PayeeModelImpl" scope="prototype"/>
+   <bean id="pcrs1Model" class="com.csc.fsg.life.pplus.arch.bo.Pcrs1ModelImpl" scope="prototype"/>   
+   <bean id="pcrXrefModel" class="com.csc.fsg.life.pplus.arch.bo.PcrxrefModelImpl" scope="prototype"/>
+   <bean id="rtrxTempModel" class="com.csc.fsg.life.pplus.arch.bo.RtrxTempModelImpl" scope="prototype"/>
+   <bean id="pendingEventsInq" class="com.csc.fsg.life.pplus.arch.copyobject.PendingEventsInqCopyObject" scope="prototype"/>
+   <bean id="pendingMassTerminationRecord" class="com.csc.fsg.life.pplus.producer.copyobject.PendingMassTerminationRecordCopyObject" scope="prototype"/>
+   <bean id="pfcfModel" class="com.csc.fsg.life.pplus.arch.bo.PfcfModelImpl" scope="prototype"/>
+   <bean id="pifModel" class="com.csc.fsg.life.pplus.arch.bo.PifModelImpl" scope="prototype"/>
+   <bean id="planInfo" class="com.csc.fsg.life.pplus.policy.copyobject.PlanInfoCopyObject" scope="prototype"/>
+   <bean id="planInfoIndex" class="com.csc.fsg.life.pplus.policy.copyobject.PlanInfoIndexCopyObject" scope="prototype"/>
+   <bean id="policyAddTrx" class="com.csc.fsg.life.pplus.producer.copyobject.PolicyAddTrxCopyObject" scope="prototype"/>
+   <bean id="policyAddTrxTransactionInformationProducerInfo" class="com.csc.fsg.life.pplus.producer.copyobject.PolicyAddTrxTransactionInformationProducerInfoCopyObject" scope="prototype"/>
+   <bean id="polhistModel" class="com.csc.fsg.life.pplus.arch.bo.PolhistModelImpl" scope="prototype"/>
+   <bean id="polhierModel" class="com.csc.fsg.life.pplus.arch.bo.PolhierModelImpl" scope="prototype"/>
+   <bean id="policyAdvancesInq" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyAdvancesInqCopyObject" scope="prototype"/>
+   <bean id="policyAdvancesOverview" class="com.csc.fsg.life.pplus.arch.bo.PolicyAdvancesOverviewImpl" scope="prototype"/>
+   <bean id="policyCoverageInq" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyCoverageInqCopyObject" scope="prototype"/>
+   <bean id="policyCommission" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyCommissionCopyObject" scope="prototype"/>
+   <bean id="policyCommissionSequenceCapLimitsInfoArea" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyCommissionSequenceCapLimitsInfoAreaCopyObject" scope="prototype"/>
+   <bean id="policyCommissionServicingAgentsInfo" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyCommissionServicingAgentsInfoCopyObject" scope="prototype"/>
+   <bean id="policyHistory" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHistoryCopyObject" scope="prototype" />
+   <bean id="policyHierarchyRecord" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHierarchyRecordCopyObject" scope="prototype"/>
+   <bean id="policyHierarchyRecordFirstYearCommissions" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHierarchyRecordFirstYearCommissionsCopyObject" scope="prototype"/>
+   <bean id="policyHierarchyRecordRenewalCommissions" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHierarchyRecordRenewalCommissionsCopyObject" scope="prototype"/>
+   <bean id="policyHierarchyRecordServiceFees" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHierarchyRecordServiceFeesCopyObject" scope="prototype"/>
+   <bean id="policyHierarchyRecords" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHierarchyRecordsCopyObject" scope="prototype"/>
+   <bean id="policyHierarchyRecordsPolicyHierarchy" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHierarchyRecordsPolicyHierarchyCopyObject" scope="prototype"/>
+   <bean id="policyProducerOverview" class="com.csc.fsg.life.pplus.arch.bo.PolicyProducerOverviewImpl" scope="prototype"/>   
+   <bean id="polHistPremiumModel" class="com.csc.fsg.life.pplus.arch.bo.PolHistPremiumModelImpl" scope="prototype"/>   
+   <bean id="polhist_contract_changeModel" class="com.csc.fsg.life.pplus.arch.bo.Polhist_contract_changeModelImpl" scope="prototype"/>    
+   <bean id="polhist_coverage_addModel" class="com.csc.fsg.life.pplus.arch.bo.Polhist_coverage_addModelImpl" scope="prototype"/> 
+   <bean id="polhist_asset_based_commModel" class="com.csc.fsg.life.pplus.arch.bo.Polhist_asset_based_commModelImpl" scope="prototype"/>     
+   <bean id="polhist_policy_addModel" class="com.csc.fsg.life.pplus.arch.bo.Polhist_policy_addModelImpl" scope="prototype"/>   
+   <bean id="polhies1Model" class="com.csc.fsg.life.pplus.arch.bo.Polhies1ModelImpl" scope="prototype"/>   
+   <bean id="preCalculatedAdjustment" class="com.csc.fsg.life.pplus.producer.copyobject.PreCalculatedAdjustmentCopyObject" scope="prototype"/>
+   <bean id="policyProducerDetails" class="com.csc.fsg.life.pplus.arch.bo.PolicyProducerDetailsImpl" scope="prototype"/>
+   <bean id="producerHistoryCB" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerHistoryCBCopyObject" scope="prototype"/>
+   <bean id="policyHistoryProducerInq" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHistoryProducerInqCopyObject" scope="prototype"/>
+   <bean id="policySequenceCustom" class="com.csc.fsg.life.pplus.arch.bo.PolicySequenceCustomImpl" scope="prototype"/>
+   <bean id="prcgxModel" class="com.csc.fsg.life.pplus.arch.bo.PrcgxModelImpl" scope="prototype"/>
+   <bean id="pprModel" class="com.csc.fsg.life.pplus.arch.bo.PprModelImpl" scope="prototype"/>
+   <bean id="prcgxPrhiModel" class="com.csc.fsg.life.pplus.arch.bo.PrcgxPrhiModelImpl" scope="prototype"/>
+   <bean id="prhiModel" class="com.csc.fsg.life.pplus.arch.bo.PrhiModelImpl" scope="prototype"/>
+   <bean id="prhiTableModel" class="com.csc.fsg.life.pplus.arch.bo.PrhiTableModelImpl" scope="prototype"/>
+   <bean id="prhis1Model" class="com.csc.fsg.life.pplus.arch.bo.Prhis1ModelImpl" scope="prototype"/>
+   <bean id="prodfacompfaModel" class="com.csc.fsg.life.pplus.arch.bo.ProdfacompfaModelImpl" scope="prototype"/>
+   <bean id="prodfaModel" class="com.csc.fsg.life.pplus.arch.bo.ProdfaModelImpl" scope="prototype"/>
+   <bean id="prodHistDetail" class="com.csc.fsg.life.pplus.arch.bo.ProdHistDetailImpl" scope="prototype"/>
+   <bean id="producer" class="com.csc.fsg.life.pplus.arch.bo.ProducerImpl" scope="prototype"/>
+   <bean id="producerGoalIndex" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerGoalIndexCopyObject" scope="prototype" />
+   <bean id="producerGroupRecords" class="com.csc.fsg.life.pplus.policy.copyobject.ProducerGroupRecordsCopyObject" scope="prototype"/>
+   <bean id="debtManagementGroupModel" class="com.csc.fsg.life.pplus.arch.bo.DebtManagementGroupModelImpl" scope="prototype"/>
+   <bean id="producerGroupRecordsProducerGroups" class="com.csc.fsg.life.pplus.policy.copyobject.ProducerGroupRecordsProducerGroupsCopyObject" scope="prototype"/>
+   <bean id="producerGroupRecordsProducerGroupsProducerRecord" class="com.csc.fsg.life.pplus.policy.copyobject.ProducerGroupRecordsProducerGroupsProducerRecordCopyObject" scope="prototype"/>
+   <bean id="producerList" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerListCopyObject" scope="prototype"/>
+   <bean id="producerPaymentRecords" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerPaymentRecordsCopyObject" scope="prototype"/>
+   <bean id="producerFinra" class="com.csc.fsg.life.pplus.arch.bo.ProducerFinraImpl" scope="prototype"/>
+   <bean id="producerEducation" class="com.csc.fsg.life.pplus.arch.bo.ProducerEducationImpl" scope="prototype"/>
+   <bean id="productGroupingSchemaData" class="com.csc.fsg.life.pplus.arch.bo.ProductGroupingSchemaDataImpl" scope="prototype" />
+   <bean id="repositionTrx" class="com.csc.fsg.life.pplus.policy.copyobject.RepositionTrxCopyObject" scope="prototype"/>
+   <bean id="restoreArchiveRecords" class="com.csc.fsg.life.pplus.policy.copyobject.RestoreArchiveRecordsCopyObject" scope="prototype"/>
+   <bean id="revalModel" class="com.csc.fsg.life.pplus.arch.bo.RevalModelImpl" scope="prototype"/>
+   <bean id="roleInfo" class="com.csc.fsg.life.pplus.policy.copyobject.RoleInfoCopyObject" scope="prototype"/>
+   <bean id="roleTest" class="com.csc.fsg.life.pplus.policy.copyobject.RoleTestCopyObject" scope="prototype"/>
+   <bean id="rtrxModel" class="com.csc.fsg.life.pplus.arch.bo.RtrxModelImpl" scope="prototype" />
+   <bean id="rulesLookup" class="com.csc.fsg.life.pplus.arch.bo.RulesLookupImpl" scope="prototype" />
+   <bean id="schemaCellData" class="com.csc.fsg.life.pplus.arch.bo.SchemaCellData" scope="prototype" />
+   <bean id="schemaColumnData" class="com.csc.fsg.life.pplus.arch.bo.SchemaColumnData" scope="prototype" />
+   <bean id="simpleSearchRequest" class="com.csc.fsg.life.pplus.arch.bo.SimpleSearchRequestImpl" scope="prototype"/>
+   <bean id="vvsova1" class="com.csc.fsg.life.pplus.arch.copyobject.Vvsova1CopyObject" scope="prototype"/>
+   <bean id="writingAgentChangeTransaction" class="com.csc.fsg.life.pplus.policy.copyobject.WritingAgentChangeTransactionCopyObject" scope="prototype"/>
+   <bean id="writingAgentChangeTransactionOldProducerCtr" class="com.csc.fsg.life.pplus.policy.copyobject.WritingAgentChangeTransactionOldProducerCtrCopyObject" scope="prototype"/>
+   <bean id="writingAgentChangeTransactionNewProducerCtr" class="com.csc.fsg.life.pplus.policy.copyobject.WritingAgentChangeTransactionNewProducerCtrCopyObject" scope="prototype"/>   
+   <bean id="flexible_compensation_schemaModel" class="com.csc.fsg.life.pplus.arch.bo.Flexible_compensation_schemaModelImpl" scope="prototype" />
+   <bean id="flexible_compensation_percentModel" class="com.csc.fsg.life.pplus.arch.bo.Flexible_compensation_percentModelImpl" scope="prototype" /> 
+   <bean id="hmTaxIdSearchModel" class="com.csc.fsg.life.pplus.arch.bo.HmTaxIdSearchModelImpl" scope="prototype" />
+   <bean id="hmNameSearchModel" class="com.csc.fsg.life.pplus.arch.bo.HmNameSearchModelImpl" scope="prototype" />
+   <bean id="hmDownlineSearchModel" class="com.csc.fsg.life.pplus.arch.bo.HmDownlineSearchModelImpl" scope="prototype" />
+   <bean id="hiermngModel" class="com.csc.fsg.life.pplus.arch.bo.HiermngModelImpl" scope="prototype" />
+   <bean id="hieruplModel" class="com.csc.fsg.life.pplus.arch.bo.HieruplModelImpl" scope="prototype" />
+   <bean id="teamsModel" class="com.csc.fsg.life.pplus.arch.bo.TeamsModelImpl" scope="prototype"/>
+   <bean id="teamsAcrModel" class="com.csc.fsg.life.pplus.arch.bo.TeamsAcrModelImpl" scope="prototype"/>
+   <bean id="tob2oModel" class="com.csc.fsg.life.pplus.arch.bo.Tob2oModelImpl" scope="prototype" />
+   <bean id="tob3oModel" class="com.csc.fsg.life.pplus.arch.bo.Tob3oModelImpl" scope="prototype" />
+   <bean id="tob4oModel" class="com.csc.fsg.life.pplus.arch.bo.Tob4oModelImpl" scope="prototype" />
+   <bean id="tob5oModel" class="com.csc.fsg.life.pplus.arch.bo.Tob5oModelImpl" scope="prototype" />
+   <bean id="tobaoModel" class="com.csc.fsg.life.pplus.arch.bo.TobaoModelImpl" scope="prototype" />
+   <bean id="tobcoModel" class="com.csc.fsg.life.pplus.arch.bo.TobcoModelImpl" scope="prototype" />
+   <bean id="tobeoModel" class="com.csc.fsg.life.pplus.arch.bo.TobeoModelImpl" scope="prototype" />
+   <bean id="tobroModel" class="com.csc.fsg.life.pplus.arch.bo.TobroModelImpl" scope="prototype"/>
+   <bean id="tobvrModel" class="com.csc.fsg.life.pplus.arch.bo.TobvrModelImpl" scope="prototype" />
+   <bean id="tob8oModel" class="com.csc.fsg.life.pplus.arch.bo.Tob8oModelImpl" scope="prototype" />
+   <bean id="tobfoModel" class="com.csc.fsg.life.pplus.arch.bo.TobfoModelImpl" scope="prototype" />
+   <bean id="tobdoModel" class="com.csc.fsg.life.pplus.arch.bo.TobdoModelImpl" scope="prototype" />
+   <bean id="tob9oModel" class="com.csc.fsg.life.pplus.arch.bo.Tob9oModelImpl" scope="prototype" />
+   <bean id="tobqoModel" class="com.csc.fsg.life.pplus.arch.bo.TobqoModelImpl" scope="prototype" />
+   <bean id="tobboModel" class="com.csc.fsg.life.pplus.arch.bo.TobboModelImpl" scope="prototype" />
+   <bean id="tobgoModel" class="com.csc.fsg.life.pplus.arch.bo.TobgoModelImpl" scope="prototype" />
+   <bean id="tobhoModel" class="com.csc.fsg.life.pplus.arch.bo.TobhoModelImpl" scope="prototype" />
+   <bean id="tobioModel" class="com.csc.fsg.life.pplus.arch.bo.TobioModelImpl" scope="prototype" />
+   <bean id="tobjoModel" class="com.csc.fsg.life.pplus.arch.bo.TobjoModelImpl" scope="prototype" />   
+   <bean id="tobpoModel" class="com.csc.fsg.life.pplus.arch.bo.TobpoModelImpl" scope="prototype" />   
+   <bean id="tobnoModel" class="com.csc.fsg.life.pplus.arch.bo.TobnoModelImpl" scope="prototype" /> 
+   <bean id="tobtoModel" class="com.csc.fsg.life.pplus.arch.bo.TobtoModelImpl" scope="prototype" />  
+   <bean id="tobwoModel" class="com.csc.fsg.life.pplus.arch.bo.TobwoModelImpl" scope="prototype" />
+   <bean id="tobxoModel" class="com.csc.fsg.life.pplus.arch.bo.TobxoModelImpl" scope="prototype" />
+   <bean id="toc2oModel" class="com.csc.fsg.life.pplus.arch.bo.Toc2oModelImpl" scope="prototype" />
+     
+   <bean id="validationIndex" class="com.csc.fsg.life.pplus.arch.bo.ValidationIndexImpl" scope="prototype" />
+   <bean id="venextModel" class="com.csc.fsg.life.pplus.arch.bo.VenextModelImpl" scope="prototype" />
+   <bean id="vendorExtract" class="com.csc.fsg.life.pplus.arch.copyobject.VendorExtractCopyObject" scope="prototype" />
+   
+   <bean id="producerGoalRecord" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerGoalRecordCopyObject" scope="prototype" />
+   <bean id="producerLicenseSegment" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerLicenseSegmentCopyObject" scope="prototype" />
+   <bean id="producerLicenseLoaSegment" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerLicenseLoaSegmentCopyObject" scope="prototype" />
+   <bean id="producerCountyAppointmentSegment" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerCountyAppointmentSegmentCopyObject" scope="prototype" />
+   <bean id="producerAppointmentLoaSegment" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerAppointmentLoaSegmentCopyObject" scope="prototype" />
+   <bean id="producerContEducationSegment" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerContEducationSegmentCopyObject" scope="prototype" />
+   <bean id="producerFinraLicenseSegment" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerFinraLicenseSegmentCopyObject" scope="prototype" />
+   <bean id="policyAdvanceCommissionTrx" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyAdvanceCommissionTransactionCopyObject" scope="prototype" />
+   <bean id="abcTrx" class="com.csc.fsg.life.pplus.policy.copyobject.AbcTrxCopyObject" scope="prototype" />
+   <bean id="agentAdvancesCancel" class="com.csc.fsg.life.pplus.policy.copyobject.AgentAdvancesCancelCopyObject" scope="prototype" />
+   <bean id="policyHistoryRecord" class="com.csc.fsg.life.pplus.policy.copyobject.PolicyHistoryRecordCopyObject" scope="prototype" />   
+   <bean id="costOfInsuranceTrx" class="com.csc.fsg.life.pplus.policy.copyobject.CostOfInsuranceTrxCopyObject" scope="prototype" />
+   <bean id="retainedCommissionTrx" class="com.csc.fsg.life.pplus.policy.copyobject.RetainedCommissionTrxCopyObject" scope="prototype" />
+   <bean id="nonFinancialEvents" class="com.csc.fsg.life.pplus.producer.copyobject.NonFinancialEventsCopyObject" scope="prototype"/>
+   <bean id="nonFinancialHistoryRecord" class="com.csc.fsg.life.pplus.arch.bo.NonFinancialHistoryRecordImpl" scope="prototype"/>
+   <bean id="nonFinancialRecordList" class="com.csc.fsg.life.pplus.arch.bo.NonFinancialRecordListImpl" scope="prototype"/>
+   <bean id="commissionHierarchyIndex" class="com.csc.fsg.life.pplus.producer.copyobject.CommissionHierarchyIndexCopyObject" scope="prototype"/>
+   <bean id="producerDistFinancialMaintenanceRecord" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerDistFinancialMaintenanceRecordCopyObject" scope="prototype"/>
+   <bean id="producerOnBoarding" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerOnBoardingCopyObject" scope="prototype" />
+   <bean id="producerOnBoardingRecord" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerOnBoardingRecordCopyObject" scope="prototype" />
+   <bean id="producerOnBoardingAgentBgchecks" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerOnBoardingAgentBgchecksCopyObject" scope="prototype" />
+   <bean id="bgcextModel" class="com.csc.fsg.life.pplus.arch.bo.BgcextModelImpl" scope="prototype" />
+   <bean id="bgcheckModel" class="com.csc.fsg.life.pplus.arch.bo.BgcheckModelImpl" scope="prototype" />
+   <bean id="producerOnBoardingTemplateRecord" class="com.csc.fsg.life.pplus.template.copyobject.ProducerOnBoardingTemplateRecordCopyObject" scope="prototype" />
+   <bean id="pprs1Model" class="com.csc.fsg.life.pplus.arch.bo.Pprs1ModelImpl" scope="prototype" />
+   <bean id="producerAlternateNames" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerAlternateNamesCopyObject" scope="prototype" />
+   <bean id="producerAlternateNamesNameRecords" class="com.csc.fsg.life.pplus.producer.copyobject.ProducerAlternateNamesNameRecordsCopyObject" scope="prototype" />
+   <bean id="agencyCBClientCentricData" class="com.csc.fsg.life.pplus.office.copyobject.AgencyCBClientCentricDataCopyObject" scope="prototype" />
+   <bean id="payOnDemand" class="com.csc.fsg.life.pplus.producer.copyobject.PayOnDemandCopyObject" scope="prototype" />
+   <bean id="payOnDemandRecord" class="com.csc.fsg.life.pplus.producer.copyobject.PayOnDemandRecordCopyObject" scope="prototype" />
+   <bean id="debtManagementGroup" class="com.csc.fsg.life.pplus.producer.copyobject.DebtManagementGroupCopyObject" scope="prototype" />
+   <bean id="pcrs3Model" class="com.csc.fsg.life.pplus.arch.bo.Pcrs3ModelImpl" scope="prototype" />
+   <bean id="polhierPcrCovcommPolhies1Pcrs3Model" class="com.csc.fsg.life.pplus.arch.bo.PolhierPcrCovcommPolhies1Pcrs3ModelImpl" scope="prototype" />
+   <bean id="approverModel" class="com.csc.fsg.life.pplus.arch.bo.ApproverModelImpl" scope="prototype" />
+   <bean id="polhistValidationModel" class="com.csc.fsg.life.pplus.arch.bo.PolhistValidationModelImpl" scope="prototype" />
+   <bean id="rtrxs2TobroModel" class="com.csc.fsg.life.pplus.arch.bo.Rtrxs2TobroModelImpl" scope="prototype" />
+   <bean id="pcrPcrs3PolhierModel" class="com.csc.fsg.life.pplus.arch.bo.PcrPcrs3PolhierModelImpl" scope="prototype" />
+   <bean id="validationWarningErrorRecords" class="com.csc.fsg.life.pplus.policy.copyobject.ValidationWarningErrorRecordsCopyObject" scope="prototype" />
+   <bean id="agentPersonalAllocationArea" class="com.csc.fsg.life.pplus.producer.copyobject.AgentPersonalAllocationAreaCopyObject" scope="prototype"/>
+   <bean id="stateTaxExemptions" class="com.csc.fsg.life.pplus.producer.copyobject.StateTaxExemptionsCopyObject" scope="prototype"/>
+   <bean id="stateTaxExemptionsModel" class="com.csc.fsg.life.pplus.arch.bo.StateTaxExemptionsModelImpl" scope="prototype" />
+   <bean id="polhist_AdvanceModel" class="com.csc.fsg.life.pplus.arch.bo.Polhist_AdvanceModelImpl" scope="prototype" />
+   <bean id="aprAprPfContractAcrAddrModel" class="com.csc.fsg.life.pplus.arch.bo.AprAprPfContractAcrAddrModelImpl" scope="prototype" />
+   <bean id="templateErrorRecords" class="com.csc.fsg.life.pplus.template.copyobject.TemplateErrorRecordsCopyObject"  scope="prototype" />
+   <bean id="cascadingErrorRecord" class="com.csc.fsg.life.pplus.arch.bo.CascadingErrorRecordImpl"  scope="prototype" />
+   <bean id="cycleParmModel" class="com.csc.fsg.life.pplus.arch.bo.CycleParmModelImpl"  scope="prototype" />
+   <bean id="cycleYearRollOverModel" class="com.csc.fsg.life.pplus.arch.bo.CycleYearRollOverModelImpl"  scope="prototype" />
+   <bean id="cycle1099TaxModel" class="com.csc.fsg.life.pplus.arch.bo.Cycle1099TaxModelImpl"  scope="prototype" />
+   <bean id="cycleABCExtractModel" class="com.csc.fsg.life.pplus.arch.bo.CycleABCExtractModelImpl"  scope="prototype" />
+   <bean id="cycleCompExAccComLiabilityModel" class="com.csc.fsg.life.pplus.arch.bo.CycleCompExAccComLiabilityModelImpl"  scope="prototype" />
+   <bean id="cyclePendPayPurgeModel" class="com.csc.fsg.life.pplus.arch.bo.CyclePendPayPurgeModelImpl"  scope="prototype" />
+   <bean id="cycleZeroCommDeleteModel" class="com.csc.fsg.life.pplus.arch.bo.CycleZeroCommDeleteModelImpl"  scope="prototype" />
+   <bean id="dtccEarningsIndex" class="com.csc.fsg.life.pplus.producer.copyobject.DtccEarningsIndexCopyObject" scope="prototype"/>
+   <bean id="dtccEarningsIndexEarns" class="com.csc.fsg.life.pplus.producer.copyobject.DtccEarningsIndexEarnsCopyObject" scope="prototype"/>
+   <bean id="advisorBillingAbility" class="com.csc.fsg.life.pplus.arch.bo.AdvisorBillingAbilityImpl" scope="prototype" />
+   <bean id="riaBillingGroupModel" class="com.csc.fsg.life.pplus.arch.bo.RiaBillingGroupModelImpl" scope="prototype" />
+   <bean id="riaBillingGroupPolicyModel" class="com.csc.fsg.life.pplus.arch.bo.RiaBillingGroupPolicyModelImpl" scope="prototype" />
+   <bean id="onlineMaintenanceHistoryModel" class="com.csc.fsg.life.pplus.arch.bo.OnlineMaintenanceHistoryModelImpl" scope="prototype" />
+   <bean id="NiprModel" class="com.csc.fsg.life.pplus.arch.bo.NiprModelImpl" scope="prototype"/>
+ 	<bean id="massCredentialsRecord" class="com.csc.fsg.life.pplus.producer.copyobject.MassCredentialsRecordCopyObject" scope="prototype"/>
+   
+ </beans>

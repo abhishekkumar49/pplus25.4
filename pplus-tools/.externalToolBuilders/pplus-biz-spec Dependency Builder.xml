@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0234 -->
+<project name="pplus-biz-spec Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="pplus-tools.target.workspace" location="${pplus-tools.root}/target/workspace" />
+	<mkdir dir="${pplus-tools.target.workspace}" />
+	<property name="pplus-biz-spec.zip.file" location="${pplus-tools.target.workspace}/pplus-biz-spec-dtd.zip" />
+	<property name="pplus-biz-spec.path.file" location="${pplus-tools.target.workspace}/pplus-biz-spec-dtd-path.txt" />
+	<available property="pplus-biz-spec.root" file="${workspace.root.dir}/pplus-biz-spec" value="${workspace.root.dir}/pplus-biz-spec" type="dir" />
+
+	<target name="build">
+		<antcall target="get.pplus-biz-spec.from.dir" />
+		<antcall target="get.pplus-biz-spec.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${pplus-tools.target.workspace}/pplus-biz-spec" type="dir" />
+				<available file="${pplus-biz-spec.zip.file}" type="file" />
+				<available file="${pplus-biz-spec.path.file}" type="file" />
+			</or>
+			<then>
+				<echo level="info" message="[pplus-tools] Cleaning staged pplus-biz-spec dtd files..." />
+				<antcall target="delete.pplus-tools.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.pplus-tools.target.workspace">
+		<delete dir="${pplus-tools.target.workspace}/pplus-biz-spec" failonerror="false" />
+		<delete file="${pplus-biz-spec.zip.file}" failonerror="false" />
+		<delete file="${pplus-biz-spec.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.pplus-biz-spec.from.dir" if="pplus-biz-spec.root">
+		<mkdir dir="${pplus-tools.target.workspace}/pplus-biz-spec" />
+		<delete file="${pplus-biz-spec.zip.file}" failonerror="false" />
+		<delete file="${pplus-biz-spec.path.file}" failonerror="false" />
+		<outofdate>
+			<sourcefiles>
+				<fileset dir="${pplus-biz-spec.root}" includes="*.dtd" />
+			</sourcefiles>
+			<mapper type="glob" dir="${pplus-biz-spec.root}" from="*.dtd" to="${pplus-tools.target.workspace}/pplus-biz-spec/*.dtd" />
+			<sequential>
+				<echo level="info" message="[pplus-tools] Staging pplus-biz-spec dtd files from directory..." />
+				<antcall target="delete.pplus-tools.target.workspace" />
+				<copy todir="${pplus-tools.target.workspace}/pplus-biz-spec" preservelastmodified="true">
+					<fileset dir="${pplus-biz-spec.root}">
+						<include name="*.dtd" />
+					</fileset>
+				</copy>
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="get.pplus-biz-spec.from.zip" unless="pplus-biz-spec.root">
+		<if>
+			<available file="${pplus-biz-spec.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${pplus-biz-spec.path.file}" property="pplus-biz-spec.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${pplus-biz-spec.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[pplus-tools] Getting pplus-biz-spec dtd dependency..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="pplus-biz-spec.location" from="${project.pom.properties.pplus-biz-spec.groupId}:pplus-biz-spec:zip:dtd" />
+				<echo level="info" message="${pplus-biz-spec.location}" file="${pplus-biz-spec.path.file}" />
+				<var name="pplus-biz-spec.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${pplus-biz-spec.path.file}" property="pplus-biz-spec.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${pplus-biz-spec.zip.file.from.repos}" />
+			<targetfiles path="${pplus-biz-spec.zip.file}" />
+			<sequential>
+				<echo level="info" message="[pplus-tools] Staging pplus-biz-spec dtd files from zip..." />
+				<copy file="${pplus-biz-spec.zip.file.from.repos}" tofile="${pplus-biz-spec.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${pplus-tools.target.workspace}/pplus-biz-spec" failonerror="false" />
+				<unzip src="${pplus-biz-spec.zip.file}" dest="${pplus-tools.target.workspace}/pplus-biz-spec" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="pplus-tools/target/workspace" depth="infinite" />
+	</target>
+</project>

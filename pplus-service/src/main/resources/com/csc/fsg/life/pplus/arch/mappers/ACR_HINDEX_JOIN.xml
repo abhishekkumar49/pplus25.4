@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199, ENH1322, ENH1341 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ACR_HINDEX">
+	
+	<resultMap id="ACRHINDEXResult" type="ACRHINDEX">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="hierarchyLevel" column="HIERARCHY_LEVEL" />
+		<result property="contractTypeCode" column="CONTRACT_TYPE_CODE" />
+		<result property="effectiveDte" column="EFFECTIVE_DTE" />
+		<result property="terminationDte" column="TERMINATION_DTE" />
+		<result property="userArea1" column="USER_AREA_1" />
+		<result property="superiorAgentId" column="SUPERIOR_AGENT_ID" />
+		<result property="superiorAgtPro" column="SUPERIOR_AGT_PRO" />
+		<result property="advancePlanCode" column="ADVANCE_PLAN_CODE" />
+		<result property="terminationReason" column="TERMINATION_REASON" />
+	</resultMap>
+	
+	<resultMap id="BILLINGABILITYResult" type="BILLING_ABILITY">
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="hierarchyLevel" column="HIERARCHY_LEVEL" />
+		<result property="effectiveDte" column="EFFECTIVE_DTE" />
+		<result property="billingPermission" column="BILLING_PERMISSION" />
+		<result property="superiorAgentId" column="SUPERIOR_AGENT_ID" />
+		<result property="superiorAgtPro" column="SUPERIOR_AGT_PRO" />
+		<result property="billingPermission" column="BILLING_PERMISSION" />
+	</resultMap>
+	
+	<select id="selectListFromAcrHindex" resultMap="ACRHINDEXResult" parameterType="ACRHINDEX">
+		Select  DISTINCT
+				A.COMPANY_CODE as COMPANY_CODE,
+				A.AGENT_ID as AGENT_ID, 
+				A.AGENT_PROFILE as AGENT_PROFILE, 
+				A.HIERARCHY_LEVEL as HIERARCHY_LEVEL, 
+				A.CONTRACT_TYPE_CODE as CONTRACT_TYPE_CODE, 
+				A.EFFECTIVE_DTE as EFFECTIVE_DTE, 
+				A.TERMINATION_DTE as TERMINATION_DTE, 
+				A.USER_AREA_1 as USER_AREA_1, 
+				A.ADVANCE_PLAN_CODE as ADVANCE_PLAN_CODE,
+				A.TERMINATION_REASON as TERMINATION_REASON,	
+				B.SUPERIOR_AGENT_ID as SUPERIOR_AGENT_ID, 
+				B.SUPERIOR_AGT_PRO as SUPERIOR_AGT_PRO
+		FROM ${schema}.ACR A, ${schema}.HINDEX B
+		WHERE A.COMPANY_CODE = #{companyCode} AND
+			  A.AGENT_ID = #{agentId} AND 
+			  B.RECORD_TYPE = #{recordType} AND 
+	   		  A.AGENT_ID = B.AGENT_ID AND 
+	   		  A.AGENT_PROFILE = B.AGENT_PROFILE AND 
+	   		  B.COMPANY_CODE = #{companyCode} AND
+	   		  B.EFFECTIVE_DTE = (select MAX(H.EFFECTIVE_DTE) from ${schema}.HINDEX H where H.AGENT_ID = A.AGENT_ID and H.AGENT_PROFILE = A.AGENT_PROFILE and H.EFFECTIVE_DTE <![CDATA[ <= ]]> A.EFFECTIVE_DTE) ORDER BY A.AGENT_ID,A.AGENT_PROFILE,A.EFFECTIVE_DTE 
+	</select>
+	
+	<select id="selectListFromAcrHindexAdd" resultMap="BILLINGABILITYResult" parameterType="BILLING_ABILITY">
+		Select  DISTINCT
+				A.COMPANY_CODE as COMPANY_CODE,
+				A.AGENT_ID as AGENT_ID, 
+				A.AGENT_PROFILE as AGENT_PROFILE, 
+				A.HIERARCHY_LEVEL as HIERARCHY_LEVEL, 
+				A.CONTRACT_TYPE_CODE as CONTRACT_TYPE_CODE, 
+				A.EFFECTIVE_DTE as EFFECTIVE_DTE, 
+				A.TERMINATION_DTE as TERMINATION_DTE, 
+				A.USER_AREA_1 as USER_AREA_1, 
+				A.ADVANCE_PLAN_CODE as ADVANCE_PLAN_CODE,
+				A.TERMINATION_REASON as TERMINATION_REASON,	
+				B.SUPERIOR_AGENT_ID as SUPERIOR_AGENT_ID, 
+				B.SUPERIOR_AGT_PRO as SUPERIOR_AGT_PRO
+		FROM ${schema}.ACR A, ${schema}.HINDEX B
+		WHERE A.COMPANY_CODE = #{companyCode} AND
+			  A.AGENT_ID = #{agentId} AND 
+			  A.AGENT_PROFILE = #{agentProfile} AND
+			  B.RECORD_TYPE = #{recordType} AND 
+	   		  A.AGENT_ID = B.AGENT_ID AND 
+	   		  A.AGENT_PROFILE = B.AGENT_PROFILE AND 
+	   		  B.COMPANY_CODE = #{companyCode} AND
+	   		  B.EFFECTIVE_DTE = (select MAX(H.EFFECTIVE_DTE) from ${schema}.HINDEX H where H.AGENT_ID = A.AGENT_ID and H.AGENT_PROFILE = A.AGENT_PROFILE and H.EFFECTIVE_DTE <![CDATA[ <= ]]> A.EFFECTIVE_DTE) ORDER BY A.AGENT_ID,A.AGENT_PROFILE,A.EFFECTIVE_DTE 
+	</select>
+	
+	<select id="selectListFromAcrHindexForBillingAbility" resultMap="BILLINGABILITYResult" parameterType="BILLING_ABILITY">
+		Select  DISTINCT
+				A.COMPANY_CODE as COMPANY_CODE,
+				A.AGENT_ID as AGENT_ID, 
+				A.AGENT_PROFILE as AGENT_PROFILE, 
+				A.HIERARCHY_LEVEL as HIERARCHY_LEVEL, 
+				A.CONTRACT_TYPE_CODE as CONTRACT_TYPE_CODE, 
+				A.EFFECTIVE_DTE as EFFECTIVE_DTE, 
+				A.TERMINATION_DTE as TERMINATION_DTE, 
+				A.USER_AREA_1 as USER_AREA_1, 
+				A.ADVANCE_PLAN_CODE as ADVANCE_PLAN_CODE,
+				A.TERMINATION_REASON as TERMINATION_REASON,	
+				B.SUPERIOR_AGENT_ID as SUPERIOR_AGENT_ID, 
+				B.SUPERIOR_AGT_PRO as SUPERIOR_AGT_PRO,
+				A.BILLING_PERMISSION
+		FROM ${schema}.ACR A, ${schema}.HINDEX B
+		WHERE A.COMPANY_CODE = #{companyCode} AND
+		 	  B.SUPERIOR_AGENT_ID = #{superiorAgentId} AND 
+			  B.SUPERIOR_AGT_PRO = #{superiorAgtPro} AND
+			  B.RECORD_TYPE = #{recordType} AND 
+			  A.COMPANY_CODE = B.COMPANY_CODE AND
+	   		  A.AGENT_ID = B.AGENT_ID AND 
+	   		  A.AGENT_PROFILE = B.AGENT_PROFILE AND 
+	   		  <![CDATA[A.TERMINATION_DTE = '9999-12-31']]> AND
+	   		  B.EFFECTIVE_DTE = (select MAX(H.EFFECTIVE_DTE) from ${schema}.HINDEX H where H.AGENT_ID = A.AGENT_ID and H.AGENT_PROFILE = A.AGENT_PROFILE and H.EFFECTIVE_DTE <![CDATA[ <= ]]> A.EFFECTIVE_DTE) ORDER BY A.AGENT_ID,A.AGENT_PROFILE,A.EFFECTIVE_DTE
+	   
+	</select>
+	
+	<select id="selectAgreementListFromAcrHINDEXByAgentIdProfile" resultMap="ACRHINDEXResult" parameterType="ACRHINDEX">
+		Select  DISTINCT
+				A.HIERARCHY_LEVEL as HIERARCHY_LEVEL, 
+				A.CONTRACT_TYPE_CODE as CONTRACT_TYPE_CODE, 
+				A.EFFECTIVE_DTE as EFFECTIVE_DTE, 
+				A.TERMINATION_DTE as TERMINATION_DTE, 
+				B.SUPERIOR_AGENT_ID as SUPERIOR_AGENT_ID, 
+				B.SUPERIOR_AGT_PRO as SUPERIOR_AGT_PRO
+		FROM ${schema}.ACR A, ${schema}.HINDEX B
+		WHERE A.COMPANY_CODE = #{companyCode} AND
+			  A.AGENT_ID = #{agentId} AND 
+			  A.AGENT_PROFILE = #{agentProfile} AND
+			  B.RECORD_TYPE = #{recordType} AND 
+			  A.COMPANY_CODE = B.COMPANY_CODE AND
+	   		  A.AGENT_ID = B.AGENT_ID AND 
+	   		  A.AGENT_PROFILE = B.AGENT_PROFILE 
+	   		  
+	</select>
+	
+</mapper>

@@ -1,0 +1,614 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerAccountList.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+          searchType_changed();
+	  if(getById("PolhierPcrCovcommPolhies1Pcrs3Model_SelectedRows")!=null)	
+          onLoadSelect("PolhierPcrCovcommPolhies1Pcrs3Model");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerAccountList_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerAccountList" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerAccountListBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerAccountListBackingBean" value="#{ProducerAccountListBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerAccountListBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerAccountListBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="mainGroup"/>
+		<table  id="mainGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="displayActivePolicyLabel"
+					  value="#{msg.displayActivePolicy}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="displayActivePolicy" value="#{ProducerAccountListBackingBean.displayActivePolicy}" immediate="true" valueChangeListener="#{ProducerAccountListBackingBean.displayActiveAccountOnly}"  onclick="setFieldChange(true);;;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="displayActivePolicy" id="displayActivePolicyMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchType"/>
+		<table  id="searchType"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{ProducerAccountListBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{ProducerAccountListBackingBean.producerPolicyListSearchOptionChanged}"						onclick="setFieldChange(true); searchType_changed();
+;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{ProducerAccountListBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchCriteria"/>
+		<table  id="searchCriteria"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planCodeLabel"
+					  value="#{msg.planCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planCode" styleClass="textInput"  value="#{ProducerAccountListBackingBean.planCode}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="planCode" id="planCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyStatus" styleClass="textInput"   value="#{ProducerAccountListBackingBean.policyStatus}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="policyStatusSelectItems" value="#{ProducerAccountListBackingBean.policyStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyStatus" id="policyStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productLineLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.productLine}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productLine" styleClass="textInput"   value="#{ProducerAccountListBackingBean.productLine}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="productLineSelectItems" value="#{ProducerAccountListBackingBean.productLineOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productLine" id="productLineMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productGroupingLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.productGrouping}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productGrouping" styleClass="textInput"   value="#{ProducerAccountListBackingBean.productGrouping}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="productGroupingSelectItems" value="#{ProducerAccountListBackingBean.productGroupingOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productGrouping" id="productGroupingMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="issueStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.issueState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="issueState" styleClass="textInput"   value="#{ProducerAccountListBackingBean.issueState}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="issueStateSelectItems" value="#{ProducerAccountListBackingBean.issueStateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="issueState" id="issueStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="residentStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.residentState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="residentState" styleClass="textInput"   value="#{ProducerAccountListBackingBean.residentState}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="residentStateSelectItems" value="#{ProducerAccountListBackingBean.residentStateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="residentState" id="residentStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerType" styleClass="textInput"   value="#{ProducerAccountListBackingBean.producerType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="producerTypeSelectItems" value="#{ProducerAccountListBackingBean.producerTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerType" id="producerTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="searchBtn" styleClass="button"  action="#{ProducerAccountListBackingBean.processSearch}" value="#{msg.searchBtn}" immediate="false"    />
+						<p:tooltip for="searchBtn" value="#{msg.searchBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PolhierPcrCovcommPolhies1Pcrs3ModelDiv" width="75%">
+		<a name="AccountIndexTableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PolhierPcrCovcommPolhies1Pcrs3Model_SelectedRows" 
+                        value="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PolhierPcrCovcommPolhies1Pcrs3Model" 
+           width="75%"
+           columnClasses="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelTableModel}"
+		   page="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PolhierPcrCovcommPolhies1Pcrs3Model', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.policyListIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerAccountListBackingBean.generateExcelFileToExportPolhierPcrCovcommPolhies1Pcrs3ModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+						rendered="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelCompanyCodeRendered}"
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelCompanyCode}" fieldName="companyCode" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelPolicyNumber}" fieldName="policyNumber" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelProducerGrpCode}" fieldName="producerGrpCode" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelProducerGrpCode" styleClass="text" value="#{row.producerGrpCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelAgentId}" fieldName="agentId" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelAgentProfile}" fieldName="agentProfile" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelLevel1AgentId}" fieldName="level1AgentId" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelLevel1AgentId" styleClass="text" value="#{row.level1AgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelLevel1AgentPro}" fieldName="level1AgentPro" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelLevel1AgentPro" styleClass="text" value="#{row.level1AgentPro}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelLvl1AgentRoleCd}" fieldName="lvl1AgentRoleCd" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelLvl1AgentRoleCd" styleClass="text" value="#{row.lvl1AgentRoleCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelPolicyEffectDte}" fieldName="policyEffectDte" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.policyEffectDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelValidationInd}" fieldName="validationInd" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelValidationInd" styleClass="text" value="#{row.validationInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelContractTypeCode}" fieldName="contractTypeCode" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelContractTypeCode" styleClass="text" value="#{row.contractTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelCommRate}" fieldName="commRate" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelCommRate" styleClass="text" value="#{row.commRate}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelTblEntryOride}" fieldName="tblEntryOride" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelTblEntryOride" styleClass="text" value="#{row.tblEntryOride}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelSkipCalcInd}" fieldName="skipCalcInd" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelSkipCalcInd" styleClass="text" value="#{row.skipCalcInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelDefaultServicingAgent}" fieldName="defaultServicingAgent" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelDefaultServicingAgent" styleClass="text" value="#{row.defaultServicingAgent}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelPlanCode}" fieldName="planCode" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelPolicyStatus}" fieldName="policyStatus" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelPolicyStatus" styleClass="text" value="#{row.policyStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelProductGrouping}" fieldName="productGrouping" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelProductGrouping" styleClass="text" value="#{row.productGrouping}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelProductLine}" fieldName="productLine" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelProductLine" styleClass="text" value="#{row.productLine}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelIssueState}" fieldName="issueState" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelIssueState" styleClass="text" value="#{row.issueState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierPcrCovcommPolhies1Pcrs3ModelResidentState}" fieldName="residentState" tableId="PolhierPcrCovcommPolhies1Pcrs3Model" sorter="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierPcrCovcommPolhies1Pcrs3ModelResidentState" styleClass="text" value="#{row.residentState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PolhierPcrCovcommPolhies1Pcrs3ModelScroller"
+								tableId="PolhierPcrCovcommPolhies1Pcrs3Model"
+								tableComponent="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelTableComponent}"
+								rendered="#{ProducerAccountListBackingBean.polhierPcrCovcommPolhies1Pcrs3ModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerAccountListBackingBean.submit}" 
+           actionListener="#{ProducerAccountListBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerAccountListBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{ProducerAccountListBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerAccountListBackingBean.delete}" 
+           actionListener="#{ProducerAccountListBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerAccountListBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerAccountListBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

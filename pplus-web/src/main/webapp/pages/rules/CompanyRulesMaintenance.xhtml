@@ -1,0 +1,1146 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="CompanyRulesMaintenance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          setDefault(this);
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/CompanyRulesMaintenance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.CompanyRulesMaintenance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CompanyRulesMaintenanceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CompanyRulesMaintenanceBackingBean" value="#{CompanyRulesMaintenanceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CompanyRulesMaintenanceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CompanyRulesMaintenanceBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="statusMessage" value="#{CompanyRulesMaintenanceBackingBean.statusMessage}" />
+        <h:inputHidden id="timeStamp" value="#{CompanyRulesMaintenanceBackingBean.timeStamp}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesLastChangeOperatorLabel"
+					  value="#{msg.companyRulesLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="companyRulesLastChangeOperator" styleClass="text" value="#{CompanyRulesMaintenanceBackingBean.companyRules.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="companyRulesLastChangeOperator" id="companyRulesLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesLastChangeDateLabel"
+					  value="#{msg.companyRulesLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesLastChangeDate" value="#{CompanyRulesMaintenanceBackingBean.companyRules.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="companyRulesLastChangeDate" id="companyRulesLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesUpdateModeIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesUpdateModeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="companyRulesUpdateModeInd" styleClass="text" value="#{CompanyRulesMaintenanceBackingBean.companyRules.updateModeInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="companyRulesUpdateModeInd" id="companyRulesUpdateModeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.corporateInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesCompanyNameLabel"
+					  value="#{msg.companyRulesCompanyName}"
+					/>
+				</td>
+				<td colspan="9" class="fieldMarker">
+					<s:inputText id="companyRulesCompanyName" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.companyName}"  required="false"  maxlength="46" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesCompanyName" id="companyRulesCompanyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesCompanyTaxIdLabel"
+					  value="#{msg.companyRulesCompanyTaxId}"
+					/>
+				</td>
+				<td colspan="9" class="fieldMarker">
+					<s:inputText id="companyRulesCompanyTaxId" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.companyTaxId}"  required="false"  maxlength="9" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesCompanyTaxId" id="companyRulesCompanyTaxIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.addressInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesAddress1Label"
+					  value="#{msg.companyRulesAddress1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesAddress1" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.address1}"  required="false"  maxlength="35" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesAddress1" id="companyRulesAddress1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesAddress2Label"
+					  value="#{msg.companyRulesAddress2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesAddress2" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.address2}"  required="false"  maxlength="35" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesAddress2" id="companyRulesAddress2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesAddress3Label"
+					  value="#{msg.companyRulesAddress3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesAddress3" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.address3}"  required="false"  maxlength="35" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesAddress3" id="companyRulesAddress3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesAddress4Label"
+					  value="#{msg.companyRulesAddress4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesAddress4" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.address4}"  required="false"  maxlength="35" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesAddress4" id="companyRulesAddress4Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="zipCodeGroup"/>
+		<table  id="zipCodeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="225" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesZipCodePrefLabel"
+					  value="#{msg.companyRulesZipCodePref}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesZipCodePref" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.zipCodePref}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesZipCodePref" id="companyRulesZipCodePrefMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="companyRulesZipCodeSuff" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.zipCodeSuff}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesZipCodeSuff" id="companyRulesZipCodeSuffMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesZipCodeSuffLabel"
+					  value="#{msg.companyRulesZipCodeSuff}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesCityCodeLabel"
+					  value="#{msg.companyRulesCityCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesCityCode" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.cityCode}"  required="false"  maxlength="30" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesCityCode" id="companyRulesCityCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesStateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesStateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesStateCode" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.stateCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesStateCodeSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesStateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesStateCode" id="companyRulesStateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesCountryCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesCountryCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesCountryCode" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.countryCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesCountryCodeSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesCountryCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesCountryCode" id="companyRulesCountryCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.processingParametersGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesHomeOfficeAgentIdLabel"
+					  value="#{msg.companyRulesHomeOfficeAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesHomeOfficeAgentId" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.homeOfficeAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesHomeOfficeAgentId" id="companyRulesHomeOfficeAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesHomeOfficeAgentProfileLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesHomeOfficeAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesHomeOfficeAgentProfile" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.homeOfficeAgentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesHomeOfficeAgentProfile" id="companyRulesHomeOfficeAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesHomeOfficeRevrAgentLabel"
+					  value="#{msg.companyRulesHomeOfficeRevrAgent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesHomeOfficeRevrAgent" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.homeOfficeRevrAgent}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesHomeOfficeRevrAgent" id="companyRulesHomeOfficeRevrAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesHomeOfficeRevrProfileLabel"
+					  value="#{msg.companyRulesHomeOfficeRevrProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesHomeOfficeRevrProfile" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.homeOfficeRevrProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesHomeOfficeRevrProfile" id="companyRulesHomeOfficeRevrProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesHomeOfficeRevrLevelLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesHomeOfficeRevrLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesHomeOfficeRevrLevel" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.homeOfficeRevrLevel}"  required="false"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="companyRulesHomeOfficeRevrLevel" id="companyRulesHomeOfficeRevrLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesHomeOfficeAccountIdLabel"
+					  value="#{msg.companyRulesHomeOfficeAccountId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesHomeOfficeAccountId" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.homeOfficeAccountId}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesHomeOfficeAccountId" id="companyRulesHomeOfficeAccountIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesMinimumCheckAmountLabel"
+					  value="#{msg.companyRulesMinimumCheckAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesMinimumCheckAmount" styleClass="textInput numberText" value="#{CompanyRulesMaintenanceBackingBean.companyRules.minimumCheckAmount}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+setDefault(this);
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="companyRulesMinimumCheckAmount" id="companyRulesMinimumCheckAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesMinimumEftAmountLabel"
+					  value="#{msg.companyRulesMinimumEftAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesMinimumEftAmount" styleClass="textInput numberText" value="#{CompanyRulesMaintenanceBackingBean.companyRules.minimumEftAmount}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+setDefault(this);
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="companyRulesMinimumEftAmount" id="companyRulesMinimumEftAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesMinimumAssgChkAmountLabel"
+					  value="#{msg.companyRulesMinimumAssgChkAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesMinimumAssgChkAmount" styleClass="textInput numberText" value="#{CompanyRulesMaintenanceBackingBean.companyRules.minimumAssgChkAmount}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+setDefault(this);
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="companyRulesMinimumAssgChkAmount" id="companyRulesMinimumAssgChkAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesMinimumAssgEftAmountLabel"
+					  value="#{msg.companyRulesMinimumAssgEftAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesMinimumAssgEftAmount" styleClass="textInput numberText" value="#{CompanyRulesMaintenanceBackingBean.companyRules.minimumAssgEftAmount}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+setDefault(this);
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="companyRulesMinimumAssgEftAmount" id="companyRulesMinimumAssgEftAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesMaximumAdvanceAmountLabel"
+					  value="#{msg.companyRulesMaximumAdvanceAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesMaximumAdvanceAmount" styleClass="textInput numberText" value="#{CompanyRulesMaintenanceBackingBean.companyRules.maximumAdvanceAmount}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+setDefault(this);
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="companyRulesMaximumAdvanceAmount" id="companyRulesMaximumAdvanceAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesAdvanceTaxableIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesAdvanceTaxableInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesAdvanceTaxableInd" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.advanceTaxableInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesAdvanceTaxableIndSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesAdvanceTaxableIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesAdvanceTaxableInd" id="companyRulesAdvanceTaxableIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesDeleteAfterDaysLabel"
+					  value="#{msg.companyRulesDeleteAfterDays}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesDeleteAfterDays" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.deleteAfterDays}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="companyRulesDeleteAfterDays" id="companyRulesDeleteAfterDaysMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="historyDesiredInd" value="#{CompanyRulesMaintenanceBackingBean.historyDesiredInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="historyDesiredInd" id="historyDesiredIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="historyDesiredIndLabel"
+					  value="#{msg.historyDesiredInd}"
+					/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="retainedJournalIndicator" value="#{CompanyRulesMaintenanceBackingBean.retainedJournalIndicator}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="retainedJournalIndicator" id="retainedJournalIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retainedJournalIndicatorLabel"
+					  value="#{msg.retainedJournalIndicator}"
+					/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="allowAgrmntTermInd" value="#{CompanyRulesMaintenanceBackingBean.allowAgrmntTermInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="allowAgrmntTermInd" id="allowAgrmntTermIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="allowAgrmntTermIndLabel"
+					  value="#{msg.allowAgrmntTermInd}"
+					/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="cpdReapplyInd" value="#{CompanyRulesMaintenanceBackingBean.cpdReapplyInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="cpdReapplyInd" id="cpdReapplyIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cpdReapplyIndLabel"
+					  value="#{msg.cpdReapplyInd}"
+					/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesAgentDistribDateUsageCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesAgentDistribDateUsageCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesAgentDistribDateUsageCode" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.agentDistribDateUsageCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesAgentDistribDateUsageCodeSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesAgentDistribDateUsageCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesAgentDistribDateUsageCode" id="companyRulesAgentDistribDateUsageCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesAgentVerifyDateUsageCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesAgentVerifyDateUsageCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesAgentVerifyDateUsageCode" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.agentVerifyDateUsageCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesAgentVerifyDateUsageCodeSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesAgentVerifyDateUsageCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesAgentVerifyDateUsageCode" id="companyRulesAgentVerifyDateUsageCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesAcrCompRevIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesAcrCompRevInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesAcrCompRevInd" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.acrCompRevInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesAcrCompRevIndSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesAcrCompRevIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesAcrCompRevInd" id="companyRulesAcrCompRevIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesRecoupmentDateCalcIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesRecoupmentDateCalcIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesRecoupmentDateCalcIndicator" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.recoupmentDateCalcIndicator}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesRecoupmentDateCalcIndicatorSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesRecoupmentDateCalcIndicatorOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesRecoupmentDateCalcIndicator" id="companyRulesRecoupmentDateCalcIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="companyRulesSuppressZeroCommInd" value="#{CompanyRulesMaintenanceBackingBean.companyRules.suppressZeroCommInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="companyRulesSuppressZeroCommInd" id="companyRulesSuppressZeroCommIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesSuppressZeroCommIndLabel"
+					  value="#{msg.companyRulesSuppressZeroCommInd}"
+					/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesPodGenLegAccNumLabel"
+					  value="#{msg.companyRulesPodGenLegAccNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesPodGenLegAccNum" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.podGenLegAccNum}"  required="false"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesPodGenLegAccNum" id="companyRulesPodGenLegAccNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesEftRetGlNumLabel"
+					  value="#{msg.companyRulesEftRetGlNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyRulesEftRetGlNum" styleClass="textInput"  value="#{CompanyRulesMaintenanceBackingBean.companyRules.eftRetGlNum}"  required="false"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="companyRulesEftRetGlNum" id="companyRulesEftRetGlNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesApptIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.companyRulesApptInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesApptInd" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.apptInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesApptIndSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesApptIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesApptInd" id="companyRulesApptIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyRulesConcurrCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.companyRulesConcurrCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="companyRulesConcurrCode" styleClass="textInput"   value="#{CompanyRulesMaintenanceBackingBean.companyRules.concurrCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="companyRulesConcurrCodeSelectItems" value="#{CompanyRulesMaintenanceBackingBean.companyRulesConcurrCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="companyRulesConcurrCode" id="companyRulesConcurrCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CompanyRulesMaintenanceBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{CompanyRulesMaintenanceBackingBean.validateSubmitEvent}" 
+           rendered="#{CompanyRulesMaintenanceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{CompanyRulesMaintenanceBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{CompanyRulesMaintenanceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CompanyRulesMaintenanceBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           actionListener="#{CompanyRulesMaintenanceBackingBean.validateDeleteEvent}" 
+           rendered="#{CompanyRulesMaintenanceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CompanyRulesMaintenanceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

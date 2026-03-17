@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="bwxgen-web Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="bwxgen-ear.target.workspace" location="${bwxgen-ear.root}/target/workspace" />
+	<mkdir dir="${bwxgen-ear.target.workspace}" />
+	<property name="bwxgen-web.zip.file" location="${bwxgen-ear.target.workspace}/bwxgen-web-jdbc-config.zip" />
+	<property name="bwxgen-web.path.file" location="${bwxgen-ear.target.workspace}/bwxgen-web-jdbc-config-path.txt" />
+	<available property="bwxgen-web.root" file="${workspace.root.dir}/bwxgen-web" value="${workspace.root.dir}/bwxgen-web" type="dir" />
+
+	<target name="build">
+		<antcall target="get.bwxgen-web.from.dir" />
+		<antcall target="get.bwxgen-web.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${bwxgen-ear.target.workspace}/bwxgen-web" type="dir" />
+				<available file="${bwxgen-web.zip.file}" type="file" />
+				<available file="${bwxgen-web.path.file}" type="file" />
+			</or>
+			<then>
+				<echo message="[bwxgen-ear] Cleaning staged bwxgen-web jdbc config file..." />
+				<antcall target="delete.bwxgen-ear.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.bwxgen-ear.target.workspace">
+		<delete dir="${bwxgen-ear.target.workspace}/bwxgen-web" failonerror="false" />
+		<delete file="${bwxgen-web.zip.file}" failonerror="false" />
+		<delete file="${bwxgen-web.path.file}" failonerror="false" />
+	</target>
+
+	<target name="get.bwxgen-web.from.dir" if="bwxgen-web.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.bwxgen-web.from.zip" unless="bwxgen-web.root">
+		<if>
+			<available file="${bwxgen-web.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${bwxgen-web.path.file}" property="bwxgen-web.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${bwxgen-web.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo message="[bwxgen-ear] Staging bwxgen-web jdbc config file from zip..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="bwxgen-web.location" from="${project.pom.properties.bwxgen-web.groupId}:bwxgen-web:zip:jdbc-config" />
+				<echo message="${bwxgen-web.location}" file="${bwxgen-web.path.file}" />
+				<var name="bwxgen-web.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${bwxgen-web.path.file}" property="bwxgen-web.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${bwxgen-web.zip.file.from.repos}" />
+			<targetfiles path="${bwxgen-web.zip.file}" />
+			<sequential>
+				<echo message="[bwxgen-ear] Staging bwxgen-web jdbc config file from zip..." />
+				<copy file="${bwxgen-web.zip.file.from.repos}" tofile="${bwxgen-web.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${bwxgen-ear.target.workspace}/bwxgen-web" failonerror="false" />
+				<unzip src="${bwxgen-web.zip.file}" dest="${bwxgen-ear.target.workspace}/bwxgen-web" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="bwxgen-ear/target/workspace" depth="infinite" />
+	</target>
+</project>

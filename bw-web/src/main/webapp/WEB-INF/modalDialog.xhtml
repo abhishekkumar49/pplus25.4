@@ -1,0 +1,169 @@
+<!-- Modifications: ENH855, T0180, T0192 -->
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a="http://www.csc-fsg.com/accelerator">
+
+<h:outputScript>
+	//<![CDATA[
+
+	var #{dialogId}CurrentX = 0;
+	var #{dialogId}CurrentY = 0;
+	var #{dialogId}prevClientX = 0;
+	var #{dialogId}prevClientY = 0;
+	var is#{cappedDialogId}Draggable = false;
+
+	/**
+	 * Display the modal dialog along with the supporting glass pane.
+	 */
+	function display#{cappedDialogId}()
+	{
+		jQuery("body").append(
+			jQuery("<div/>")
+				.css("z-index", ++PrimeFaces.zindex)
+				.css("backgroundColor", "#EEE")
+				.css("position", "fixed")
+				.css("top", "0px")
+				.css("right", "0px")
+				.css("bottom", "0px")
+				.css("left", "0px")
+				.css("opacity", "0.55")
+				.attr("id", "glassPane")
+		);
+
+		var modalPane = jQuery("##{dialogId}ModalPane");
+		jQuery("body").append(modalPane);				// In some browsers will remain under glassPane, unless child of the body element
+		modalPane.css("display", "block")
+				 .css("z-index", ++PrimeFaces.zindex)
+				 .css("position", "fixed")
+				 .css("left", "50%")
+				 .css("top", "50%")
+				 .css("margin-left", "-" + (modalPane.width() / 2) + "px")
+				 .css("margin-top", "-" + (modalPane.height() / 2) + "px");
+
+		jQuery(document).mousedown(enable#{cappedDialogId}Drag)
+						.mouseup(disable#{cappedDialogId}Drag);
+	}
+
+	/**
+	 * Hide the modal dialog and the glass pane; restore 
+	 * the original appearance of the page window contents. 
+	 */
+	function hide#{cappedDialogId}()
+	{
+		jQuery("#glassPane").remove();
+		jQuery("##{dialogId}ModalPane").css("display", "none");
+		jQuery(document).unbind("mousedown");
+
+		on#{cappedDialogId}Close();
+		return false;
+	}
+
+	/**
+	 * Initialize variables used to support dragging of the modal dialog, 
+	 * and attach the required event handlers.
+	 */	
+	function enable#{cappedDialogId}Drag(event)
+	{
+		if (event.target.id == "#{dialogId}TitleBar") {
+			var modalPane = jQuery("##{dialogId}ModalPane");  
+			#{dialogId}prevClientX = event.clientX;
+			#{dialogId}prevClientY = event.clientY;
+
+			#{dialogId}CurrentX = parseInt(modalPane.offset().left);
+			if (isNaN(#{dialogId}CurrentX))
+				#{dialogId}CurrentX = 0;
+			#{dialogId}CurrentY = parseInt(modalPane.offset().top);
+			if (isNaN(#{dialogId}CurrentY))
+				#{dialogId}CurrentY = 0;
+			
+			is#{cappedDialogId}Draggable = true;
+			jQuery(document).mousemove(process#{cappedDialogId}MouseMove);
+		}
+	}
+
+	/**
+	 * Disable dragging of the modal dialog, 
+	 * and release the applicable event handlers.
+	 */
+	function disable#{cappedDialogId}Drag()
+	{
+		is#{cappedDialogId}Draggable = false;
+		jQuery(document).unbind("mousemove");
+	}
+
+	/**
+	 * Respond to movement of the mouse cursor, while dragging the modal dialog.
+	 */
+	function process#{cappedDialogId}MouseMove(event)
+	{
+		if (is#{cappedDialogId}Draggable) {
+			var offsetLeft = #{dialogId}CurrentX + event.clientX - #{dialogId}prevClientX;
+			var offsetTop = #{dialogId}CurrentY + event.clientY - #{dialogId}prevClientY;
+			jQuery("##{dialogId}ModalPane").offset({ top: offsetTop, left: offsetLeft });
+		}
+	}
+
+	//]]>
+</h:outputScript>
+
+<div id="#{dialogId}ModalPane" class="ui-shadow" style="display:none; position:absolute">
+	<h:form id="#{dialogId}Form" onsubmit="wait()">
+	<table class="modalDialogBody">
+	<tr>
+		<td width="100%">
+		<table border="0" width="100%" cellspacing="0" cellpadding="0">
+
+			<!-- Modal Dialog title bar -->
+			<tr>
+			<td id="#{dialogId}TitleBar" class="modalDialogTitleBar" width="100%">
+				<b>#{title}</b>
+			</td>
+			<td class="modalDialogCloseButton">
+				<h:commandButton immediate="true" image="/resources/images/close.gif" title="Close"
+				onclick="hide#{cappedDialogId}();" action="#{backingBean.cancelModalDialog}" />
+			</td>
+			</tr>
+
+			<!-- Modal Dialog contents -->
+			<tr>
+			<td width="100%" colspan="2" style="padding:4px">
+				<a:messages id="#{dialogId}errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError" />				
+				<ui:insert />
+			</td>
+			</tr>
+
+			<!-- Modal Dialog OK and Cancel buttons -->
+			<tr>
+			<td align="center" colspan="2">
+				<table cellpadding="5" cellspacing="0">
+				<tr>
+					<td>
+					<h:commandButton styleClass="button" value="Cancel" immediate="true"
+						id="#{dialogId}CancelButton" widgetVar="#{dialogId}CancelButtonWidget" 
+						onclick="hide#{cappedDialogId}();"
+						action="#{backingBean.cancelModalDialog}" />
+					</td>
+					<td>
+					<h:commandButton styleClass="button" value="OK" immediate="false" 
+						id="#{dialogId}SubmitButton" widgetVar="#{dialogId}SubmitButtonWidget" 
+						onclick="on#{cappedDialogId}Submit();"
+						action="#{backingBean.submitModalDialog}" />
+					</td>
+				</tr>
+				</table>
+			</td>
+			</tr>
+
+		</table> 
+		</td>
+	</tr>
+	</table>
+</h:form>
+</div>
+
+</ui:composition>

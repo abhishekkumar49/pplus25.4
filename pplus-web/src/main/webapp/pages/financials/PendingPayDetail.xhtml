@@ -1,0 +1,959 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/financials/PendingPayDetail_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.financials.PendingPayDetail" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PendingPayDetailBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PendingPayDetailBackingBean" value="#{PendingPayDetailBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PendingPayDetailBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PendingPayDetailBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="eventId" value="#{PendingPayDetailBackingBean.eventId}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PayDetailHide"/>
+		<table  id="payDetailHide"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PayDetailHead"/>
+     	<table  id="payDetailHead"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.transId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transId" value="#{PendingPayDetailBackingBean.transId}" styleClass="text" disabled="#{booleanProxy.trueValue}" 
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+
+					<p:message for="transId" id="transIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPolicyNumberLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPolicyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPolicyNumber" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.policyNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPolicyNumber" id="producerPaymentRecordsApayOccursDataPolicyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataEffectiveDateLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerPaymentRecordsApayOccursDataEffectiveDate" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.effectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataEffectiveDate" id="producerPaymentRecordsApayOccursDataEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataProcessDateLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataProcessDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerPaymentRecordsApayOccursDataProcessDate" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.processDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataProcessDate" id="producerPaymentRecordsApayOccursDataProcessDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PayDetail"/>
+     	<table  id="payDetail"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="60%">
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPaymentSourceLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPaymentSource}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPaymentSource" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.paymentSource}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPaymentSource" id="producerPaymentRecordsApayOccursDataPaymentSourceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataWritingAgentIdLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataWritingAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataWritingAgentId" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.writingAgentId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataWritingAgentId" id="producerPaymentRecordsApayOccursDataWritingAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataRealAmountPaidLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataRealAmountPaid}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerPaymentRecordsApayOccursDataRealAmountPaid" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.realAmountPaid}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataRealAmountPaid" id="producerPaymentRecordsApayOccursDataRealAmountPaidMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataWritingAgentProfLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataWritingAgentProf}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataWritingAgentProf" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.writingAgentProf}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataWritingAgentProf" id="producerPaymentRecordsApayOccursDataWritingAgentProfMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataOtherRealAmountLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataOtherRealAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerPaymentRecordsApayOccursDataOtherRealAmount" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.otherRealAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataOtherRealAmount" id="producerPaymentRecordsApayOccursDataOtherRealAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataAgentNumberEarnLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataAgentNumberEarn}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataAgentNumberEarn" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.agentNumberEarn}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataAgentNumberEarn" id="producerPaymentRecordsApayOccursDataAgentNumberEarnMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPaymentAccountLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPaymentAccount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPaymentAccount" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.paymentAccount}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPaymentAccount" id="producerPaymentRecordsApayOccursDataPaymentAccountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataDebitCreditCodeLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataDebitCreditCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataDebitCreditCode" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.debitCreditCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataDebitCreditCode" id="producerPaymentRecordsApayOccursDataDebitCreditCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataCoverageSeqNoLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataCoverageSeqNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataCoverageSeqNo" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.coverageSeqNo}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataCoverageSeqNo" id="producerPaymentRecordsApayOccursDataCoverageSeqNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPaidAgentIdLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPaidAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPaidAgentId" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.paidAgentId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPaidAgentId" id="producerPaymentRecordsApayOccursDataPaidAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPaidAgentLevelLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPaidAgentLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPaidAgentLevel" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.paidAgentLevel}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPaidAgentLevel" id="producerPaymentRecordsApayOccursDataPaidAgentLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataOrigTrxCodeLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataOrigTrxCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataOrigTrxCode" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.origTrxCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataOrigTrxCode" id="producerPaymentRecordsApayOccursDataOrigTrxCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPayDescriptionLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPayDescription}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPayDescription" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.payDescription}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPayDescription" id="producerPaymentRecordsApayOccursDataPayDescriptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataAdvancePlanCodeLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataAdvancePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataAdvancePlanCode" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.advancePlanCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataAdvancePlanCode" id="producerPaymentRecordsApayOccursDataAdvancePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataReversalCodeLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataReversalCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataReversalCode" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.reversalCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataReversalCode" id="producerPaymentRecordsApayOccursDataReversalCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataCommPercentSplLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataCommPercentSpl}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataCommPercentSpl" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.commPercentSpl}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataCommPercentSpl" id="producerPaymentRecordsApayOccursDataCommPercentSplMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataCovPlanCodeLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataCovPlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataCovPlanCode" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.covPlanCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataCovPlanCode" id="producerPaymentRecordsApayOccursDataCovPlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataBonusPlanIdLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataBonusPlanId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataBonusPlanId" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.bonusPlanId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataBonusPlanId" id="producerPaymentRecordsApayOccursDataBonusPlanIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPctPaidLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPctPaid}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPctPaid" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.pctPaid}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPctPaid" id="producerPaymentRecordsApayOccursDataPctPaidMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPremiumAmountLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPremiumAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerPaymentRecordsApayOccursDataPremiumAmount" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.premiumAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPremiumAmount" id="producerPaymentRecordsApayOccursDataPremiumAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataBasisAmountLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataBasisAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerPaymentRecordsApayOccursDataBasisAmount" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.basisAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataBasisAmount" id="producerPaymentRecordsApayOccursDataBasisAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataCommRateLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataCommRate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataCommRate" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.commRate}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataCommRate" id="producerPaymentRecordsApayOccursDataCommRateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataEntryDefCodeLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataEntryDefCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataEntryDefCode" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.entryDefCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataEntryDefCode" id="producerPaymentRecordsApayOccursDataEntryDefCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataSkipCalculationsIndLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataSkipCalculationsInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataSkipCalculationsInd" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.skipCalculationsInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataSkipCalculationsInd" id="producerPaymentRecordsApayOccursDataSkipCalculationsIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceBasisLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.advanceBasis}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="advanceBasis" styleClass="text" value="#{PendingPayDetailBackingBean.advanceBasis}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="advanceBasis" id="advanceBasisMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataDurationLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataDuration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataDuration" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.duration}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataDuration" id="producerPaymentRecordsApayOccursDataDurationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataIssueStateLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataIssueState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataIssueState" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.issueState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataIssueState" id="producerPaymentRecordsApayOccursDataIssueStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPaidAgentNumberLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPaidAgentNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPaidAgentNumber" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.paidAgentNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPaidAgentNumber" id="producerPaymentRecordsApayOccursDataPaidAgentNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataPaySubordAgentLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataPaySubordAgent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataPaySubordAgent" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.paySubordAgent}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataPaySubordAgent" id="producerPaymentRecordsApayOccursDataPaySubordAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataCheckDateLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataCheckDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataCheckDate" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.checkDate}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataCheckDate" id="producerPaymentRecordsApayOccursDataCheckDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataCheckNumberLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataCheckNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataCheckNumber" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.checkNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataCheckNumber" id="producerPaymentRecordsApayOccursDataCheckNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataTradePartIdNumLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataTradePartIdNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataTradePartIdNum" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.tradePartIdNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataTradePartIdNum" id="producerPaymentRecordsApayOccursDataTradePartIdNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataClearinghouseNameLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataClearinghouseName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataClearinghouseName" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.clearinghouseName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataClearinghouseName" id="producerPaymentRecordsApayOccursDataClearinghouseNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataTradePrtCtlNumLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataTradePrtCtlNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataTradePrtCtlNum" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.tradePrtCtlNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataTradePrtCtlNum" id="producerPaymentRecordsApayOccursDataTradePrtCtlNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataClearCtlNumLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataClearCtlNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataClearCtlNum" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.clearCtlNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataClearCtlNum" id="producerPaymentRecordsApayOccursDataClearCtlNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataApplCtlNumLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataApplCtlNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataApplCtlNum" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.applCtlNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataApplCtlNum" id="producerPaymentRecordsApayOccursDataApplCtlNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataAdmnPostNumberLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataAdmnPostNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataAdmnPostNumber" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.admnPostNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataAdmnPostNumber" id="producerPaymentRecordsApayOccursDataAdmnPostNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataRegionNumberLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataRegionNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataRegionNumber" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.regionNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataRegionNumber" id="producerPaymentRecordsApayOccursDataRegionNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataContractTypeLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataContractType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataContractType" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.contractType}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataContractType" id="producerPaymentRecordsApayOccursDataContractTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataVestingPercentLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataVestingPercent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataVestingPercent" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.vestingPercent}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataVestingPercent" id="producerPaymentRecordsApayOccursDataVestingPercentMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataNumberOfLivesLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataNumberOfLives}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataNumberOfLives" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.numberOfLives}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataNumberOfLives" id="producerPaymentRecordsApayOccursDataNumberOfLivesMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataEarningsDirectionIndLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataEarningsDirectionInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataEarningsDirectionInd" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.earningsDirectionInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataEarningsDirectionInd" id="producerPaymentRecordsApayOccursDataEarningsDirectionIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataDistribAcctIdLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataDistribAcctId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataDistribAcctId" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.distribAcctId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataDistribAcctId" id="producerPaymentRecordsApayOccursDataDistribAcctIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataFlexCompPctSplitLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataFlexCompPctSplit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerPaymentRecordsApayOccursDataFlexCompPctSplit" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.flexCompPctSplit}" disabled="#{booleanProxy.trueValue}"
+					>
+                         <a:percentConverter scale="4" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataFlexCompPctSplit" id="producerPaymentRecordsApayOccursDataFlexCompPctSplitMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reasonCodeLabel"
+					  value="#{msg.reasonCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="reasonCode" styleClass="text" value="#{PendingPayDetailBackingBean.reasonCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="reasonCode" id="reasonCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataWithholdingState1Label"
+					  value="#{msg.producerPaymentRecordsApayOccursDataWithholdingState1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataWithholdingState1" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.withholdingState1}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataWithholdingState1" id="producerPaymentRecordsApayOccursDataWithholdingState1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataWithholdingState2Label"
+					  value="#{msg.producerPaymentRecordsApayOccursDataWithholdingState2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataWithholdingState2" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.withholdingState2}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataWithholdingState2" id="producerPaymentRecordsApayOccursDataWithholdingState2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataWithholdingState3Label"
+					  value="#{msg.producerPaymentRecordsApayOccursDataWithholdingState3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataWithholdingState3" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.withholdingState3}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataWithholdingState3" id="producerPaymentRecordsApayOccursDataWithholdingState3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataWithholdingState4Label"
+					  value="#{msg.producerPaymentRecordsApayOccursDataWithholdingState4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataWithholdingState4" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.withholdingState4}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataWithholdingState4" id="producerPaymentRecordsApayOccursDataWithholdingState4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataWithholdingState5Label"
+					  value="#{msg.producerPaymentRecordsApayOccursDataWithholdingState5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataWithholdingState5" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.withholdingState5}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataWithholdingState5" id="producerPaymentRecordsApayOccursDataWithholdingState5Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataCbrcCodeLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataCbrcCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataCbrcCode" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.cbrcCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataCbrcCode" id="producerPaymentRecordsApayOccursDataCbrcCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerPaymentRecordsApayOccursDataTeamIdLabel"
+					  value="#{msg.producerPaymentRecordsApayOccursDataTeamId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerPaymentRecordsApayOccursDataTeamId" styleClass="text" value="#{PendingPayDetailBackingBean.producerPaymentRecordsApayOccursData.teamId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerPaymentRecordsApayOccursDataTeamId" id="producerPaymentRecordsApayOccursDataTeamIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payMethodLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.payMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="payMethod" styleClass="text" value="#{PendingPayDetailBackingBean.payMethod}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="payMethod" id="payMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="back" styleClass="button"  action="#{PendingPayDetailBackingBean.backToPPay}" value="#{msg.back}" immediate="false"    />
+						<p:tooltip for="back" value="#{msg.back__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PendingPayDetailBackingBean.submit}" 
+           actionListener="#{PendingPayDetailBackingBean.validateSubmitEvent}" 
+           rendered="#{PendingPayDetailBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PendingPayDetailBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PendingPayDetailBackingBean.delete}" 
+           actionListener="#{PendingPayDetailBackingBean.validateDeleteEvent}" 
+           rendered="#{PendingPayDetailBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PendingPayDetailBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

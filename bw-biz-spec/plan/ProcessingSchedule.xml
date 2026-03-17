@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY.UPDATE" menuitem="Processing Schedule" name="Plan Construction Processing Schedule" menu="plan" trx="N/A" functional.area="plan"
+	business.function="maintenance" business.event="ProcessingSchedule">
+	<revision.history >
+		<modification number="ENH1220P"/>
+	</revision.history >
+	<dev.details.uc axPackage="plan" generateBO="N" generateService="N" id="ProcessingSchedule" custom.init.code="initCustom()" event.condition.handler="ProcessingScheduleEventConditionHandler">
+		<custom.include name="ProcessingSchedule.js" type="javascript"/>
+		<business.object name="PlanResultsTiming" package="plan" />
+		<business.object name="PlanResults" package="plan" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data><event.disabling.conditions></event.disabling.conditions>
+		
+		<group name="HiddenGroup">
+			<field label="" name="fromPlanProd" picsize="1" datatype="text" readonly="conditional" properties="optional" controltype="text">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>	
+			
+		<group name="BatchScheduleGroup">
+			<field controltype="dropdown" datatype="text" label="Period Type" name="PlanResultsTiming.periodTypeValue" picsize="30" properties="required" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Frequency" name="PlanResultsTiming.frequencyValue" picsize="30" properties="required" readonly="conditional">
+				<dev.details.f />	
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="text" label="Start Date" name="PlanResultsTiming.planStartDate" picsize="10" properties="required" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Next Date" name="PlanResultsTiming.terminationDate" picsize="10" properties="optional" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="number" label="Frequency Multiplier" name="PlanResultsTiming.frequencyFactor" picsize="2" properties="optional" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		
+		<group name="OutputTransactionGroup" >
+			<field controltype="dropdown" datatype="text" label="Event Type" name="PlanResults.OutputTrx" picsize="10" properties="optional" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+					<custom.cond function="disable()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Account Number" name="PlanResults.AccountNumber" picsize="8" properties="optional" readonly="conditional">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="disableCalcNextDate()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+	</data>
+	
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="Y" title="Processing Schedule">
+				<standard.buttons>
+					<submit action="processSubmit()" available="Y"/>
+					<cancel action="processCancel()"  onclick="onCancel()" />
+					<delete/>
+				</standard.buttons>
+				<pgroup layout="1col" label="" name="HiddenGroup" heading="N">
+					<pfield name="fromPlanProd" hide="Y"></pfield>
+				</pgroup>
+				<pgroup layout="composite.group" width="70%" >
+					<pgroup layout="1col"><blank/></pgroup>
+					<pgroup label="Batch Schedule" layout="2col" name="BatchScheduleGroup" heading="Y" width="70%">
+						   <next.field/><blank/>
+						   <next.field/><blank/>
+						   <next.field/><next.field/>
+						   <next.field/>
+						   <button name="calcNextDate" type="other" label="Calc Next Date" action="calcNextDate()" row.col="4.2" >
+								<description />
+							</button>
+					</pgroup>
+					<pgroup heading="Y" label="Output Transaction Information" layout="1col" name="OutputTransactionGroup" width="70%"/>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

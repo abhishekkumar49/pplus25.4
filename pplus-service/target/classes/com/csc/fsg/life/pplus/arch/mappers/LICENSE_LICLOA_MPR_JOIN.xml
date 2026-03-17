@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1246, PPLUS-320, PPLUS-323, T0199, PPLUS-2809, ENH1291 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="LICENSE_LICLOA_MPR">
+	
+	<resultMap id="LICENCE_LICLOA_MPR_Result" type="LICENCE_LICLOA_MPR">
+		<result property="mstrCompanyCode" column="MSTR_COMPANY_CODE" />
+		<result property="mstrAgentId" column="MSTR_AGENT_ID" />
+		<result property="firstName" column="FIRST_NAME" />
+		<result property="lastName" column="LAST_NAME" />
+		<result property="corporateName" column="CORPORATE_NAME" />	
+		<result property="payNameCode" column="PAY_NAME_CODE" />			
+		<result property="nationalProdNo" column="NATIONAL_PROD_NO" />
+		<result property="stateCode" column="STATE_CODE" />
+		<result property="licenseType" column="LICENSE_TYPE" />
+		<result property="licenseNumber" column="LICENSE_NUMBER" />
+		<result property="corporateAgentId" column="CORPORATE_AGENT_ID" />
+		<result property="countryCode" column="COUNTRY_CODE" />
+		<result property="residentInd" column="RESIDENT_IND" />
+		<result property="licExpirationDte" column="LIC_EXPIRATION_DTE" />
+		<result property="licLoaEffDt" column="LIC_LOA_EFF_DT" />
+		<result property="licenseLoa" column="LICENSE_LOA" />
+		<result property="licLoaTermDt" column="LIC_LOA_TERM_DT" />
+		<result property="licenseLoaStatus" column="LICENSE_LOA_STATUS" />
+	</resultMap>
+	
+	<select id="selectListFromLicenseLicLoaMpr" resultMap="LICENCE_LICLOA_MPR_Result" parameterType="LICENCE_LICLOA_MPR">
+		 Select   
+		 RTRIM(LIC.MSTR_COMPANY_CODE) as MSTR_COMPANY_CODE,     
+		 RTRIM(LIC.MSTR_AGENT_ID) as MSTR_AGENT_ID, 
+		 MPR.FIRST_NAME as FIRST_NAME,     
+		 MPR.LAST_NAME as LAST_NAME,     
+		 MPR.CORPORATE_NAME as CORPORATE_NAME, 
+		 MPR.PAY_NAME_CODE as PAY_NAME_CODE,
+		 MPR.NATIONAL_PROD_NO as NATIONAL_PROD_NO,     
+		 RTRIM(LIC.STATE_CODE) as STATE_CODE,     
+		 LIC.LICENSE_TYPE,   
+  		 RTRIM(LIC.LICENSE_NUMBER) as LICENSE_NUMBER,     
+  		 RTRIM(LIC.CORPORATE_AGENT_ID) as CORPORATE_AGENT_ID,     
+  		 RTRIM(LIC.COUNTRY_CODE) as COUNTRY_CODE,    
+		 LIC.RESIDENT_IND, 
+		 LIC.LIC_EXPIRATION_DTE,     
+         LICLOA.LIC_LOA_EFF_DT,     
+         RTRIM(LICLOA.LICENSE_LOA) as LICENSE_LOA,     
+         LICLOA.LIC_LOA_TERM_DT,     
+ 		 LICLOA.LICENSE_LOA_STATUS 
+		from ${schema}.LICENSE LIC, ${schema}.LICLOA LICLOA, ${schema}.MPR MPR 
+		
+		<where>
+		    LIC.MSTR_COMPANY_CODE = LICLOA.MSTR_COMPANY_CODE       
+			AND LIC.MSTR_AGENT_ID = LICLOA.MSTR_AGENT_ID 
+			AND LIC.MSTR_AGENT_ID = MPR.MSTR_AGENT_ID
+			AND LIC.STATE_CODE = LICLOA.STATE_CODE       
+			AND LIC.LICENSE_TYPE = LICLOA.LICENSE_TYPE 
+    	    <if test="mstrAgentId != null">
+        	 	AND LICLOA.MSTR_AGENT_ID = #{mstrAgentId}
+    		</if>
+    	    <if test="mstrCompanyCode != null">
+        	 	AND LIC.MSTR_COMPANY_CODE = #{mstrCompanyCode}
+    		</if>
+	    	<if test="stateCode != null">
+        	 	AND LIC.STATE_CODE = #{stateCode}
+    		</if>
+    	    <if test="licenseType != null">
+        	 	AND LIC.LICENSE_TYPE = #{licenseType}
+    		</if>
+    	    <if test="licenseNumber != null">
+        	 	AND LIC.LICENSE_NUMBER = #{licenseNumber}
+    		</if>
+    	    <if test="licenseLoaStatus != null">
+        	 	AND LICLOA.LICENSE_LOA_STATUS = #{licenseLoaStatus}
+    		</if>
+    	    <if test="licenseLoa != null">
+        	 	AND LICLOA.LICENSE_LOA = #{licenseLoa}
+    		</if>
+    	    <if test="nationalProdNo != null">
+        	 	AND MPR.NATIONAL_PROD_NO = #{nationalProdNo}
+    		</if>
+    		<if test="residentInd != null">
+        	 	AND LIC.RESIDENT_IND = #{residentInd}
+    		</if>
+    		<if test="startLicLoaEffDt != null">
+    			AND<![CDATA[ LICLOA.LIC_LOA_EFF_DT >= #{startLicLoaEffDt}]]>
+    		</if>
+    		<if test="endLicLoaEffDt != null">
+    			AND<![CDATA[ LICLOA.LIC_LOA_EFF_DT <= #{endLicLoaEffDt}]]>
+    		</if>
+    		<if test="startLicExpirationDte != null">
+    			AND<![CDATA[ LIC.LIC_EXPIRATION_DTE >= #{startLicExpirationDte}]]>
+    		</if>
+    		<if test="endLicExpirationDte != null">
+        	 	AND<![CDATA[ LIC.LIC_EXPIRATION_DTE <= #{endLicExpirationDte}]]>
+    		</if>
+    		
+    		<if test="page == 'N'.toString()">
+	    	  	AND (( LIC.MSTR_AGENT_ID > #{mstrAgentIdPagingKey} ) 
+	    	  			OR (LIC.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND LIC.STATE_CODE > #{stateCodePagingKey}) 
+	    	  			OR (LIC.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND LIC.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND LIC.LICENSE_TYPE > #{licenseTypePagingKey}) 
+	    	  			OR (LIC.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND LIC.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND LIC.LICENSE_TYPE = #{licenseTypePagingKey} 
+	    	  				AND LICLOA.LICENSE_LOA > #{licLoaPagingKey})
+	    	  			OR (LIC.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND LIC.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND LIC.LICENSE_TYPE = #{licenseTypePagingKey} AND LICLOA.LICENSE_LOA = #{licLoaPagingKey}
+	    	  				AND <![CDATA[ LICLOA.LIC_LOA_TERM_DT > #{licLoaTermDatePagingKey}]]>))
+	    	  	
+			  </if> 
+		  
+			  <if test="page == 'P'.toString()">
+	    	  	AND (( <![CDATA[ LIC.MSTR_AGENT_ID < #{mstrAgentIdPagingKey}]]> ) 
+	    	  			OR (LIC.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND <![CDATA[ LIC.STATE_CODE < #{stateCodePagingKey}]]>) 
+	    	  			OR (LIC.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND LIC.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND <![CDATA[ LIC.LICENSE_TYPE < #{licenseTypePagingKey}]]>) 
+	    	  			OR (LIC.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND LIC.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND LIC.LICENSE_TYPE = #{licenseTypePagingKey}
+	    	  				AND <![CDATA[ LICLOA.LICENSE_LOA < #{licLoaPagingKey}]]>)
+	    	  			OR (LIC.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} AND LIC.STATE_CODE = #{stateCodePagingKey} 
+	    	  				AND LIC.LICENSE_TYPE = #{licenseTypePagingKey} AND LICLOA.LICENSE_LOA = #{licLoaPagingKey}
+	    	  				AND <![CDATA[ LICLOA.LIC_LOA_TERM_DT < #{licLoaTermDatePagingKey}]]>))
+	    	  	
+			  </if>
+  		 </where>
+		 
+		 ORDER BY 
+		  		<if test="page == 'P'.toString()">
+		  			  LIC.MSTR_AGENT_ID DESC,
+	  		 		  LIC.STATE_CODE DESC,
+	  		 		  LIC.LICENSE_TYPE DESC,
+	  		 		  LICLOA.LICENSE_LOA DESC,
+	  		 		  LICLOA.LIC_LOA_TERM_DT DESC
+		  		</if> 
+		  		<if test="page != 'P'.toString()">
+	  				  LIC.MSTR_AGENT_ID ASC,
+	  		 		  LIC.STATE_CODE ASC,
+	  		 		  LIC.LICENSE_TYPE ASC,
+	  		 		  LICLOA.LICENSE_LOA ASC,
+	  		 		  LICLOA.LIC_LOA_TERM_DT ASC
+		  		</if>
+		 		   
+		  <if test="page != 'A'.toString()">
+		  		FETCH FIRST 401 ROWS ONLY
+		  </if> 
+	</select>
+</mapper>

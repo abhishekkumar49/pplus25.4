@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+                           http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc.xsd">
+
+	<context:component-scan base-package="com.csc.fsg.life.swagger,
+										  com.csc.fsg.life.rest.pplus.hal,
+										  com.csc.fsg.life.rest.pplus.controller"/>
+	<bean id="customObjectMapper" class="com.csc.fsg.life.rest.serialization.CustomObjectMapper"/>
+	<!-- <bean class="com.csc.fsg.life.rest.serialization.CustomObjectMapper" id="jacksonObjectMapper"/> -->
+	<mvc:annotation-driven>
+	<mvc:message-converters>
+	<bean
+		class="com.csc.fsg.life.rest.serialization.common.SanitizingMessageConverter">
+		<property name="objectMapper" ref="customObjectMapper" />
+		<property name="sanitizationEnabled" value="true" />
+	</bean>
+
+	</mvc:message-converters>
+</mvc:annotation-driven>
+
+	<mvc:cors>
+		<mvc:mapping path="/**" allowed-methods="OPTIONS, GET, HEAD, POST"/>
+	</mvc:cors>
+
+	<!-- Access to static resources corresponding to Swagger tools -->
+	<mvc:resources mapping="/swagger-ui.html" location="classpath:/META-INF/resources/"/>
+	<mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/"/>
+<!-- </beans>
+<beans> -->
+<!--  All beans in this group are used only to support the Springdoc Swagger UI -->
+   <bean class="org.springframework.web.servlet.config.annotation.DelegatingWebMvcConfiguration"/>
+   <bean class="org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration"/>
+   <bean class="org.springdoc.webmvc.ui.SwaggerConfig"/>
+   <bean class="org.springdoc.core.properties.SpringDocConfigProperties"/>
+   <bean class="org.springdoc.core.properties.SwaggerUiOAuthProperties"/>
+   <bean class="org.springdoc.core.configuration.SpringDocConfiguration"/>
+</beans>
+

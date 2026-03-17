@@ -1,0 +1,412 @@
+<!-- Modifications: T0180, PPLUS-567, T0192, PPLUS-1957, PPLUSDEV-8493, T0271 -->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a="http://www.csc-fsg.com/accelerator">
+
+<ui:composition id="#{id}Component">
+	<style>
+	 		@font-face {
+   			font-family: 'OpenSansRegular';
+    		src: url('resources/fonts/OpenSans-regular.ttf') format('truetype');
+		}
+		</style>
+   <h:outputScript library="scripts" name="hierarchyTree.js" />
+   <h:outputScript>
+    //<![CDATA[
+      
+    /**
+     * Show the Locate modal panel. 
+     */
+    function show#{id}LocatePanel()
+    {
+	    #{showLocatePanel};
+	    onAjaxComplete();
+    }
+
+    /**
+     * Show Hierarchy Print Preview window.
+     */
+    function show#{id}PrintPreview()
+    {
+        var top = window.screenTop + 40;
+        var left = window.screenLeft + 50;
+        var height = Math.max(window.innerHeight, document.body.clientHeight) * 0.75; 
+        var width = document.body.clientWidth * 0.75;
+        width = Math.max(width, 500);
+		
+		window.open("#{facesContext.externalContext.requestContextPath}/HierarchyPrintPreview.jsf", 
+                    "PPLUS", 
+                    "left=" + left + ",top=" + top + ",width=" + width + ",height=" + height + ",menubar=yes,toolbar=yes,location=no,status=no,resizable=yes,scrollbars=yes",
+                    true);
+        
+        onAjaxComplete();
+    }
+
+    /**
+     * Show the Print Entire Hierarchy window.
+     */
+    function show#{id}PrintEntireHierarchy()
+    {
+        var top = window.screenTop + 40;
+        var left = window.screenLeft + 50;
+        var height = Math.max(window.innerHeight, document.body.clientHeight) * 0.75; 
+        var width = document.body.clientWidth * 0.75;
+         
+        window.open("#{facesContext.externalContext.requestContextPath}/HierarchyEntireReport.jsf", 
+                    "PPLUS", 
+                    "left=" + left + ",top=" + top + ",width=" + width + ",height=" + height + ",menubar=yes,toolbar=yes,location=no,status=no,resizable=yes,scrollbars=yes",
+                    true);
+
+        onAjaxComplete();
+    }
+    
+    /**
+     * Show the Move History modal panel. 
+     */
+    function show#{id}MoveHistoryPanel()
+    {
+    	onLoadMain();
+        PF('#{id}MoveHistoryPanel_DialogWidget').show();
+        onAjaxComplete();
+    }
+        
+    /**
+     * Hide the Move History modal panel. 
+     */
+    function hide#{id}MoveHistoryPanel()
+    {
+        PF('#{id}MoveHistoryPanel_DialogWidget').hide();
+    }
+
+    /**
+     * Show the Properties modal panel. 
+     */
+    function show#{id}PropertiesPanel()
+    {
+    	onLoadMain();
+        PF('#{id}PropertiesPanel_DialogWidget').show();
+        onAjaxComplete();
+        
+    }
+        
+    /**
+     * Hide the Properties modal panel. 
+     */
+    function hide#{id}PropertiesPanel()
+    {
+        PF('#{id}PropertiesPanel_DialogWidget').hide();
+    }
+
+  //]]>
+    </h:outputScript>
+    
+    <p:contextMenu id="#{id}TreeMenu" for="#{id}Tree" style="width: 35%; padding: 0px" widgetVar="#{id}TreeMenuWidget">  
+         	   	  <p:menuitem value="#{treeView.selectedNodeName}" styleClass="popupTextTableTitle" style="white-space: nowrap" 
+         	   				  rendered="#{treeView.nodeSelected}"/>
+         	   
+				  <p:menuitem immediate="false" styleClass="popupTextTable" style="white-space: nowrap" 
+                              value="#{msg.context_menu_locate}" actionListener="#{treeView.clearLocationHighlights}"
+                              rendered="#{treeView.nodeSelected}"
+                              onstart="onAjaxSubmit()" oncomplete="setTimeout(show#{id}LocatePanel, 50)" />
+                  
+                  <p:menuitem immediate="false" styleClass="popupTextTable" style="white-space: nowrap" 
+                              value="#{msg.context_menu_show_subordinates}" actionListener="#{treeView.showAllSubordinates}"
+                              onstart="onAjaxSubmit()" oncomplete="onAjaxComplete()" update=":errorMessages,#{id}Tree"
+                              rendered="#{treeView.selectedNode.data.model.hierarchyLevel gt 1}"/>
+                  
+                  <p:menuitem immediate="false" styleClass="popupTextTable" style="white-space: nowrap" 
+                              value="#{msg.context_menu_print_tree}" actionListener="#{treeView.printHierarchyTree}"
+                              onstart="onAjaxSubmit()" oncomplete="setTimeout(show#{id}PrintPreview, 50)"
+                              rendered="#{treeView.selectedNode.data.model.hierarchyLevel gt 1}"/>
+
+                  <p:menuitem immediate="false" styleClass="popupTextTable" style="white-space: nowrap" 
+                              value="#{msg.context_menu_print_entire}" actionListener="#{treeView.printEntireHierarchy}"
+                              onstart="onAjaxSubmit()" oncomplete="setTimeout(show#{id}PrintEntireHierarchy, 50)"
+                              rendered="#{treeView.selectedNode.data.model.hierarchyLevel gt 1}"/>
+                                   
+                  <p:menuitem immediate="false" styleClass="popupTextTable" style="white-space: nowrap" 
+                              value="#{msg.context_menu_paste}" actionListener="#{treeView.pasteCheckedSourceNodes}"
+                              update=":errorMessages,:mainform:sourceTree,:mainform:targetTree"  onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();"
+                              rendered="#{!isSourceHierarchy and treeView.atLeastOneSourceTreeCheckboxChecked and treeView.nodeSelected and !treeView.selectedNode.data.terminated}"/>
+                                   
+                  <p:menuitem immediate="false" styleClass="popupTextTable" style="white-space: nowrap" 
+                              value="#{msg.context_menu_move_history}" actionListener="#{treeView.showMoveHistory}"
+                              rendered="#{!isSourceHierarchy and treeView.selectedNode.data.moved}"
+                              oncomplete="setTimeout(show#{id}MoveHistoryPanel, 50)" update="#{id}MoveHistoryPanel"/>
+                                   
+                  <p:menuitem immediate="false" styleClass="popupTextTable" style="white-space: nowrap" 
+                              value="#{msg.context_menu_properties}" actionListener="#{treeView.showNodeProperties}"
+                              update="#{id}PropertiesPanel" rendered="#{treeView.nodeSelected and treeView.propertiesMenuRendered}"
+                              onstart="onAjaxSubmit()" oncomplete="show#{id}PropertiesPanel();" />
+    </p:contextMenu>
+    
+    <p:tree id="#{id}Tree" var="nodeData" dynamic="false" selectionMode="single"
+            rendered="#{treeView.treeRendered}" value="#{treeView.treeModel}">
+    	
+    	<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();" process=":mainform"
+              	update=":errorMessages,:mainform" listener="#{HierarchyManagementBackingBean.onNodeSelection}"/>
+        		
+     	 <p:treeNode type="COMPANY" icon="blue_folder_open">
+              <h:outputText value="#{nodeData.nodeLabel}"/>
+         </p:treeNode>
+	
+		<p:treeNode type="AGENT"
+					icon="#{nodeData.movedOrDescendantOfMoved ? 'dropped' : (nodeData.terminated ? (isSourceHierarchy ? 'sourceterminatedagent' : 'targetterminatedagent') : 'producer')}">
+              
+             <p:outputPanel>
+             	<p:draggable helper="clone" disabled="#{isSourceHierarchy and nodeData.checkboxRendered ? 'false' : 'true'}" scope="AGENT"/>
+				
+				<p:droppable tolerance="pointer" scope="AGENT">
+					<p:ajax listener="#{HierarchyManagementBackingBean.onNodeDrop}" update=":errorMessages,:mainform:sourceTree,:mainform:targetTree"
+							onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();onLoadMain();"/>
+				</p:droppable>
+				
+				<table cellspacing="0" cellpadding="0">
+	        		<tr valign="middle">
+	          			<td><h:graphicImage value="/resources/images/hierarchy/uparrow.svg" rendered="#{nodeData.moved}" /></td>
+	          			<td><h:selectBooleanCheckbox rendered="#{isSourceHierarchy and nodeData.checkboxRendered}"
+	                                      		     value="#{nodeData.checked}" onclick="onSelectorClick(); setFieldChange(true)" />
+	          			</td>
+	          			<td><h:outputText value="#{nodeData.nodeLabel}" style= "font-family: 'OpenSansRegular'; font-size: 7pt;"/>
+	          			</td>
+	        		</tr>
+      			</table>
+			</p:outputPanel>
+              
+        </p:treeNode>
+	</p:tree>
+  
+  <p:dialog id="#{id}MoveHistoryPanel" widgetVar="#{id}MoveHistoryPanel_DialogWidget" modal="true" appendTo="@(body)">
+    <f:facet name="header">
+      <h:outputText value="#{msg.moveHistoryPanelHeader}" />
+    </f:facet>
+  
+    <f:facet name="controls">
+      <h:panelGroup>
+        <h:graphicImage value="/resources/images/close.svg" 
+                        style="cursor: pointer" onclick="hide#{id}MoveHistoryPanel()" />
+      </h:panelGroup>
+    </f:facet>
+    
+    <table cellpadding="3" cellspacing="0" style="border: solid 1px">
+      <tr>
+        <td class="dr-pnl-h rich-panel-header">
+          <h:outputText value="&#160;" styleClass="plainText" />
+        </td>
+        <td class="dr-pnl-h rich-panel-header" style="text-align: center">
+          <h:outputText value="#{msg.moveHistoryFrom}" styleClass="plainText" />
+        </td>
+        <td class="dr-pnl-h rich-panel-header" style="text-align: center">
+          <h:outputText value="#{msg.moveHistoryTo}" styleClass="plainText" />
+        </td>
+      </tr>
+      <tr onmouseover="this.style.backgroundColor='#F1F1F1'" onmouseout="this.style.backgroundColor='white'">
+        <td class="textLabel" style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{msg.propertiesLastName}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.from.lastName}" styleClass="text" />
+        </td>
+        <td style="border-bottom: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.to.lastName}" styleClass="text" />
+        </td>
+      </tr>
+      <tr onmouseover="this.style.backgroundColor='#F1F1F1'" onmouseout="this.style.backgroundColor='white'">
+        <td class="textLabel" style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{msg.moveHistoryFirstName}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.from.firstName}" styleClass="text" />
+        </td>
+        <td style="border-bottom: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.to.firstName}" styleClass="text" />
+        </td>
+      </tr>
+      <tr onmouseover="this.style.backgroundColor='#F1F1F1'" onmouseout="this.style.backgroundColor='white'">
+        <td class="textLabel" style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{msg.moveHistoryCorporateName}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.from.corporateName}" styleClass="text" />
+        </td>
+        <td style="border-bottom: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.to.corporateName}" styleClass="text" />
+        </td>
+      </tr>
+      <tr onmouseover="this.style.backgroundColor='#F1F1F1'" onmouseout="this.style.backgroundColor='white'">
+        <td class="textLabel" style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{msg.moveHistoryProducerId}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.from.agentId}" styleClass="text" />
+        </td>
+        <td style="border-bottom: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.to.agentId}" styleClass="text" />
+        </td>
+      </tr>
+      <tr onmouseover="this.style.backgroundColor='#F1F1F1'" onmouseout="this.style.backgroundColor='white'">
+        <td class="textLabel" style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{msg.moveHistoryProfile}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td style="border-bottom: solid 1px; border-right: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.from.agentProfile}" styleClass="text" />
+        </td>
+        <td style="border-bottom: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.to.agentProfile}" styleClass="text" />
+        </td>
+      </tr>
+      <tr onmouseover="this.style.backgroundColor='#F1F1F1'" onmouseout="this.style.backgroundColor='white'">
+        <td class="textLabel" style="border-right: solid 1px">
+          <h:outputText value="#{msg.moveHistoryHierarchyLevel}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td style="border-right: solid 1px">
+          <h:outputText value="#{treeView.moveHistory.fromLevel}" styleClass="text" />
+        </td>
+        <td>
+          <h:outputText value="#{treeView.moveHistory.toLevel}" styleClass="text" />
+        </td>
+      </tr>
+    </table>
+    
+    <div style="width: 100%; text-align: center">
+      <p:spacer height="10" />
+      <br />
+      <p:commandButton styleClass="button" value="#{msg.propertiesOk}" 
+                       onclick="hide#{id}MoveHistoryPanel(); return false" />
+    </div>
+  </p:dialog>  
+      
+  <p:dialog id="#{id}PropertiesPanel" widgetVar="#{id}PropertiesPanel_DialogWidget" modal="true" appendTo="@(body)">
+    <f:facet name="header">
+      <h:outputText value="#{msg.propertiesPanelHeader}" />
+    </f:facet>
+  
+    <f:facet name="controls">
+      <h:panelGroup>
+        <h:graphicImage value="/resources/images/close.svg" 
+                        style="cursor:pointer" onclick="hide#{id}PropertiesPanel()" />
+      </h:panelGroup>
+    </f:facet>
+    
+    <table cellpadding="0" cellspacing="0">
+      <tr>
+        <td class="textLabel">	
+          <h:outputText value="#{msg.propertiesFirstName}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.firstName}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesLastName}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.lastName}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesProducerId}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.agentId}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesProducerProfile}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.agentProfile}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesHierarchyLevel}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.hierarchyLevel}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesSuperiorProducerId}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.superiorAgentId}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesSuperiorProducerProfile}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.superiorAgtPro}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesAcrTermDate}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.nodeFormattedAcrTermDte}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesCorporateName}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.corporateName}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesCompanyCode}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.companyCode}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td class="textLabel">
+          <h:outputText value="#{msg.propertiesContractType}" />
+          <span class="textLabelRequired"/>
+        </td>
+        <td>
+          <h:outputText value="#{treeView.lastLocatedNodeData.model.contractType}" styleClass="text" />
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" align="center">
+          <p:spacer height="10" />
+          <br />
+          <p:commandButton styleClass="button" value="#{msg.propertiesOk}" 
+                           onclick="hide#{id}PropertiesPanel(); return false" />
+        </td>
+      </tr>
+    </table>
+  </p:dialog>      
+</ui:composition>
+</html>

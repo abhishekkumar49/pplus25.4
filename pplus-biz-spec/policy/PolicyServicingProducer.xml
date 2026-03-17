@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="UTF-8"?><!-- edited with XML Spy v4.4 U (http://www.xmlspy.com) by Romano (CSC Financial Services Group) --><!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<!-- Modifications: ENH1259 -->
+<pplususecase business.event.type="INQUIRY.UPDATE" menu="account" menuitem="Servicing Producers" name="Policy ServicingProducer" trx=" "
+		functional.area="policy" business.function="maintenance" business.event="servicingproducers">
+	<revision.history>
+		<modification number="ENH1259"/>
+		<modification number="ENH1261"/>
+		<modification number="ENH1220P"/>
+		<modification number="ENH1152"/>
+		<modification number="ENH1289"/>
+		<modification number="ENH1341"/>
+	</revision.history>
+	<dev.details.uc addeventtype="N" axPackage="policy" custom.init.code="initCustom()" deleteeventtype="N" generateBO="N" generateService="N" id="PolicyServicingProducer" inquiryeventtype="N" updateeventtype="N" event.condition.handler="PolicyServicingProducerEventConditionHandler">
+			<custom.include name="PolicyServicingProducer.js" type="javascript"/>
+			<business.object name="PolicyCommission" package="policy"/> 
+			<business.object name="PolicyCommissionServicingAgentsInfo" package="policy"/>
+			<business.object name="CommissionHierarchyIndex" package="producer" />
+			<business.object package="np" name="AcrHindexModel" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N"/>
+			<error.events applicable="N"/>
+			<history/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="hiddenGroup">
+			<field controltype="text" readonly="yes" name="operation" properties="conditional" datatype="text" picsize="3">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" readonly="no" name="disableDefaultServProducer" properties="conditional" datatype="text" picsize="3">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" readonly="no" name="continueSubmit" properties="conditional" datatype="text" picsize="3">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" name="printEntireHierarchyBtnMode" picsize="10" properties="conditional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text" name="displayHierarchyBtnMode" picsize="10" properties="conditional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="ServicingProducerIndex" occurrence="40">
+			<field controltype="text" datatype="text" label="Servicing Producer Id" name="PolicyCommission.PolicyCommissionServicingAgentsInfo.servicingAgentId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="Servicing Producer Profile" name="PolicyCommission.PolicyCommissionServicingAgentsInfo.servicingAgentProfile" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="PolicyCommission.PolicyCommissionServicingAgentsInfo.servProdEffDate" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="date" datatype="date" label="Termination Date" name="PolicyCommission.PolicyCommissionServicingAgentsInfo.servProdTermDate" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="Default Servicing Producer" name="PolicyCommission.PolicyCommissionServicingAgentsInfo.defaultServProd" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+		<group name="ServicingProducerDetail">
+			<field name="defaultServProdIndicator" label="Default Servicing Producer" picsize="1" readonly="no" properties="optional" datatype="boolean" controltype="checkbox">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref=""/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Servicing Producer ID" name="servicingAgentId" picsize="10" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="servicingAgentProfile" picsize="3" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="servProdEffDate" picsize="10" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Termination Date" name="servProdTermDate" picsize="10" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Servicing Producer Name" name="servicingProducerName" picsize="50" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field name="lastChgOperator" picsize="25" datatype="text" readonly="yes" properties="conditional" controltype="text" label="Last Change By">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field name="lastChgDate" picsize="8" datatype="effective.date" readonly="yes" properties="conditional" controltype="date" label="Last Change Date">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="RealTimeValidationWarningMessage">
+		 <field controltype="text" datatype="text" label="Termination date is not 12/31/9999, do you still want to change default Servicing Producer?" 
+			name="realTimeErrwarningMsg" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isRealtimeValidationWarningMessageDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="ValidationWarningMessage">
+		 	<field controltype="text" datatype="text" label="Do you want to change the default servicing producer?" 
+				name="warningMsg" picsize="100" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" label="" name="isValidationWarningMessageDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		
+		<group name="AcrHindexModel" occurrence="99">
+			<dev.details.g existingJbo="AcrHindexModel" />
+			<field controltype="text" datatype="number" label="Level" name="AcrHindexModel.hierarchyLevel" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Contract" name="AcrHindexModel.contractTypeCode" picsize="25" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="ContractTypeCode" />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Agreement Effective Date" name="AcrHindexModel.effectiveDte" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Superior Producer ID" name="AcrHindexModel.superiorAgentId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Superior Producer Profile" name="AcrHindexModel.superiorAgtPro" picsize="26" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Agreement Termination Date" name="AcrHindexModel.terminationDte" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		
+		<group name="hierarchyIndex">
+			<field controltype="text" datatype="text" label="" name="hierarchyIndexDisplayMode" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="date" datatype="date" label="Hierarchy Date" name="hierarchyDate" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		</group>
+		<group name="HierarchyIndexTable" occurrence="99">
+			<field controltype="text" datatype="text" label="Level" name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.hierarchyLevel" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID" name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.agentId" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.agentProfile" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Producer Name" name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.producerName" picsize="80" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.effectiveDate" picsize="8"
+				properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Contract" name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.contractTypeCode" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Termination Date" name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.terminationDate" picsize="8"
+				properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page delete="Y" dynamic.title="N" reset="Y" submit="Y" title="Policy Details - Servicing Producers" topOfPage="Y">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()"/>
+					<cancel action="processCancel()"/>
+					<delete action="processDelete()" onclick="onDelete()"/>
+				</standard.buttons>
+				<pgroup layout="1col" name="hiddenGroup">
+					<pfield name="operation" hide="Y"/>
+					<pfield name="disableDefaultServProducer" hide="Y"/>
+					<pfield name="continueSubmit" hide="Y"/>
+					<pfield name="printEntireHierarchyBtnMode" hide="Y"/>
+					<pfield name="displayHierarchyBtnMode" hide="Y"/>
+				</pgroup>
+				<pgroup heading="Y" label="Servicing Producers Index" layout="table" name="ServicingProducerIndex" table.pageable="Y" table.rows="10" width="60%" export="N">
+					<dev.details.pgroup postSelectionCallback="loadComponents" selection="single" use.selection.event="Y"/>
+				</pgroup>
+					<pgroup layout="1col" width="65%">
+						<button action="addServicingProducer()" align="center" label="Add Servicing Producer" name="addServicingProducer" type="other">
+							<description/>
+						</button>
+					</pgroup>
+					<pgroup heading="Y" label="Key Information" layout="3col" name="ServicingProducerDetail" width="65%">
+						<blank row.col="1.1"/>
+						<pfield name="defaultServProdIndicator" row.col="1.2"/>
+						<blank row.col="1.3"/>
+						<pfield name="servicingAgentId" row.col="2.1"/>
+						<pfield name="servicingAgentProfile" row.col="2.2"/>
+						<pfield name="servicingProducerName" row.col="3.1"/>
+						<blank row.col="3.2"/><blank row.col="3.3"/>
+						<pfield name="servProdEffDate" row.col="4.1"/>
+						<pfield name="servProdTermDate" row.col="4.2"/>
+						<blank row.col="4.3"/>
+						<pfield name="lastChgOperator" row.col="5.1"/>
+						<pfield name="lastChgDate" row.col="5.2"/>
+					 	<blank row.col="5.3"/>
+						<button action="verifyProducerOnBtnClick()" align="center" label="Verify Producer" name="verifyProducer" type="other" row.col="2.3">
+							<description/>
+						</button>
+					</pgroup>
+					
+					<pgroup heading="Y" label="Agreement Index" layout="table" name="AcrHindexModel" table.pageable="Y" table.rows="10" width="60%" export="N">
+						<dev.details.pgroup postSelectionCallback="loadComponents" selection="single" use.selection.event="Y"/>
+					</pgroup>
+					
+					<pgroup heading="N" layout="3col"  width="65%">
+						<blank row.col="1.1"/>
+						<blank row.col="1.2"/>
+						<blank row.col="1.3"/>
+						<button row.col="2.1" label="Display Hierarchy" name="displayHierarchyBtn" type="other" action="displayHierarchy()" align="right">
+							<description/>
+						</button>
+						<button row.col="2.2" label="Print Entire Hierarchy" name="printEntireHierarchyBtn" type="other" action="processPrintEntireHierarchy()">
+							<description/>
+						</button>
+						<blank row.col="2.3"/>
+					</pgroup>
+					
+					<pgroup border="Y" heading="N" label="Message from Webpage" layout="1col" width="50%" modal.dialog="Y">
+						<pgroup layout="1col" name="RealTimeValidationWarningMessage">
+								<pfield name="realTimeErrwarningMsg" />
+								<pfield name="isRealtimeValidationWarningMessageDialogVisible" hide="Y" />
+						</pgroup>
+					</pgroup>
+					<pgroup border="Y" heading="N" label="Message from Webpage" layout="1col" width="50%" modal.dialog="Y">
+						<pgroup layout="1col" name="ValidationWarningMessage">
+								<pfield name="warningMsg" />
+								<pfield name="isValidationWarningMessageDialogVisible" hide="Y" />
+						</pgroup>
+					</pgroup>
+					<pgroup border="Y" heading="N" label="" layout="1col" width="50%" modal.dialog="Y">
+					<pgroup layout="composite.group" width="75%">
+						<pgroup align="center" layout="2col" heading="N" label="Hierarchy Index" name="hierarchyIndex" width="75%">
+							<pfield name="hierarchyDate" row.col="1.1"></pfield>
+							<button label="Display Hierarchy" name="search" row.col="1.2" type="other" action="hierachySearch()">
+								<description />
+							</button>
+							<pfield name="hierarchyIndexDisplayMode" hide="Y" />
+						</pgroup>
+						</pgroup>
+						<pgroup align="center" border="N" heading="N" height="150" width="75%" label="" layout="table" name="HierarchyIndexTable" vspace.before="1" table.rows="10"
+						table.pageable="Y">
+						<pfield name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.hierarchyLevel" />
+						<pfield name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.agentId" />
+						<pfield name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.agentProfile" />
+						<pfield name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.producerName" />
+						<pfield name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.effectiveDate" />
+						<pfield name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.contractTypeCode" />
+						<pfield name="CommissionHierarchyIndex.CommissionHierarchyIndexCommHierIndex.terminationDate" />
+						<dev.details.pgroup />
+						</pgroup> 					
+					</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

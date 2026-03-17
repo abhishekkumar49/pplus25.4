@@ -1,0 +1,363 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="home.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/help/home/Home_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.aa.home.Home" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{HomeBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="HomeBackingBean" value="#{HomeBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{HomeBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{HomeBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="export" value="#{HomeBackingBean.export}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchBy"/>
+		<table  id="searchBy"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+		  <tr class="textTitleBar">
+				<td colspan="6"> #{msg.searchByGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumberLabel"
+					  value="#{msg.policyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber" styleClass="textInput"  value="#{HomeBackingBean.policyNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber" id="policyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cycleIdentifierLabel"
+					  value="#{msg.cycleIdentifier}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="cycleIdentifier" styleClass="textInput"  value="#{HomeBackingBean.cycleIdentifier}"  required="false"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="cycleIdentifier" id="cycleIdentifierMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerIdProfileLabel"
+					  value="#{msg.producerIdProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerIdProfile" styleClass="textInput"  value="#{HomeBackingBean.producerIdProfile}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="producerIdProfile" id="producerIdProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="profile" styleClass="textInput"  value="#{HomeBackingBean.profile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="profile" id="profileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="profileLabel"
+					  value="#{msg.profile}"
+					/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transactionTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.transactionType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="transactionType" styleClass="textInput"   value="#{HomeBackingBean.transactionType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="transactionTypeSelectItems" value="#{HomeBackingBean.transactionTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="transactionType" id="transactionTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planCodeLabel"
+					  value="#{msg.planCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planCode" styleClass="textInput"  value="#{HomeBackingBean.planCode}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="planCode" id="planCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{HomeBackingBean.processSearch}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="exportFile"/>
+		<table  id="exportFile"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.exportFilesGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="exportModeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.exportMode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="exportMode" value="#{HomeBackingBean.exportMode}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true);"
+						>
+						<f:selectItems value="#{HomeBackingBean.exportModeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="exportMode" id="exportModeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cycleIdentifierForExportLabel"
+					  value="#{msg.cycleIdentifierForExport}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="cycleIdentifierForExport" styleClass="textInput"  value="#{HomeBackingBean.cycleIdentifierForExport}"  required="false"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="cycleIdentifierForExport" id="cycleIdentifierForExportMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="exportAllRecordsBtn" styleClass="button"  action="#{HomeBackingBean.processExport}" value="#{msg.exportAllRecordsBtn}" immediate="false"  onclick="return onExportClick()"  onblur="stopWaiting();"  />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{HomeBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{HomeBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{HomeBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{HomeBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{HomeBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           rendered="#{HomeBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{HomeBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

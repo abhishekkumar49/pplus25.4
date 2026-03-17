@@ -1,0 +1,1617 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyHistory.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchType_changed(getCheckedRadioByName("searchType"));
+          setFieldChange(false);
+          checkRadio();
+          onShowReversalsChange();
+	  if(getById("PolHistPremiumModel_SelectedRows")!=null)	
+          onLoadSelect("PolHistPremiumModel");
+	  if(getById("AgthistModel_SelectedRows")!=null)	
+          onLoadSelect("AgthistModel");
+
+		  prepareValidationErrorInfoModalDialogControls();
+		  hideValidationErrorInfoModalDialog();
+          if (isValidationErrorInfoModalDialogRendered())
+          	displayValidationErrorInfoModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyHistory_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function searchType_changed(obj)
+    {
+        if (getById("searchType") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "A")
+        {
+            var obj = getById("coverageSeqCode");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("coverageSeqCode");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("dateSearchType");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("dateSearchType");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("events");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("events");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("startDate");
+            if (obj != null) {
+               disableDate("startDate");
+            }
+        }
+		else {
+			var obj = getById("startDate");
+            if (obj != null) {
+                enableDate("startDate");
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("endDate");
+            if (obj != null) {
+               disableDate("endDate");
+            }
+        }
+		else {
+			var obj = getById("endDate");
+            if (obj != null) {
+                enableDate("endDate");
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            if (getById("search") != null) {
+               getById("search").disabled = true;
+               // Save the original class name.
+               if (getById("search").enabledClassName == undefined)
+               	   getById("search").enabledClassName = getById("search").className;
+            }
+        }
+		else {
+			var obj = getById("search");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyHistory" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyHistoryBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyHistoryBackingBean" value="#{PolicyHistoryBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyHistoryBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyHistoryBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="archiveDate" value="#{PolicyHistoryBackingBean.archiveDate}" converter="DateConverter" />
+        <h:inputHidden id="hasValidationErrors" value="#{PolicyHistoryBackingBean.hasValidationErrors}" />
+        <h:inputHidden id="scrollInstruction" value="#{PolicyHistoryBackingBean.scrollInstruction}" />
+        <h:inputHidden id="isValidationErrorInfoDialogVisible" value="#{PolicyHistoryBackingBean.isValidationErrorInfoDialogVisible}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions"/>
+		<table  id="searchOptions"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{PolicyHistoryBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{PolicyHistoryBackingBean.searchOptionChanged}"						onclick="setFieldChange(true); searchType_changed(this);;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{PolicyHistoryBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="coverageSeqCodeLabel"
+					  value="#{msg.coverageSeqCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="coverageSeqCode" styleClass="textInput"   value="#{PolicyHistoryBackingBean.coverageSeqCode}" 
+onchange="setFieldChange(true);;setFieldChange(false);
+;">
+						<f:selectItems id="coverageSeqCodeSelectItems" value="#{PolicyHistoryBackingBean.coverageSeqCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="coverageSeqCode" id="coverageSeqCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dateSearchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.dateSearchType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="dateSearchType" value="#{PolicyHistoryBackingBean.dateSearchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); checkRadio();
+; "
+						>
+						<f:selectItems value="#{PolicyHistoryBackingBean.dateSearchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="dateSearchType" id="dateSearchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="eventsLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.events}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="events" styleClass="textInput"   value="#{PolicyHistoryBackingBean.events}" 
+onchange="setFieldChange(true);;setFieldChange(false);
+;">
+						<f:selectItems id="eventsSelectItems" value="#{PolicyHistoryBackingBean.eventsOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="events" id="eventsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startDateLabel"
+					  value="#{msg.startDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="startDate"
+                                style="white-space:nowrap"
+                                widgetVar="startDate_DateWidget"
+                                value="#{PolicyHistoryBackingBean.startDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;setFieldChange(false);
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;setFieldChange(false);
+;" />
+                    </s:calendar>
+
+					<p:message for="startDate" id="startDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{PolicyHistoryBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;setFieldChange(false);
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;setFieldChange(false);
+;" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{PolicyHistoryBackingBean.processSearch}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="nonFinancial" styleClass="button"  action="#{PolicyHistoryBackingBean.processNonFinancial}" value="#{msg.nonFinancial}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AccountHistory"/>
+		<table  id="accountHistory"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="showReversalsLabel"
+					  value="#{msg.showReversals}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:selectBooleanCheckbox id="showReversals" value="#{PolicyHistoryBackingBean.showReversals}" immediate="true" valueChangeListener="#{PolicyHistoryBackingBean.showReversalIndChanged}"  onclick="setFieldChange(true);;onShowReversalsChange();
+;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="showReversals" id="showReversalsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="restoreHistory" styleClass="button"  action="#{PolicyHistoryBackingBean.restoreHistoryRecords}" value="#{msg.restoreHistory}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PolHistPremiumModelDiv" width="75%">
+		<a name="AccountHistoryIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PolHistPremiumModel_SelectedRows" 
+                        value="#{PolicyHistoryBackingBean.polHistPremiumModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyHistoryBackingBean.polHistPremiumModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PolHistPremiumModel" 
+           width="75%"
+           columnClasses="#{PolicyHistoryBackingBean.polHistPremiumModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyHistoryBackingBean.polHistPremiumModelTableModel}"
+		   page="#{PolicyHistoryBackingBean.polHistPremiumModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PolHistPremiumModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.policyHistoryIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyHistoryBackingBean.generateExcelFileToExportPolHistPremiumModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polHistPremiumModelProcessDate}" fieldName="processDate" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polHistPremiumModelEffectiveDate}" fieldName="effectiveDate" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polHistPremiumModelTrxCode}" fieldName="trxCode" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polHistPremiumModelTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polHistPremiumModelReversalCode}" fieldName="reversalCode" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polHistPremiumModelReversalCode" styleClass="text" value="#{row.reversalCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polHistPremiumModelCoverageSequenceNo}" fieldName="coverageSequenceNo" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polHistPremiumModelCoverageSequenceNo" styleClass="text" value="#{row.coverageSequenceNo}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polHistPremiumModelContraPremiumInd}" fieldName="contraPremiumInd" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polHistPremiumModelContraPremiumInd" styleClass="text" value="#{row.contraPremiumInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polHistPremiumModelTrxAmount}" fieldName="trxAmount" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polHistPremiumModelTrxAmount" value="#{row.trxAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polHistPremiumModelFileCode}" fieldName="fileCode" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polHistPremiumModelFileCode" styleClass="text" value="#{row.fileCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polHistPremiumModelReversalFileCode}" fieldName="reversalFileCode" tableId="PolHistPremiumModel" sorter="#{PolicyHistoryBackingBean.polHistPremiumModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polHistPremiumModelReversalFileCode" styleClass="text" value="#{row.reversalFileCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PolHistPremiumModelScroller"
+								tableId="PolHistPremiumModel"
+								tableComponent="#{PolicyHistoryBackingBean.polHistPremiumModelTableComponent}"
+								rendered="#{PolicyHistoryBackingBean.polHistPremiumModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="reverseEvents" styleClass="button"  action="#{PolicyHistoryBackingBean.processReverseEvent}" value="#{msg.reverseEvents}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="validationError" styleClass="button"  action="#{PolicyHistoryBackingBean.showValidationErrors}" value="#{msg.validationError}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#AccountHistoryIndex" onclick="scrollContent('AccountHistoryIndex'); return false;">
+						<h:outputText escape="false" value="Policy History Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#ProducerHistoryIndex" onclick="scrollContent('ProducerHistoryIndex'); return false;">
+						<h:outputText escape="false" value="Producer History Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#AccountHistoryDetail" onclick="scrollContent('AccountHistoryDetail'); return false;">
+						<h:outputText escape="false" value="Policy History Detail"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AgthistModelDiv" width="75%">
+		<a name="ProducerHistoryIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AgthistModel_SelectedRows" 
+                        value="#{PolicyHistoryBackingBean.agthistModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyHistoryBackingBean.agthistModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AgthistModel" 
+           width="75%"
+           columnClasses="#{PolicyHistoryBackingBean.agthistModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyHistoryBackingBean.agthistModelTableModel}"
+		   page="#{PolicyHistoryBackingBean.agthistModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AgthistModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerHistoryIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyHistoryBackingBean.generateExcelFileToExportAgthistModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelAgentId}" fieldName="agentId" tableId="AgthistModel" sorter="#{PolicyHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelPaidAgentProfile}" fieldName="paidAgentProfile" tableId="AgthistModel" sorter="#{PolicyHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelPaidAgentProfile" styleClass="text" value="#{row.paidAgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelPaidAgentLevel}" fieldName="paidAgentLevel" tableId="AgthistModel" sorter="#{PolicyHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelPaidAgentLevel" styleClass="text" value="#{row.paidAgentLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelPaidAgtRoleCd}" fieldName="paidAgtRoleCd" tableId="AgthistModel" sorter="#{PolicyHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelPaidAgtRoleCd" styleClass="text" value="#{row.paidAgtRoleCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agthistModelTransId}" fieldName="transId" tableId="AgthistModel" sorter="#{PolicyHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelTransId" styleClass="text" value="#{row.transId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agthistModelAmountPaid}" fieldName="amountPaid" tableId="AgthistModel" sorter="#{PolicyHistoryBackingBean.agthistModelSorter}"/>
+					</f:facet>
+					<s:inputText id="agthistModelAmountPaid" value="#{row.amountPaid}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AgthistModelScroller"
+								tableId="AgthistModel"
+								tableComponent="#{PolicyHistoryBackingBean.agthistModelTableComponent}"
+								rendered="#{PolicyHistoryBackingBean.agthistModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{PolicyHistoryBackingBean.producerHistoryDetailButtonVisible}">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="5%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="producerHistoryDetail" styleClass="button"  action="#{PolicyHistoryBackingBean.showProducerHistoryDetail}" value="#{msg.producerHistoryDetail}" immediate="false"    rendered="#{PolicyHistoryBackingBean.producerHistoryDetailButtonVisible}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#AccountHistoryIndex" onclick="scrollContent('AccountHistoryIndex'); return false;">
+						<h:outputText escape="false" value="Policy History Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#ProducerHistoryIndex" onclick="scrollContent('ProducerHistoryIndex'); return false;">
+						<h:outputText escape="false" value="Producer History Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#AccountHistoryDetail" onclick="scrollContent('AccountHistoryDetail'); return false;">
+						<h:outputText escape="false" value="Policy History Detail"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AccountHistoryDetail"/>
+		<table  id="accountHistoryDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.policyHistoryDetailGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processDateLabel"
+					  value="#{msg.processDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="processDate" value="#{PolicyHistoryBackingBean.processDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="processDate" id="processDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="issueStateLabel"
+					  value="#{msg.issueState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="issueState" styleClass="text" value="#{PolicyHistoryBackingBean.issueState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="issueState" id="issueStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="effectiveDate" value="#{PolicyHistoryBackingBean.effectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="coverageSequenceNoLabel"
+					  value="#{msg.coverageSequenceNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="coverageSequenceNo" styleClass="text" value="#{PolicyHistoryBackingBean.coverageSequenceNo}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="coverageSequenceNo" id="coverageSequenceNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxCodeLabel"
+					  value="#{msg.trxCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="trxCode" styleClass="text" value="#{PolicyHistoryBackingBean.trxCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="trxCode" id="trxCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planCodeLabel"
+					  value="#{msg.planCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="planCode" styleClass="text" value="#{PolicyHistoryBackingBean.planCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="planCode" id="planCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxAmountLabel"
+					  value="#{msg.trxAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="trxAmount" value="#{PolicyHistoryBackingBean.trxAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="trxAmount" id="trxAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="booleanReversalCodeLabel"
+					  value="#{msg.booleanReversalCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="booleanReversalCode" styleClass="text" value="#{PolicyHistoryBackingBean.booleanReversalCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="BooleanDisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="booleanReversalCode" id="booleanReversalCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="basisAmountLabel"
+					  value="#{msg.basisAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="basisAmount" value="#{PolicyHistoryBackingBean.basisAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="basisAmount" id="basisAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fileCodeLabel"
+					  value="#{msg.fileCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="fileCode" styleClass="text" value="#{PolicyHistoryBackingBean.fileCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="fileCode" id="fileCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="admnPostNumberLabel"
+					  value="#{msg.admnPostNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="admnPostNumber" styleClass="text" value="#{PolicyHistoryBackingBean.admnPostNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="admnPostNumber" id="admnPostNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reversalFileCodeLabel"
+					  value="#{msg.reversalFileCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="reversalFileCode" styleClass="text" value="#{PolicyHistoryBackingBean.reversalFileCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="reversalFileCode" id="reversalFileCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fundNumberLabel"
+					  value="#{msg.fundNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="fundNumber" styleClass="text" value="#{PolicyHistoryBackingBean.fundNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="fundNumber" id="fundNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ten35IndLabel"
+					  value="#{msg.ten35Ind}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="ten35Ind" styleClass="text" value="#{PolicyHistoryBackingBean.ten35Ind}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="ten35Ind" id="ten35IndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceBasicsLabel"
+					  value="#{msg.advanceBasics}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="advanceBasics" value="#{PolicyHistoryBackingBean.advanceBasics}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="advanceBasics" id="advanceBasicsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addInCommVarLabel"
+					  value="#{msg.addInCommVar}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="addInCommVar" styleClass="text" value="#{PolicyHistoryBackingBean.addInCommVar}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="addInCommVar" id="addInCommVarMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="targetBasicForAdvanceLabel"
+					  value="#{msg.targetBasicForAdvance}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="targetBasicForAdvance" value="#{PolicyHistoryBackingBean.targetBasicForAdvance}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="targetBasicForAdvance" id="targetBasicForAdvanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="numberOfLivesLabel"
+					  value="#{msg.numberOfLives}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="numberOfLives" styleClass="text" value="#{PolicyHistoryBackingBean.numberOfLives}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="numberOfLives" id="numberOfLivesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="premiumBasicsForAdvanceLabel"
+					  value="#{msg.premiumBasicsForAdvance}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="premiumBasicsForAdvance" value="#{PolicyHistoryBackingBean.premiumBasicsForAdvance}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="premiumBasicsForAdvance" id="premiumBasicsForAdvanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contraPremiumIndLabel"
+					  value="#{msg.contraPremiumInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="contraPremiumInd" styleClass="text" value="#{PolicyHistoryBackingBean.contraPremiumInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="contraPremiumInd" id="contraPremiumIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mipBasicsForAdvanceLabel"
+					  value="#{msg.mipBasicsForAdvance}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="mipBasicsForAdvance" value="#{PolicyHistoryBackingBean.mipBasicsForAdvance}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="mipBasicsForAdvance" id="mipBasicsForAdvanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="insuredLastNameLabel"
+					  value="#{msg.insuredLastName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="insuredLastName" styleClass="text" value="#{PolicyHistoryBackingBean.insuredLastName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="insuredLastName" id="insuredLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#AccountHistoryIndex" onclick="scrollContent('AccountHistoryIndex'); return false;">
+						<h:outputText escape="false" value="Policy History Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#ProducerHistoryIndex" onclick="scrollContent('ProducerHistoryIndex'); return false;">
+						<h:outputText escape="false" value="Producer History Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#AccountHistoryDetail" onclick="scrollContent('AccountHistoryDetail'); return false;">
+						<h:outputText escape="false" value="Policy History Detail"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyHistoryBackingBean.submit}" 
+           actionListener="#{PolicyHistoryBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyHistoryBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PolicyHistoryBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyHistoryBackingBean.delete}" 
+           actionListener="#{PolicyHistoryBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyHistoryBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyHistoryBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{PolicyHistoryBackingBean}" dialogId="validationErrorInfoModalDialog" cappedDialogId="ValidationErrorInfoModalDialog" title="Policy Details - History/Validation Error Info">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ValidationErrorInfo"/>
+		<table  id="validationErrorInfo"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="PolhistValidationModelDiv" width="100%">
+		<a name="ValidationErrorInfoIndex"/>
+        <a:dataTable id="PolhistValidationModel" 
+           width="100%"
+           columnClasses="#{PolicyHistoryBackingBean.polhistValidationModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyHistoryBackingBean.polhistValidationModelTableModel}"
+		   page="#{PolicyHistoryBackingBean.polhistValidationModelDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.validationErrorInfoGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyHistoryBackingBean.generateExcelFileToExportPolhistValidationModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelProducerGroup}" fieldName="producerGroup" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelProducerGroup" styleClass="text" value="#{row.producerGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelLevel1AgentRoleCode}" fieldName="level1AgentRoleCode" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelLevel1AgentRoleCode" styleClass="text" value="#{row.level1AgentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelLevel1AgentId}" fieldName="level1AgentId" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelLevel1AgentId" styleClass="text" value="#{row.level1AgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelLevel1AgentProfile}" fieldName="level1AgentProfile" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelLevel1AgentProfile" styleClass="text" value="#{row.level1AgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelHierarchyAgentId}" fieldName="hierarchyAgentId" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelHierarchyAgentId" styleClass="text" value="#{row.hierarchyAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelHierarchyAgentProfile}" fieldName="hierarchyAgentProfile" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelHierarchyAgentProfile" styleClass="text" value="#{row.hierarchyAgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelErrorCode}" fieldName="errorCode" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelErrorCode" styleClass="text" value="#{row.errorCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelErrorMessage}" fieldName="errorMessage" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelErrorMessage" styleClass="text" value="#{row.errorMessage}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelStateCode}" fieldName="stateCode" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polhistValidationModelValidationDate}" fieldName="validationDate" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.validationDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelLicenseLoa}" fieldName="licenseLoa" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelLicenseLoa" styleClass="text" value="#{row.licenseLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelApptLoa}" fieldName="apptLoa" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelApptLoa" styleClass="text" value="#{row.apptLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelCountyCode}" fieldName="countyCode" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelCountyCode" styleClass="text" value="#{row.countyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelFinraSeriesCode}" fieldName="finraSeriesCode" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelFinraSeriesCode" styleClass="text" value="#{row.finraSeriesCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelProductTraining}" fieldName="productTraining" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelProductTraining" styleClass="text" value="#{row.productTraining}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelCompanyCode}" fieldName="companyCode" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelPolicyNumber}" fieldName="policyNumber" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhistValidationModelTransactionCd}" fieldName="transactionCd" tableId="PolhistValidationModel" sorter="#{PolicyHistoryBackingBean.polhistValidationModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhistValidationModelTransactionCd" styleClass="text" value="#{row.transactionCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PolhistValidationModelScroller"
+								tableId="PolhistValidationModel"
+								tableComponent="#{PolicyHistoryBackingBean.polhistValidationModelTableComponent}"
+								rendered="#{PolicyHistoryBackingBean.polhistValidationModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

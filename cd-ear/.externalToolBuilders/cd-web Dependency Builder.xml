@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="cd-web Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<mkdir dir="${cd-ear.target.workspace}" />
+	<property name="cd-web.zip.file" location="${cd-ear.target.workspace}/cd-web-jdbc-config.zip" />
+	<property name="cd-web.path.file" location="${cd-ear.target.workspace}/cd-web-jdbc-config-path.txt" />
+	<available property="cd-web.root" file="${workspace.root.dir}/cd-web" value="${workspace.root.dir}/cd-web" type="dir" />
+
+	<target name="build">
+		<antcall target="get.cd-web.from.dir" />
+		<antcall target="get.cd-web.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${cd-ear.target.workspace}/cd-web" type="dir" />
+				<available file="${cd-web.zip.file}" type="file" />
+				<available file="${cd-web.path.file}" type="file" />
+			</or>
+			<then>
+				<echo message="[cd-ear] Cleaning staged cd-web jdbc config file..." />
+				<antcall target="delete.cd-ear.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.cd-ear.target.workspace">
+		<delete dir="${cd-ear.target.workspace}/cd-web" failonerror="false" />
+		<delete file="${cd-web.zip.file}" failonerror="false" />
+		<delete file="${cd-web.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo message="" />
+	</target>
+
+	<target name="get.cd-web.from.dir" if="cd-web.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.cd-web.from.zip" unless="cd-web.root">
+		<if>
+			<available file="${cd-web.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${cd-web.path.file}" property="cd-web.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${cd-web.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo message="[cd-ear] Staging cd-web jdbc config file from zip..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="cd-web.location" from="${project.pom.properties.cd-web.groupId}:cd-web:zip:jdbc-config" />
+				<echo message="${cd-web.location}" file="${cd-web.path.file}" />
+				<var name="cd-web.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${cd-web.path.file}" property="cd-web.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${cd-web.zip.file.from.repos}" />
+			<targetfiles path="${cd-web.zip.file}" />
+			<sequential>
+				<echo message="[cd-ear] Staging cd-web jdbc config file from zip..." />
+				<copy file="${cd-web.zip.file.from.repos}" tofile="${cd-web.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${cd-ear.target.workspace}/cd-web" failonerror="false" />
+				<unzip src="${cd-web.zip.file}" dest="${cd-ear.target.workspace}/cd-web" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="cd-ear/target/workspace" depth="infinite" />
+	</target>
+</project>

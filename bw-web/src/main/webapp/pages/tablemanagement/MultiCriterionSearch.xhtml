@@ -1,0 +1,349 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="MultiCriterionSearch.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableCancelButton();
+          enableCancelButton();
+          enableCancelButton();
+	  if(getById("TableSearchResult_SelectedRows")!=null)	
+          onLoadSelect("TableSearchResult");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/tablemanagement/MultiCriterionSearch_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionSearch" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{MultiCriterionSearchBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="MultiCriterionSearchBackingBean" value="#{MultiCriterionSearchBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{MultiCriterionSearchBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{MultiCriterionSearchBackingBean.scrollOffset}" />
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.searchByIdentifier}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="activeOnLabel"
+					  value="#{msg.activeOn}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="activeOn"
+                                style="white-space:nowrap"
+                                widgetVar="activeOn_DateWidget"
+                                value="#{MultiCriterionSearchBackingBean.activeOn}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableCancelButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableCancelButton();" />
+                    </s:calendar>
+
+					<p:message for="activeOn" id="activeOnMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="tableIdLabel"
+					  value="#{msg.tableId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="tableId" styleClass="textInput"  value="#{MultiCriterionSearchBackingBean.tableId}"  required="false"  maxlength="15" size="29" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableCancelButton();">
+ 
+					</s:inputText>
+
+					<p:message for="tableId" id="tableIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="tableIdNameLabel"
+					  value="#{msg.tableIdName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="tableIdName" styleClass="textInput"  value="#{MultiCriterionSearchBackingBean.tableIdName}"  required="false"  maxlength="30" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableCancelButton();">
+ 
+					</s:inputText>
+
+					<p:message for="tableIdName" id="tableIdNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{MultiCriterionSearchBackingBean.search}" value="#{msg.search}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.tableSearchResults}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="4" >
+		<div style="margin-top:7px;" align="center" id="TableSearchResultDiv" width="100%">
+		<a name="MultiCriterionTableResultsIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="TableSearchResult_SelectedRows" 
+                        value="#{MultiCriterionSearchBackingBean.tableSearchResultSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{MultiCriterionSearchBackingBean.tableSearchResultSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="TableSearchResult" 
+           width="100%"
+           columnClasses="#{MultiCriterionSearchBackingBean.tableSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+           rowClasses="#{MultiCriterionSearchBackingBean.tableSearchResultRowClasses}"
+		   styleClass="complexTable"
+		   value="#{MultiCriterionSearchBackingBean.tableSearchResultTableModel}"
+		   page="#{MultiCriterionSearchBackingBean.tableSearchResultDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'TableSearchResult', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableSearchResultTableID}" fieldName="tableID" tableId="TableSearchResult" sorter="#{MultiCriterionSearchBackingBean.tableSearchResultSorter}"/>
+					</f:facet>
+					<s:inputText id="tableSearchResultTableID" styleClass="text" value="#{row.tableID}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableSearchResultTableName}" fieldName="tableName" tableId="TableSearchResult" sorter="#{MultiCriterionSearchBackingBean.tableSearchResultSorter}"/>
+					</f:facet>
+					<s:inputText id="tableSearchResultTableName" styleClass="text" value="#{row.tableName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="TableSearchResultScroller"
+								tableId="TableSearchResult"
+								tableComponent="#{MultiCriterionSearchBackingBean.tableSearchResultTableComponent}"
+								rendered="#{MultiCriterionSearchBackingBean.tableSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{MultiCriterionSearchBackingBean.processSubmit}" 
+           rendered="#{MultiCriterionSearchBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{MultiCriterionSearchBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{MultiCriterionSearchBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return onCancel()" 
+           rendered="#{MultiCriterionSearchBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{MultiCriterionSearchBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

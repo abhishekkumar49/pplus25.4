@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1301 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CYCLE_PEND_PAY_PURGE">
+
+	<resultMap id="CYCLE_PEND_PAY_PURGE_Result" type="CYCLE_PEND_PAY_PURGE">
+		<result property="masterCompanyCode" column="MASTER_COMPANY_CODE" />
+		<result property="cycleQualifier" column="CYCLE_QUALIFIER" />
+		<result property="pendPayCompanyCode" column="COMPANY_CODE" />
+		<result property="purgeDate" column="PURGE_DATE" />
+	</resultMap>
+
+	<select id="selectListFromCyclePendPayPurge" resultMap="CYCLE_PEND_PAY_PURGE_Result"
+		parameterType="CYCLE_PEND_PAY_PURGE">
+		SELECT
+		MASTER_COMPANY_CODE,
+		CYCLE_QUALIFIER,
+		COMPANY_CODE,
+		PURGE_DATE
+		FROM ${schema}.CYCLE_PEND_PAY_PURGE
+		<where>
+			<if test="masterCompanyCode != null">
+				AND MASTER_COMPANY_CODE = #{masterCompanyCode}
+			</if>
+			<if test="cycleQualifier != null">
+				AND CYCLE_QUALIFIER = #{cycleQualifier}
+			</if>
+		</where>
+		ORDER BY COMPANY_CODE
+	</select>
+
+	<insert id="insertPendPayPurgeRecord" parameterType="CYCLE_PEND_PAY_PURGE">
+		INSERT into
+		${schema}.CYCLE_PEND_PAY_PURGE(
+		MASTER_COMPANY_CODE,
+		CYCLE_QUALIFIER,
+		COMPANY_CODE,
+		PURGE_DATE
+		) VALUES(
+		#{masterCompanyCode},
+		#{cycleQualifier},
+		#{pendPayCompanyCode},
+		#{purgeDate}
+		)
+	</insert>
+
+	<delete id="deletePendPayPurgeRecordByCycleQualifier" parameterType="CYCLE_PEND_PAY_PURGE">
+		DELETE FROM
+		${schema}.CYCLE_PEND_PAY_PURGE WHERE CYCLE_QUALIFIER = #{cycleQualifier}
+	</delete>
+</mapper>

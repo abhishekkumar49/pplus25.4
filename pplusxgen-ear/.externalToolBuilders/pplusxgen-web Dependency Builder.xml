@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="pplusxgen-web Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="pplusxgen-ear.target.workspace" location="${pplusxgen-ear.root}/target/workspace" />
+	<mkdir dir="${pplusxgen-ear.target.workspace}" />
+	<property name="pplusxgen-web.zip.file" location="${pplusxgen-ear.target.workspace}/pplusxgen-web-jdbc-config.zip" />
+	<property name="pplusxgen-web.path.file" location="${pplusxgen-ear.target.workspace}/pplusxgen-web-jdbc-config-path.txt" />
+	<available property="pplusxgen-web.root" file="${workspace.root.dir}/pplusxgen-web" value="${workspace.root.dir}/pplusxgen-web" type="dir" />
+
+	<target name="build">
+		<antcall target="get.pplusxgen-web.from.dir" />
+		<antcall target="get.pplusxgen-web.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${pplusxgen-ear.target.workspace}/pplusxgen-web" type="dir" />
+				<available file="${pplusxgen-web.zip.file}" type="file" />
+				<available file="${pplusxgen-web.path.file}" type="file" />
+			</or>
+			<then>
+				<echo message="[pplusxgen-ear] Cleaning staged pplusxgen-web jdbc config file..." />
+				<antcall target="delete.pplusxgen-ear.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.pplusxgen-ear.target.workspace">
+		<delete dir="${pplusxgen-ear.target.workspace}/pplusxgen-web" failonerror="false" />
+		<delete file="${pplusxgen-web.zip.file}" failonerror="false" />
+		<delete file="${pplusxgen-web.path.file}" failonerror="false" />
+	</target>
+
+	<target name="get.pplusxgen-web.from.dir" if="pplusxgen-web.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.pplusxgen-web.from.zip" unless="pplusxgen-web.root">
+		<if>
+			<available file="${pplusxgen-web.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${pplusxgen-web.path.file}" property="pplusxgen-web.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${pplusxgen-web.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo message="[pplusxgen-ear] Staging pplusxgen-web jdbc config file from zip..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="pplusxgen-web.location" from="${project.pom.properties.pplusxgen-web.groupId}:pplusxgen-web:zip:jdbc-config" />
+				<echo message="${pplusxgen-web.location}" file="${pplusxgen-web.path.file}" />
+				<var name="pplusxgen-web.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${pplusxgen-web.path.file}" property="pplusxgen-web.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${pplusxgen-web.zip.file.from.repos}" />
+			<targetfiles path="${pplusxgen-web.zip.file}" />
+			<sequential>
+				<echo message="[pplusxgen-ear] Staging pplusxgen-web jdbc config file from zip..." />
+				<copy file="${pplusxgen-web.zip.file.from.repos}" tofile="${pplusxgen-web.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${pplusxgen-ear.target.workspace}/pplusxgen-web" failonerror="false" />
+				<unzip src="${pplusxgen-web.zip.file}" dest="${pplusxgen-ear.target.workspace}/pplusxgen-web" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="pplusxgen-ear/target/workspace" depth="infinite" />
+	</target>
+</project>

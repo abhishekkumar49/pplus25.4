@@ -1,0 +1,690 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="costOfInsurance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          onEffDateChange(this);
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+	  if(getById("XatrxModel_SelectedRows")!=null)	
+          onLoadSelect("XatrxModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/help/trx/CostOfInsurance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.aa.trx.CostOfInsurance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CostOfInsuranceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CostOfInsuranceBackingBean" value="#{CostOfInsuranceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CostOfInsuranceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CostOfInsuranceBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{CostOfInsuranceBackingBean.operation}" />
+        <h:inputHidden id="selectRow" value="#{CostOfInsuranceBackingBean.selectRow}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="XatrxModelDiv" width="90%">
+		<a name="CostOfInsuranceIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="XatrxModel_SelectedRows" 
+                        value="#{CostOfInsuranceBackingBean.xatrxModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CostOfInsuranceBackingBean.xatrxModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="XatrxModel" 
+           width="90%"
+           columnClasses="#{CostOfInsuranceBackingBean.xatrxModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{CostOfInsuranceBackingBean.xatrxModelTableModel}"
+		   page="#{CostOfInsuranceBackingBean.xatrxModelDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'XatrxModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.costOfInsuranceIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{CostOfInsuranceBackingBean.generateExcelFileToExportXatrxModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xatrxModelCompanyCode}" fieldName="companyCode" tableId="XatrxModel" sorter="#{CostOfInsuranceBackingBean.xatrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xatrxModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xatrxModelPolicyNumber}" fieldName="policyNumber" tableId="XatrxModel" sorter="#{CostOfInsuranceBackingBean.xatrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xatrxModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.xatrxModelProcessDate}" fieldName="processDate" tableId="XatrxModel" sorter="#{CostOfInsuranceBackingBean.xatrxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.xatrxModelEffectiveDate}" fieldName="effectiveDate" tableId="XatrxModel" sorter="#{CostOfInsuranceBackingBean.xatrxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xatrxModelReversalCode}" fieldName="reversalCode" tableId="XatrxModel" sorter="#{CostOfInsuranceBackingBean.xatrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xatrxModelReversalCode" styleClass="text" value="#{row.reversalCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xatrxModelTrxAmount}" fieldName="trxAmount" tableId="XatrxModel" sorter="#{CostOfInsuranceBackingBean.xatrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xatrxModelTrxAmount" value="#{row.trxAmount}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xatrxModelCyclNo}" fieldName="cyclNo" tableId="XatrxModel" sorter="#{CostOfInsuranceBackingBean.xatrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xatrxModelCyclNo" styleClass="text" value="#{row.cyclNo}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="XatrxModelScroller"
+								tableId="XatrxModel"
+								tableComponent="#{CostOfInsuranceBackingBean.xatrxModelTableComponent}"
+								rendered="#{CostOfInsuranceBackingBean.xatrxModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="30%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addRecord" styleClass="button"  action="#{CostOfInsuranceBackingBean.initiateAddProcess}" value="#{msg.addRecord}" immediate="false"    />
+						<p:tooltip for="addRecord" value="#{msg.addRecord__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="cloneRecord" styleClass="button"  action="#{CostOfInsuranceBackingBean.initiateCloneProcess}" value="#{msg.cloneRecord}" immediate="false"    />
+						<p:tooltip for="cloneRecord" value="#{msg.cloneRecord__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cyclNoLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.cyclNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="cyclNo" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.cyclNo}"  required="#{!empty param['mainform:Submit']}"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="cyclNo" id="cyclNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.companyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyCode" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.companyCode}"  required="#{!empty param['mainform:Submit']}"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="companyCode" id="companyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.policyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.policyNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber" id="policyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reversalCodeLabel"
+					  value="#{msg.reversalCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="reversalCode" value="#{CostOfInsuranceBackingBean.reversalCode}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="reversalCode" id="reversalCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{CostOfInsuranceBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;onEffDateChange(this);">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;onEffDateChange(this);" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.processDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processDate"
+                                style="white-space:nowrap"
+                                widgetVar="processDate_DateWidget"
+                                value="#{CostOfInsuranceBackingBean.processDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="processDate" id="processDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="origProcessDateLabel"
+					  value="#{msg.origProcessDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="origProcessDate"
+                                style="white-space:nowrap"
+                                widgetVar="origProcessDate_DateWidget"
+                                value="#{CostOfInsuranceBackingBean.origProcessDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="origProcessDate" id="origProcessDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxAmountLabel"
+					  value="#{msg.trxAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="trxAmount" styleClass="textInput numberText" value="#{CostOfInsuranceBackingBean.trxAmount}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="trxAmount" id="trxAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="coverageQualifierLabel"
+					  value="#{msg.coverageQualifier}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="coverageQualifier" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.coverageQualifier}"  required="false"  maxlength="40" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="coverageQualifier" id="coverageQualifierMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productCode1Label"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.productCode1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productCode1" styleClass="textInput"   value="#{CostOfInsuranceBackingBean.productCode1}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="productCode1SelectItems" value="#{CostOfInsuranceBackingBean.productCode1Options}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productCode1" id="productCode1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="insuredLastNameLabel"
+					  value="#{msg.insuredLastName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="insuredLastName" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.insuredLastName}"  required="false"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="insuredLastName" id="insuredLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commRteVarCodeALabel"
+					  value="#{msg.commRteVarCodeA}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commRteVarCodeA" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.commRteVarCodeA}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="commRteVarCodeA" id="commRteVarCodeAMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commRteVarCodeBLabel"
+					  value="#{msg.commRteVarCodeB}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commRteVarCodeB" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.commRteVarCodeB}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="commRteVarCodeB" id="commRteVarCodeBMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commRteVarCodeCLabel"
+					  value="#{msg.commRteVarCodeC}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commRteVarCodeC" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.commRteVarCodeC}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="commRteVarCodeC" id="commRteVarCodeCMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="specialClassCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.specialClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="specialClassCode" styleClass="textInput"   value="#{CostOfInsuranceBackingBean.specialClassCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="specialClassCodeSelectItems" value="#{CostOfInsuranceBackingBean.specialClassCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="specialClassCode" id="specialClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="premiumClassCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.premiumClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="premiumClassCode" styleClass="textInput"   value="#{CostOfInsuranceBackingBean.premiumClassCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="premiumClassCodeSelectItems" value="#{CostOfInsuranceBackingBean.premiumClassCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="premiumClassCode" id="premiumClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="systemSorceCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.systemSorceCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="systemSorceCode" styleClass="textInput"   value="#{CostOfInsuranceBackingBean.systemSorceCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="systemSorceCodeSelectItems" value="#{CostOfInsuranceBackingBean.systemSorceCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="systemSorceCode" id="systemSorceCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyStatus" styleClass="textInput"   value="#{CostOfInsuranceBackingBean.policyStatus}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="policyStatusSelectItems" value="#{CostOfInsuranceBackingBean.policyStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyStatus" id="policyStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originatorCodeLabel"
+					  value="#{msg.originatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="originatorCode" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.originatorCode}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="originatorCode" id="originatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmationIdindLabel"
+					  value="#{msg.confirmationIdind}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="confirmationIdind" value="#{CostOfInsuranceBackingBean.confirmationIdind}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="confirmationIdind" id="confirmationIdindMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmationIdNameLabel"
+					  value="#{msg.confirmationIdName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="confirmationIdName" styleClass="textInput"  value="#{CostOfInsuranceBackingBean.confirmationIdName}"  required="false"  maxlength="11" size="14" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="confirmationIdName" id="confirmationIdNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupProcessIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.groupProcessInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="groupProcessInd" styleClass="textInput"   value="#{CostOfInsuranceBackingBean.groupProcessInd}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="groupProcessIndSelectItems" value="#{CostOfInsuranceBackingBean.groupProcessIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="groupProcessInd" id="groupProcessIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CostOfInsuranceBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{CostOfInsuranceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{CostOfInsuranceBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{CostOfInsuranceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CostOfInsuranceBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           rendered="#{CostOfInsuranceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CostOfInsuranceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1148 -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="MPR_APR_APRPF">
+
+	<resultMap id="MPR_APR_APRPF_Result" type="MPR_APR_APRPF">
+		<result property="mstrAgentId" column="MSTR_AGENT_ID" />
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="producerId" column="AGENT_ID" />
+		<result property="primaryBalance" column="PRIM_ACCT_BAL" />
+		<result property="debtManagementGroup" column="DEBT_MGMT_GROUP_NUM" />
+		<result property="deficitBalanceBegan" column="PR_DB_BAL_EFF_DTE" />
+		<result property="lastName" column="LAST_NAME" />
+		<result property="middleName" column="MIDDLE_NAME" />
+		<result property="firstName" column="FIRST_NAME" />
+		<result property="corporateName" column="CORPORATE_NAME" />
+		<result property="payNameCode" column="PAY_NAME_CODE" />
+		<result property="payeeInd" column="PAYEE_IND" />
+		<result property="holdCode" column="HOLD_CODE" />
+	</resultMap>
+
+	<select id="selectListFromMprAprAprpf" resultMap="MPR_APR_APRPF_Result" parameterType="MPR_APR_APRPF">
+		SELECT  APR.MSTR_AGENT_ID,
+				APR.COMPANY_CODE,
+				APR.AGENT_ID,
+				APR.DEBT_MGMT_GROUP_NUM,
+				APR.PR_DB_BAL_EFF_DTE,
+				APRPF.PRIM_ACCT_BAL,
+				APR.PAYEE_IND,
+				MPR.MIDDLE_NAME,
+				MPR.LAST_NAME,
+				MPR.FIRST_NAME,
+				MPR.CORPORATE_NAME,
+				MPR.PAY_NAME_CODE,
+				APR.HOLD_CODE
+		FROM ${schema}.MPR as MPR, ${schema}.APR as APR, ${schema}.APRPF as APRPF 
+		WHERE MPR.MSTR_AGENT_ID = APR.MSTR_AGENT_ID 
+			  AND APR.COMPANY_CODE = APRPF.COMPANY_CODE 
+			  AND APR.AGENT_ID = APRPF.AGENT_ID
+			  AND APR.COMPANY_CODE = #{companyCode}
+			  
+			<if test="producerId != null and producerId != ''">
+				AND APR.AGENT_ID = #{producerId}
+			</if>
+			<if test="mstrAgentId != null and mstrAgentId != ''">
+				AND MPR.MSTR_AGENT_ID = #{mstrAgentId}
+			</if>
+			<if test="lastName != null and lastName != ''">
+				AND (MPR.LAST_NAME like CONCAT(#{lastName}, '%') OR MPR.CORPORATE_NAME like CONCAT(#{lastName}, '%'))
+			</if>
+			ORDER BY APR.AGENT_ID 
+	</select>
+
+</mapper>
+			

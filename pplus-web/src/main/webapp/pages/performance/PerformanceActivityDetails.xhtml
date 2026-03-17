@@ -1,0 +1,393 @@
+<ui:composition template="/popup.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/popupbuttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PerformanceLog.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+	  if(getById("ActivitySegment_SelectedRows")!=null)	
+          onLoadSelect("ActivitySegment");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/performance/PerformanceActivityDetails_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.performance.PerformanceActivityDetails" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PerformanceLogBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PerformanceLogBackingBean" value="#{PerformanceLogBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PerformanceLogBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PerformanceLogBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logUserIdLabel"
+					  value="#{msg.logUserId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="logUserId" styleClass="text" value="#{PerformanceLogBackingBean.logUserId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="logUserId" id="logUserIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logHostIpLabel"
+					  value="#{msg.logHostIp}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="logHostIp" styleClass="text" value="#{PerformanceLogBackingBean.logHostIp}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="logHostIp" id="logHostIpMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logActivityIdLabel"
+					  value="#{msg.logActivityId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="logActivityId" styleClass="text" value="#{PerformanceLogBackingBean.logActivityId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="logActivityId" id="logActivityIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logIpPortLabel"
+					  value="#{msg.logIpPort}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="logIpPort" styleClass="text" value="#{PerformanceLogBackingBean.logIpPort}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="logIpPort" id="logIpPortMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logLocationLabel"
+					  value="#{msg.logLocation}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="logLocation" styleClass="text" value="#{PerformanceLogBackingBean.logLocation}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="logLocation" id="logLocationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="filterSegmentTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.filterSegmentType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="filterSegmentType" styleClass="textInput"   value="#{PerformanceLogBackingBean.filterSegmentType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="filterSegmentTypeSelectItems" value="#{PerformanceLogBackingBean.filterSegmentTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="filterSegmentType" id="filterSegmentTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdFilterSegments" styleClass="button"  action="#{PerformanceLogBackingBean.filterSegments}" value="#{msg.cmdFilterSegments}" immediate="false"    />
+						<p:tooltip for="cmdFilterSegments" value="#{msg.cmdFilterSegments__tooltip}" />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="240" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="ActivitySegmentDiv" width="95%">
+		<a name="logActivitySegments"/>
+        <h:inputHidden id="ActivitySegment_SelectedRows" 
+                       value="#{PerformanceLogBackingBean.activitySegmentSelectedRows}" />
+        <a:dataTable id="ActivitySegment" 
+           width="95%"
+           columnClasses="#{PerformanceLogBackingBean.activitySegmentColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PerformanceLogBackingBean.activitySegmentTableModel}"
+		   page="#{PerformanceLogBackingBean.activitySegmentDataScrollerPage}"
+		   rows="20"
+
+		   rowOnClick="selectRow(this, 'ActivitySegment', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.activitySegmentsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PerformanceLogBackingBean.generateExcelFileToExportActivitySegmentData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.activitySegmentLogBegTimestampDisplay}" fieldName="logBegTimestampDisplay" tableId="ActivitySegment" sorter="#{PerformanceLogBackingBean.activitySegmentSorter}"/>
+					</f:facet>
+					<s:inputText id="activitySegmentLogBegTimestampDisplay" styleClass="text" value="#{row.logBegTimestampDisplay}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.activitySegmentLogSequenceNo}" fieldName="logSequenceNo" tableId="ActivitySegment" sorter="#{PerformanceLogBackingBean.activitySegmentSorter}"/>
+					</f:facet>
+					<s:inputText id="activitySegmentLogSequenceNo" styleClass="text" value="#{row.logSequenceNo}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.activitySegmentLogSegmentType}" fieldName="logSegmentType" tableId="ActivitySegment" sorter="#{PerformanceLogBackingBean.activitySegmentSorter}"/>
+					</f:facet>
+					<s:inputText id="activitySegmentLogSegmentType" styleClass="text" value="#{row.logSegmentType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.activitySegmentLogEnclosingClassDisplay}" fieldName="logEnclosingClassDisplay" tableId="ActivitySegment" sorter="#{PerformanceLogBackingBean.activitySegmentSorter}"/>
+					</f:facet>
+					<s:inputText id="activitySegmentLogEnclosingClassDisplay" styleClass="text" value="#{row.logEnclosingClassDisplay}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.activitySegmentLogDeclaringClassDisplay}" fieldName="logDeclaringClassDisplay" tableId="ActivitySegment" sorter="#{PerformanceLogBackingBean.activitySegmentSorter}"/>
+					</f:facet>
+					<s:inputText id="activitySegmentLogDeclaringClassDisplay" styleClass="text" value="#{row.logDeclaringClassDisplay}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.activitySegmentLogJavaMethod}" fieldName="logJavaMethod" tableId="ActivitySegment" sorter="#{PerformanceLogBackingBean.activitySegmentSorter}"/>
+					</f:facet>
+					<s:inputText id="activitySegmentLogJavaMethod" styleClass="text" value="#{row.logJavaMethod}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.activitySegmentLogElapsedTime}" fieldName="logElapsedTime" tableId="ActivitySegment" sorter="#{PerformanceLogBackingBean.activitySegmentSorter}"/>
+					</f:facet>
+					<s:inputText id="activitySegmentLogElapsedTime" value="#{row.logElapsedTime}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="3" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ActivitySegmentScroller"
+								tableId="ActivitySegment"
+								tableComponent="#{PerformanceLogBackingBean.activitySegmentTableComponent}"
+								rendered="#{PerformanceLogBackingBean.activitySegmentTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdSqlQuery" styleClass="button"  action="#{PerformanceLogBackingBean.viewSqlQuery}" value="#{msg.cmdSqlQuery}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdBackToActivity" styleClass="button"  action="VIEW_PERFORMANCE_LOG" value="#{msg.cmdBackToActivity}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PerformanceLogBackingBean.submit}" 
+           actionListener="#{PerformanceLogBackingBean.validateSubmitEvent}" 
+           rendered="#{PerformanceLogBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PerformanceLogBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PerformanceLogBackingBean.delete}" 
+           actionListener="#{PerformanceLogBackingBean.validateDeleteEvent}" 
+           rendered="#{PerformanceLogBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PerformanceLogBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

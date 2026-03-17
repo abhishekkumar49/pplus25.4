@@ -1,0 +1,355 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <h:outputScript library="scripts" name="PayOnDemand.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/portal/financials/PayOnDemand_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.portal.financials.PayOnDemand" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PayOnDemandBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PayOnDemandBackingBean" value="#{PayOnDemandBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PayOnDemandBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PayOnDemandBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="disableAll" value="#{PayOnDemandBackingBean.disableAll}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="65%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PayOnDemandDetail"/>
+		<table  id="payOnDemandDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="currentGrossCompLabel"
+					  value="#{msg.currentGrossComp}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="currentGrossComp" value="#{PayOnDemandBackingBean.currentGrossComp}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="currentGrossComp" id="currentGrossCompMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="outstandingPodAmtLabel"
+					  value="#{msg.outstandingPodAmt}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="outstandingPodAmt" value="#{PayOnDemandBackingBean.outstandingPodAmt}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="outstandingPodAmt" id="outstandingPodAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="deductionsLabel"
+					  value="#{msg.deductions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="deductions" value="#{PayOnDemandBackingBean.deductions}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="deductions" id="deductionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="deferredCompensationLabel"
+					  value="#{msg.deferredCompensation}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="deferredCompensation" value="#{PayOnDemandBackingBean.deferredCompensation}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="deferredCompensation" id="deferredCompensationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="deficitAcctTermsLabel"
+					  value="#{msg.deficitAcctTerms}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="deficitAcctTerms" value="#{PayOnDemandBackingBean.deficitAcctTerms}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="deficitAcctTerms" id="deficitAcctTermsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="assignmentsAmtLabel"
+					  value="#{msg.assignmentsAmt}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="assignmentsAmt" value="#{PayOnDemandBackingBean.assignmentsAmt}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="assignmentsAmt" id="assignmentsAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="pendGrossCompLabel"
+					  value="#{msg.pendGrossComp}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="pendGrossComp" value="#{PayOnDemandBackingBean.pendGrossComp}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="pendGrossComp" id="pendGrossCompMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="podPctAllowedLabel"
+					  value="#{msg.podPctAllowed}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="podPctAllowed" value="#{PayOnDemandBackingBean.podPctAllowed}" disabled="#{booleanProxy.trueValue}"
+					>
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="podPctAllowed" id="podPctAllowedMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="netPodAvailLabel"
+					  value="#{msg.netPodAvail}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="netPodAvail" value="#{PayOnDemandBackingBean.netPodAvail}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="netPodAvail" id="netPodAvailMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="podRequestLabel"
+					  value="#{msg.podRequest}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="podRequest" styleClass="textInput numberText" value="#{PayOnDemandBackingBean.podRequest}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="podRequest" id="podRequestMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PayOnDemandRules"/>
+		<table  id="payOnDemandRules"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.pODRulesGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="percentageAllowedLabel"
+					  value="#{msg.percentageAllowed}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="percentageAllowed" value="#{PayOnDemandBackingBean.percentageAllowed}" disabled="#{booleanProxy.trueValue}"
+					>
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="percentageAllowed" id="percentageAllowedMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="minimumPodAmtLabel"
+					  value="#{msg.minimumPodAmt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="minimumPodAmt" value="#{PayOnDemandBackingBean.minimumPodAmt}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="minimumPodAmt" id="minimumPodAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="maximumPodAmtLabel"
+					  value="#{msg.maximumPodAmt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="maximumPodAmt" value="#{PayOnDemandBackingBean.maximumPodAmt}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="maximumPodAmt" id="maximumPodAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PayOnDemandBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{PayOnDemandBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PayOnDemandBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{PayOnDemandBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PayOnDemandBackingBean.processDelete}" 
+           rendered="#{PayOnDemandBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PayOnDemandBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1290 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="APR_ADDR">
+
+<resultMap id="APR_ADDR_Result" type="APR_APRPF_CONTRACT_ACR_ADDR">
+		<result property="producerId" column="AGENT_ID" />
+		<result property="lastName" column="LAST_NAME" />
+		<result property="middleName" column="MIDDLE_NAME" />
+		<result property="firstName" column="FIRST_NAME" />
+		<result property="corporateName" column="CORPORATE_NAME" />
+		<result property="taxId" column="MSTR_AGENT_ID" />
+		<result property="effectiveDte" column="EFFECTIVE_DTE" />
+		<result property="agentStatus" column="AGENT_STATUS" />
+		<result property="officeId" column="AGENCY_NUMBER" />
+		<result property="stateCode" column="STATE_CODE" />
+		<result property="producerType" column="AGENT_TYPE" />
+	</resultMap>
+	
+	<select id="selectListFromAprAddrByCompanyCodeAndTemplateId" resultMap="APR_ADDR_Result" parameterType="APR_APRPF_CONTRACT_ACR_ADDR">
+		SELECT DISTINCT 
+			APR.AGENT_ID,
+			APR.MIDDLE_NAME,
+			APR.LAST_NAME,
+			APR.FIRST_NAME,
+			APR.CORPORATE_NAME,
+			APR.MSTR_AGENT_ID,
+			APR.EFFECTIVE_DTE,
+			APR.AGENT_STATUS,
+			APR.AGENCY_NUMBER,
+			ADDR.STATE_CODE,
+			APR.AGENT_TYPE
+		
+			 
+			FROM ${schema}.APR AS APR,${schema}.ADDR AS ADDR,${schema}.APRPF AS APRPF
+				 WHERE  
+				         APR.COMPANY_CODE = ADDR.COMPANY_CODE
+				         AND APR.AGENT_ID  =  ADDR.ADDRESS_ID
+				         AND APR.COMPANY_CODE = APRPF.COMPANY_CODE
+				         AND APR.AGENT_ID  =  APRPF.AGENT_ID
+						 AND APR.COMPANY_CODE = #{companyCode}
+						 AND APR.TEMPLATE_ID = #{templateId}
+						 AND APR.TEMPLATE_IND = 'N'
+						 AND ADDR.RECORD_TYPE = '01'
+						 AND ADDR.ADDRESS_TYPE = '01'
+						 
+					<if test="producerIdFrom != null and producerIdTo != null">
+		              	AND (<![CDATA[APR.AGENT_ID >= #{producerIdFrom}]]>
+		              	AND <![CDATA[APR.AGENT_ID <= #{producerIdTo}]]>)
+		            </if>
+		    		<if test="effectiveDteFrom != null and effectiveDteTo != null">
+		              	AND <![CDATA[APR.EFFECTIVE_DTE >= #{effectiveDteFrom}]]>
+		              	AND <![CDATA[APR.EFFECTIVE_DTE <= #{effectiveDteTo}]]>
+		            </if>
+		   	 		<if test="agentStatus != null and agentStatus != ''">
+		        		AND APR.AGENT_STATUS = #{agentStatus}
+		    		</if>    	
+		    		<if test="officeId != null and officeId != ''">
+		        		AND APR.AGENCY_NUMBER = #{officeId}
+		    		</if>	
+		    		<if test="producerType != null and producerType != ''">
+		        	 	AND APR.AGENT_TYPE = #{producerType}
+		    		</if>
+		    		<if test="paymentMethod != null and paymentMethod != ''">
+		        	 	AND APRPF.PAYMENT_METHOD = #{paymentMethod}
+		    		</if>
+		    		<if test="region != null and region != ''">
+		        		AND APR.REGION_CODE = #{region}
+		    		</if>
+		    		ORDER BY AGENT_ID
+		</select>
+</mapper>
+	

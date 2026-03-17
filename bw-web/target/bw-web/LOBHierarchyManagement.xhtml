@@ -1,0 +1,843 @@
+<!-- Modifications: T0180, PPLUS-635, PPLUS-634, ENH1220P -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<!-- Include common button bar -->
+        <table cellpadding="0" cellspacing="0" border="0" width="50%" height="100%" align="right">
+        <tr>
+          <td style="padding-left: 15;">
+             <input class="buttonTiny" type="button" name="cancelbutton" id="cancelbutton" value="Cancel" onClick="cancelOnClick()"/>
+          </td>
+          <td width="33%" align="center">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="deletebutton" id="deletebutton" value="Delete" 
+                onclick="deleteOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>          
+          <td width="33%" align="right">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="submitbutton" id="submitbutton" value="Submit" 
+                onClick="submitOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>
+        </tr>
+        </table>
+  </ui:define>
+
+  <ui:define name="includes">
+  	<style type="text/css">
+		.TreeContainer {
+			overflow: auto;
+			height : 300px;
+		}
+		.hierDropdownWidth {
+			width : 400px;
+		}
+	</style>
+	
+	<!-- Custom -->
+    <h:outputScript library="scripts" name="LOBHierarchyManagement.js" />
+    <h:outputScript>
+    //<![CDATA[
+     
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+	function onLoadMain() {
+		
+		if (getById("submitBtnDisabled").value == "true") {
+			getById("submitbutton").disabled = true;
+		} else {
+			getById("submitbutton").disabled = false;
+		}
+		
+		if (getById("undoBtnDisabled").value == "true") {
+			if (getById("undo") != null)
+				getById("undo").disabled = true;
+		} else {
+			if (getById("undo") != null)
+				getById("undo").disabled = false;
+		}
+		enabledisableButtons();
+		enableDisableCopyClearButtons();
+		displayModalDialog();
+	}
+	
+	 function enabledisableButtons(){
+		getById("deletebutton").disabled = true;
+		
+		if(getById("fieldChangeInd").value == "false")
+			getById("cancelbutton").disabled = true;
+		else
+			getById("cancelbutton").disabled = false;
+    }
+	 
+    function displayModalDialog() {
+    	if (getById("hierarchyDialogVisible").value == "true") {
+			displayHierarchyDialog();
+			/*if (getById("viewMode").value == "true") {
+				if (getById("hierarchyModalDialogSubmitButton") != null)
+					getById("hierarchyModalDialogSubmitButton").disabled = true;
+			}*/
+		} 
+		if (getById("aggregationDialogVisible").value == "true") {
+			displayAggregationDialog();
+			/*if (getById("viewMode").value == "true") {
+				if (getById("aggregationModalDialogSubmitButton") != null)
+					getById("aggregationModalDialogSubmitButton").disabled = true;
+			}*/
+		} 
+		if (getById("planCodeDialogVisible").value == "true") {
+			displayPlanCode();
+			if (getById("planCodeModalDialogSubmitButton") != null)
+				getById("planCodeModalDialogSubmitButton").disabled = true;
+		}
+	}
+    
+	function enableDisableCopyClearButtons() {
+    	var allCheckboxes = getAllCheckboxes();
+    	var isChecked = false;
+    	for (var i = 0, n = allCheckboxes.length; i < n; i++) {
+    		var curBox = allCheckboxes[i];
+    		if (curBox.checked) {
+    			isChecked = true;
+    			break;
+    		}
+    	}
+    	if (isChecked) {
+    		if (getById("copyCheckboxes") != null)
+    			getById("copyCheckboxes").disabled = false;
+    		
+    		if (getById("clearCheckboxes") != null)
+    			getById("clearCheckboxes").disabled = false;
+    	} else {
+    		if (getById("copyCheckboxes") != null)
+    			getById("copyCheckboxes").disabled = true;
+    		
+    		if (getById("clearCheckboxes") != null)
+    			getById("clearCheckboxes").disabled = true;
+    	}
+    }
+	 
+	function deleteOnClick() {
+	
+		if (!isSubmitAuthority) {
+        	alert("Delete ability is disabled due to security.");
+        	return;
+    	}
+		var conf = confirm("Are you sure you want to delete the LOB hierarchy");
+		if (conf == true) {
+			getById('Delete').click();
+			return true;
+		} else
+			return false;
+	}
+
+	function cancelOnClick() {
+		var fieldChanged = getById("fieldChangeInd").value;
+		if (fieldChanged == "false")
+			getById('Cancel').click();
+		else if (confirm("Are you sure you want to cancel your changes?"))
+			getById('Cancel').click();
+	}
+
+	function submitOnClick() {
+		if (!isSubmitAuthority) {
+        	alert("Submit ability is disabled due to security.");
+        	return;
+    	}
+		getById('Submit').click();
+	}
+
+	function onCompleteAjaxReq() {
+		enableDisableCopyClearButtons();
+	}
+	
+	function onCompleteUndoReq() {
+		
+		if (getById("submitBtnDisabled").value == "true") {
+			getById("submitbutton").disabled = true;
+		} else {
+			getById("submitbutton").disabled = false;
+		}
+		
+		if (getById("undoBtnDisabled").value == "true") {
+			if (getById("undo") != null)
+				getById("undo").disabled = true;
+		} else {
+			if (getById("undo") != null)
+				getById("undo").disabled = false;
+		}
+	}
+	
+	function onNodeDrop(event, ui) {
+		if (getById("undo") != null)
+			getById("undo").disabled = false;
+		getById("submitbutton").disabled = false;
+	}
+	
+	function removeOnClick() {
+		var nodeType = getById("nodeType").value;
+		var conf = confirm("Are you sure you want to remove the "+nodeType);
+		if (conf == true) {
+			return true;
+		} else
+			return false;
+	}
+	
+	function displayPlanCode() {
+		preparePlanCodeModalDialogControls();
+		displayPlanCodeModalDialog();
+	}
+	
+	function displayHierarchyDialog() {
+		prepareHierarchyModalDialogControls();
+		displayHierarchyModalDialog();
+	}
+	
+	function prepareHierarchyModalDialogControls() {
+		if (getById("hierarchyModalDialogSubmitButton") != null)
+			getById("hierarchyModalDialogSubmitButton").value = "Save";
+	}
+	
+	function displayAggregationDialog() {
+		prepareAggregationModalDialogControls();
+		displayAggregationModalDialog();
+	}
+	
+	/**
+	 * Prepare all applicable display attributes in anticipation 
+	 * of display of the Aggregation modal dialog.
+	 */
+	function prepareAggregationModalDialogControls() {
+		if (getById("aggregationModalDialogSubmitButton") != null)
+			getById("aggregationModalDialogSubmitButton").value = "Save";
+	}
+
+	/**
+	 * A callback method invoked by the Aggregation
+	 * modal dialog when it is submitted.
+	 */
+	function onAggregationModalDialogSubmit() {
+		hideAggregationModalDialog();
+	}
+
+	/**
+	 * A callback method invoked by the Aggregation 
+	 * modal dialog when it is closed.
+	 */
+	function onAggregationModalDialogClose() {
+	}
+	
+	/**
+	 * A callback method invoked by the Hierarchy
+	 * modal dialog when it is submitted.
+	 */
+	function onHierarchyModalDialogSubmit() {
+		hideHierarchyModalDialog();
+	}
+
+	/**
+	 * A callback method invoked by the Hierarchy 
+	 * modal dialog when it is closed.
+	 */
+	function onHierarchyModalDialogClose() {
+	}
+
+	/**
+	 * Prepare all applicable display attributes in anticipation 
+	 * of display of the plan code modal dialog.
+	 */
+	function preparePlanCodeModalDialogControls() {
+	}
+	
+	/**
+	 * A callback method invoked by the Plan Code 
+	 * modal dialog when it is submitted.
+	 */
+	function onPlanCodeModalDialogSubmit() {
+		hidePlanCodeModalDialog();
+	}
+
+	/**
+	 * A callback method invoked by the Plan Code
+	 * modal dialog when it is closed.
+	 */
+	function onPlanCodeModalDialogClose() {
+	}
+	
+	//]]>
+    </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.hierarchy.LOBHierarchyManagement" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{LOBHierarchyManagementBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="LOBHierarchyManagementBackingBean" value="#{LOBHierarchyManagementBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+      <h:form id="mainform" oncomplete="onAjaxComplete();">
+      	<h:panelGroup id="hiddenGroup" layout="block" style="margin-top:7px;">
+	        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+			<h:inputHidden id="fieldChangeInd" value="#{LOBHierarchyManagementBackingBean.fieldChangeInd}" />
+		    <h:inputHidden id="scrollOffset" value="#{LOBHierarchyManagementBackingBean.scrollOffset}" />
+		    <h:inputHidden id="undoBtnDisabled" value="#{LOBHierarchyManagementBackingBean.undoBtnDisabled}" />
+		    <h:inputHidden id="submitBtnDisabled" value="#{LOBHierarchyManagementBackingBean.submitBtnDisabled}" />
+		    <h:inputHidden id="nodeType" value="#{LOBHierarchyManagementBackingBean.nodeType}" />
+		    <h:inputHidden id="aggregationDialogVisible" value="#{LOBHierarchyManagementBackingBean.aggregationDialogVisible}" />
+			<h:inputHidden id="hierarchyDialogVisible" value="#{LOBHierarchyManagementBackingBean.hierarchyDialogVisible}" />
+			<h:inputHidden id="planCodeDialogVisible" value="#{LOBHierarchyManagementBackingBean.planCodeDialogVisible}" />
+        </h:panelGroup>
+        
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="effDate"/>
+		<table  id="effDate"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="effectiveDateLabel" styleClass="textLabelRequired" value="#{msg.effectiveDate}"/>
+				</td>
+				<td>
+				    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{LOBHierarchyManagementBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="true"
+                                onchange="setFieldChange(true);">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enabledisableButtons();" />
+                    </s:calendar>
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td width="250px"></td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+        <h:panelGroup id="SearchPanelGroup" layout="block" style="margin-top:7px;">
+        
+		<a name="SearchGroup"/>
+		<table  id="searchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%">
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="sourceCompanyLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.sourceCompany}"
+					/>
+				</td>
+				<td >
+					<h:selectOneMenu id="sourceCompany" styleClass="textInput" value="#{LOBHierarchyManagementBackingBean.sourceCompany}" 
+ 						valueChangeListener="#{LOBHierarchyManagementBackingBean.onSourceCompanyChange}"
+ 						disabled="#{LOBHierarchyManagementBackingBean.sourceCompanyDisabled}">
+						<f:selectItems id="sourceCompanySelectItems" value="#{LOBHierarchyManagementBackingBean.companyOptions}"/>
+						<p:ajax event="change" process="@this" update="SearchPanelGroup,sourceTreePanel,targetTreePanel" onstart="onAjaxSubmit();" 
+						   		oncomplete="setFieldChange(true);onAjaxComplete();"/>
+					</h:selectOneMenu>
+					
+					<p:message for="sourceCompany" id="sourceCompanyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				
+				<td class="textLabel">
+					<h:outputLabel id="targetCompanyLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.targetCompany}"
+					/>
+				</td>
+				<td>
+					<h:selectOneMenu id="targetCompany" styleClass="textInput" value="#{LOBHierarchyManagementBackingBean.targetCompany}" 
+ 						valueChangeListener="#{LOBHierarchyManagementBackingBean.onTargetCompanyChange}">
+						<p:ajax event="change" process="@this" update="SearchPanelGroup,newHierarchy" onstart="onAjaxSubmit();" 
+						   		oncomplete="setFieldChange(true);onAjaxComplete();"/>
+						<f:selectItems id="targetCompanySelectItems" value="#{LOBHierarchyManagementBackingBean.companyOptions}"/>
+					</h:selectOneMenu>
+
+					<p:message for="targetCompany" id="targetCompanyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				
+			</tr>
+			<tr>
+				<td class="textLabel">
+					
+				</td>
+				<td class="hierDropdownWidth">
+           
+				</td>
+				<td class="textLabel">
+					<h:outputLabel id="targetHierarchyLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.targetHierarchy}"
+					/>
+				</td>
+				<td class="hierDropdownWidth">
+					<h:selectOneMenu id="targetHierarchy" styleClass="textInput" value="#{LOBHierarchyManagementBackingBean.targetHierarchy}" 
+ 						valueChangeListener="#{LOBHierarchyManagementBackingBean.onTargetHierarchyChange}"
+ 						disabled="#{LOBHierarchyManagementBackingBean.targetHierarchyDisabled}">
+						<f:selectItems id="targetHierarchySelectItems" value="#{LOBHierarchyManagementBackingBean.targetHierarchyOptions}"/>
+						<p:ajax event="change" process="@this" update="SearchPanelGroup,sourceTreePanel,targetTreePanel" onstart="onAjaxSubmit();" 
+						   		oncomplete="setFieldChange(true);onAjaxComplete();"/>
+					</h:selectOneMenu>
+
+					<p:message for="targetHierarchy" id="targetHierarchyMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+         <h:panelGroup id="TreeGroup" layout="block" style="margin-top:7px;">
+
+		<a name="sourceHierarchySummaryGroup"/>
+		<table id="sourceHierarchySummaryGroup"  style="margin: 5px auto;" cellpadding="0" cellspacing="0" align="center" width="95%">
+			<tr>
+				<td>
+				<p:panel id="sourceTreePanel" style="width:475px;overflow:auto" styleClass="TreeContainer">
+					<f:facet name="header">
+         				<h:outputLabel id="sourceTreeLabel"
+					  value="#{msg.sourceTreePanel}"/>
+          			</f:facet>
+          			<p:tree id="sourceTree" var="nodeData" style="width:450px"
+              				dynamic="true" cache="false" selectionMode="single"
+              				value="#{LOBHierarchyManagementBackingBean.srcTreeModel}"
+              				rendered="#{LOBHierarchyManagementBackingBean.srcTreeRendered}">
+              				
+							<p:ajax event="expand" onstart="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();"
+              						update=":errorMessages,sourceTree" listener="#{LOBHierarchyManagementBackingBean.onNodeExpand}"/>
+                    		
+                    		<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"
+              						update=":errorMessages,sourceTree" listener="#{LOBHierarchyManagementBackingBean.onSourceTreeNodeSelection}"/>
+              				
+              				<p:treeNode type="COVPLANHIER" icon="blue_folder_open">
+								<p:outputPanel>		
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+							</p:treeNode>
+							
+							<p:treeNode type="LOB" icon="#{nodeData.dragged ? 'dragged' : 'blue_plan_code_node'}">
+								<p:outputPanel>
+									<h:selectBooleanCheckbox value="#{nodeData.checked}" onclick="onSelectorClick(); setFieldChange(true)" />
+									<h:outputText value="#{nodeData.nodeLabel}" />
+									<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="LOB"/>
+								</p:outputPanel>
+							</p:treeNode>
+							
+							<p:treeNode type="MOREROWSIND" icon="blue_folder_open">
+								<h:outputText value="#{nodeData.nodeLabel}" />
+							</p:treeNode>
+					  </p:tree>
+				   </p:panel>
+				</td>
+				<td>
+				 <p:panel id="targetTreePanel" style="width:475px;overflow:auto" styleClass="TreeContainer">
+					<f:facet name="header">
+         				<h:outputLabel id="targetTreeLabel" value="#{msg.targetTreePanel}"/>
+          			</f:facet>
+          			
+          			<a:contextMenu id="contextMenu" bean="#{LOBHierarchyManagementBackingBean}"
+            					   model="#{LOBHierarchyManagementBackingBean.contextMenuModel}"/>
+                  	 
+          			<p:tree id="targetTree" var="nodeData" style="width:450px"
+          					rendered="#{LOBHierarchyManagementBackingBean.targetTreeRendered}"
+              				dynamic="true" selectionMode="single" cache="false"
+              				value="#{LOBHierarchyManagementBackingBean.targetTreeModel}">
+          			
+                        <p:ajax event="expand" onstart="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();"
+              					update=":errorMessages,targetTree" 
+                    			listener="#{LOBHierarchyManagementBackingBean.onNodeExpand}"/>
+                    	
+                    	<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();onLoadMain();showMenu()"
+              					update=":errorMessages,targetTree,:mainform:buttonGroup,:mainform:hiddenGroup,:mainform:contextMenu" 
+                    			process="@form" listener="#{LOBHierarchyManagementBackingBean.onTargetTreeNodeSelection}"/>
+                    			
+                    		<p:treeNode type="LOBHIER" icon="blue_folder_open">
+								<p:outputPanel>		
+									<h:outputText value="#{nodeData.nodeLabel}" />
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="LOB">
+							   			<p:ajax listener="#{LOBHierarchyManagementBackingBean.onNodeDrop}" update=":errorMessages,:mainform:sourceTree,targetTree"
+							   					onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+								<p:outputPanel>		
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGGREGATION">
+							   			<p:ajax listener="#{LOBHierarchyManagementBackingBean.onNodeDrop}" update=":errorMessages,:mainform:sourceTree,targetTree"
+							   					onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+							</p:treeNode>
+                    		
+                    		<p:treeNode type="AGGREGATION" 
+                    					icon="#{nodeData.dragged ? 'dragged' : (nodeData.droppedOrAdded ? 'dropped' : 'blue_folder_open')}">
+                    					
+                    			<p:outputPanel>		
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="LOB">
+							   			<p:ajax listener="#{LOBHierarchyManagementBackingBean.onNodeDrop}" update=":errorMessages,:mainform:sourceTree,targetTree"
+							   					onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+								<p:outputPanel>		
+									<h:outputText value="#{nodeData.nodeLabel}" />
+									<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="AGGREGATION"/>
+									
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGGREGATION">
+							   			<p:ajax listener="#{LOBHierarchyManagementBackingBean.onNodeDrop}" update=":errorMessages,:mainform:sourceTree,targetTree"
+							   					onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="LOB" icon="#{nodeData.dragged ? 'dragged' : (nodeData.droppedOrAdded ? 'dropped' : 'blue_plan_code_node')}">
+							<p:outputPanel>
+								<h:outputText value="#{nodeData.nodeLabel}" />
+								<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="LOB"/>
+							</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="MOREROWSIND" icon="blue_folder_open">
+								<h:outputText value="#{nodeData.nodeLabel}" />
+						</p:treeNode>
+						
+					</p:tree>
+					</p:panel>
+				</td>
+				<td class="textLabel">
+
+				</td>
+			</tr>
+
+		</table>
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup id="buttonGroup" layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="55%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td>
+					<h:commandButton id="newHierarchy" styleClass="button" 
+									 value="#{msg.newHier}" immediate="false"
+									 disabled="#{LOBHierarchyManagementBackingBean.newHierBtnDisabled}"
+									 action="#{LOBHierarchyManagementBackingBean.newHierarchy}"
+									 rendered="#{LOBHierarchyManagementBackingBean.cmdNewHierarchyAllowed}" />
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="newAggregation" styleClass="button"  
+									 action="#{LOBHierarchyManagementBackingBean.newAggregation}" 
+								     value="#{msg.newAggregation}" immediate="false" 
+									 disabled="#{LOBHierarchyManagementBackingBean.newAggregationBtnDisabled}" 
+									 rendered="#{LOBHierarchyManagementBackingBean.cmdNewAggregationAllowed}" />
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel"></td>
+				<td>
+					<h:commandButton id="modify" styleClass="button"  
+									 action="#{LOBHierarchyManagementBackingBean.modify}" 
+									 value="#{msg.modify}" immediate="false"
+								     disabled="#{LOBHierarchyManagementBackingBean.modifyBtnDisabled}" 
+								     rendered="#{LOBHierarchyManagementBackingBean.cmdModifyAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<p:commandButton id="undo" styleClass="button"  
+									 action="#{LOBHierarchyManagementBackingBean.undo}" 
+									 value="#{msg.undo}" immediate="false" 
+									 update="undoBtnDisabled,submitBtnDisabled,sourceTree,targetTree"
+									 onclick="onAjaxSubmit()" oncomplete="onCompleteUndoReq();onAjaxComplete();" 
+									 rendered="#{LOBHierarchyManagementBackingBean.cmdUndoAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="remove" styleClass="button"  
+								     action="#{LOBHierarchyManagementBackingBean.remove}" 
+								     value="#{msg.remove}" immediate="false" 
+									 disabled="#{LOBHierarchyManagementBackingBean.removeBtnDisabled}"
+									 onclick="return removeOnClick();" oncomplete="onCompleteAjaxReq();" 
+									 rendered="#{LOBHierarchyManagementBackingBean.cmdRemoveAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="paste" styleClass="button"  
+								     action="#{LOBHierarchyManagementBackingBean.pasteCheckedPlanCodes}" 
+								     value="#{msg.paste}" immediate="false" 
+									 disabled="#{LOBHierarchyManagementBackingBean.pasteBtnDisabled}"
+									 onclick="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();"
+									 rendered="#{LOBHierarchyManagementBackingBean.cmdPasteAllowed}" />
+				</td>
+			</tr>
+		</table>
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2">
+					
+				</td>
+			</tr>
+
+		</table>
+       </h:panelGroup>
+       
+       <h:panelGroup layout="block" style="margin-top:7px;">
+		<table id="" style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="85%">
+		  
+			<tr>
+				<td align="left">
+					<p:commandButton id="copyCheckboxes" styleClass="button" value="#{msg.copyCheckboxes}" 
+                               		 immediate="false" disabled="false" update="contextMenu"
+                               		 action="#{LOBHierarchyManagementBackingBean.copyCheckboxes}" 
+                               		 onclick="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();" 
+                               		 rendered="#{LOBHierarchyManagementBackingBean.cmdCopyCheckboxesAllowed}"/>
+                                
+            		<p:commandButton id="clearCheckboxes" styleClass="button" value="#{msg.clearCheckboxes}" 
+                               		 immediate="false" disabled="false" update=":mainform:sourceTree,contextMenu"
+                               		 action="#{LOBHierarchyManagementBackingBean.clearCheckboxes}"
+                               		 onclick="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();" 
+                               		 rendered="#{LOBHierarchyManagementBackingBean.cmdClearCheckboxesAllowed}" />
+                </td>
+				<td align="left">
+					
+				</td>
+				<td class="textLabel">
+				</td>
+				<td>
+				</td>
+				<td>
+				</td>
+			</tr>
+		</table>
+       </h:panelGroup>
+		
+	<div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{LOBHierarchyManagementBackingBean.processSubmit}" 
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{LOBHierarchyManagementBackingBean.processCancel}" 
+           rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{LOBHierarchyManagementBackingBean.processDelete}" 
+           id="Delete" value="Delete"  immediate="false" />
+	</div>
+	  
+  </h:form>
+  
+  <a:modalDialog backingBean="#{LOBHierarchyManagementBackingBean}" dialogId="hierarchyModalDialog" cappedDialogId="HierarchyModalDialog" title="LOB Hierarchy">
+
+        <h:panelGroup layout="block" style="margin-top:7px;" id="hierarchyPanel">
+
+		<a name="hierarchy"/>
+		<table  id="hierarchy"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="70%">
+		  	<tr class="textTitleBar">
+				<td colspan="2"> <h:outputLabel id="hierarchyLabel" value="#{LOBHierarchyManagementBackingBean.hierarchyLabel}" /> 
+				</td>
+		  	</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="effectiveDateLabel" value="#{msg.effectiveDate}" />
+				</td>
+				<td>
+					<h:outputText id="effectiveDate" value="#{LOBHierarchyManagementBackingBean.effectiveDate}" styleClass="text">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="hierarchyIDLabel" styleClass="textLabelRequired" value="#{msg.hierarchyID}"/>
+				</td>
+				<td>
+					<h:inputText id="hierarchyID" styleClass="textInput"  value="#{LOBHierarchyManagementBackingBean.hierarchyID}" required="true" maxlength="10" size="13"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{LOBHierarchyManagementBackingBean.disabledID}">
+					</h:inputText>
+
+					<p:message for="hierarchyID" id="hierarchyIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="hierarchyNameLabel" styleClass="textLabelRequired" value="#{msg.hierarchyName}"/>
+				</td>
+				<td>
+					<h:inputText id="hierarchyName" styleClass="textInput"  value="#{LOBHierarchyManagementBackingBean.hierarchyName}" required="true" maxlength="30" size="50"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{LOBHierarchyManagementBackingBean.disabledName}">
+					</h:inputText>
+					<p:message for="hierarchyName" id="hierarchyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+		</table>
+       </h:panelGroup>
+   </a:modalDialog>
+  
+   <a:modalDialog backingBean="#{LOBHierarchyManagementBackingBean}" dialogId="aggregationModalDialog" cappedDialogId="AggregationModalDialog"  title="Aggregation Details">
+
+        <h:panelGroup layout="block" style="margin-top:7px;" id="agregationPanel">
+
+		<a name="aggregation"/>
+		<table  id="aggregation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  	<tr class="textTitleBar">
+				<td colspan="2"> <h:outputLabel id="aggregationLabel" value="#{LOBHierarchyManagementBackingBean.aggregationLabel}" /> 
+				</td>
+		  	</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="effectiveDate" value="#{LOBHierarchyManagementBackingBean.effectiveDate}" styleClass="text">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="aggregationIDLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.aggregationID}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="aggregationID" styleClass="textInput"  value="#{LOBHierarchyManagementBackingBean.aggregationID}" required="true" maxlength="10" size="13"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{LOBHierarchyManagementBackingBean.disabledID}">
+					</h:inputText>
+
+					<p:message for="aggregationID" id="aggregationIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="aggregationNameLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.aggregationName}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="aggregationName" styleClass="textInput"  value="#{LOBHierarchyManagementBackingBean.aggregationName}" required="true" maxlength="50" size="55"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{LOBHierarchyManagementBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="aggregationName" id="aggregationNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+       </h:panelGroup>
+   </a:modalDialog>
+   
+   <a:modalDialog backingBean="#{LOBHierarchyManagementBackingBean}" dialogId="planCodeModalDialog" cappedDialogId="PlanCodeModalDialog" title="View Plan Code">
+        <h:panelGroup layout="block" style="margin-top:7px;" id="planCodePanel">
+		<a name="planCode"/>
+		<table  id="planCode"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="70%" >
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="companyLabel"
+					  value="#{msg.company}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="company" value="#{LOBHierarchyManagementBackingBean.company}" styleClass="text"/>
+					<p:message for="company" id="companyMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="covPlanIDLabel" value="#{msg.covPlanID}"/>
+				</td>
+				<td>
+					<h:outputText id="covPlanID" value="#{LOBHierarchyManagementBackingBean.covPlanID}" styleClass="text"/>
+					<p:message for="covPlanID" id="covPlanIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="statCompanyLabel"
+					  value="#{msg.statCompany}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="statCompany" value="#{LOBHierarchyManagementBackingBean.statCompany}" styleClass="text"/>
+					<p:message for="statCompany" id="statCompanyMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+		</table>
+       </h:panelGroup>
+    </a:modalDialog>
+   	
+   	<h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{LOBHierarchyManagementBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="aa-biz-spec Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="aa-gen.target.workspace" location="${aa-gen.root}/target/workspace" />
+	<mkdir dir="${aa-gen.target.workspace}" />
+	<property name="aa-biz-spec.zip.file" location="${aa-gen.target.workspace}/aa-biz-spec-usecase.zip" />
+	<property name="aa-biz-spec.path.file" location="${aa-gen.target.workspace}/aa-biz-spec-usecase-path.txt" />
+	<available property="aa-biz-spec.root" file="${workspace.root.dir}/aa-biz-spec" value="${workspace.root.dir}/aa-biz-spec" type="dir" />
+
+	<target name="build">
+		<antcall target="get.aa-biz-spec.from.dir" />
+		<antcall target="get.aa-biz-spec.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${aa-gen.target.workspace}/aa-biz-spec" type="dir" />
+				<available file="${aa-biz-spec.zip.file}" type="file" />
+				<available file="${aa-biz-spec.path.file}" type="file" />
+			</or>
+			<then>
+				<echo level="info" message="[aa-gen] Cleaning staged aa-biz-spec use case files..." />
+				<antcall target="delete.aa-gen.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.aa-gen.target.workspace">
+		<delete dir="${aa-gen.target.workspace}/aa-biz-spec" failonerror="false" />
+		<delete file="${aa-biz-spec.zip.file}" failonerror="false" />
+		<delete file="${aa-biz-spec.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.aa-biz-spec.from.dir" if="aa-biz-spec.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.aa-biz-spec.from.zip" unless="aa-biz-spec.root">
+		<if>
+			<available file="${aa-biz-spec.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${aa-biz-spec.path.file}" property="aa-biz-spec.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${aa-biz-spec.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[aa-gen] Staging aa-biz-spec use case files from zip..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="aa-biz-spec.location" from="${project.pom.properties.aa-biz-spec.groupId}:aa-biz-spec:zip:usecase" />
+				<echo level="info" message="${aa-biz-spec.location}" file="${aa-biz-spec.path.file}" />
+				<var name="aa-biz-spec.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${aa-biz-spec.path.file}" property="aa-biz-spec.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${aa-biz-spec.zip.file.from.repos}" />
+			<targetfiles path="${aa-biz-spec.zip.file}" />
+			<sequential>
+				<echo level="info" message="[aa-gen] Staging aa-biz-spec use case files from zip..." />
+				<copy file="${aa-biz-spec.zip.file.from.repos}" tofile="${aa-biz-spec.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${aa-gen.target.workspace}/aa-biz-spec" failonerror="false" />
+				<unzip src="${aa-biz-spec.zip.file}" dest="${aa-gen.target.workspace}/aa-biz-spec" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="aa-gen/target/workspace" depth="infinite" />
+	</target>
+</project>

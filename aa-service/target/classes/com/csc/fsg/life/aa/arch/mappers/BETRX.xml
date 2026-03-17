@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1524 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="BETRX">
+
+<resultMap id="BETRXResult" type="BETRX">
+		<result property="seqNumber" column="SEQUENCE_NUM" />
+		<result property="cycleNumber" column="CYCLE_NUMBER" />
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="trxCode" column="TRX_CODE" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="groupProcessInd" column="GROUP_PROCESS_IND" />
+		<result property="originatorCode" column="ORIGINATOR_CODE" />
+		<result property="processDate" column="PROCESS_DATE" />
+		<result property="systemSourceCode" column="SYSTEM_SORCE_CODE" />
+		<result property="reversalCode" column="REVERSAL_CODE" />
+		<result property="trxAmount" column="TRX_AMOUNT" />
+		<result property="adminSeqNo" column="ADMIN_SEQUENCE_NO" />
+		<result property="coverageSeqNo" column="COVERAGE_SEQ_NO" />
+		<result property="productCode1" column="PRODUCT_CODE1" />
+		<result property="fundNo" column="FUND_NUMBER" />
+		<result property="oldPolicyNumber" column="OLD_POLICY_NUMBER" />
+		<result property="newPolicyNumber" column="NEW_POLICY_NUMBER" />
+		<result property="confirmationIdInd" column="CONFIRMATION_ID_IND" />
+		<result property="confirmationId" column="CONFIRMATION_ID" />
+		<result property="origProcessDate" column="ORIG_PROCESS_DT_R" />
+	</resultMap>
+	
+	<select id="selectListFromBETRX" resultMap="BETRXResult" parameterType="BETRX">
+		SELECT
+			SEQUENCE_NUM,
+			CYCLE_NUMBER,
+			COMPANY_CODE,
+			POLICY_NUMBER,
+			TRX_CODE,
+			EFFECTIVE_DATE,
+			GROUP_PROCESS_IND,
+			ORIGINATOR_CODE,
+			PROCESS_DATE,
+			SYSTEM_SORCE_CODE,
+			REVERSAL_CODE,
+			TRX_AMOUNT,
+			ADMIN_SEQUENCE_NO,
+			COVERAGE_SEQ_NO,
+			PRODUCT_CODE1,
+			FUND_NUMBER,
+			OLD_POLICY_NUMBER,
+			NEW_POLICY_NUMBER,
+			CONFIRMATION_ID_IND,
+			CONFIRMATION_ID,
+			ORIG_PROCESS_DT_R
+		FROM ${schema}.BETRX
+			<where>
+					<if test="searchInd != 'Q'.toString() and searchInd != 'V'.toString() and policyNumber != null and policyNumber != ''">
+						AND (POLICY_NUMBER) like CONCAT('%', CONCAT(#{policyNumber}, '%'))
+					</if>
+					<if test="cycleNumber != null and cycleNumber != ''">
+						AND (CYCLE_NUMBER) like CONCAT('%', CONCAT(#{cycleNumber}, '%'))
+					</if> 
+					<if test="searchInd == 'V'.toString()">
+						AND POLICY_NUMBER = #{policyNumber}
+    				</if>
+		   </where>
+		   <if test="searchInd != 'A'.toString()">
+			   ORDER BY COMPANY_CODE, POLICY_NUMBER
+			   FETCH FIRST 201 ROWS ONLY
+			</if>	   
+	</select>
+	
+	<insert id="insertBETRX" parameterType="BETRX">
+		INSERT into
+		${schema}.BETRX(
+			CYCLE_NUMBER,
+			COMPANY_CODE,
+			POLICY_NUMBER,
+			TRX_CODE,
+			EFFECTIVE_DATE,
+			GROUP_PROCESS_IND,
+			ORIGINATOR_CODE,
+			PROCESS_DATE,
+			SYSTEM_SORCE_CODE,
+			REVERSAL_CODE,
+			PRODUCT_CODE1,
+			OLD_POLICY_NUMBER,
+			NEW_POLICY_NUMBER,
+			CONFIRMATION_ID_IND,
+			CONFIRMATION_ID,
+			ORIG_PROCESS_DT_R
+			) VALUES (				
+				#{cycleNumber},
+				#{companyCode},
+				#{policyNumber},
+		        #{trxCode},
+				#{effectiveDate},
+			    #{groupProcessInd},
+				#{originatorCode},
+				#{processDate},
+				#{systemSourceCode},
+				#{reversalCode},
+				#{productCode1},
+				#{oldPolicyNumber},
+				#{newPolicyNumber},
+				#{confirmationIdInd},
+				#{confirmationId},
+				#{origProcessDate}
+		)
+	</insert>
+	
+	<update id="updateBETRX" parameterType="EATRX">
+		UPDATE ${schema}.BETRX SET
+			CYCLE_NUMBER = #{cycleNumber},
+			COMPANY_CODE  = #{companyCode},
+			POLICY_NUMBER = #{policyNumber},
+			TRX_CODE = #{trxCode},
+			EFFECTIVE_DATE = #{effectiveDate},
+			GROUP_PROCESS_IND = #{groupProcessInd},
+			ORIGINATOR_CODE = #{originatorCode},
+			PROCESS_DATE = #{processDate},
+			REVERSAL_CODE = #{reversalCode},
+			SYSTEM_SORCE_CODE = #{systemSourceCode},
+			PRODUCT_CODE1 = #{productCode1},
+			OLD_POLICY_NUMBER = #{oldPolicyNumber},
+			NEW_POLICY_NUMBER = #{newPolicyNumber},
+			CONFIRMATION_ID_IND = #{confirmationIdInd},
+			CONFIRMATION_ID	= #{confirmationId},
+			ORIG_PROCESS_DT_R = #{origProcessDate}
+			WHERE
+			SEQUENCE_NUM = #{seqNumber}		
+	</update>
+	
+	<delete id="deleteBETRX" parameterType="java.lang.Long">
+		DELETE FROM ${schema}.BETRX WHERE SEQUENCE_NUM = #{seqNumber}
+	</delete>
+	
+	<select id="selectMaxSequenceNumFromBETRX" resultType="java.lang.Long">
+	
+		SELECT MAX(SEQUENCE_NUM)FROM ${schema}.BETRX
+	</select>
+	
+	<select id="selectBETRXByPrimaryKey" resultMap="BETRXResult" parameterType="java.lang.Long">
+		SELECT
+			SEQUENCE_NUM,
+			CYCLE_NUMBER,
+			COMPANY_CODE,
+			POLICY_NUMBER,
+			TRX_CODE,
+			EFFECTIVE_DATE,
+			GROUP_PROCESS_IND,
+			ORIGINATOR_CODE,
+			PROCESS_DATE,
+			SYSTEM_SORCE_CODE,
+			REVERSAL_CODE,
+			TRX_AMOUNT,
+			ADMIN_SEQUENCE_NO,
+			COVERAGE_SEQ_NO,
+			PRODUCT_CODE1,
+			FUND_NUMBER,
+			OLD_POLICY_NUMBER,
+			NEW_POLICY_NUMBER,
+			CONFIRMATION_ID_IND,
+			CONFIRMATION_ID,
+			ORIG_PROCESS_DT_R
+		FROM ${schema}.BETRX
+			WHERE SEQUENCE_NUM = #{seqNumber}
+		ORDER BY COMPANY_CODE, POLICY_NUMBER
+	</select>
+</mapper>	

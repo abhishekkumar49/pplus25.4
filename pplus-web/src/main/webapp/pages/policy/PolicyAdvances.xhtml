@@ -1,0 +1,1334 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyAdvances.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchRadio_changed(getCheckedRadioByName("searchRadio"));
+          dateSearchType_changed(getCheckedRadioByName("dateSearchType"));
+          trxDebitCredit_changed(getCheckedRadioByName("trxDebitCredit"));
+          enableButton();
+          adjustAdvanceEvent_changed();
+	  if(getById("AdvancesRecord_SelectedRows")!=null)	
+          onLoadSelect("AdvancesRecord");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyAdvances_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function searchRadio_changed(obj)
+    {
+        if (getById("searchRadio") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "A")
+        {
+            var obj = getById("coverageSequenceNo");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("coverageSequenceNo");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("producerGrp");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("producerGrp");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("dateSearchType");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("dateSearchType");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("roleCode");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("roleCode");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("pplusDcWritingAgent");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("pplusDcWritingAgent");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("agentId");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("agentId");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A" || 
+             fieldValue == "B")
+        {
+            var obj = getById("startDate");
+            if (obj != null) {
+               disableDate("startDate");
+            }
+        }
+		else {
+			var obj = getById("startDate");
+            if (obj != null) {
+                enableDate("startDate");
+            }
+        } 
+
+        if (fieldValue == "A" || 
+             fieldValue == "B")
+        {
+            var obj = getById("endDate");
+            if (obj != null) {
+               disableDate("endDate");
+            }
+        }
+		else {
+			var obj = getById("endDate");
+            if (obj != null) {
+                enableDate("endDate");
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            if (getById("search") != null) {
+               getById("search").disabled = true;
+               // Save the original class name.
+               if (getById("search").enabledClassName == undefined)
+               	   getById("search").enabledClassName = getById("search").className;
+            }
+        }
+		else {
+			var obj = getById("search");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+    }
+
+    
+    function dateSearchType_changed(obj)
+    {
+        if (getById("dateSearchType") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "A" || 
+             fieldValue == "E")
+        {
+			var obj = getById("startDate");
+            if (obj != null) {
+                enableDate("startDate");
+            }
+        }
+		else {
+            var obj = getById("startDate");
+            if (obj != null) {
+               disableDate("startDate");
+            }
+        } 
+
+        if (fieldValue == "A" || 
+             fieldValue == "E")
+        {
+			var obj = getById("endDate");
+            if (obj != null) {
+                enableDate("endDate");
+            }
+        }
+		else {
+            var obj = getById("endDate");
+            if (obj != null) {
+               disableDate("endDate");
+            }
+        } 
+
+    }
+
+    
+    function trxDebitCredit_changed(obj)
+    {
+        if (getById("trxDebitCredit") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "N")
+        {
+            var obj = getById("advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdjustmentAmount");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdjustmentAmount");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyAdvances" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyAdvancesBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyAdvancesBackingBean" value="#{PolicyAdvancesBackingBean}"/>
+
+   	 <a:viewScopeExtender id="PendingEventsBackingBean" value="#{PendingEventsBackingBean}"/>
+   	 <a:viewScopeExtender id="ErrorEventsBackingBean" value="#{ErrorEventsBackingBean}"/>
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyAdvancesBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyAdvancesBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{PolicyAdvancesBackingBean.operation}" />
+        <h:inputHidden id="requestedFromHistory" value="#{PolicyAdvancesBackingBean.requestedFromHistory}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions"/>
+		<table  id="searchOptions"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="6"> #{msg.advanceIndexGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchRadioLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchRadio}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="searchRadio" value="#{PolicyAdvancesBackingBean.searchRadio}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{PolicyAdvancesBackingBean.AdvancesSearchOptChanged}"						onclick="setFieldChange(true); searchRadio_changed(this);enableButton();
+;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{PolicyAdvancesBackingBean.searchRadioOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchRadio" id="searchRadioMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{PolicyAdvancesBackingBean.processSearch}" value="#{msg.search}" immediate="false"  onclick="return onSearch()"   />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="coverageSequenceNoLabel"
+					  value="#{msg.coverageSequenceNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="coverageSequenceNo" styleClass="textInput"   value="#{PolicyAdvancesBackingBean.coverageSequenceNo}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="coverageSequenceNoSelectItems" value="#{PolicyAdvancesBackingBean.coverageSequenceNoOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="coverageSequenceNo" id="coverageSequenceNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGrpLabel"
+					  value="#{msg.producerGrp}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerGrp" styleClass="textInput"   value="#{PolicyAdvancesBackingBean.producerGrp}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerGrpSelectItems" value="#{PolicyAdvancesBackingBean.producerGrpOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerGrp" id="producerGrpMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dateSearchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.dateSearchType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="dateSearchType" value="#{PolicyAdvancesBackingBean.dateSearchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); dateSearchType_changed(this);enableButton();
+; "
+						>
+						<f:selectItems value="#{PolicyAdvancesBackingBean.dateSearchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="dateSearchType" id="dateSearchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.roleCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="roleCode" styleClass="textInput"   value="#{PolicyAdvancesBackingBean.roleCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="roleCodeSelectItems" value="#{PolicyAdvancesBackingBean.roleCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="roleCode" id="roleCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="pplusDcWritingAgentLabel"
+					  value="#{msg.pplusDcWritingAgent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="pplusDcWritingAgent" styleClass="textInput"   value="#{PolicyAdvancesBackingBean.pplusDcWritingAgent}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="pplusDcWritingAgentSelectItems" value="#{PolicyAdvancesBackingBean.pplusDcWritingAgentOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="pplusDcWritingAgent" id="pplusDcWritingAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startDateLabel"
+					  value="#{msg.startDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="startDate"
+                                style="white-space:nowrap"
+                                widgetVar="startDate_DateWidget"
+                                value="#{PolicyAdvancesBackingBean.startDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="startDate" id="startDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentIdLabel"
+					  value="#{msg.agentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentId" styleClass="textInput"   value="#{PolicyAdvancesBackingBean.agentId}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentIdSelectItems" value="#{PolicyAdvancesBackingBean.agentIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentId" id="agentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{PolicyAdvancesBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AdvancesRecordDiv" width="75%">
+		<a name="AdvanceIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AdvancesRecord_SelectedRows" 
+                        value="#{PolicyAdvancesBackingBean.advancesRecordSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyAdvancesBackingBean.advancesRecordSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AdvancesRecord" 
+           width="75%"
+           columnClasses="#{PolicyAdvancesBackingBean.advancesRecordColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyAdvancesBackingBean.advancesRecordTableModel}"
+		   page="#{PolicyAdvancesBackingBean.advancesRecordDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AdvancesRecord', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.advancesRecordAgentNumber}" fieldName="agentNumber" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="advancesRecordAgentNumber" styleClass="text" value="#{row.agentNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.advancesRecordLevel1AgentNumber}" fieldName="level1AgentNumber" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="advancesRecordLevel1AgentNumber" styleClass="text" value="#{row.level1AgentNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.advancesRecordHierarchyLevel}" fieldName="hierarchyLevel" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="advancesRecordHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.advancesRecordLevel1AgentRoleCode}" fieldName="level1AgentRoleCode" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="advancesRecordLevel1AgentRoleCode" styleClass="text" value="#{row.level1AgentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.advancesRecordCoverageSequenceNo}" fieldName="coverageSequenceNo" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="advancesRecordCoverageSequenceNo" styleClass="text" value="#{row.coverageSequenceNo}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.advancesRecordProducerGroupCode}" fieldName="producerGroupCode" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="advancesRecordProducerGroupCode" styleClass="text" value="#{row.producerGroupCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.advancesRecordInitialAdvanceAmount}" fieldName="initialAdvanceAmount" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="advancesRecordInitialAdvanceAmount" value="#{row.initialAdvanceAmount}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.advancesRecordAdvanceToDate}" fieldName="advanceToDate" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.advanceToDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.advancesRecordAdvanceEffectiveDate}" fieldName="advanceEffectiveDate" tableId="AdvancesRecord" sorter="#{PolicyAdvancesBackingBean.advancesRecordSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.advanceEffectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AdvancesRecordScroller"
+								tableId="AdvancesRecord"
+								tableComponent="#{PolicyAdvancesBackingBean.advancesRecordTableComponent}"
+								rendered="#{PolicyAdvancesBackingBean.advancesRecordTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AdvanceDetail"/>
+		<table  id="advanceDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.advanceDetailGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaCoverageSequenceNoLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaCoverageSequenceNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyAdvancesInqAdvanceAreaCoverageSequenceNo" styleClass="text" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.coverageSequenceNo}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaCoverageSequenceNo" id="policyAdvancesInqAdvanceAreaCoverageSequenceNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaAdvanceEffectiveDateLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaAdvanceEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyAdvancesInqAdvanceAreaAdvanceEffectiveDate" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.advanceEffectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaAdvanceEffectiveDate" id="policyAdvancesInqAdvanceAreaAdvanceEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaProducerGroupCodeLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaProducerGroupCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyAdvancesInqAdvanceAreaProducerGroupCode" styleClass="text" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.producerGroupCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaProducerGroupCode" id="policyAdvancesInqAdvanceAreaProducerGroupCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaAdvanceToDateLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaAdvanceToDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyAdvancesInqAdvanceAreaAdvanceToDate" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.advanceToDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaAdvanceToDate" id="policyAdvancesInqAdvanceAreaAdvanceToDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaLevel1AgentRoleCodeLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaLevel1AgentRoleCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyAdvancesInqAdvanceAreaLevel1AgentRoleCode" styleClass="text" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.level1AgentRoleCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaLevel1AgentRoleCode" id="policyAdvancesInqAdvanceAreaLevel1AgentRoleCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaInitialAdvanceAmountLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaInitialAdvanceAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyAdvancesInqAdvanceAreaInitialAdvanceAmount" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.initialAdvanceAmount}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaInitialAdvanceAmount" id="policyAdvancesInqAdvanceAreaInitialAdvanceAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="level1AgentNumberLabel"
+					  value="#{msg.level1AgentNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="level1AgentNumber" styleClass="text" value="#{PolicyAdvancesBackingBean.level1AgentNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="level1AgentNumber" id="level1AgentNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaOffsetRecoupTotalLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaOffsetRecoupTotal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyAdvancesInqAdvanceAreaOffsetRecoupTotal" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.offsetRecoupTotal}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaOffsetRecoupTotal" id="policyAdvancesInqAdvanceAreaOffsetRecoupTotalMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaWritingAgentNameLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaWritingAgentName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyAdvancesInqAdvanceAreaWritingAgentName" styleClass="text" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.writingAgentName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaWritingAgentName" id="policyAdvancesInqAdvanceAreaWritingAgentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentNumberLabel"
+					  value="#{msg.agentNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentNumber" styleClass="text" value="#{PolicyAdvancesBackingBean.agentNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentNumber" id="agentNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaHierarchyLevelRLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaHierarchyLevelR}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyAdvancesInqAdvanceAreaHierarchyLevelR" styleClass="text" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.hierarchyLevelR}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaHierarchyLevelR" id="policyAdvancesInqAdvanceAreaHierarchyLevelRMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyAdvancesInqAdvanceAreaAgentNameLabel"
+					  value="#{msg.policyAdvancesInqAdvanceAreaAgentName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyAdvancesInqAdvanceAreaAgentName" styleClass="text" value="#{PolicyAdvancesBackingBean.policyAdvancesInqAdvanceArea.agentName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyAdvancesInqAdvanceAreaAgentName" id="policyAdvancesInqAdvanceAreaAgentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Bookmark2"/>
+		<table  id="bookmark2"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AdvanceAdjustments"/>
+		<table  id="advanceAdjustments"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.advanceAdjustmentsGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="adjustAdvanceEventLabel"
+					  value="#{msg.adjustAdvanceEvent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="adjustAdvanceEvent" value="#{PolicyAdvancesBackingBean.adjustAdvanceEvent}" onclick="setFieldChange(true);;adjustAdvanceEvent_changed();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="adjustAdvanceEvent" id="adjustAdvanceEventMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxDebitCreditLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.trxDebitCredit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="trxDebitCredit" value="#{PolicyAdvancesBackingBean.trxDebitCredit}" styleClass="radioLabel"
+						onclick="setFieldChange(true); trxDebitCredit_changed(this);enableButton();
+; "
+						>
+						<f:selectItems value="#{PolicyAdvancesBackingBean.trxDebitCreditOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="trxDebitCredit" id="trxDebitCreditMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdjustmentAmountLabel"
+					  value="#{msg.advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdjustmentAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdjustmentAmount" styleClass="textInput numberText" value="#{PolicyAdvancesBackingBean.advanceBalanceAdjustmentTrx.advanceBalanceAdjustmentTrxTransactionInformation.trxAdjustmentAmount}" required="false" maxlength="14" 
+								 onblur="blurUnitControl(this,10,2);"
+						         onchange="setFieldChange(true);;enableButton();
+;">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdjustmentAmount" id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdjustmentAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdvanceDateAdjustmentLabel"
+					  value="#{msg.advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdvanceDateAdjustment}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdvanceDateAdjustment"
+                                style="white-space:nowrap"
+                                widgetVar="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdvanceDateAdjustment_DateWidget"
+                                value="#{PolicyAdvancesBackingBean.advanceBalanceAdjustmentTrx.advanceBalanceAdjustmentTrxTransactionInformation.trxAdvanceDateAdjustment}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdvanceDateAdjustment" id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxAdvanceDateAdjustmentMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxDescriptionLabel"
+					  value="#{msg.advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxDescription}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxDescription" styleClass="textInput"  value="#{PolicyAdvancesBackingBean.advanceBalanceAdjustmentTrx.advanceBalanceAdjustmentTrxTransactionInformation.trxDescription}"  required="false"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxDescription" id="advanceBalanceAdjustmentTrxAdvanceBalanceAdjustmentTrxTransactionInformationTrxDescriptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="originGroup"/>
+		<table  id="originGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="50%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceBalanceAdjustmentTrxOrigEffectiveDateLabel"
+					  value="#{msg.advanceBalanceAdjustmentTrxOrigEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="advanceBalanceAdjustmentTrxOrigEffectiveDate" value="#{PolicyAdvancesBackingBean.advanceBalanceAdjustmentTrx.origEffectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="advanceBalanceAdjustmentTrxOrigEffectiveDate" id="advanceBalanceAdjustmentTrxOrigEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceBalanceAdjustmentTrxOriginatorCodeLabel"
+					  value="#{msg.advanceBalanceAdjustmentTrxOriginatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="advanceBalanceAdjustmentTrxOriginatorCode" styleClass="text" value="#{PolicyAdvancesBackingBean.advanceBalanceAdjustmentTrx.originatorCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="advanceBalanceAdjustmentTrxOriginatorCode" id="advanceBalanceAdjustmentTrxOriginatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Bookmark3"/>
+		<table  id="bookmark3"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="realTimeGroup"/>
+		<table  id="realTimeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="38%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processAsLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.processAs}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="processAs" styleClass="textInput"   value="#{PolicyAdvancesBackingBean.processAs}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="processAsSelectItems" value="#{PolicyAdvancesBackingBean.processAsOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="processAs" id="processAsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyAdvancesBackingBean.processSubmit}" 
+           actionListener="#{PolicyAdvancesBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyAdvancesBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PolicyAdvancesBackingBean.processCancel}" 
+           rendered="#{PolicyAdvancesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyAdvancesBackingBean.processDelete}" 
+           actionListener="#{PolicyAdvancesBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyAdvancesBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+        <h:commandButton id="cmdReturnToPending" immediate="true"
+                         rendered="#{NavigationHistory.returnToPendingEventsApplicable}"
+                         action="#{NavigationHistory.returnToPendingEvents}" />
+        <h:commandButton id="cmdReturnToError" immediate="true"
+                         rendered="#{NavigationHistory.returnToErrorEventsApplicable}"
+                         action="#{NavigationHistory.returnToErrorEvents}" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyAdvancesBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

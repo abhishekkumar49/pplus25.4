@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOB1O">
+
+    <resultMap id="TOB1OResult" type="TOB1O">
+        <result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+        <!--  
+             userArea must never use any custom type handler, because that would break
+             the process of discovery of high-value character used for business rules access. 
+          -->
+        <result property="userArea" column="USER_AREA" />
+        <result property="companyName" column="COMPANY_NAME" typeHandler="StringUpperCaseHandler" />
+        <result property="companyNameAbbrv" column="COMPANY_NAME_ABBRV" typeHandler="StringUpperCaseHandler" />
+    </resultMap>
+
+    <select id="selectByPrimaryKeyFromTOB1O" resultMap="TOB1OResult" parameterType="TOB1O">
+        SELECT COMPANY_CODE,
+               USER_AREA,
+               COMPANY_NAME,
+               COMPANY_NAME_ABBRV
+
+        FROM ${schema}.TOB1O
+
+       WHERE COMPANY_CODE = #{companyCode}
+         AND USER_AREA = #{userArea}
+    </select>
+
+    <select id="selectListFromTOB1O" resultMap="TOB1OResult" parameterType="TOB1O">
+        SELECT COMPANY_CODE,
+               USER_AREA,
+               COMPANY_NAME,
+               COMPANY_NAME_ABBRV
+
+        FROM ${schema}.TOB1O
+		 <where>
+    		<if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    		<if test="userArea != null">
+        		AND USER_AREA = #{userArea}
+    		</if>
+    		<if test="companyName != null">
+        	 	AND COMPANY_NAME = #{companyName}
+    		</if>
+    		<if test="companyNameAbbrv != null">
+        		AND COMPANY_NAME_ABBRV = #{companyNameAbbrv}
+    		</if>
+  		</where>
+    </select>
+
+    <insert id="insertTOB1OFromBytes" parameterType="TOB1O">
+      INSERT into ${schema}.TOB1O
+                  (COMPANY_CODE,
+                   USER_AREA,
+                   COMPANY_NAME,
+                   COMPANY_NAME_ABBRV)
+
+           VALUES (#{companyCode},
+                   #{userArea},
+                   #{companyName},
+                   #{companyNameAbbrv})    
+    </insert>
+
+   <delete id="deleteFromTOB1O" parameterType="TOB1O">
+      DELETE FROM ${schema}.TOB1O 
+        <where>
+            <if test="companyCode != null">
+                AND COMPANY_CODE = #{companyCode}
+            </if>
+            <if test="userArea != null">
+                AND USER_AREA = #{userArea}
+            </if>
+        </where>
+    </delete>
+
+</mapper>

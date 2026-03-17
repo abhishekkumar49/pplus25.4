@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1261, T0199,ENH-1569 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOB4O">
+    
+    <resultMap id="TOB4OResult" type="TOB4O">
+        <result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+        <result property="variationCode1" column="VARIATION_CODE_1" typeHandler="HighValueStringHandler" />
+        <result property="variationCode2" column="VARIATION_CODE_2" typeHandler="HighValueStringHandler" />
+        <result property="advPlanCode" column="ADV_PLAN_CODE" typeHandler="HighValueStringHandler" />
+        <result property="effectiveDate" column="EFFECTIVE_DATE" />
+        <result property="covPlanCode" column="COV_PLAN_CODE" typeHandler="HighValueStringHandler" />
+        <result property="producerType" column="PRODUCER_TYPE" typeHandler="HighValueStringHandler" />
+        <result property="trxType" column="TRX_TYPE" typeHandler="HighValueStringHandler" />
+        <result property="duration" column="DURATION" />
+        <result property="levelCode" column="LEVEL_CODE" />
+        <result property="agentRoleCode" column="AGENT_ROLE_CODE" typeHandler="HighValueStringHandler" />
+        <result property="userArea" column="USER_AREA" typeHandler="StringUpperCaseHandler" />
+        <result property="advanceBasis" column="ADVANCE_BASIS" typeHandler="StringUpperCaseHandler" />
+        <result property="billOptCd1" column="BILL_OPT_CD_1" typeHandler="StringUpperCaseHandler" />
+        <result property="billOptCd2" column="BILL_OPT_CD_2" typeHandler="StringUpperCaseHandler" />
+        <result property="billOptCd3" column="BILL_OPT_CD_3" typeHandler="StringUpperCaseHandler" />
+        <result property="billOptCd4" column="BILL_OPT_CD_4" typeHandler="StringUpperCaseHandler" />
+        <result property="billOptCd5" column="BILL_OPT_CD_5" typeHandler="StringUpperCaseHandler" />
+        <result property="billOptCd6" column="BILL_OPT_CD_6" typeHandler="StringUpperCaseHandler" />
+        <result property="pctMonUseCode" column="PCT_MON_USE_CODE" typeHandler="StringUpperCaseHandler" />
+        <result property="advancePct" column="ADVANCE_PCT" />
+        <result property="advanceMon" column="ADVANCE_MON" />
+        <result property="interimRecDays" column="INTERIM_REC_DAYS" />
+        <result property="ultimateRecDays" column="ULTIMATE_REC_DAYS" />
+        <result property="asEarnedInd" column="AS_EARNED_IND" />
+        <result property="skipAdvCalc" column="SKIP_ADV_CALC" />
+    </resultMap>
+
+    <select id="selectWildcardListFromTOB4O" parameterType="TOB4O" resultMap="TOB4OResult">
+        SELECT TOB4O.COMPANY_CODE,
+               TOB4O.VARIATION_CODE_1,
+               TOB4O.VARIATION_CODE_2,
+               TOB4O.ADV_PLAN_CODE,
+               TOB4O.EFFECTIVE_DATE,
+               TOB4O.COV_PLAN_CODE,
+               TOB4O.PRODUCER_TYPE,
+               TOB4O.TRX_TYPE,
+               TOB4O.DURATION,
+               TOB4O.LEVEL_CODE,
+               TOB4O.AGENT_ROLE_CODE,
+               TOB4O.USER_AREA,
+               TOB4O.ADVANCE_BASIS,
+               TOB4O.BILL_OPT_CD_1,
+               TOB4O.BILL_OPT_CD_2,
+               TOB4O.BILL_OPT_CD_3,
+               TOB4O.BILL_OPT_CD_4,
+               TOB4O.BILL_OPT_CD_5,
+               TOB4O.BILL_OPT_CD_6,
+               TOB4O.PCT_MON_USE_CODE,
+               TOB4O.ADVANCE_PCT,
+               TOB4O.ADVANCE_MON,
+               TOB4O.INTERIM_REC_DAYS,
+               TOB4O.ULTIMATE_REC_DAYS,
+               TOB4O.AS_EARNED_IND,
+			   TOB4O.SKIP_ADV_CALC
+         FROM ${schema}.TOB4O TOB4O
+
+        <where>
+            <if test="companyCode != null">
+                AND TOB4O.COMPANY_CODE = #{companyCode}
+            </if>
+
+            <if test="productCode != null and productCode != ''">
+              	AND ((TOB4O.VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  TOB4O.VARIATION_CODE_2 = #{variationCode2,typeHandler=HighValueStringHandler})
+              	OR (TOB4O.VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  TOB4O.VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler})
+              	OR (TOB4O.VARIATION_CODE_1 = #{wildCard_1,typeHandler=HighValueStringHandler}      AND  TOB4O.VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler}))
+            </if>
+
+            <if test="advPlanCode != null">
+               	AND (TOB4O.ADV_PLAN_CODE = #{advPlanCode,typeHandler=HighValueStringHandler}
+              	OR TOB4O.ADV_PLAN_CODE = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="effectiveDate != null">
+               	AND <![CDATA[TOB4O.EFFECTIVE_DATE <= #{effectiveDate}]]>
+            </if>
+
+            <if test="covPlanCode != null">
+              	AND  (TOB4O.COV_PLAN_CODE = #{covPlanCode,typeHandler=HighValueStringHandler}
+              	OR TOB4O.COV_PLAN_CODE = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="producerType != null">
+                AND (TOB4O.PRODUCER_TYPE = #{producerType,typeHandler=HighValueStringHandler}
+              	OR TOB4O.PRODUCER_TYPE = #{wildCard_1,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="trxType != null">
+              	AND (TOB4O.TRX_TYPE = #{trxType,typeHandler=HighValueStringHandler}
+              	OR TOB4O.TRX_TYPE = #{wildCard_4,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="duration != null">
+               	AND (TOB4O.DURATION >= #{duration} 
+               	OR TOB4O.DURATION = 99)
+            </if>
+
+            <if test="levelCode != null">
+              	AND (TOB4O.LEVEL_CODE = #{levelCode}
+              	OR TOB4O.LEVEL_CODE = 99)
+            </if>
+
+            <if test="agentRoleCode != null">
+               	AND (TOB4O.AGENT_ROLE_CODE = #{agentRoleCode,typeHandler=HighValueStringHandler}
+              	OR TOB4O.AGENT_ROLE_CODE = #{wildCard_2,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="userArea != null">
+              	AND TOB4O.USER_AREA = #{userArea}
+            </if>
+        </where>
+
+         ORDER BY TOB4O.VARIATION_CODE_1 ASC,
+                  TOB4O.VARIATION_CODE_2 ASC,
+                  TOB4O.ADV_PLAN_CODE    ASC,
+                  TOB4O.EFFECTIVE_DATE   DESC,
+                  TOB4O.COV_PLAN_CODE    ASC,
+                  TOB4O.PRODUCER_TYPE    ASC,
+                  TOB4O.TRX_TYPE         ASC,
+                  TOB4O.DURATION         ASC,
+                  TOB4O.LEVEL_CODE       ASC,
+                  TOB4O.AGENT_ROLE_CODE  ASC,
+                  TOB4O.USER_AREA        ASC
+    </select>
+</mapper>

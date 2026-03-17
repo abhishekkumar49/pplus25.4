@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199, PPLUSDEV-7720 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="POLHIST_POLHIST_PREMIUM">
+
+	<resultMap id="POLHISTPREMIUMResult" type="POLHISTPREMIUM">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="fileCode" column="FILE_CODE" />
+		<result property="trxCode" column="TRX_CODE" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="processDate" column="PROCESS_DATE" />
+		<result property="reversalFileCode" column="REVERSAL_FILE_CODE" />
+		<result property="reversalCode" column="REVERSAL_CODE" />
+		<result property="trxAmount" column="TRX_AMOUNT" />
+		<result property="coverageSequenceNo" column="COVERAGE_SEQUENCE_NO" />
+		<result property="admnPostNumber" column="ADMN_POST_NUMBER" />
+		<result property="fundNumber" column="FUND_NUMBER" />
+		<result property="insuredLastName" column="INSURED_LAST_NAME" />
+		<result property="ten35Indicator" column="TEN35_INDICATOR" />
+		<result property="basisAmount" column="BASIS_AMOUNT" />
+		<result property="contraPremiumInd" column="CONTRA_PREMIUM_IND" />
+	</resultMap>
+
+	<select id="selectListFromPolHistPremium" resultMap="POLHISTPREMIUMResult" parameterType="POLHISTPREMIUM">
+
+		Select DISTINCT
+
+		A.COMPANY_CODE as COMPANY_CODE,
+		A.POLICY_NUMBER as POLICY_NUMBER,
+		A.EFFECTIVE_DATE as EFFECTIVE_DATE,
+		A.PROCESS_DATE as PROCESS_DATE,
+		A.TRX_CODE as TRX_CODE,
+		A.FILE_CODE as FILE_CODE,
+		A.REVERSAL_CODE as REVERSAL_CODE,
+		A.REVERSAL_FILE_CODE as REVERSAL_FILE_CODE,
+		A.COVERAGE_SEQUENCE_NO as COVERAGE_SEQUENCE_NO,
+		A.ADMN_POST_NUMBER as ADMN_POST_NUMBER,
+		A.FUND_NUMBER as FUND_NUMBER,
+		A.TRX_AMOUNT as TRX_AMOUNT,
+		B.CONTRA_PREMIUM_IND as CONTRA_PREMIUM_IND,
+		B.TEN35_INDICATOR as TEN35_INDICATOR,
+		B.BASIS_AMOUNT as BASIS_AMOUNT,
+		B.INSURED_LAST_NAME as INSURED_LAST_NAME
+
+		FROM ${schema}.POLHIST AS A LEFT OUTER JOIN ${schema}.POLHIST_PREMIUM AS B
+		ON A.POLICY_NUMBER = B.POLICY_NUMBER
+		AND A.FILE_CODE = B.FILE_CODE
+		
+		WHERE A.POLICY_NUMBER = #{policyNumber} 
+	          order by PROCESS_DATE DESC, EFFECTIVE_DATE DESC,  FILE_CODE DESC
+	</select>
+</mapper>

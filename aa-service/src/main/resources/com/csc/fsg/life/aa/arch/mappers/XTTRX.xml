@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1524 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="XTTRX">
+
+	<resultMap id="XTTRXResult" type="XTTRX">
+			<result property="seqNumber" column="SEQUENCE_NUM" />
+			<result property="cycleNumber" column="CYCLE_NUMBER" />
+			<result property="companyCode" column="COMPANY_CODE" />
+			<result property="policyNumber" column="POLICY_NUMBER" />
+			<result property="trxCode" column="TRX_CODE" />
+			<result property="effectiveDate" column="EFFECTIVE_DATE" />
+			<result property="groupProcessInd" column="GROUP_PROCESS_IND" />
+			<result property="originatorCode" column="ORIGINATOR_CODE" />
+			<result property="processDate" column="PROCESS_DATE" />
+			<result property="systemSourceCode" column="SYSTEM_SORCE_CODE" />
+			<result property="reversalCode" column="REVERSAL_CODE" />
+			<result property="trxAmount" column="TRX_AMOUNT" />
+			<result property="adminSeqNo" column="ADMIN_SEQUENCE_NO" />
+			<result property="coverageSeqNumber" column="COVERAGE_SEQ_NO" />
+			<result property="productCode1" column="PRODUCT_CODE1" />
+			<result property="fundNo" column="FUND_NUMBER" />
+			<result property="insuredLastName" column="INSURED_LAST_NAME" />
+			<result property="policyStatus" column="POLICY_STATUS" />
+			<result property="ten35Indicator" column="TEN35_INDICATOR" />
+			<result property="freeWithdrawAmt" column="FREE_WITHDRAW_AMT" />
+			<result property="processAmount" column="PROCESS_AMOUNT" />
+			<result property="userArea1" column="USER_AREA1" />
+			<result property="userArea2" column="USER_AREA2" />
+			<result property="confirmationIdInd" column="CONFIRMATION_ID_IND" />
+			<result property="confirmationId" column="CONFIRMATION_ID" />
+			<result property="origProcessDate" column="ORIG_PROCESS_DT_R" />
+	</resultMap>
+	
+	<select id="selectListFromXTTRX" resultMap="XTTRXResult" parameterType="XTTRX">
+		SELECT
+			SEQUENCE_NUM,
+			CYCLE_NUMBER,
+			COMPANY_CODE,
+			POLICY_NUMBER,
+			TRX_CODE,
+			EFFECTIVE_DATE,
+			GROUP_PROCESS_IND,
+			ORIGINATOR_CODE,
+			PROCESS_DATE,
+			SYSTEM_SORCE_CODE,
+			REVERSAL_CODE,
+			TRX_AMOUNT,
+			ADMIN_SEQUENCE_NO,
+			COVERAGE_SEQ_NO,
+			PRODUCT_CODE1,
+			FUND_NUMBER,
+			INSURED_LAST_NAME,
+			POLICY_STATUS,
+			TEN35_INDICATOR,
+			FREE_WITHDRAW_AMT,
+			PROCESS_AMOUNT,
+			USER_AREA1,
+			USER_AREA2,
+			CONFIRMATION_ID_IND,
+			CONFIRMATION_ID,
+			ORIG_PROCESS_DT_R
+		FROM ${schema}.XTTRX
+			<where>
+					<if test="searchInd != 'Q'.toString() and searchInd != 'V'.toString() and policyNumber != null and policyNumber != ''">
+						AND (POLICY_NUMBER) like CONCAT('%', CONCAT(#{policyNumber}, '%'))
+					</if>
+					<if test="cycleNumber != null and cycleNumber != ''">
+						AND (CYCLE_NUMBER) like CONCAT('%', CONCAT(#{cycleNumber}, '%'))
+					</if> 
+					<if test="searchInd == 'V'.toString()">
+						AND POLICY_NUMBER = #{policyNumber}
+    				</if>
+		   </where>
+		   <if test="searchInd != 'A'.toString()">
+		   		ORDER BY COMPANY_CODE, POLICY_NUMBER
+		   		FETCH FIRST 201 ROWS ONLY
+		   </if>
+	</select>
+	
+	<select id="selectXTTRXByPrimaryKey" resultMap="XTTRXResult" parameterType="java.lang.Long">
+		SELECT
+			SEQUENCE_NUM,
+			CYCLE_NUMBER,
+			COMPANY_CODE,
+			POLICY_NUMBER,
+			TRX_CODE,
+			EFFECTIVE_DATE,
+			GROUP_PROCESS_IND,
+			ORIGINATOR_CODE,
+			PROCESS_DATE,
+			SYSTEM_SORCE_CODE,
+			REVERSAL_CODE,
+			TRX_AMOUNT,
+			ADMIN_SEQUENCE_NO,
+			COVERAGE_SEQ_NO,
+			PRODUCT_CODE1,
+			FUND_NUMBER,
+			INSURED_LAST_NAME,
+			POLICY_STATUS,
+			TEN35_INDICATOR,
+			FREE_WITHDRAW_AMT,
+			PROCESS_AMOUNT,
+			USER_AREA1,
+			USER_AREA2,
+			CONFIRMATION_ID_IND,
+			CONFIRMATION_ID,
+			ORIG_PROCESS_DT_R
+		FROM ${schema}.XTTRX
+			WHERE SEQUENCE_NUM = #{seqNumber}
+		ORDER BY COMPANY_CODE, POLICY_NUMBER
+	</select>
+	
+	<insert id="insertXTTRX" parameterType="XTTRX">
+		INSERT into
+		${schema}.XTTRX(
+			CYCLE_NUMBER,
+			COMPANY_CODE,
+			POLICY_NUMBER,
+			TRX_CODE,
+			EFFECTIVE_DATE,
+			GROUP_PROCESS_IND,
+			ORIGINATOR_CODE,
+			PROCESS_DATE,
+			SYSTEM_SORCE_CODE,
+			REVERSAL_CODE,
+			TRX_AMOUNT,
+			ADMIN_SEQUENCE_NO,
+			COVERAGE_SEQ_NO,
+			PRODUCT_CODE1,
+			FUND_NUMBER,
+			INSURED_LAST_NAME,
+			POLICY_STATUS,
+			TEN35_INDICATOR,
+			FREE_WITHDRAW_AMT,
+			PROCESS_AMOUNT,
+			USER_AREA1,
+			USER_AREA2,
+			CONFIRMATION_ID_IND,
+			CONFIRMATION_ID,
+			ORIG_PROCESS_DT_R
+			) VALUES (
+				#{cycleNumber},
+				#{companyCode},
+				#{policyNumber},
+		        #{trxCode},
+		        #{effectiveDate},
+		        #{groupProcessInd},
+		        #{originatorCode},
+		        #{processDate},
+		        #{systemSourceCode},
+		        #{reversalCode},
+		        #{trxAmount},
+		        #{adminSeqNo},
+		        #{coverageSeqNumber},
+				#{productCode1},
+				#{fundNo},
+				#{insuredLastName},
+				#{policyStatus},
+				#{ten35Indicator},
+				#{freeWithdrawAmt},
+				#{processAmount},
+				#{userArea1},
+				#{userArea2},
+				#{confirmationIdInd},
+				#{confirmationId},
+				#{origProcessDate}
+		)
+	</insert>
+	
+	<update id="updateXTTRX" parameterType="XTTRX">
+		UPDATE ${schema}.XTTRX SET
+			CYCLE_NUMBER = #{cycleNumber},
+			COMPANY_CODE = #{companyCode},
+			POLICY_NUMBER = #{policyNumber},
+			TRX_CODE = #{trxCode},
+			EFFECTIVE_DATE = #{effectiveDate},
+			GROUP_PROCESS_IND = #{groupProcessInd},
+			ORIGINATOR_CODE =  #{originatorCode},
+			PROCESS_DATE =  #{processDate},
+			SYSTEM_SORCE_CODE = #{systemSourceCode},
+			REVERSAL_CODE = #{reversalCode},
+			TRX_AMOUNT = #{trxAmount},
+			ADMIN_SEQUENCE_NO = #{adminSeqNo},
+			COVERAGE_SEQ_NO = #{coverageSeqNumber},
+			PRODUCT_CODE1 = #{productCode1},
+			FUND_NUMBER = #{fundNo},
+			INSURED_LAST_NAME = #{insuredLastName},
+			POLICY_STATUS = #{policyStatus},
+			TEN35_INDICATOR = #{ten35Indicator},
+			FREE_WITHDRAW_AMT = #{freeWithdrawAmt},
+			PROCESS_AMOUNT = #{processAmount},
+			USER_AREA1 = #{userArea1},
+			USER_AREA2 = #{userArea2},
+			CONFIRMATION_ID_IND = #{confirmationIdInd},
+			CONFIRMATION_ID = #{confirmationId},
+			ORIG_PROCESS_DT_R = #{origProcessDate}
+			WHERE
+			SEQUENCE_NUM = #{seqNumber}		
+	</update>
+	
+	<delete id="deleteXTTRX" parameterType="java.lang.Long">
+		DELETE FROM ${schema}.XTTRX WHERE SEQUENCE_NUM = #{seqNumber}
+	</delete>
+		
+	<select id="selectMaxSequenceNumFromXTTRX" resultType="java.lang.Long">
+		SELECT MAX(SEQUENCE_NUM)FROM ${schema}.XTTRX
+	</select>		
+</mapper>

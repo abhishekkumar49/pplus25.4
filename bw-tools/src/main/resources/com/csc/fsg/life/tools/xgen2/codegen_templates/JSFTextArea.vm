@@ -1,0 +1,30 @@
+## Modifications: ENH1050, ENH1132B, ENH1220P
+##
+#set($customCond = $field.CustomOnChangeJavaCondition)
+#set($hasCustomDisableCond = ${generator.hasCustomDisableCondition(${field})})
+#set($isSecured = ${field.secured})
+#if($field.InTable)
+				<h:column#if($hasFuncIdentifer) rendered="#{${backingBean}.${id}Allowed}"#end>
+					<f:facet name="header">
+			            <h:outputText value="#{msg.$id}" />
+					</f:facet>
+					<s:inputTextarea id="$id" rows="$rows" cols="$cols" value="#{row.$fieldLeaf}"#if(${field.readOnly}) disabled="#{booleanProxy.trueValue}" styleClass="textTableInput"#elseif(${hasCustomDisableCond}) disabled="#{${generator.buildCustomDisableFunction(${backingBean}, "row", ${field})}}"#end onchange="setFieldChange(true);"
+#if(${isSecured})
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+					/>
+				</h:column>
+#else
+					<s:inputTextarea id="$id" rows="$rows" cols="$cols" value="#{${backingBean}.$value}" required="${field.isRequired()}" styleClass="textInput"#if(${field.readOnly}) disabled="#{booleanProxy.trueValue}"#elseif(${hasCustomDisableCond}) disabled="#{${generator.buildCustomDisableFunction(${backingBean}, ${field})}}"#end #if($customCond)immediate="true" valueChangeListener="#{$backingBean.${customCond.function}}"#end 
+#if(${isSecured})
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+#if(!${customCond.rerender}) 
+						onchange="setFieldChange(true);$generator.renderAbstractFieldConditionCall($field);$generator.renderCustomConditionCall($field);#if($customCond)this.form.onsubmit();this.form.submit();#end"
+#end
+					>
+#if(${customCond.rerender})
+						<a4j:support id="${id}AjaxSupport" event="onchange" ajaxSingle="${customCond.rerender.ajaxSingle}"#if(${customCond.rerender.rerender}) reRender="${customCond.rerender.rerender}"#end onsubmit="onAjaxSubmit()" oncomplete="#if(${customCond.rerender.onRerenderComplete})${customCond.rerender.onRerenderComplete};#end setFieldChange(true);onAjaxComplete()" />
+#end
+					</s:inputTextarea>
+#end

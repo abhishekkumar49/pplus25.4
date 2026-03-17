@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!-- Modifications: T0196, ENH1243, T0217, PPLUS-61 -->
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+       xmlns:config="http://www.csc.com/schema/config"
+       xsi:schemaLocation="
+http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd 
+http://www.csc.com/schema/config http://www.csc.com/schema/config/config.xsd">
+<!-- 
+	This document contains all configuration application specific properties
+	1. Environments
+	2. Application Specific Options
+-->
+	<bean id="AppConfigContext"
+		class="com.csc.fsg.life.pplus.portal.context.PPlusPortalApplicationConfigBean"> 
+		<!-- <property name="maskingEnabled" value="true"/> -->
+		<property name="environments">
+			<map>
+				<!-- <entry key="BASE" value="BASE" /> -->
+			</map>
+		</property>
+	</bean>
+	
+
+	<bean id="AVMConfigBean"
+		class="com.csc.fsg.life.avm.environments.AVMConfigBean">
+		<property name="applicationId">	<value>PPLUS</value> </property>
+		<property name="environmentId">	<value>BASE</value> </property>
+		<property name="status"> <value>OFF</value> </property>
+		<property name="dataSource"> <ref bean="avm" /> </property>
+		<property name="accessCacheStatus"> <value>OFF</value></property>
+		<property name="schema"> <value>AVM</value> </property>
+	</bean>
+
+  	<bean id="asciiConverter" class="com.csc.fsg.life.convert.ASCIIConverter">
+		<property name="upperCase">
+			<value type="boolean">true</value>
+		</property>
+	</bean>
+
+  <bean id="cicsConverter" class="com.csc.fsg.life.convert.CICSConverter">
+    <property name="upperCase">
+      <value type="boolean">true</value>
+    </property>
+  </bean>
+
+	<!-- Updated to use dynamic values instead of hard-coded credentials. Username 
+		and Password will now be passed as arguments (e.g., 
+		-Dusername=xxx,-Dpassword=xxx) This improves security and flexibility. -->
+	<bean id="userConfig" class="com.csc.fsg.life.pplus.portal.config.UserConfig">
+		<property name="username"><value>${username}</value></property>
+		<property name="password"><value>${password}</value>	</property>
+	</bean>
+
+  <bean id="webServiceProviderXMLG" class="com.csc.fsg.life.pplus.portal.config.WebServiceProviderConfig">
+  	<property name="username" value="#{userConfig.username}"/>
+  	<property name="password" value="#{userConfig.password}"/>
+  	<property name="inputDir"><value>C:\\TestClient\\Input\\pplus\\</value></property>
+  	<property name="outputDir"><value>C:\\TestClient\\Output\\pplus\\</value></property>
+  	
+  	<!-- Updated to use dynamic values instead of hard-coded credentials. endPoint 
+		will now be passed as arguments (e.g., -DendPoint= URL
+		-Dusername=xxx,-Dpassword=xxx) This improves security and flexibility. -->
+	<property name="endPoint"><value>${endPoint}</value></property> 
+  	<property name="debug"><value>1</value></property>
+  	<property name="timeout"><value>10000</value></property>
+  	<property name="system" value="PPLUS"/>
+  </bean>
+  
+  <bean id="webServiceProducerList" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>228ProducerList.xml</value></property>
+  	<property name="transaction"><value>Tx228</value></property>
+  </bean>
+
+  <bean id="webServiceProducerSummary" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>206ProducerSummary.xml</value></property>
+  	<property name="transaction"><value>Tx206</value></property>
+  </bean>
+  
+  <bean id="webServiceProducerAddresses" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>228ProducerAddresses.xml</value></property>
+  	<property name="transaction"><value>Tx228</value></property>
+  </bean>
+  
+  <bean id="webServiceProducerAddressesAdd" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186ProducerAddressesAdd.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  
+  <bean id="webServiceProducerAddressesUpdate" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186ProducerAddressesUpdate.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  
+  <bean id="webServiceProducerAddressesDelete" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186ProducerAddressesDelete.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  
+  <bean id="webServicePendingPay" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>206PendPay.xml</value></property>
+  	<property name="transaction"><value>Tx206</value></property>
+  </bean>
+  
+   <bean id="webServiceProducerCommunicationInquire" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>228CommNumbersInquiry.xml</value></property>
+  	<property name="transaction"><value>Tx228</value></property>
+  </bean>
+  
+  <bean id="webServiceProducerCommunicationUpdate" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186CommunicationNumbersUpdate.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  
+   <bean id="webServiceProducerCommunicationDelete" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186CommunicationNumbersDelete.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  
+   <bean id="webServiceProducerCommunicationChange" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186CommunicationNumbersChange.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  
+   <bean id="webServiceProducerNotesInquire" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>228AgentNotesInquiry.xml</value></property>
+  	<property name="transaction"><value>Tx228</value></property>
+  </bean>
+  <bean id="webServiceProducerNotesAdd" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186AgentNotesAdd.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  <bean id="webServiceProducerNotesUpdate" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186AgentNotesUpd.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  <bean id="webServiceProducerNotesDelete" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>186AgentNotesDelete.xml</value></property>
+  	<property name="transaction"><value>Tx186</value></property>
+  </bean>
+  <bean id="webServicePayOnDemandInquire" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>206PODInquiry.xml</value></property>
+  	<property name="transaction"><value>Tx206</value></property>
+  </bean>
+  <bean id="webServicePayOnDemandSubmit" class="com.csc.fsg.life.pplus.portal.config.WebServiceConfig">
+  	<property name="inputFile"><value>1206PODRequest.xml</value></property>
+  	<property name="transaction"><value>Tx1206</value></property>
+  </bean>
+</beans>

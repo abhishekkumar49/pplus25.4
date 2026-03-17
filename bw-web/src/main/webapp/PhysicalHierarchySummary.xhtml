@@ -1,0 +1,1249 @@
+<!-- Modifications: T0180, PPLUS-526, PPLUS-626, PPLUS-622, PPLUS-640, PPLUS-625, PPLUS-628, ENH1220P -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">  
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<!-- Include common button bar -->
+        <table cellpadding="0" cellspacing="0" border="0" width="50%" height="100%" align="right">
+        <tr>
+          <td style="padding-left: 15;">
+             <input class="buttonTiny" type="button" name="cancelbutton" id="cancelbutton" value="Cancel" onClick="cancelOnClick()"/>
+          </td>
+          <td width="33%" align="center">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="deletebutton" id="deletebutton" value="Delete" 
+                onclick="deleteOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>          
+          <td width="33%" align="right">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="submitbutton" id="submitbutton" value="Submit" 
+                onClick="submitOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>
+        </tr>
+        </table>
+  </ui:define>
+
+  <ui:define name="includes">
+	<style type="text/css">
+		.TreeContainer {
+			overflow: auto;
+			height : 250px;
+			width:	500px
+		}
+	</style>
+
+	<h:outputScript>
+    //<![CDATA[
+
+	/**
+	 *  This function is called automatically after the page body
+	 *  has completed loading.
+	 */
+	function onLoadMain() {
+		
+		getById("search").disabled = true;
+		
+		if (getById("enabledLocate").value == "Y") {
+			getById("locateID").disabled = false;
+			getById("locateType").disabled = false;
+			getById("locate").disabled = false;
+		} else {
+			getById("locateID").disabled = true;
+			getById("locateType").disabled = true;
+			getById("locate").disabled = true;
+		}
+		
+		getById("deletebutton").disabled = true;
+		getById("cancelbutton").disabled = true;
+		
+		if (getById("undoBtnDisabled").value == "true") {
+			if (getById("undo") != null)
+				getById("undo").disabled = true;
+		} else {
+			if (getById("undo") != null)
+				getById("undo").disabled = false;
+		}
+		
+		if (getById("submitBtnDisabled").value == "true") {
+			getById("submitbutton").disabled = true;
+		} else {
+			getById("submitbutton").disabled = false;
+			getById("cancelbutton").disabled = false;
+		}
+		
+		displayModalDialog();
+	}
+	
+	function displayModalDialog(){
+		if (getById("aggregationModalDialogVisible").value == "true") {
+			displayAggregation();
+		} else if (getById("hierarchyModalDialogVisible").value == "true") {
+			displayHierarchy();
+		} 
+	}
+	
+	function enableLocateAgent(id) {
+		if(getById(id + ":physicalHierarchySourceInfoSourceInfoAssignment").value != "" )
+				getById(id+":locateAgent").disabled = false;
+	}
+	
+	function disableLocateAgent(id) {
+		getById(id).disabled = true;
+	}
+	
+	function displayHierarchy() {
+		prepareHierarchyModalDialogControls();
+		displayHierarchyModalDialog();
+	}
+	
+	function prepareHierarchyModalDialogControls() {
+		if (getById("locateAgent") != null)
+			getById("locateAgent").disabled = true;
+		
+		if (getById("hierarchyModalDialogSubmitButton") != null) {
+			getById("hierarchyModalDialogSubmitButton").value = "Save";
+			/*if (getById("viewMode").value == "true") {
+				getById("hierarchyModalDialogSubmitButton").disabled = true;
+			}*/
+		}
+	}
+	
+	function displayAggregation() {
+		prepareAggregationDetailsModalDialogControls();
+		displayAggregationModalDialog();
+	}
+	
+	/**
+	 * Prepare all applicable display attributes in anticipation 
+	 * of display of the View Aggregation modal dialog.
+	 */
+	function prepareAggregationDetailsModalDialogControls() {
+		if (getById("locateAgent") != null)
+			getById("locateAgent").disabled = true;
+		
+		if (getById("aggregationDetailsModalDialogSubmitButton") != null) {
+			getById("aggregationDetailsModalDialogSubmitButton").value = "Save";
+			/*if (getById("viewMode").value == "true") {
+				getById("aggregationDetailsModalDialogSubmitButton").disabled = true;
+			}*/
+		}
+	}
+
+	/**
+	 * A callback method invoked by the New Hierarchy
+	 * modal dialog when it is submitted.
+	 */
+	function onHierarchyModalDialogSubmit() {
+	}
+
+	/**
+	 * A callback method invoked by the New Hierarchy 
+	 * modal dialog when it is closed.
+	 */
+	function onHierarchyModalDialogClose() {
+	}
+	
+	/**
+	 * A callback method invoked by the View Aggregation 
+	 * modal dialog when it is submitted.
+	 */
+	function onAggregationDetailsModalDialogSubmit() {
+	}
+
+	/**
+	 * A callback method invoked by the View Aggregation
+	 * modal dialog when it is closed.
+	 */
+	function onAggregationDetailsModalDialogClose() {
+	}
+
+	function onCompleteAjaxReq() {
+		if (getById("operation").value == "LOCATE"
+				|| getById("operation").value == "SEARCH") {
+			getById("search").disabled = true;
+			getById("locateType").disabled = false;
+			getById("locate").disabled = false;
+			getById("cancelbutton").disabled = false;
+		}
+		// If the operation is Locate, then set the focus on the clear button
+		if (getById("operation").value == "LOCATE") {
+			setFocus("clear");
+		}
+	}
+	
+	function disableLocateID(){
+	getById("locateID").disabled = true;
+	}
+	
+	function onCompleteUndoReq(){
+		if (getById("undoBtnDisabled").value == "true") {
+			if (getById("undo") != null)
+				getById("undo").disabled = true;
+		} else {
+			if (getById("undo") != null)
+				getById("undo").disabled = false;
+		}
+		if (getById("submitBtnDisabled").value == "true") {
+			getById("submitbutton").disabled = true;
+		} else {
+			getById("submitbutton").disabled = false;
+		}
+	}
+
+	function removeOnClick() {
+		var nodeType = getById("nodeType").value;
+		var conf = confirm("Are you sure you want to remove the "+nodeType);
+		if (conf == true) {
+			return true;
+		} else
+			return false;
+	}
+
+	function cancelOnClick() {
+		var fieldChanged = getById("fieldChangeInd").value;
+		if (fieldChanged == "false")
+			getById('Cancel').click();
+		else if (confirm("Are you sure you want to cancel your changes?"))
+			getById('Cancel').click();
+	}
+
+	function submitOnClick() {
+		if (!isSubmitAuthority) {
+        	alert("Submit ability is disabled due to security.");
+        	return;
+    	}
+		getById('Submit').click();
+	}
+
+	function enableSearch() {
+		if (getById("operation").value == "LOCATE") {
+			alert("Please clear the located data first");
+			return false;
+		}
+		if (trim(getById("company").value) != "" && trim(getById("effectiveDate").value) != "" ) {
+			getById("search").disabled = false;
+		} else
+			getById("search").disabled = true;
+	}
+
+	/**
+	 * Set focus on the element of the given id.
+	 * @param id The id of the element to set focus on.
+	 */
+	function setFocus(id) {
+		var element = getById(id);
+		if (element && element.focus) {
+			element.focus();
+		}
+	}
+
+	function enableLocId() {
+		getById("locateID").disabled = false;
+		getById("locateID").value = ""
+	}
+	
+	function onNodeDrop(event, ui) {
+		var draggable = ui.draggable, //draggable element, a jQuery object
+		helper = ui.helper, //helper element of draggable, a jQuery object
+		position = ui.position, //position of draggable helper
+		offset = ui.offset; //absolute position of draggable helper
+		if (getById("undo") != null)
+			getById("undo").disabled = false;
+		getById("submitbutton").disabled = false;
+	}
+	
+	/**
+	 *  Show the online help dialog.
+	 */
+	function showHelp(fieldId) {
+		window
+				.open(
+						"#{facesContext.externalContext.requestContextPath}/PhysicalHierarchy_Help.html#"
+								+ fieldId,
+						"help",
+						"location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+	}
+	//]]>
+	</h:outputScript>
+
+	</ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.hierarchy.PhysicalHierarchySummary" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PhysicalHierarchySummaryBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PhysicalHierarchySummaryBackingBean" value="#{PhysicalHierarchySummaryBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+      <h:form id="mainform" oncomplete="onCompleteAjaxReq();">
+      	<h:panelGroup id="hiddenGroup" layout="block" style="margin-top:7px;">
+	        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+			<h:inputHidden id="fieldChangeInd" value="#{PhysicalHierarchySummaryBackingBean.fieldChangeInd}" />
+		    <h:inputHidden id="undoBtnDisabled" value="#{PhysicalHierarchySummaryBackingBean.undoBtnDisabled}" />
+		    <h:inputHidden id="submitBtnDisabled" value="#{PhysicalHierarchySummaryBackingBean.submitBtnDisabled}" />
+		    <h:inputHidden id="scrollOffset" value="#{PhysicalHierarchySummaryBackingBean.scrollOffset}" />
+		    <h:inputHidden id="operation" value="#{PhysicalHierarchySummaryBackingBean.operation}" />
+		    <h:inputHidden id="nodeType" value="#{PhysicalHierarchySummaryBackingBean.nodeType}" />
+		    <h:inputHidden id="selectedCompanyName" value="#{PhysicalHierarchySummaryBackingBean.companyName}" />
+		    <h:inputHidden id="selectedHierarchyName" value="#{PhysicalHierarchySummaryBackingBean.selectedHierarchyName}"/>
+			<h:inputHidden id="aggregationModalDialogVisible" value="#{PhysicalHierarchySummaryBackingBean.aggregationModalDialogVisible}" />
+			<h:inputHidden id="hierarchyModalDialogVisible" value="#{PhysicalHierarchySummaryBackingBean.hierarchyModalDialogVisible}" />
+			<h:inputHidden id="enabledLocate" value="#{PhysicalHierarchySummaryBackingBean.enabledLocate}" />
+		</h:panelGroup>
+		
+		<h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchGroup"/>
+				<table id="searchGroup" style="margin: 5px auto;" cellpadding="1"
+					cellspacing="0" align="center" width="50%">
+					<tr>
+						<td class="textLabel"><h:outputLabel id="effectiveDateLabel"
+							styleClass="textLabelRequired" value="#{msg.effectiveDate}" />
+						</td>
+						<td><s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{PhysicalHierarchySummaryBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="true"
+                                onchange="setFieldChange(true);enableSearch();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;" />
+                    		</s:calendar></td>
+					</tr>
+					<tr>
+						<td class="textLabel"><h:outputLabel id="companyLabel"
+							styleClass="textLabelRequired" value="#{msg.company}" /></td>
+						<td><h:selectOneMenu id="company" styleClass="textInput" value="#{PhysicalHierarchySummaryBackingBean.company}"
+							valueChangeListener="#{PhysicalHierarchySummaryBackingBean.companyChanged}">
+							<f:selectItems id="companySelectItems" value="#{PhysicalHierarchySummaryBackingBean.companyOptions}" />
+							<p:ajax event="change" process="@this" update="search" onstart="onAjaxSubmit();" 
+						   			oncomplete="setFieldChange(true);enableSearch();onAjaxComplete();"/>
+							</h:selectOneMenu> 
+							<p:message for="company" id="companyMsg" showDetail="true" showSummary="false" />
+						</td>
+						<td>
+							<p:commandButton id="search" styleClass="button"
+											 value="#{msg.search}" immediate="false"
+											 action="#{PhysicalHierarchySummaryBackingBean.search}"
+											 update="newHierarchy,operation,agencyTreePanel,phyHierTreePanel"
+											 onchange="setFieldChange(true);enableSearch();"
+											 oncomplete=" onAjaxComplete();onCompleteAjaxReq();"/>
+						</td>
+					</tr>
+				</table>
+
+			</h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2">
+
+        <h:panelGroup id="TreeGroup" layout="block" style="margin-top:7px;">
+
+		<a name="PhysicalHierarchySummaryGroup"/>
+		<table  id="physicalHierarchySummaryGroup"  style="margin: 5px auto;" cellpadding="0" cellspacing="0" align="center" width="65%">
+			 <h:inputHidden id="selectedParentName" value="#{PhysicalHierarchySummaryBackingBean.selectedParentName}"/>
+			<tr>
+				<td>
+				<p:panel id="agencyTreePanel" styleClass="TreeContainer">
+					<f:facet name="header">
+         				<h:outputLabel id="agencyListLabel" value="#{msg.agencyList}"/>
+          			</f:facet>
+          			
+          			<p:tree id="agencyTree" var="nodeData" style="width:450px"
+              				dynamic="true" cache="false" selectionMode="single"
+              				value="#{PhysicalHierarchySummaryBackingBean.srcTreeModel}">
+							
+							<p:ajax event="expand" onstart="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();"
+              						update=":errorMessages,agencyTree" listener="#{PhysicalHierarchySummaryBackingBean.onNodeExpand}"/>
+                    		
+                    		<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete()"
+              						update=":errorMessages,agencyTree" listener="#{PhysicalHierarchySummaryBackingBean.onSourceTreeNodeSelection}"/>
+                    		
+                    		<p:treeNode type="COMPANY" icon="blue_folder_open">
+								<p:outputPanel>		
+									<h:outputText value="#{nodeData.nodeLabel}" />
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGENCY">
+							   			<p:ajax listener="#{PhysicalHierarchySummaryBackingBean.onNodeDropOnLeft}" 
+							   					update=":errorMessages,:mainform:agencyTreePanel,:mainform:targetTree" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+							</p:treeNode>
+							
+							<p:treeNode type="AGENCY" icon="#{nodeData.dragged ? 'dragged' : (nodeData.droppedOrAdded ? 'dropped' : 'agency')}">
+								<p:outputPanel>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+									<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="AGENCY"/>
+								</p:outputPanel>
+							</p:treeNode>
+							
+							<p:treeNode type="MOREROWSIND" icon="blue_folder_open">
+								<h:outputText value="#{nodeData.nodeLabel}" />
+							</p:treeNode>
+					</p:tree>
+				</p:panel>
+				</td>
+				<td>
+				 <p:panel id="phyHierTreePanel" style="width:500px;overflow:auto" styleClass="TreeContainer">
+					<f:facet name="header">
+         				<h:outputLabel id="agentAggHierLabel" value="#{msg.physicalHier}"/>
+          			</f:facet>
+          			
+          			<p:tree id="targetTree" var="nodeData" style="width:400px"
+          					rendered="#{PhysicalHierarchySummaryBackingBean.targetTreeRendered}"
+              				dynamic="true" selectionMode="single" cache="false"
+              				value="#{PhysicalHierarchySummaryBackingBean.targetTreeModel}" >
+          			
+                        <p:ajax event="expand" onstart="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();"
+              					update=":errorMessages,targetTree" 
+                    			listener="#{PhysicalHierarchySummaryBackingBean.onNodeExpand}"/>
+                    			
+                    	<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onCompleteAjaxReq();onAjaxComplete();onLoadMain();"
+              					update=":errorMessages,targetTree,:mainform:buttonGroup,:mainform:hiddenGroup,:mainform:AgencyAgentIndexGroup" 
+                    			process="@form" listener="#{PhysicalHierarchySummaryBackingBean.onTargetTreeNodeSelection}"/>
+                    			
+                    			
+                        	<p:treeNode type="COMPANY" icon="blue_folder_open">
+								<p:outputPanel>		
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+							</p:treeNode>
+							 
+							 <p:treeNode type="PHYSICALHIER" icon="blue_folder_open">
+								<p:outputPanel>		
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGENCY">
+							   			<p:ajax listener="#{PhysicalHierarchySummaryBackingBean.onNodeDrop}" update=":errorMessages,:mainform:agencyTree,targetTree"
+							   					onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+								<p:outputPanel>		
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGGREGATION">
+							   			<p:ajax listener="#{PhysicalHierarchySummaryBackingBean.onNodeDrop}" update=":errorMessages,:mainform:agencyTree,targetTree"
+							   					onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+								<h:outputText value="#{nodeData.nodeLabel}" />
+							</p:treeNode>      
+							
+							<p:treeNode type="AGGREGATION" 
+										icon="#{nodeData.dragged ? 'dragged' : (nodeData.droppedOrAdded ? 'dropped' : 'blue-folder-open')}">
+								<p:outputPanel>		
+									<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="AGGREGATION"/>
+									
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGGREGATION">
+							   			<p:ajax listener="#{PhysicalHierarchySummaryBackingBean.onNodeDrop}" update=":errorMessages,:mainform:agencyTree,targetTree"
+							   					onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+								<p:outputPanel>		
+									<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGENCY">
+							   			<p:ajax listener="#{PhysicalHierarchySummaryBackingBean.onNodeDrop}" update=":errorMessages,:mainform:agencyTree,targetTree"
+							   					onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+									</p:droppable>
+								</p:outputPanel>
+								<h:outputText value="#{nodeData.nodeLabel}" />
+						</p:treeNode>
+					
+						<p:treeNode type="AGENCY" icon="#{nodeData.dragged ? 'dragged' : (nodeData.droppedOrAdded ? 'dropped' : 'agency')}">
+							<p:outputPanel>
+								<h:outputText value="#{nodeData.nodeLabel}" />
+								<p:draggable helper="clone" disabled="#{nodeData.moved ? 'true' : 'false'}" scope="AGENCY"/>
+							
+								<p:droppable onDrop="onNodeDrop" tolerance="touch" scope="AGENCY">
+							    	<p:ajax listener="#{PhysicalHierarchySummaryBackingBean.onNodeDrop}" update=":errorMessages,:mainform:agencyTree,targetTree"
+							    			onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/>
+								</p:droppable>
+							</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="ACR" icon="producer">
+								<h:outputText value="#{nodeData.nodeLabel}" />
+						</p:treeNode>
+						
+						<p:treeNode type="MOREROWSIND" icon="blue_folder_open">
+								<h:outputText value="#{nodeData.nodeLabel}" />
+						</p:treeNode>
+						
+					</p:tree>
+					</p:panel>
+				</td>
+				<td class="textLabel">
+
+				</td>
+			</tr>
+		</table>
+       </h:panelGroup>
+
+				</td>
+				<td width="10%">
+
+        <h:panelGroup id="buttonGroup" layout="block" style="margin-top:7px;">
+
+		<table style="margin: 5px auto;" cellpadding="0" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td class="textLabel"></td>
+				<td>
+				  <h:commandButton id="newHierarchy" styleClass="button"
+								   value="#{msg.newHier}" immediate="false"
+								   disabled="#{PhysicalHierarchySummaryBackingBean.newHierBtnDisabled}"
+								   action="#{PhysicalHierarchySummaryBackingBean.addNewHierarchy}"
+								   oncomplete="onAjaxComplete();" 
+								   rendered="#{PhysicalHierarchySummaryBackingBean.cmdNewHierarchyAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td>
+					<h:commandButton id="addAggregation" styleClass="button"
+									 value="#{msg.addAggregation}" immediate="false" 
+									 disabled="#{PhysicalHierarchySummaryBackingBean.addAggregationBtnDisabled}"
+									 action="#{PhysicalHierarchySummaryBackingBean.addNewAggregation}"
+									 oncomplete="onAjaxComplete();" 
+									 rendered="#{PhysicalHierarchySummaryBackingBean.cmdAddAggregationAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="assignAgencies" styleClass="button" 
+									 value="#{msg.assignAgencies}" immediate="false" 
+									 disabled="#{PhysicalHierarchySummaryBackingBean.assignAgencyBtnDisabled}" 
+									 action="#{PhysicalHierarchySummaryBackingBean.assignAgencies}" 
+									 rendered="#{PhysicalHierarchySummaryBackingBean.cmdAssignAgenciesAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="modify" styleClass="button"
+									 value="#{msg.modify}" immediate="false" 
+									 disabled="#{PhysicalHierarchySummaryBackingBean.modifyBtnDisabled}"
+									 action="#{PhysicalHierarchySummaryBackingBean.modify}"
+									 oncomplete="onAjaxComplete();" 
+									 rendered="#{PhysicalHierarchySummaryBackingBean.cmdModifyAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<p:commandButton id="undo" styleClass="button" value="#{msg.undo}" immediate="false"
+									 action="#{PhysicalHierarchySummaryBackingBean.undo}"
+									 onclick="onAjaxSubmit()" oncomplete="onCompleteUndoReq();onAjaxComplete()"
+									 update="undoBtnDisabled,submitBtnDisabled,agencyTree,targetTree" 
+									 rendered="#{PhysicalHierarchySummaryBackingBean.cmdUndoAllowed}"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td>
+					<h:commandButton id="remove" styleClass="button"  
+									 action="#{PhysicalHierarchySummaryBackingBean.remove}" 
+									 value="#{msg.remove}" immediate="false" 
+									 disabled="#{PhysicalHierarchySummaryBackingBean.removeBtnDisabled}"
+									 onclick="return removeOnClick();" 
+									 rendered="#{PhysicalHierarchySummaryBackingBean.cmdRemoveAllowed}"/>
+				</td>
+			</tr>
+		</table>
+
+       </h:panelGroup>
+				</td>
+				<td colspan="2">
+					
+				</td>
+			</tr>
+
+		</table>
+       </h:panelGroup>
+ 	
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="LocateGroup"/>
+		<table  id="locateGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%">
+		  <tr class="textTitleBar">
+				<td colspan="6"> #{msg.locateGroup} </td>
+		  </tr>
+			<tr>
+				<td>
+  					<h:selectOneRadio id="locateType" value="#{PhysicalHierarchySummaryBackingBean.locateType}" styleClass="radioLabel"
+                        			  layout="pageDirection" onclick="setFieldChange(true);enableLocId();">
+						<f:selectItems value="#{PhysicalHierarchySummaryBackingBean.locateTypeOptions}"/>
+					</h:selectOneRadio>
+					<p:message for="locateType" id="locateTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td>
+					<h:inputText id="locateID" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.locateID}" required="false" maxlength="10" size="15" 
+ 								 onchange="setFieldChange(true);">
+					</h:inputText>
+					<p:message for="locateID" id="locateIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right">
+					<p:commandButton id="locate" styleClass="button"  action="#{PhysicalHierarchySummaryBackingBean.locate}" 
+									 value="#{msg.locate}" immediate="false" 
+									 update="search,AgencyAgentIndexGroup,operation" onclick="onAjaxSubmit()" 
+									 oncomplete="onAjaxComplete();onCompleteAjaxReq();"/>
+				</td>
+				<td class="textLabel">
+				</td>
+				<td>
+
+				</td>
+			</tr>
+		</table>
+       </h:panelGroup>
+		
+	   <h:panelGroup id="AgencyAgentIndexGroup">
+		<div style="margin-top:7px;" align="center" id="PhysicalHierarchyOfficeSearchResultDiv" width="75%">
+		<a name="AgencyIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyOfficeSearchResult_SelectedRows" 
+                        value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultSelectedRows}" 
+                        immediate="true" 
+                        valueChangeListener="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultSelectedRowChanged}" >
+                        <p:ajax event="change" process="@form" update="agencyTreePanel,phyHierTreePanel,operation" onstart="onAjaxSubmit();" 
+						   		oncomplete="setFieldChange(true);onAjaxComplete();"/>
+            </h:inputText>
+        </div>
+        <a:dataTable id="PhysicalHierarchyOfficeSearchResult" 
+           width="75%"
+           columnClasses="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultTableModel}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyOfficeSearchResult', false, event);"
+		   var="row"
+		   rendered="#{PhysicalHierarchySummaryBackingBean.agencyTableRendered}">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agencyListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyOfficeSearchResultName}" fieldName="name" tableId="PhysicalHierarchyOfficeSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyOfficeSearchResultName" value="#{row.name}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyOfficeSearchResultOfficeID}" fieldName="officeID" tableId="PhysicalHierarchyOfficeSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyOfficeSearchResultOfficeID" value="#{row.officeID}"/>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyOfficeSearchResultEffectiveDate}" fieldName="effectiveDate" tableId="PhysicalHierarchyOfficeSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.effDate}">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyOfficeSearchResultTerminationDate}" fieldName="terminationDate" tableId="PhysicalHierarchyOfficeSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.termDate}">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyOfficeSearchResultScroller"
+								tableId="PhysicalHierarchyOfficeSearchResult"
+								tableComponent="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultTableComponent}"
+								rendered="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyOfficeSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+		<div style="margin-top:7px;" align="center" id="PhysicalHierarchyACRSearchResultDiv" width="75%">
+		<a name="AgentIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyACRSearchResult_SelectedRows" 
+                        value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSelectedRows}" 
+                        immediate="true" 
+                        valueChangeListener="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSelectedRowChanged}" >
+                        <p:ajax event="change" process="@this" update="phyHierTreePanel,operation" onstart="onAjaxSubmit();" 
+                        		oncomplete="setFieldChange(true);onAjaxComplete();"/>
+            </h:inputText>
+        </div>
+        <a:dataTable id="PhysicalHierarchyACRSearchResult" 
+           width="75%"
+           columnClasses="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultTableModel}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyACRSearchResult', false, event);"
+		   var="row"
+		   rendered="#{PhysicalHierarchySummaryBackingBean.agentTableRendered}">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agentListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentID}" fieldName="agentID" tableId="PhysicalHierarchyACRSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentID" value="#{row.agentID}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultProfile}" fieldName="profile" tableId="PhysicalHierarchyACRSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultProfile" value="#{row.profile}"/>
+				</h:column>
+				
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentName}" fieldName="agentName" tableId="PhysicalHierarchyACRSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultAgentName" value="#{row.agentName}"/>
+				</h:column>
+				
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultHierLevel}" fieldName="hierLevel" tableId="PhysicalHierarchyACRSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultHierLevel" value="#{row.hierLevel}"/>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultEffectiveDate}" fieldName="effectiveDate" tableId="PhysicalHierarchyACRSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.effDate}">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultTerminationDate}" fieldName="terminationDate" tableId="PhysicalHierarchyACRSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.termDate}">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultSupAgent}" fieldName="supAgent" tableId="PhysicalHierarchyACRSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultSupAgent" value="#{row.supAgent}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultSupProfile}" fieldName="supProfile" tableId="PhysicalHierarchyACRSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyACRSearchResultSupProfile" value="#{row.supProfile}"/>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyACRSearchResultScroller"
+								tableId="PhysicalHierarchyACRSearchResult"
+								tableComponent="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultTableComponent}"
+								rendered="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyACRSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		<br></br>
+		<p:commandButton id="clear" styleClass="button" action="#{PhysicalHierarchySummaryBackingBean.clear}" value="#{msg.clear}" 
+						 immediate="false" rendered="#{PhysicalHierarchySummaryBackingBean.clearBtnRendered}" 
+						 update="AgencyAgentIndexGroup,locateID,locateType,search,operation,assignAgencies,addAggregation,modify,remove,agencyTreePanel,phyHierTreePanel"
+						 oncomplete="onCompleteAjaxReq();disableLocateID();"/>
+				
+		</div>
+		<br></br><br></br>
+	  </h:panelGroup>
+	
+    <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PhysicalHierarchySummaryBackingBean.processSubmit}" 
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PhysicalHierarchySummaryBackingBean.processCancel}" 
+           rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PhysicalHierarchySummaryBackingBean.processDelete}" 
+           id="Delete" value="Delete"  immediate="false" />
+	</div>
+    
+ </h:form>
+ 
+ 	<a:modalDialog backingBean="#{PhysicalHierarchySummaryBackingBean}" dialogId="aggregationModalDialog" cappedDialogId="AggregationModalDialog" title="Aggregation Details">
+
+        <h:panelGroup id="aggregationPanel" layout="block" style="margin-top:7px;">
+
+		<a name="Aggregation"/>
+		<table  id="aggregation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  	<tr class="textTitleBar">
+				<td colspan="2"> <h:outputLabel id="aggregationLabel" value="#{PhysicalHierarchySummaryBackingBean.aggregationLabel}" /> 
+				</td>
+		  	</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoEffDateLabel"
+					  value="#{msg.physicalHierarchySourceInfoEffDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="physicalHierarchySourceInfoEffDate" value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.effDate}" styleClass="text">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+
+					<p:message for="physicalHierarchySourceInfoEffDate" id="physicalHierarchySourceInfoEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoSourceInfoIDLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoID}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="physicalHierarchySourceInfoSourceInfoID" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.sourceInfoID}" required="true" maxlength="10" size="13"  onblur=";" 
+ 						onchange="setFieldChange(true);;" disabled="#{PhysicalHierarchySummaryBackingBean.disabledID}">
+					</h:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoID" id="physicalHierarchySourceInfoSourceInfoIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoSourceInfoNameLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoName}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="physicalHierarchySourceInfoSourceInfoName" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.sourceInfoName}" required="true" maxlength="30" size="50"  onblur=";" 
+ 						onchange="setFieldChange(true);;" disabled="#{PhysicalHierarchySummaryBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoName" id="physicalHierarchySourceInfoSourceInfoNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="selectedParentNameLabel"
+					  value="#{msg.reportTo}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="selectedParentName" value="#{PhysicalHierarchySummaryBackingBean.selectedParentName}" styleClass="text"/>
+
+					<p:message for="selectedParentName" id="selectedParentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoSourceInfoResponsibleLabel"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoResponsible}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="physicalHierarchySourceInfoSourceInfoResponsible" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.sourceInfoResponsible}" required="false" maxlength="10" size="10"  onblur=";" 
+ 						onchange="setFieldChange(true);;" disabled="#{PhysicalHierarchySummaryBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoResponsible" id="physicalHierarchySourceInfoSourceInfoResponsibleMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoSourceInfoAssignmentLabel"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoAssignment}"
+					/>
+				</td>
+				<td align="left"> 
+				 <table cellpadding="5" cellspacing="0">
+                  <tr>
+			            <td>
+							<h:inputText id="physicalHierarchySourceInfoSourceInfoAssignment" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.sourceInfoAssignment}" required="false" maxlength="10" size="10"  onblur=";" 
+		 					onchange="setFieldChange(true);enableLocateAgent('aggregationModalDialogModalDialogForm');" disabled="#{PhysicalHierarchySummaryBackingBean.disabledName}">
+							</h:inputText>
+							<p:message for="physicalHierarchySourceInfoSourceInfoAssignment" id="physicalHierarchySourceInfoSourceInfoAssignmentMsg" showDetail="true" showSummary="false"/>
+						</td>
+						<td>
+							<p:commandButton id="locateAgent" styleClass="button"  action="#{PhysicalHierarchySummaryBackingBean.locateAgentList}" 
+								value="#{msg.locate}" immediate="false" 
+								update="PhysicalHierarchyAgentSearchResult" 
+								oncomplete="onAjaxComplete();onCompleteAjaxReq();disableLocateAgent('locateAgent');">
+							</p:commandButton>
+						</td>
+                  </tr>
+                </table>
+				</td>
+			</tr>
+		</table>
+		
+		<div style="margin-top:7px;" align="center" id="PhysicalHierarchyAgentListDiv" width="100%">
+		<a name="AgentListIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyAgentSearchResult_SelectedRows" 
+                        value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true"  
+                        valueChangeListener="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSelectedRowChanged}" >
+
+            </h:inputText>
+        </div>
+        <a:dataTable id="PhysicalHierarchyAgentSearchResult" 
+           width="75%"
+           columnClasses="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultTableModel}"
+		   rows="5"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyAgentSearchResult', false, event);"
+		   var="row">
+		   		  		<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agentListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentID}" fieldName="agentID" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyAgentSearchResultAgentID" value="#{row.agentID}"/>
+				</h:column>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentName}" fieldName="agentName" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyAgentSearchResultAgentName" value="#{row.agentName}"/>
+				</h:column>
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultEffectiveDate}" fieldName="effectiveDate" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.effectiveDate}"/>
+				</h:column>
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultTerminationDate}" fieldName="terminationDate" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.terminationDate}"/>
+				</h:column>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agent_company}" fieldName="agentCompany" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyAgentSearchResultAgentCompany" value="#{row.agentCompany}"/>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyAgentSearchResultScroller"
+								tableId="PhysicalHierarchyAgentSearchResult"
+								tableComponent="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultTableComponent}"
+								rendered="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+			
+		</a:dataTable>
+		
+	</div>
+	
+       </h:panelGroup>
+ 	<tr> <td align="center">
+               
+					<p:commandButton id="clearAgentList" styleClass="button" action="#{PhysicalHierarchySummaryBackingBean.clearAgentList}" value="#{msg.clear}" immediate="false" 
+						   rendered="#{PhysicalHierarchySummaryBackingBean.clearAgentListBtnRendered}" 
+						   update="PhysicalHierarchyAgentSearchResult" onclick="onAjaxSubmit()"
+						   oncomplete="onAjaxComplete();onCompleteAjaxReq();">
+					</p:commandButton>
+		</td>	</tr>
+   </a:modalDialog>
+  
+   <a:modalDialog backingBean="#{PhysicalHierarchySummaryBackingBean}" dialogId="hierarchyModalDialog" cappedDialogId="HierarchyModalDialog" title="Physical Hierarchy">
+
+        <h:panelGroup id="hierarchyPanel" layout="block" style="margin-top:7px;">
+
+		<a name="Hierarchy"/>
+		<table  id="hierarchy"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  	<tr class="textTitleBar">
+				<td colspan="2"> <h:outputLabel id="hierarchyLabel" value="#{PhysicalHierarchySummaryBackingBean.hierarchyLabel}" /> 
+				</td>
+		  	</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoEffDateLabel"
+					  value="#{msg.physicalHierarchySourceInfoEffDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="physicalHierarchySourceInfoEffDate" value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.effDate}" styleClass="text">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+
+					<p:message for="physicalHierarchySourceInfoEffDate" id="physicalHierarchySourceInfoEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoSourceInfoIDLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.physicalHierarchyID}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="physicalHierarchySourceInfoSourceInfoID" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.sourceInfoID}" required="true" maxlength="10" size="13"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{PhysicalHierarchySummaryBackingBean.disabledID}">
+					</h:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoID" id="physicalHierarchySourceInfoSourceInfoIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoSourceInfoNameLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.physicalHierarchyName}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="physicalHierarchySourceInfoSourceInfoName" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.sourceInfoName}" required="true" maxlength="30" size="50"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{PhysicalHierarchySummaryBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoName" id="physicalHierarchySourceInfoSourceInfoNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="companyNameLabel"
+					  value="#{msg.reportTo}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="companyName" value="#{PhysicalHierarchySummaryBackingBean.companyName}" styleClass="text"/>
+
+					<p:message for="companyName" id="companyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoSourceInfoResponsibleLabel"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoResponsible}"
+					/>
+				</td>
+				<td>
+					<h:inputText id="physicalHierarchySourceInfoSourceInfoResponsible" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.sourceInfoResponsible}" required="false" maxlength="10" size="10"  onblur=";" 
+ 						onchange="setFieldChange(true);" disabled="#{PhysicalHierarchySummaryBackingBean.disabledName}">
+					</h:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoResponsible" id="physicalHierarchySourceInfoSourceInfoResponsibleMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="physicalHierarchySourceInfoSourceInfoAssignmentLabel"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoAssignment}"
+					/>
+				</td>
+				<td>
+					 <table cellpadding="5" cellspacing="0">
+                  <tr>
+			                    <td>
+									<h:inputText id="physicalHierarchySourceInfoSourceInfoAssignment" styleClass="textInput"  value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo.sourceInfoAssignment}" required="false" maxlength="10" size="10"  onblur=";" 
+				 						onchange="setFieldChange(true);enableLocateAgent('hierarchyModalDialogModalDialogForm');" disabled="#{PhysicalHierarchySummaryBackingBean.disabledName}">
+									</h:inputText>
+									<p:message for="physicalHierarchySourceInfoSourceInfoAssignment" id="physicalHierarchySourceInfoSourceInfoAssignmentMsg" showDetail="true" showSummary="false"/>
+								</td>
+								<td>
+								<p:commandButton id="locateAgent" styleClass="button"  action="#{PhysicalHierarchySummaryBackingBean.locateAgentList}" 
+									value="#{msg.locate}" immediate="false" 
+									update="PhysicalHierarchyAgentSearchResult" onclick="onAjaxSubmit()" 
+									oncomplete="onAjaxComplete();onCompleteAjaxReq();disableLocateAgent('locateAgent');">
+								</p:commandButton>
+								
+							</td>
+                  </tr>
+                </table></td>
+			</tr>
+
+		</table>
+	<div style="margin-top:7px;" align="center" id="PhysicalHierarchyAgentListDiv" width="100%">
+		<a name="AgentListIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyAgentList_SelectedRows" 
+                        value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true"  
+                        valueChangeListener="#{PhysicalHierarchySummaryBackingBean.PhysicalHierarchyAgentSearchResultSelectedRowChanged}" >
+
+            </h:inputText>
+        </div>
+         <a:dataTable id="PhysicalHierarchyAgentSearchResult" 
+           width="75%"
+           columnClasses="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultTableModel}"
+		   rows="5"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyAgentSearchResult', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agentListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentID}" fieldName="agentID" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyAgentSearchResultAgentID" value="#{row.agentID}"/>
+				</h:column>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAgentName}" fieldName="agentName" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyAgentSearchResultAgentName" value="#{row.agentName}"/>
+				</h:column>
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultEffectiveDate}" fieldName="effectiveDate" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.effectiveDate}"/>
+				</h:column>
+				<h:column >
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultTerminationDate}" fieldName="terminationDate" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText value="#{row.terminationDate}"/>
+				</h:column>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agent_company}" fieldName="agentCompany" tableId="PhysicalHierarchyAgentSearchResult" sorter="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultSorter}"/>
+					</f:facet>
+					<h:outputText id="physicalHierarchyAgentSearchResultAgentCompany" value="#{row.agentCompany}"/>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyAgentSearchResultScroller"
+								tableId="PhysicalHierarchyAgentSearchResult"
+								tableComponent="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultTableComponent}"
+								rendered="#{PhysicalHierarchySummaryBackingBean.physicalHierarchyAgentSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+			
+		</a:dataTable>
+	</div>
+       </h:panelGroup>
+ 		<tr> 
+ 			<td align="center">
+				<p:commandButton id="clearAgentList" styleClass="button" action="#{PhysicalHierarchySummaryBackingBean.clearAgentList}" value="#{msg.clear}" immediate="false" 
+						   rendered="#{PhysicalHierarchySummaryBackingBean.clearAgentListBtnRendered}" 
+						   update="PhysicalHierarchyAgentSearchResult" onclick="onAjaxSubmit()"
+						   oncomplete="onAjaxComplete();onCompleteAjaxReq();">
+				</p:commandButton>
+			</td>	
+		</tr>
+
+   </a:modalDialog>
+   
+ 	<h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PhysicalHierarchySummaryBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ </body>
+ </ui:composition>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="jakarta.faces.html"
+      xmlns:a="http://www.csc-fsg.com/accelerator">
+
+<!-- Modifications: T0180 -->
+	<h:head>
+      <title>#{msg.pageTitle}</title>
+      
+      <link rel="stylesheet" media="screen" type="text/css"
+	      href="#{facesContext.externalContext.requestContextPath}/jakarta.faces.resource/cscStyle.css.jsf?ln=css" />
+	      
+      <style>
+        body {
+           font-family: Eras Medium ITC; 
+           font-size: 10pt; 
+           font-weight: normal; 
+           white-space: nowrap;
+        }
+
+        table {
+           border: none; 
+           border-collapse: collapse; 
+           border-top: 1.5pt; 
+           border-left: 0.75pt; 
+           border-bottom: 1.5pt; 
+           border-right: 0.75pt; 
+           border-style: solid; 
+           padding: 0in 5.4pt 0in 5.4pt;  
+           border-color: teal; 
+        }
+        
+        .headerCell {
+           font-style: italic;
+           text-align: center; 
+           border-bottom: solid black 1.0pt; 
+           border-left: 0.0pt; 
+           border-right: 0.0pt; 
+           padding: 0in 5.4pt 0in 5.4pt; 
+           background-color: #E6E6E6; 
+           color: maroon; 
+        }
+
+        .shadowBackgroundCell {
+           border-top: 0.0pt; 
+           border-bottom: 0.0pt; 
+           border-left: 0.0pt; 
+           border-right: 0.0pt; 
+           padding: 0in 5.4pt 0in 5.4pt;   
+           background-color: #E6E6E6; 
+        }
+   
+        .lightBackgroundCell {
+           border-top: 0.0pt; 
+           border-bottom: 0.0pt; 
+           border-left: 0.0pt; 
+           border-right: 0.0pt; 
+           padding: 0in 5.4pt 0in 5.4pt;
+           background-color: #FFFFFF; 
+        }
+      </style>
+	</h:head>
+
+    <h:body onload="this.focus()">
+      <f:view>
+        <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.hierarchy.HierarchyEntireReport" var="msg" />
+        <a:InitBean bean="#{HierarchyEntireReportBackingBean}" />
+        <p>
+          <a:messages id="errorMessages" showDetail="true" showSummary="false" styleClass="globalError" />
+        </p>
+        
+        <ui:repeat value="#{HierarchyEntireReportBackingBean.reports}" var="report">
+          <p>
+            <h:outputText value ="#{msg.reportTitle} #{report.reportLabel}" 
+                        style="font-size: 12pt; font-weight: bold;" />
+          </p>
+          <table border="1" cellspacing="0" cellpadding="0">
+           <tr>
+             <td class="headerCell">#{msg.headerProducer}</td>
+             <td class="headerCell">#{msg.headerLevel}</td>
+             <td class="headerCell">#{msg.headerProducerName}</td>
+             <td class="headerCell">#{msg.headerContractType}</td>
+           </tr>
+
+           <ui:repeat value="#{report.report}" var="line">
+             <tr>
+              <td class="#{line.shadowLine ? 'shadowBackgroundCell' : 'lightBackgroundCell'}" style="#{line.firstLine ? 'font-weight: bold' : ''}">
+                <h:outputText value="#{line.indentedBullet}" escape="false" /> <h:outputText value="#{line.producer}" /> 
+              </td>
+              <td align="right" class="#{line.shadowLine ? 'shadowBackgroundCell' : 'lightBackgroundCell'}" style="#{line.firstLine ? 'font-weight: bold' : ''}">
+                <h:outputText value="#{line.model.subHierLvl}" />
+              </td>
+              <td class="#{line.shadowLine ? 'shadowBackgroundCell' : 'lightBackgroundCell'}" style="#{line.firstLine ? 'font-weight: bold' : ''}">
+                <h:outputText value="#{line.producerName}" /> 
+              </td>
+              <td class="#{line.shadowLine ? 'shadowBackgroundCell' : 'lightBackgroundCell'}" style="#{line.firstLine ? 'font-weight: bold' : ''}">
+                <h:outputText value="#{line.model.subContractType}" />
+              </td>
+             </tr>
+           </ui:repeat>
+
+        </table>
+        </ui:repeat>
+      </f:view>
+    </h:body>
+</html>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0234 -->
+<project name="pplus-web Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="pplus-ear.target.workspace" location="${pplus-ear.root}/target/workspace" />
+	<mkdir dir="${pplus-ear.target.workspace}" />
+	<property name="pplus-web.zip.file" location="${pplus-ear.target.workspace}/pplus-web-jdbc-config.zip" />
+	<property name="pplus-web.path.file" location="${pplus-ear.target.workspace}/pplus-web-jdbc-config-path.txt" />
+	<available property="pplus-web.root" file="${workspace.root.dir}/pplus-web" value="${workspace.root.dir}/pplus-web" type="dir" />
+
+	<target name="build">
+		<antcall target="get.pplus-web.from.dir" />
+		<antcall target="get.pplus-web.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${pplus-ear.target.workspace}/pplus-web" type="dir" />
+				<available file="${pplus-web.zip.file}" type="file" />
+				<available file="${pplus-web.path.file}" type="file" />
+			</or>
+			<then>
+				<echo level="info" message="[pplus-ear] Cleaning staged pplus-web jdbc config file..." />
+				<antcall target="delete.pplus-ear.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.pplus-ear.target.workspace">
+		<delete dir="${pplus-ear.target.workspace}/pplus-web" failonerror="false" />
+		<delete file="${pplus-web.zip.file}" failonerror="false" />
+		<delete file="${pplus-web.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.pplus-web.from.dir" if="pplus-web.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.pplus-web.from.zip" unless="pplus-web.root">
+		<if>
+			<available file="${pplus-web.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${pplus-web.path.file}" property="pplus-web.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${pplus-web.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[pplus-ear] Staging pplus-web jdbc config file from zip..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="pplus-web.location" from="${project.pom.properties.pplus-web.groupId}:pplus-web:zip:jdbc-config" />
+				<echo level="info" message="${pplus-web.location}" file="${pplus-web.path.file}" />
+				<var name="pplus-web.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${pplus-web.path.file}" property="pplus-web.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${pplus-web.zip.file.from.repos}" />
+			<targetfiles path="${pplus-web.zip.file}" />
+			<sequential>
+				<echo level="info" message="[pplus-ear] Staging pplus-web jdbc config file from zip..." />
+				<copy file="${pplus-web.zip.file.from.repos}" tofile="${pplus-web.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${pplus-ear.target.workspace}/pplus-web" failonerror="false" />
+				<unzip src="${pplus-web.zip.file}" dest="${pplus-ear.target.workspace}/pplus-web" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="pplus-ear/target/workspace" depth="infinite" />
+	</target>
+</project>

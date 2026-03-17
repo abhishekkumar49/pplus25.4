@@ -1,0 +1,149 @@
+<!-- Modifications: T0180, ENH1220P -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html">
+
+   <!-- Include common button bar -->
+   
+        <table cellpadding="0" cellspacing="0" border="0" width="50%" style="padding: 4px">
+          <tr>
+            <td style="padding-left: 15px">
+              <h:commandButton value="Return" styleClass="buttonTiny"
+                               onclick="returnToPendingEvents()"
+                               rendered="#{NavigationHistory.returnToPendingEventsApplicable}" />
+              <h:commandButton value="Return" styleClass="buttonTiny" 
+                               onclick="returnToErrorEvents()"
+                               rendered="#{NavigationHistory.returnToErrorEventsApplicable}" />
+              <h:inputHidden id="isReturnNavigationToTopFrame"  
+                             value="#{BWNavigationHistory.returnNavigationToTopFrame}" />                               
+            </td>
+          </tr>
+        </table>
+        
+        <table cellpadding="0" cellspacing="0" border="0" width="50%" height="100%" align="right">
+        <tr>
+          <td style="padding-left: 15;">
+             <input class="buttonTiny" type="button" name="cancelbutton" id="cancelbutton" value="Cancel" onClick="cancel()"/>
+          </td>
+          <td width="33%" align="center">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="deletebutton" id="deletebutton" value="Delete" 
+                onclick="deleteOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>          
+          <td width="33%" align="right">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="submitbutton" id="submitbutton" value="Submit" 
+                onClick="submitOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>
+        </tr>
+        </table>
+      
+
+<h:outputScript>
+//<![CDATA[ 
+
+function cancel()
+{
+    var fieldChanged = getById("fieldChangeInd").value;
+    
+    if (fieldChanged == "false")
+        getById('Cancel').click();
+    else if (confirm("Are you sure you want to cancel your changes?"))
+        getById('Cancel').click();
+}
+
+function submitOnClick(){
+	if (!isSubmitAuthority) {
+        alert("Submit ability is disabled due to security.");
+        return;
+    }
+	getById('Submit').click();
+}
+
+function deleteOnClick(){
+	
+	if (!isSubmitAuthority) {
+        alert("Delete ability is disabled due to security.");
+        return;
+    }
+    
+	var conf = confirm("Are you sure you want to delete this record");
+	
+    if (conf== true){
+    	getById('Delete').click();
+    	return true;
+    }
+    else
+    	return false;
+}
+
+function returnToPendingEvents()
+{
+    if (getById("fieldChangeInd").value == "false"
+     || confirm("Are you sure you want to cancel your changes,\nand return to Pending Events?"))
+    {
+        if (getById("isReturnNavigationToTopFrame").value == "true")
+        {
+            var form = getById("mainform");
+            form.target = "_top";
+        }
+
+        getById("isAllInputDiscarded").value = "true";
+        getById("cmdReturnToPending").click();
+    } 
+}
+
+function returnToErrorEvents()
+{
+    if (getById("fieldChangeInd").value == "false"
+     || confirm("Are you sure you want to cancel your changes,\nand return to Error Events?"))
+    {
+        if (getById("isReturnNavigationToTopFrame").value == "true")
+        {
+            var form = getById("mainform");
+            form.target = "_top";
+        }
+        
+        getById("isAllInputDiscarded").value = "true";
+        getById("cmdReturnToError").click();
+    } 
+}
+
+/**
+   Set the initial button state when the page displays.
+**/
+function setButtonState()
+{
+   if (!isSubmitAuthority) {
+        if (getById('submitbutton') != null)
+	        getById('submitbutton').disabled = true;
+        
+        return;
+    }
+    
+   if (getById('Submit') == null)
+     getById('submitbutton').disabled = true;
+   if (getById('Cancel') == null)
+     getById('cancelbutton').disabled = true;
+   if (getById('Delete') == null)
+	 getById('deletebutton').disabled = true;
+}
+
+jQuery(window).bind("load", setButtonState);
+
+//]]>
+</h:outputScript>
+</ui:composition>

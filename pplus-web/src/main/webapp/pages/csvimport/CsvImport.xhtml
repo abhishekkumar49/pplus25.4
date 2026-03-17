@@ -1,0 +1,184 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="CsvImport.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+          onUploadComplete();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/csvimport/CsvImport_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.csvimport.CsvImport" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CsvImportBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CsvImportBackingBean" value="#{CsvImportBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CsvImportBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CsvImportBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="inputSelectorGroup"/>
+		<table  id="inputSelectorGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.inputFiles}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="uploadFilesLabel"
+					  value="#{msg.uploadFiles}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					   <p:fileUpload id="uploadFiles"
+									 required="false"
+									 onstart="setFieldChange(true)"
+									 multiple="true"
+									 listener="#{CsvImportBackingBean.handleFileUpload}"
+									 oncomplete="onUploadComplete()"
+									 allowTypes="/(\.|\/)(csv)$/i"
+									 disabled="#{CsvImportBackingBean.uploadDisabled}"
+									 update=":errorMessages,#{CsvImportBackingBean.componentsToRerenderOnFileUpload}"
+									 label="Add File..."
+									 uploadLabel="Upload Files"
+									 cancelLabel="Cancel"
+									 invalidSizeMessage="File size exceeds the supported maximum."
+									 invalidFileMessage="Invalid file.">
+						</p:fileUpload>
+
+					<p:message for="uploadFiles" id="uploadFilesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="UploadedFilesGroup"/>
+		<table  id="uploadedFilesGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.uploadedFiles}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="uploadedFilesListLabel"
+					  value="#{msg.uploadedFilesList}"
+					/>
+				</td>
+				<td class="fieldMarker">
+				<s:selectManyListbox id="uploadedFilesList" styleClass="textInput" value="#{CsvImportBackingBean.uploadedFilesList}" size="5"  >
+					<f:selectItems value="#{CsvImportBackingBean.uploadedFilesListOptions}"/>
+				</s:selectManyListbox>	
+
+					<p:message for="uploadedFilesList" id="uploadedFilesListMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CsvImportBackingBean.uploadAndAdd}" 
+           actionListener="#{CsvImportBackingBean.validateSubmitEvent}" 
+           rendered="#{CsvImportBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{CsvImportBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CsvImportBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

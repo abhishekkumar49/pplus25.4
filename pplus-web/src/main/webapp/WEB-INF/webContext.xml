@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Modifications: T0180, PPREL14-859, ENH1146, PPREL14-905, ENH1146B, T0190, ENH1247, ENH1246, ENH1260, ENH1259, PPLUS-790, 
+					ENH1243, ENH1267, PPLUS-2122, ENH1275, ENH1271, ENH1148, ENH1280, ENH1319, ENH1301, ENH0789, ENH1351, ENH1406, ENH1391 -->
+					
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+       xmlns:context="http://www.springframework.org/schema/context" 
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">
+	
+	<!-- Scan the classpath for available components -->
+	<context:component-scan base-package="com.csc.fsg.life.webapp.pplus.navigation,
+										  com.csc.fsg.life.webapp.pplus.general,
+										  com.csc.fsg.life.webapp.pplus.factory"/>
+	
+	<bean class="org.springframework.beans.factory.config.CustomScopeConfigurer">
+		<property name="scopes">
+			<map>
+				<entry key="extendedview">
+					<bean class="com.csc.fsg.life.webapp.scope.ExtendedViewScope" />
+				</entry>
+			</map>
+		</property>
+	</bean>
+	
+	<bean id="booleanProxy" class="com.csc.fsg.life.webapp.util.BooleanProxy" scope="singleton"/>
+	
+	<bean id="SessionData" class="com.csc.fsg.life.webapp.pplus.common.PPlusSessionData" scope="session">
+		<property name="userContext" ref="userContext"/>
+		<property name="navigationHistory" ref="NavigationHistory"/>
+	</bean>
+	
+	<bean id="cyberLifeConfigBean" class="com.csc.fsg.life.webapp.pplus.webservice.CyberLifeConfigBean" scope="session">
+	</bean>
+	
+	<bean id="SummaryBarBackingBean" class="com.csc.fsg.life.webapp.pplus.summarybar.PPlusSummaryBarBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="IconBarBackingBean" class="com.csc.fsg.life.webapp.pplus.iconbar.PPlusIconBarBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="QuickTabBackingBean" class="com.csc.fsg.life.webapp.pplus.sliders.PPlusQuickTabBackingBean" scope="session">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="width" value="500"/>
+	</bean>
+	
+	<bean id="NavigationBackingBean" class="com.csc.fsg.life.webapp.pplus.navigation.PPlusNavigationBackingBean" scope="session">
+		<property name="navigationHandlerMap" >
+			<map>
+				<entry key="PendingEvents" value-ref="PendingEventsNavigationHandler" />
+				<entry key="errorEvents" value-ref="ErrorEventsNavigationHandler" />
+			</map>
+		</property>
+		<property name="sessionData" ref="SessionData"/>
+	</bean> 
+	
+	<bean id="PendingEventsNavigationHandler" class="com.csc.fsg.life.webapp.pplus.navigation.PendingEventsNavigationHandler" scope="session">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ErrorEventsNavigationHandler" class="com.csc.fsg.life.webapp.pplus.navigation.ErrorEventsNavigationHandler" scope="session">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="NavigationHistory" class="com.csc.fsg.life.webapp.pplus.session.PPlusNavigationHistory" scope="session">
+		<property name="maxHistoryLength" value="2"/>
+		<property name="pendingEventsPageUrl" value="/pages/producer/PendingEvents.xhtml"/>
+		<property name="errorEventsPageUrl" value="/pages/producer/ErrorEvents.xhtml"/>
+		<property name="producerHistoryPageUrl" value="/pages/producer/ProducerHistory.xhtml"/>
+		<property name="preCalcCompHistoryPageUrl" value="/pages/policy/PreCalcCompensationHistory.xhtml"/>
+		<property name="policyHistoryPageUrl" value="/pages/policy/PolicyHistory.xhtml"/>
+	</bean>
+	
+	<bean id="ErrorDisplay" class="com.csc.fsg.life.webapp.util.ErrorDisplay" scope="extendedview"/>
+	
+	<bean id="RequestTimerData" class="com.csc.fsg.life.webapp.util.RequestTimerData" scope="session"/>
+	
+	<bean id="ToolsBackingBean" class="com.csc.fsg.life.webapp.pplus.common.ToolsBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pplusConfigBean" ref="AppConfigContext"/>
+		<property name="avmConfigBean" ref="AVMConfigBean"/>
+	</bean>
+	
+	<bean id="LoginBackingBean" class="com.csc.fsg.life.webapp.pplus.login.LoginBackingBean" scope="request">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="highValueCache" ref="HighValueCache"/>
+		<property name="navigationBackingBean" ref="NavigationBackingBean"/>
+	</bean>
+	
+	<bean id="HighValueCache" class="com.csc.fsg.life.webapp.pplus.login.HighValueCache" scope="application"/>
+	
+	<bean id="LogoutBackingBean" class="com.csc.fsg.life.webapp.pplus.login.LogoutBackingBean" scope="request">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="DetailedSearchBackingBean" class="com.csc.fsg.life.webapp.pplus.search.DetailedSearchCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="searchRequest" ref="searchRequest"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="ProducerInitialBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerInitialCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="agentTemplates" ref="agentTemplates"/>
+	</bean>
+	
+	<bean id="ProducerInqChgDelBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerInqChgDelCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="agentPersonal" ref="agentPersonal"/>
+	</bean>
+	
+	<bean id="ProducerSummaryBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerSummaryCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerQuickTabBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerQuickTabCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="ProducerPerformanceQTBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerPerformanceQTCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="goalItem" ref="goalItemBean"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="ProducerNotepadQTBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerNotepadQTCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ClassicSearchBackingBean" class="com.csc.fsg.life.webapp.pplus.search.ClassicSearchCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="classicSearchRequest" ref="classicSearchRequest"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+   
+	<bean id="ProducerLicenseQTBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerLicenseQTBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="PendingPayBackingBean" class="com.csc.fsg.life.webapp.pplus.financials.PendingPayCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerAgreementQTBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAgreementQTCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="ProducerAccountListBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAccountListCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="PolicyGeneralBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyGeneralCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="RTFValidationsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.RTFValidationsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerHistoryBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerHistoryCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="SimpleSearchBackingBean" class="com.csc.fsg.life.webapp.pplus.search.SimpleSearchCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+		<property name="simpleSearchRequest" ref="simpleSearchRequest"/>
+	</bean>
+	
+	<bean id="OfficeMaintenanceMultiAddressBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.OfficeMaintenanceMultiAddressCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="addressMain" ref="addressMain"/>
+	</bean>
+	
+	<bean id="CompanyRulesMaintenanceBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.CompanyRulesMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="OfficeNotepadBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.OfficeNotepadCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerNotepadBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerNotepadCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PolicyNotepadQTBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyNotepadQTCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="CompanyFinancialAccountIndexBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.CompanyFinancialAccountIndexCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="ProducerDistributionTableIndexBackingBean" class="com.csc.fsg.life.webapp.pplus.financials.ProducerDistributionTableIndexCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerTemplateAddInitBackingBean" class="com.csc.fsg.life.webapp.pplus.template.ProducerTemplateAddInitCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerTemplateAddBackingBean" class="com.csc.fsg.life.webapp.pplus.template.ProducerTemplateAddCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="ProducerTemplateMaintenanceInitBackingBean" class="com.csc.fsg.life.webapp.pplus.template.ProducerTemplateMaintenanceInitCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+		<property name="agentTemplates" ref="agentTemplates"/>
+	</bean>
+
+	<bean id="ContractsMaintenanceBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ContractsMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="OfficeAddBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.OfficeAddCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="OfficeBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.OfficeCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="AgreementInquiryMaintenanceBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.AgreementInquiryMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="producerAgreementQTBackingBean" ref="ProducerAgreementQTBackingBean"/>
+	</bean>
+	
+	<bean id="PendingPayDetailBackingBean" class="com.csc.fsg.life.webapp.pplus.financials.PendingPayDetailCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingPayBackingBean" ref="PendingPayBackingBean"/>
+	</bean>
+	
+	<bean id="AddressTemplateMaintenanceBackingBean" class="com.csc.fsg.life.webapp.pplus.template.AddressTemplateMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="TemplateDistributionIndexBackingBean" class="com.csc.fsg.life.webapp.pplus.template.TemplateDistributionIndexCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerFinancialDeductionBackingBean" class="com.csc.fsg.life.webapp.pplus.financials.ProducerFinancialDeductionCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MassPolicyProducerOfficeChangeBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.MassPolicyProducerOfficeChangeCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+	</bean>
+	
+	<bean id="ProducerAssignmentsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAssignmentsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="payeeMain" ref="payeeMain"/>
+	</bean>
+	
+	<bean id="NameSearchBackingBean" class="com.csc.fsg.life.webapp.pplus.search.NameSearchCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="AgreementTemplateMaintenanceBackingBean" class="com.csc.fsg.life.webapp.pplus.template.AgreementTemplateMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="OfficeAddInitBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.OfficeAddInitCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PolicyRepositionBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyRepositionCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+	</bean>
+	
+	<bean id="CaseAddBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.CaseAddCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="CaseInfoBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.CaseInfoCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ContractTemplateMaintenanceBackingBean" class="com.csc.fsg.life.webapp.pplus.template.ContractTemplateMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProductGroupIndexBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.ProductGroupIndexCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PolicyDepositsBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyDepositsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+		<property name="historyTrxObject" value="#{PolicyHistoryBackingBean.trxObject}"/>
+	</bean>
+	
+	<bean id="ProductHierarchyIndexBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.ProductHierarchyIndexCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="prhiModel" ref="prhiModel"/>
+		<property name="prhiTableModel" ref="prhiTableModel"/>
+	</bean>
+	
+	<bean id="PendingEventsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.PendingEventsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="ProducerAccountsBackingBean" class="com.csc.fsg.life.webapp.pplus.financials.ProducerAccountsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="SigningAgentsBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.SigningAgentsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MailingLabelsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.MailingLabelsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+	</bean>
+		
+	<bean id="PolicyProducerChangeBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyProducerChangeCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+		<property name="historyTrxObject" value="#{PolicyHistoryBackingBean.trxObject}"/>
+		<property name="policyProducerBackingBean" ref="PolicyProducerBackingBean"/>
+		<property name="producerGroupRecordsProducerGroups" ref="producerGroupRecordsProducerGroups"/>
+	</bean>
+	
+	<bean id="PolicyHierarchyReplacementBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyHierarchyReplacementCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+		<property name="historyTrxObject" value="#{PolicyHistoryBackingBean.trxObject}"/>
+		<property name="policyProducerBackingBean" ref="PolicyProducerBackingBean"/>
+		<property name="policyHierarchyRecords" ref="policyHierarchyRecords"/>
+	</bean>
+	
+	<bean id="CompensationElementTableIndexBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.CompensationElementTableIndexCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProdAdjustmentsBackingBean" class="com.csc.fsg.life.webapp.pplus.financials.ProdAdjustmentsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+		<property name="pendingEventTrxCode" value="#{PendingEventsBackingBean.trxCode}"/>
+		<property name="errorEventTrxCode" value="#{ErrorEventsBackingBean.trxCode}"/>
+	</bean>
+	
+	<bean id="FinancialAdvancesBackingBean" class="com.csc.fsg.life.webapp.pplus.financials.FinancialAdvancesCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ErrorEventsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ErrorEventsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+		<property name="errorEvent" ref="errorEvent"/>
+	</bean>
+	
+	<bean id="PolicyAdjustmentsBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyAdjustmentsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+		<property name="historyTrxObject" value="#{PolicyHistoryBackingBean.trxObject}"/>
+	</bean>
+	
+	<bean id="ProducerAddBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAddCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+		<property name="agreementsList" value="#{TemplateContractsAgreementsBackingBean.agreementsList}"/>
+		<property name="contractsList" value="#{TemplateContractsAgreementsBackingBean.contractsList}"/>
+		<property name="templateId" value="#{TemplateContractsAgreementsBackingBean.templateId}"/>
+		<property name="templateName" value="#{TemplateContractsAgreementsBackingBean.templateName}"/>
+	</bean>
+	
+	<bean id="TemplateContractsAgreementsBackingBean" class="com.csc.fsg.life.webapp.pplus.template.TemplateContractsAgreementsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="templateId" value="#{ProducerInitialBackingBean.templateId}"/>
+		<property name="templateName" value="#{ProducerInitialBackingBean.templateName}"/>
+	</bean>
+	
+	
+	<bean id="ProducerAchievementsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAchievementsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="producerGoalIndex" ref="producerGoalIndex"/>
+	</bean>
+	
+	<bean id="ProducerMaintenanceTradingPartnerBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerMaintenanceTradingPartnerCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	
+	<bean id="PolicyProducerReplacementBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyProducerReplacementCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+		<property name="historyTrxObject" value="#{PolicyHistoryBackingBean.trxObject}"/>
+		<property name="agentCommissions" ref="agentCommissions"/>
+		<property name="agentChangeTransaction" ref="agentChangeTransaction"/>
+		<property name="policyProducerBackingBean" ref="PolicyProducerBackingBean"/>
+	</bean>
+	
+	<bean id="PolicyAdvancesBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyAdvancesCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+		<property name="historyTrxObject" value="#{PolicyHistoryBackingBean.trxObject}"/>
+		<property name="policyProducerBackingBean" ref="PolicyProducerBackingBean"/>
+	</bean>
+	
+	<bean id="CompanyPayRuleBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.CompanyPayRuleCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	
+	<bean id="PolicyProducerBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyProducerCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="producerGroupRecordsProducerGroups" ref="producerGroupRecordsProducerGroups"/>
+		<property name="policyHierarchyRecords" ref="policyHierarchyRecords"/>
+		<property name="policyHierarchyRecord" ref="policyHierarchyRecord"/>
+	</bean>
+	
+	<bean id="MassSuperiorProducerChangeBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.MassSuperiorProducerChangeCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+	</bean>
+	
+	<bean id="ProducerTemplateMaintenanceBackingBean" class="com.csc.fsg.life.webapp.pplus.template.ProducerTemplateMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PolicyAdvancesQTBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyAdvancesQTCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+		<property name="policyAdvancesOverview" ref="policyAdvancesOverview"/>
+	</bean>
+	
+	<bean id="PolicyDepositQTBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyDepositQTCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PolicyHistoryQTBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyHistoryQTCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="ProducerListBackingBean" class="com.csc.fsg.life.webapp.pplus.search.ProducerListCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="CaseAddInitBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.CaseAddInitCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PolicyProducerQTBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyProducerQTCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+		<property name="policyProducerOverview" ref="policyProducerOverview"/>
+	</bean>
+
+	<bean id="HierarchyManagementBackingBean" class="com.csc.fsg.life.webapp.pplus.hierarchy.HierarchyManagementBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="HierarchyPrintPreviewBackingBean" class="com.csc.fsg.life.webapp.pplus.hierarchy.HierarchyPrintPreviewBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="HierarchyEntireReportBackingBean" class="com.csc.fsg.life.webapp.pplus.hierarchy.HierarchyEntireReportBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="PolicyHistoryBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyHistoryCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PolicySequenceBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicySequenceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerEarningsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerEarningsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="ProducerHistoryDetailBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerHistoryDetailCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>	
+	
+	<bean id="PreCalcCompensationHistoryBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PreCalcCompensationHistoryCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="simpleTreeBean" class="com.csc.fsg.life.webapp.pplus.producer.SimpleTreeBean" scope="extendedview"/>
+		
+	<bean id="ProducerAuthorizationLicenseBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAuthorizationLicenseCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerAuthorizationContEducationBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAuthorizationContEducationCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="AuthorizationAppointmentBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.AuthorizationAppointmentCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	
+	<bean id="ProducerAuthorizationFinraBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAuthorizationFinraCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerAuthorizationCountyBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerAuthorizationCountyCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="OfficeGoalsBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.OfficeGoalsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="OfficeHistoryBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.OfficeHistoryCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="nonFinancialHistoryRecord" ref="nonFinancialHistoryRecord"/>
+	</bean>
+		
+	<bean id="OfficeHistoryNFDetailBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.OfficeHistoryNFDetailCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="officeHistoryCustomBackingBean" ref="OfficeHistoryBackingBean"/>
+	</bean>
+	
+	<bean id="BatchEventsIndexBackingBean" class="com.csc.fsg.life.webapp.pplus.batchevent.BatchEventsIndexCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="CompRuleLookupBackingBean" class="com.csc.fsg.life.webapp.pplus.search.CompRuleLookupCustomBackingBean" scope="extendedview">
+		<property name="rulesLookup" ref="rulesLookup"/>
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+	</bean>
+	
+	<bean id="CompensationBusinessRulesBackingBean" class="com.csc.fsg.life.webapp.pplus.search.CompensationBusinessRulesCustomBackingBean" scope="extendedview">
+		<property name="rulesLookup" ref="rulesLookup"/>
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MassProducerTerminationBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.MassProducerTerminationCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ExternalTotalsBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.ExternalTotalsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="BalancingThresholdBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.BalancingThresholdCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerHistoryNonFinancialBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerHistoryNonFinancialCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="nonFinancialHistoryRecord" ref="nonFinancialHistoryRecord"/>
+		<property name="nonFinancialEvents" ref="nonFinancialEvents"/>
+	</bean>
+	
+	<bean id="NonFinancialHistoryDetailBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.NonFinancialHistoryDetailCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="producerHistoryNonFinancialCustomBackingBean" ref="ProducerHistoryNonFinancialBackingBean"/>
+	</bean>
+	
+	<bean id="DistributorDefinitionsBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.DistributorDefinitionsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="DistributorProductLinesBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.DistributorProductLinesCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerDistributorProductLinesBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerDistributorProductLinesCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerDemographicsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerDemographicsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="agentPersonal" ref="agentPersonal"/>
+		<property name="addressMain" ref="addressMain"/>
+		<property name="agentPersonalClientCentricData" ref="agentPersonalClientCentricData"/>
+		<property name="masterRecordChange" ref="masterRecordChange"/>
+		<property name="producerAlternateNames" ref="producerAlternateNames"/>
+		<property name="producerAlternateNamesNameRecords" ref="producerAlternateNamesNameRecords"/>
+	</bean>
+	
+	<bean id="CompensationAccumulatorsBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.CompensationAccumulatorsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PolicyCoverageBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyCoverageCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="policyCoverageInq" ref="policyCoverageInq"/>
+	</bean>
+	
+	<bean id="PolicyNotepadBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyNotepadCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerCorrectionBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerCorrectionCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+	</bean>
+
+	<bean id="ProducerCredentialsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerCredentialsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+		
+	<bean id="VendorExtractRuleBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.VendorExtractRuleCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="ParticipantNumberBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.ParticipantNumberCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean> 
+	<bean id="PayOnDemandBackingBean" class="com.csc.fsg.life.webapp.pplus.financials.PayOnDemandCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="IdChangeBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.IdChangeCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pendingEventTrxObject" value="#{PendingEventsBackingBean.trxObject}"/>
+		<property name="errorEventTrxObject" value="#{ErrorEventsBackingBean.trxObject}"/>
+	</bean>
+	
+	<bean id="PolicyHistoryNonFinancialBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyHistoryNonFinancialCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="nonFinancialHistoryRecord" ref="nonFinancialHistoryRecord"/>
+	</bean>
+	
+	<bean id="PolicyHistoryNFDetailBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyHistoryNFDetailCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="policyHistoryNonFinancialCustomBackingBean" ref="PolicyHistoryNonFinancialBackingBean"/>
+	</bean>
+	
+	<bean id="CsvImportBackingBean" class="com.csc.fsg.life.webapp.pplus.csvimport.CsvImportCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="inputFileNamePrefixMap">
+			<!-- In this map keys represent elements of the enum CsvEntityType, and values --> 
+			<!-- correspond to the required prefix of the corresponding input file names.  -->
+			<!-- Content type of each file is determined solely by matching the beginning  -->
+			<!-- of the file name against prefixes defined in this map.                    -->
+			<map>
+				<entry key="APR" value="APR_" />
+				<entry key="APRCHG" value="APRCHG_" />
+				<entry key="COMOPT" value="COMOPT_" />
+				<entry key="COMOPTDEL" value="COMOPTDEL_" />
+				<entry key="COMNUM" value="COMNUM_" />
+				<entry key="COMNUMDEL" value="COMNUMDEL_" />
+				<entry key="TPID" value="TPID_" />
+				<entry key="TPIDDEL" value="TPIDDEL_" />
+				<entry key="ACH" value="ACH_" />
+				<entry key="ACHDEL" value="ACHDEL_" />
+				<entry key="GOAL" value="GOAL_" />
+				<entry key="GOALDEL" value="GOALDEL_" />
+				<entry key="ADDR" value="ADDR_" />
+				<entry key="ADDRDEL" value="ADDRDEL_" />
+				<entry key="CTRT" value="CTRT_" />
+				<entry key="CTRTCHG" value="CTRTCHG_" />
+				<entry key="ACR" value="ACR_" />
+				<entry key="ACRCHG" value="ACRCHG_" />
+				<entry key="ACROVR" value="ACROVR_" />
+				<entry key="ACROVRDEL" value="ACROVRDEL_" />
+				<entry key="ACRADDR" value="ACRADDR_" />
+				<entry key="ACRADDRDEL" value="ACRADDRDEL_" />
+				<entry key="ACRS3" value="ACRS3_" />
+				<entry key="ACRS3DEL" value="ACRS3DEL_" />
+				<entry key="LIC" value="LIC_" />
+				<entry key="LICCHG" value="LICCHG_" />
+				<entry key="LICLOA" value="LICLOA_" />
+				<entry key="LICLOADEL" value="LICLOADEL_" />
+				<entry key="APT" value="APT_" />
+				<entry key="APTCHG" value="APTCHG_" />
+				<entry key="APTLOA" value="APTLOA_" />
+				<entry key="APTLOADEL" value="APTLOADEL_" />
+				<entry key="FINRA" value="FINRA_" />
+				<entry key="FINRACHG" value="FINRACHG_" />
+				<entry key="CONTED" value="CONTED_" />
+				<entry key="CONTEDDEL" value="CONTEDDEL_" />
+				<entry key="COUNTY" value="COUNTY_" />
+				<entry key="COUNTYDEL" value="COUNTYDEL_" />
+				<entry key="NOTE" value="NOTE_" />
+				<entry key="NOTEDEL" value="NOTEDEL_" />
+				<entry key="OFFICE" value="OFFICE_" />
+				<entry key="OFFICECHG" value="OFFICECHG_" />
+				<entry key="ONBOARD" value="ONBOARD_" />
+				<entry key="ONBOARDCHG" value="ONBOARDCHG_" />
+				<entry key="ONBOARDDEL" value="ONBOARDDEL_" />
+				<entry key="ALTNAME" value="ALTNAME_" />
+				<entry key="ALTNAMEDEL" value="ALTNAMEDEL_" />
+				<entry key="OFCOMM" value="OFCOMM_" />
+				<entry key="OFCOMMDEL" value="OFCOMMDEL_" />
+				<entry key="MPRCHG" value="MPRCHG_" />
+				<entry key="EFTALL" value="EFTALL_" />
+				<entry key="EFTALLDEL" value="EFTALLDEL_" />
+				<entry key="POLADD" value="POLADD_" />
+				<entry key="COVADD" value="COVADD_" />
+				<entry key="PAY" value="PAY_" />
+				<entry key="ADV" value="ADV_" />
+				<entry key="ABC" value="ABC_" />
+				<entry key="TERM" value="TERM_" />
+				<entry key="POLDEL" value="POLDEL_" />
+				<entry key="COI" value="COI_" />
+				<entry key="RETCOMM" value="RETCOMM_" />
+				<entry key="DSTPRDL" value="DSTPRDL_" />
+				<entry key="DSTPRDLDEL" value="DSTPRDLDEL_" />				
+				<entry key="CAJ" value="CAJ_" />
+				<entry key="CAJX" value="CAJX_" />
+				<entry key="CPR" value="CPR_" />
+				<entry key="CPW" value="CPW_" />
+				<entry key="CPH" value="CPH_" />
+				<entry key="CHR" value="CHR_" />
+				<entry key="CPD" value="CPD_" />
+				<entry key="CPE" value="CPE_" />
+				<entry key="CPK" value="CPK_" />
+				<entry key="STATEWITHHOLDDEL" value="STATEWITHHOLDDEL_" />
+				<entry key="STATEWITHHOLD" value="STATEWITHHOLD_" />
+				<entry key="AGTMASTERM" value="AGTMASTERM_" />
+				<entry key="AGTMASCRED" value="AGTMASCRED_" />
+			</map>
+		</property>
+	</bean>
+	<bean id="SessionHistoryBackingBean" class="com.csc.fsg.life.webapp.pplus.search.SessionHistoryCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="HostLoggingBackingBean" class="com.csc.fsg.life.webapp.pplus.logging.HostLoggingCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="performanceLogEffectiveConfig" class="com.csc.fsg.life.common.config.PerformanceLogEffectiveConfig" scope="session"/>
+	<bean id="performanceLogActivityStore" class="com.csc.fsg.life.performance.PerformanceLogActivityStore" scope="request"/>
+	
+	<!--
+		Intercept backing bean method calls to support performance logging where applicable.
+	 -->
+	<bean class="org.springframework.aop.framework.autoproxy.BeanNameAutoProxyCreator">
+		<property name="beanNames" value="*BackingBean" />
+		<property name="exposeProxy" value="true" />
+		<property name="proxyTargetClass" value="true" />
+		<property name="interceptorNames" value="webAppPerformanceLogInterceptor"/>
+	</bean>  
+	<bean name="webAppPerformanceLogInterceptor" class="com.csc.fsg.life.webapp.performance.WebAppPerformanceLogInterceptor" />
+	<bean id="PerformanceLogBackingBean" class="com.csc.fsg.life.webapp.pplus.performance.PerformanceLogCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="ProducerMaintenanceOnBoardingBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.ProducerMaintenanceOnBoardingCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="ProducerOnBoardingTemplateBackingBean" class="com.csc.fsg.life.webapp.pplus.template.ProducerOnBoardingTemplateCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="PolicyServicingProducerBackingBean" class="com.csc.fsg.life.webapp.pplus.policy.PolicyServicingProducerCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="DebtManagementGroupBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.DebtManagementGroupCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="TeamIDBackingBean" class="com.csc.fsg.life.webapp.pplus.organization.TeamIDCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	<bean id="StateTaxExemptionsBackingBean" class="com.csc.fsg.life.webapp.pplus.producer.StateTaxExemptionsCustomBackingBean" scope="extendedview">
+<!-- 		<property name="sessionData" ref="SessionData"/> -->
+	</bean>
+	
+	<bean id="CycleControlsBackingBean" class="com.csc.fsg.life.webapp.pplus.rules.CycleControlsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+</beans>

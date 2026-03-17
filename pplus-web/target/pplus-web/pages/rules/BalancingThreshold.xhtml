@@ -1,0 +1,342 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="BalancingThreshold.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+	  if(getById("CkptthldModel_SelectedRows")!=null)	
+          onLoadSelect("CkptthldModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/BalancingThreshold_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.BalancingThreshold" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{BalancingThresholdBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="BalancingThresholdBackingBean" value="#{BalancingThresholdBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{BalancingThresholdBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{BalancingThresholdBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{BalancingThresholdBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="CkptthldModelDiv" width="75%">
+		<a name="tableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="CkptthldModel_SelectedRows" 
+                        value="#{BalancingThresholdBackingBean.ckptthldModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{BalancingThresholdBackingBean.ckptthldModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="CkptthldModel" 
+           width="75%"
+           columnClasses="#{BalancingThresholdBackingBean.ckptthldModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{BalancingThresholdBackingBean.ckptthldModelTableModel}"
+		   page="#{BalancingThresholdBackingBean.ckptthldModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'CkptthldModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.balancingCheckpointThresholdsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ckptthldModelCheckpointId}" fieldName="checkpointId" tableId="CkptthldModel" sorter="#{BalancingThresholdBackingBean.ckptthldModelSorter}"/>
+					</f:facet>
+					<s:inputText id="ckptthldModelCheckpointId" styleClass="text" value="#{row.checkpointId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ckptthldModelCountThreshold}" fieldName="countThreshold" tableId="CkptthldModel" sorter="#{BalancingThresholdBackingBean.ckptthldModelSorter}"/>
+					</f:facet>
+					<s:inputText id="ckptthldModelCountThreshold" styleClass="text" value="#{row.countThreshold}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.ckptthldModelAmountThreshold}" fieldName="amountThreshold" tableId="CkptthldModel" sorter="#{BalancingThresholdBackingBean.ckptthldModelSorter}"/>
+					</f:facet>
+					<s:inputText id="ckptthldModelAmountThreshold" value="#{row.amountThreshold}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CkptthldModelScroller"
+								tableId="CkptthldModel"
+								tableComponent="#{BalancingThresholdBackingBean.ckptthldModelTableComponent}"
+								rendered="#{BalancingThresholdBackingBean.ckptthldModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addBalancingThreshold" styleClass="button"  action="#{BalancingThresholdBackingBean.processAdd}" value="#{msg.addBalancingThreshold}" immediate="false"    />
+						<p:tooltip for="addBalancingThreshold" value="#{msg.addBalancingThreshold__tooltip}" />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="DetailGroup"/>
+		<table  id="detailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="checkpointIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.checkpointId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="checkpointId" styleClass="textInput"   value="#{BalancingThresholdBackingBean.checkpointId}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="checkpointIdSelectItems" value="#{BalancingThresholdBackingBean.checkpointIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="checkpointId" id="checkpointIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="countThresholdLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.countThreshold}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="countThreshold" styleClass="textInput"  value="#{BalancingThresholdBackingBean.countThreshold}"  required="#{!empty param['mainform:Submit']}"  maxlength="13" size="16" 
+ onblur=";blurUnitControl(this,13,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="countThreshold" id="countThresholdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="amountThresholdLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.amountThreshold}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="amountThreshold" styleClass="textInput numberText" value="#{BalancingThresholdBackingBean.amountThreshold}" required="true" maxlength="15" 
+								 onblur="blurUnitControl(this,11,2);"
+						         onchange="setFieldChange(true);;enableButton();
+;">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="amountThreshold" id="amountThresholdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangeDteLabel"
+					  value="#{msg.lastChangeDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="lastChangeDte" value="#{BalancingThresholdBackingBean.lastChangeDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastChangeDte" id="lastChangeDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChgOperatorLabel"
+					  value="#{msg.lastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="lastChgOperator" styleClass="text" value="#{BalancingThresholdBackingBean.lastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChgOperator" id="lastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{BalancingThresholdBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{BalancingThresholdBackingBean.validateSubmitEvent}" 
+           rendered="#{BalancingThresholdBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{BalancingThresholdBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{BalancingThresholdBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{BalancingThresholdBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{BalancingThresholdBackingBean.validateDeleteEvent}" 
+           rendered="#{BalancingThresholdBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{BalancingThresholdBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

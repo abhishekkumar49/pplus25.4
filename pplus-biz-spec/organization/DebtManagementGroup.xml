@@ -1,0 +1,850 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" menu="organization" menuitem="Debt Management Groups" name="Debt Management Groups" 
+	trx="N/A" functional.area="organization" business.function="maintenance" business.event="DebtManagementGroup">
+	<revision.history>
+		<modification number="ENH1148" />
+		<modification number="PPLUSDEV-5529" />
+		<modification number="PPLUSDEV-8502" />
+		<modification number="PPLUSDEV-8588" />
+	</revision.history>
+	<dev.details.uc axPackage="organization" custom.init.code="initCustom()" id="DebtManagementGroup" generateService="N" 
+		event.condition.handler="DebtManagementGroupEventConditionHandler">
+		<custom.include name="DebtManagementGroup.js" type="javascript" />
+		<business.object name="RtrxTempModel" package="np" />
+		<business.object name="AprAprpfModel" package="np" />
+		<business.object name="MprAprAprpfModel" package="np" />
+		<business.object name="DebtManagementGroupModel" package="np" />
+		<business.object name="DebtManagementGroup" package="producer" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview>
+		</business.process.overview>
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history reversable="N" type="None" />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents>
+		</related.documents>
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations>
+			</special.technical.considerations>
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="PageNavigation">
+			<field controltype="text" readonly="yes" name="page"
+				properties="conditional" datatype="text" picsize="2">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" readonly="yes" name="previousPage"
+				properties="conditional" datatype="text" picsize="2">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+
+		<!-- Debt Management Groups Search page -->
+		<group name="DebtManagementGroupAddNewGroup">
+			<field controltype="text" datatype="text" label="Name " name="grpName"
+				picsize="105" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond action="onchange" function="enableAddButton()"
+						type="javascript" />
+				</conditions>
+			</field>
+		</group>
+
+		<group name="DebtManagementGroupSearchGroup">
+			<field controltype="text" datatype="text" label="Number  "
+				name="searchByNumber" picsize="10" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Name " name="searchByName"
+				picsize="105" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+
+		<group name="DebtManagementGroupIndex" occurrence="6">
+			<field controltype="text" datatype="text"
+				label="Debt Management Group Number" name="DebtManagementGroupModel.debtManagementGroup"
+				picsize="16" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text"
+				label="Debt Management Group Name " name="DebtManagementGroupModel.debtManagementGroupName"
+				picsize="16" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+
+		<!-- Debt Management Groups Add page -->
+		<group name="listNameNumber">
+			<field controltype="text" datatype="text" label="Group Number"
+				name="groupNumberDisplay" picsize="16" properties="conditional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Group Name"
+				name="groupNameDisplay" picsize="16" properties="conditional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		<group name="searchProducer">
+			<field controltype="dropdown" datatype="text" label="Search Type"
+				name="searchType" picsize="16" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values ref="DebtMgmtSearchType" />
+				<conditions>
+					<custom.cond function="searchTypeOnChange()" type="javascript"
+						action="onchange" />
+					<custom.cond function="searchTypeOnChange" type="java" action="onchange"/>	
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Tax ID" name="taxId"
+				picsize="9" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableSearchBtn()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Last/Corp Name"
+				name="corpName" picsize="46" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableSearchBtn()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID"
+				name="producerId" picsize="10" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableSearchBtn()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Select All"
+				name="selectAll" picsize="6" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="selectAllChanged" type="java" action="onchange"/>
+					<custom.cond function="onChangeSelectAll(this)" type="javascript" action="onclick"/>	
+				</conditions>
+			</field>
+			<field controltype="text" readonly="yes" name="disabledRecordCount"
+				properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" readonly="yes" name="totalRecordCount"
+				properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			 <field controltype="text" readonly="yes" name="selectedRecordCount" properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field> 
+			<field controltype="text" readonly="yes" name="selectAllClicked" properties="optional" datatype="text" picsize="1">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+
+		<group name="DebtManagementGroupAddSearchIndex" occurrence="6">
+			<field controltype="checkbox" datatype="boolean" label="Select"
+				name="MprAprAprpfModel.allProducer" picsize="1" properties="optional"
+				readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="producerSelectedToAdd" type="java" action="onclick">
+					 <rerender>
+					 	<rerender.mainform/>
+					 	<rerender.messages/>
+					 </rerender>
+					 </custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Company"
+				name="MprAprAprpfModel.companyCode" picsize="3" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				<custom.cond function="enableSelectAll()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID"
+				name="MprAprAprpfModel.producerId" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Producer Name"
+				name="MprAprAprpfModel.producerName" picsize="16" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Tax ID"
+				name="MprAprAprpfModel.mstrAgentId" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text"
+				label="Debt Management Group Number" name="MprAprAprpfModel.debtManagementGroup"
+				picsize="16" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Primary Balance"
+				name="MprAprAprpfModel.primaryBalance" picsize="16" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Deficit Balance Began"
+				name="MprAprAprpfModel.deficitBalanceBegan" picsize="8" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Assignments?"
+				name="MprAprAprpfModel.payeeInd" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Hold?"
+				name="MprAprAprpfModel.holdCode" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		<group name="backToIndex">
+		</group>
+		<!-- Add remove producer page -->
+		<group name="selectedNameNumberFromIndexGroup">
+		<field controltype="text" readonly="yes" name="selectedRecordsCount" properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" readonly="yes" name="totalRecordsCount"
+				properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" readonly="yes" name="totalRecordsRemoved"
+				properties="optional" datatype="number" picsize="4">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Number"
+				name="selectedGroupNumber" picsize="16" properties="conditional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Name"
+				name="selectedGroupName" picsize="105" properties="conditional"
+				readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableDisableButtons()" type="javascript" action="onchange"/>
+					<custom.cond function="selectedGroupNameChanged" type="java" action="onchange">
+					 <rerender>
+					 	<rerender.mainform/>
+					 	<rerender.messages/>
+					 </rerender>
+					</custom.cond>
+				 </conditions>
+			</field>
+		</group>
+		<group name="selectAllCheckboxGroup">
+			<field controltype="checkbox" datatype="boolean" label="Select All"
+				name="selectAllProducers" picsize="6" properties="optional"
+				readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				<custom.cond function="selectAllCheckBoxChanged" type="java" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+
+		<group name="DebtManagementGroupAddRemoveProducersIndex"
+			occurrence="6">
+			<field controltype="checkbox" datatype="boolean" label="Select"
+				name="AprAprpfModel.producerSelected" picsize="1" properties="optional"
+				readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="producerSelectedToRemove" type="java" action="onclick">
+					 <rerender>
+					 	<rerender.mainform/>
+					 	<rerender.messages/>
+					 </rerender>
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Company"
+				name="AprAprpfModel.companyCode" picsize="3" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID"
+				name="AprAprpfModel.producerId" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Tax ID" name="AprAprpfModel.taxId" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field name="AprAprpfModel.netPendPayBal" picsize="11" readonly="yes" label="Pending Pay Balance" properties="optional" datatype="currency" controltype="text" displayZeroes="yes">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="Primary Balance"
+				name="AprAprpfModel.primaryBalance" picsize="16" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Pay Frequency"
+				name="AprAprpfModel.payFrequency" picsize="8" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Next Pay Date"
+				name="AprAprpfModel.nextPayDate" picsize="8" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Deficit Balance Began"
+				name="AprAprpfModel.deficitBalanceBegan" picsize="8" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page id="DebtManagementGroups" title="Debt Management Groups Search">
+
+				<pgroup layout="1col" name="PageNavigation">
+					<pfield name="page" hide="Y" />
+					<pfield name="previousPage" hide="Y" />
+				</pgroup>
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="1col" label="Add New Group" heading="Y"
+					width="40%">
+					<pgroup layout="2col" name="DebtManagementGroupAddNewGroup">
+						<blank row.col="1.1" />
+						<blank row.col="1.2" />
+						<pfield name="grpName" row.col="2.1" visible.picsize="25"></pfield>
+						<blank row.col="2.2" />
+						<blank row.col="3.1" />
+						<blank row.col="3.2" />
+						<button label="Add" name="addNewGroup" type="other"
+							row.col="4.1" action="addNewGroupBtnClick()">
+							<description></description>
+						</button>
+					</pgroup>
+				</pgroup>
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="1col" label="Search Existing Group" heading="Y"
+					width="40%">
+					<pgroup layout="2col" name="DebtManagementGroupSearchGroup">
+						<blank row.col="1.1" />
+						<blank row.col="1.2" />
+						<blank row.col="2.1" />
+						<blank row.col="2.2" />
+						<blank row.col="3.1" />
+						<blank row.col="3.2" />
+						<pfield name="searchByNumber" visible.picsize="10" row.col="4.1"></pfield>
+						<blank row.col="4.2" />
+						<pfield name="searchByName" visible.picsize="25" row.col="5.1"></pfield>
+						<blank row.col="5.2" />
+						<blank row.col="6.1" />
+						<blank row.col="6.2" />
+						<blank row.col="7.1" />
+						<blank row.col="7.2" />
+						<blank row.col="8.1" />
+						<blank row.col="8.2" />
+						<button label="Search" name="searchGroup" type="other"
+							row.col="9.1" action="searchByNameOrNumber()">
+							<description></description>
+						</button>
+					</pgroup>
+				</pgroup>
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+				</pgroup>
+
+				<pgroup align="center" border="N" heading="Y" height="150"
+					width="40%" layout="table" label="Group Index" name="DebtManagementGroupIndex"
+					vspace.before="1" table.rows="10" table.pageable="Y" export="N">
+					<dev.details.pgroup postSelectionCallback="loadComponents"
+						selection="single" sort="Y" use.selection.event="Y"
+						table.dblclick="N" />
+				</pgroup>
+
+			</page>
+
+			<page id="DebtManagementGroupsAddRemoveProducerPage" delete="Y"
+				dynamic.title="N" reset="Y" submit="Y"
+				title="Debt Management Group Index " topOfPage="Y">
+				<standard.buttons>
+					<submit action="processIndexPageSubmit()" onclick="removeProducersConfirmation()" />
+					<cancel action="processIndexPageCancel()" onclick="disableButtons()"  />
+					<delete />
+				</standard.buttons>
+				<pgroup layout="1col" name="PageNavigation">
+					<pfield name="page" hide="Y" />
+				</pgroup>
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="1col" name="selectedNameNumberFromIndexGroup"
+					align="center">
+					<pfield name="selectedRecordsCount" hide="Y"/>
+					<pfield name="totalRecordsCount" hide="Y"/>
+					<pfield name="totalRecordsRemoved" hide="Y"/>
+					<pfield name="selectedGroupNumber"></pfield>
+					<pfield name="selectedGroupName" visible.picsize="25"></pfield>
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="1col" name="selectAllCheckboxGroup" align="center">
+					<next.field />
+				</pgroup>
+
+
+				<pgroup align="center" label="Producer Details" heading="Y"
+					border="N" height="150" width="80%" layout="table"
+					name="DebtManagementGroupAddRemoveProducersIndex" vspace.before="1"
+					table.rows="10" table.pageable="Y" export="Y">
+					
+				</pgroup>
+
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+				</pgroup>
+
+				<pgroup layout="9col">
+					<button label="Remove Producer" row.col="1.1"
+						name="removeProducerButton" type="other" action="removeProducerFromGroup()">
+						<description></description>
+					</button>
+					<blank row.col="1.2" />
+					<blank row.col="1.3" />
+					<blank row.col="1.4" />
+					<button label="Add Producer" row.col="1.5" name="addProducerButton"
+						type="other" action="addProducerToGroup()">
+						<description></description>
+					</button>
+					<blank row.col="1.6" />
+					<blank row.col="1.7" />
+					<blank row.col="1.8" />
+
+					<button label="Back To Index" name="backToIndexButton" type="other"
+						row.col="1.9" align="center" action="backToIndex()">
+						<description></description>
+					</button>
+				</pgroup>
+
+			</page>
+
+			<page id="DebtManagementGroupsAdd" delete="Y" dynamic.title="N"
+				reset="Y" submit="Y" title="Debt Management Group Build" topOfPage="Y">
+				<standard.buttons>
+					<submit action="processSubmit()" />
+					<cancel action="processCancel()" />
+					<delete />
+				</standard.buttons>
+				<pgroup layout="1col" name="PageNavigation">
+					<pfield name="page" hide="Y" />
+				</pgroup>
+				<pgroup layout="1col" name="listNameNumber" align="left">
+					<pfield name="groupNumberDisplay" />
+					<pfield name="groupNameDisplay" />
+				</pgroup>
+
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="1col" label="Search Producers to Add to Group"
+					heading="Y" width="80%">
+					<pgroup layout="1col" name="searchProducer" align="center">
+						<blank row.col="1.1" />
+						<blank row.col="2.1" />
+						<blank row.col="3.1" />
+						<pfield name="searchType" row.col="4.1" />
+						<pfield name="taxId" row.col="5.1" />
+						<pfield name="corpName" visible.picsize="30" row.col="6.1" />
+						<pfield name="producerId" row.col="7.1" />
+						<blank row.col="8.1" />
+						<blank row.col="9.1" />
+						<blank row.col="10.1" />
+						<blank row.col="11.1" />
+						<blank row.col="12.1" />
+						<button label="Search" name="searchProdBtn" type="other"
+							row.col="13.1" colspan="2" action="searchProducerButton()">
+							<description></description>
+						</button>
+						<blank row.col="14.1" />
+						<blank row.col="15.1" />
+						<blank row.col="16.1" />
+						<blank row.col="17.1" />
+						<pfield name="selectAll" row.col="18.1" />
+						<pfield name="totalRecordCount" hide="Y" />
+						<pfield name="disabledRecordCount" hide="Y" />
+						 <pfield name="selectedRecordCount" hide="Y"/> 
+						<pfield name="selectAllClicked" hide="Y"/>
+					</pgroup>
+				</pgroup>
+				<pgroup align="center" label="Producer Details" export="N"
+					heading="Y" border="N" height="150" width="80%" layout="table"
+					name="DebtManagementGroupAddSearchIndex" vspace.before="1"
+					table.rows="10" table.pageable="Y">
+					<dev.details.pgroup sort="Y"/>
+				</pgroup>
+				<pgroup layout="2col" name="backToIndex" align="left" width="87%">
+					<button label="Back to Index" align="center" name="backToIndexBtn"
+						type="other" row.col="1.1" colspan="2" action="backToIndexButton()">
+						<description></description>
+					</button>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

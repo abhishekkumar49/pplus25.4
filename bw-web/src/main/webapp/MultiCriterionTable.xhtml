@@ -1,0 +1,595 @@
+<!-- Modifications: T0180, ENH1220P, PPLUSDEV-4927, PPLUSDEV-4826, T0234 -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">  
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+  
+  <style>
+	.noRecords {
+		border-width: 1px;
+		border-style: solid;
+		border-bottom-color: black;
+		border-left-color: black;
+		border-right-color: black;
+		font-size: 10pt;
+		font-weight: bold; 
+		color: black;
+		font: "Verdana";
+	}
+	
+	.ui-datatable .ui-datatable-data .ui-state-highlight td {
+    	 background-color: #ced6e5 !important;
+	}
+	
+</style>
+
+    <!-- Custom -->
+
+    <h:outputScript>
+    //<![CDATA[
+     
+	/**
+	 *  This function is called automatically after the page body
+	 *  has completed loading.
+	 */
+	function onLoadMain() {
+		enableButtons();
+		displayModalDialog();
+		
+		if(getById("showErrorReport").value == "Y") {
+			showErrorReportPopup();
+			getById("showErrorReport").value = "";
+		}
+		
+	}
+	
+    function displayModalDialog(){
+    	getById("importModalDialogSubmitButton").disabled = true;
+		if(getById("importDialogVisible").value == "true") {
+			displayImportModalDialog();
+		} else {
+			hideImportModalDialog();
+		}
+		
+		if(getById("selectCriteriaDialogVisible").value == "true") {
+			displaySelectCriteriaModalDialog();
+		} else {
+			hideSelectCriteriaModalDialog();
+		}
+	}
+    
+	function onUploadComplete() {
+		if (getById("fieldChangeInd").value == "true")
+			getById("importModalDialogSubmitButton").disabled = false;
+		else
+			getById("importModalDialogSubmitButton").disabled = true;
+	}
+	
+	function onTableIdNameChange() {
+		disableStandardButtons(false, true, false);
+	}
+	
+	function onEndDateChange() {
+		disableStandardButtons(false, true, false);
+	}
+
+	function enableButtons() {
+		
+		if (getById("operation").value == "Add" || getById("operation").value == "Import"
+				|| getById("operation").value == "Update") {
+			if (getById("operation").value == "Import") {
+				disableStandardButtons(false, true, false);
+			} else if (getById("operation").value == "Update"){
+				disableStandardButtons(false, true, false);
+			}else {
+				if (getById("fieldChangeInd").value == "true") {
+					disableStandardButtons(false, true, false);
+				} else {
+					disableStandardButtons(true, true, false);
+				}
+			}
+		} else if (getById("operation").value == "Remove") {
+			disableStandardButtons(false, true, false);
+		} else {
+			disableStandardButtons(true, true, true);
+		}
+	}
+
+	function disableStandardButtons(sub, del, cancl) {
+		getById("submitbutton").disabled = sub;
+		getById("deletebutton").disabled = del;
+		getById("cancelbutton").disabled = cancl;
+	}
+
+	function onTextChanged(textObj) {
+		var idParts = textObj.id.split(":");
+		getById("updatedRowColInfo").value  = idParts[2] + ":" + idParts[4] + ":"  + textObj.defaultValue + ":" + textObj.value;
+		textObj.defaultValue = textObj.value;
+		onColumnTextChanged();
+	}
+	
+	function onImportModalDialogClose() {
+	}
+
+	function onSelectCriteriaModalDialogClose() {
+	}
+	
+	function onSelectCriteriaModalDialogSubmit() {
+	}
+	
+	function onImportModalDialogSubmit(){
+	}
+
+	function onSelectCriteriaChange() {
+		getById("fromValue").value = "";
+	}
+
+	/**
+	 * Show the Error Report window.
+	 */
+	function showErrorReportPopup() {
+		var top = window.screenTop + 40;
+		var left = window.screenLeft + 50;
+
+		var height = document.body.clientHeight * 0.60;
+		var width = document.body.clientWidth * 0.60;
+
+		window.open("#{facesContext.externalContext.requestContextPath}/MultiCriterionTableErrorReport.jsf", 
+                "BW", 
+                "left=" + left + ",top=" + top + ",width=" + width + ",height=" + height + ",menubar=yes,toolbar=yes,location=no,status=no,resizable=yes,scrollbars=yes",
+                true);
+
+		onAjaxComplete();
+	}
+
+	/**
+	 *  Show the online help dialog.
+	 */
+	function showHelp(fieldId) {
+		window
+				.open(
+						"#{facesContext.externalContext.requestContextPath}/pages/tablemanagement/MultiCriterionTable_Help.html#"
+								+ fieldId,
+						"help",
+						"location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+	}
+	//]]>
+	</h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionTable" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{MultiCriterionTableBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="MultiCriterionTableBackingBean" value="#{MultiCriterionTableBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{MultiCriterionTableBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{MultiCriterionTableBackingBean.scrollOffset}" />
+        <h:inputHidden id="operation" value="#{MultiCriterionTableBackingBean.operation}" />
+        <h:inputHidden id="importDialogVisible" value="#{MultiCriterionTableBackingBean.importDialogVisible}" />
+        <h:inputHidden id="selectCriteriaDialogVisible" value="#{MultiCriterionTableBackingBean.selectCriteriaDialogVisible}" />
+        <h:inputHidden id="showErrorReport" value="#{MultiCriterionTableBackingBean.showErrorReport}" />
+        <h:inputHidden id="updatedRowColInfo" value="#{MultiCriterionTableBackingBean.updatedRowColInfo}" />
+        
+        <h:panelGroup layout="block" style="margin-top:7px;">
+        
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="TableGroup"/>
+		<table  id="tableGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="tableIdLabel"
+					  value="#{msg.tableId}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="tableId" value="#{MultiCriterionTableBackingBean.tableId}" styleClass="text"/>
+
+					<p:message for="tableId" id="tableIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<s:outputLabel id="tableIdNameLabel"
+					  value="#{msg.tableIdName}"
+					/>
+				</td>
+				<td>
+					<s:inputText id="tableIdName" styleClass="textInput"  value="#{MultiCriterionTableBackingBean.tableIdName}"  required="false"  maxlength="30" size="53"  onblur=";" 
+ onchange="setFieldChange(true);onTableIdNameChange();">
+					</s:inputText>
+
+					<p:message for="tableIdName" id="tableIdNameMsg" showDetail="true" showSummary="false"/>
+					
+				</td>
+			</tr>
+			
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="creationDateLabel"
+					  value="#{msg.creationDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="creationDate" value="#{MultiCriterionTableBackingBean.creationDate}" styleClass="text">
+						<f:converter converterId="DateConverter" />
+					</h:outputText>
+
+					<p:message for="creationDate" id="creationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td>
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{MultiCriterionTableBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);onEndDateChange();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;onEndDateChange();" />
+                    </s:calendar>
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="TableAccessCriteriaDiv" width="75%">
+		<a name="AccessCriteriaIndexGroup"/>
+        <a:dataTable id="TableAccessCriteria" 
+           width="75%"
+           columnClasses="#{MultiCriterionTableBackingBean.tableAccessCriteriaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{MultiCriterionTableBackingBean.tableAccessCriteriaTableModel}"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.accessCriteriaIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaLabel}" fieldName="label" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaLabel" value="#{row.label}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaType}" fieldName="type" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaType" value="#{row.type}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaLength}" fieldName="length" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaLength" value="#{row.length}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaInteger}" fieldName="integer" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaInteger" value="#{row.integer}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaDecimal}" fieldName="decimal" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaDecimal" value="#{row.decimal}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaUnit}" fieldName="unit" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaUnit" value="#{row.unit}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaRatio}" fieldName="ratio" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaRatio" value="#{row.ratio}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaSampling}" fieldName="sampling" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaSampling" value="#{row.sampling}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaFrom}" fieldName="from" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaFrom" value="#{row.from}"/>
+				</h:column>
+
+				<h:column>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaTo}" fieldName="to" tableId="TableAccessCriteria" sorter="#{MultiCriterionTableBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<h:outputText id="tableAccessCriteriaTo" value="#{row.to}"/>
+				</h:column>
+
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+			<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			 <tr>
+				<td class="textLabel">
+					<s:outputLabel id="dataTypeLabel"
+					  value="#{msg.dataType}"
+					/>
+				</td>
+				<td>
+						
+  					<h:selectOneRadio id="dataType" value="#{MultiCriterionTableBackingBean.dataType}" styleClass="radioLabel"
+						immediate="true" valueChangeListener="#{MultiCriterionTableBackingBean.onDataTypeChange}"
+						onclick="setFieldChange(true); ;this.form.onsubmit();this.form.submit(); ">
+						<f:selectItems value="#{MultiCriterionTableBackingBean.dataTypeOptions}"/>
+					</h:selectOneRadio>
+
+					<p:message for="dataType" id="dataTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			 </tr>
+			</table>
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="MultiCriteriaTableDiv" width="75%">
+		
+		<p:dataTable id="MultiCriteriaTable" var="tableRow" value="#{MultiCriterionTableBackingBean.tableRowsDataModel}" 
+					 rows="10" styleClass="complexTable"
+					 paginator="true" paginatorPosition="bottom" paginatorAlwaysVisible="false"
+					 selectionMode="single" rowKey="#{tableRow.rowOid}" selection="#{MultiCriterionTableBackingBean.selectedRow}">
+					 
+        		<p:ajax event="rowSelect" update=":mainform" listener="#{MultiCriterionTableBackingBean.onRowSelection}"
+        				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();enableButtons();"/>
+        				
+        		<p:ajax event="rowUnselect" update=":mainform" listener="#{MultiCriterionTableBackingBean.onRowUnSelection}"
+        				onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"/> 
+        		
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.accessReturnedDetailsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				
+				<p:columns value="#{MultiCriterionTableBackingBean.tableColumns}" var="columns" columnIndexVar="ind" id="columns#{ind}" >
+					<f:facet name="header">
+						<h:outputLabel value="#{columns.columnHeader}"/>
+					</f:facet>
+					
+					<h:inputText id="text#{ind}" value="#{tableRow.cellData[ind]}" maxlength="15"  disabled="#{columns.columnDisabled}" 
+								 onchange="onTextChanged(this);" size="17">
+					</h:inputText> 
+					
+					<h:outputLabel id="text#{ind}Label" styleClass="#{tableRow.invalidTextLabelStyleClass[ind]}" value=" "/>
+				</p:columns>
+				
+				 <f:facet name="footer">
+				 </f:facet>
+		  </p:dataTable>
+		
+			<p:remoteCommand name="onColumnTextChanged" process="@form" actionListener="#{MultiCriterionTableBackingBean.onColumnTextChanged}" 
+	  				   	 	 update=":errorMessages,:mainform" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();enableButtons();"/>
+		
+		</div>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td align="center">
+					<h:commandButton id="addDetailsBtn" styleClass="button"  action="#{MultiCriterionTableBackingBean.processAddDetails}" 
+					value="#{msg.addDetailsBtn}" immediate="false" rendered="#{MultiCriterionTableBackingBean.cmdAddDetailsBtnAllowed}"/>
+				</td>
+				<td class="textLabel">
+				</td>
+				<td align="center">
+					<h:commandButton id="removeDetailsBtn" styleClass="button"  action="#{MultiCriterionTableBackingBean.processRemoveDetails}" 
+									 value="#{msg.removeDetailsBtn}" immediate="false" disabled="#{MultiCriterionTableBackingBean.removeDetailsBtnDisabled}"
+									 rendered="#{MultiCriterionTableBackingBean.cmdRemoveDetailsBtnAllowed}"/>
+
+				</td>
+				<td class="textLabel">
+				</td>
+				<td align="center">
+					<h:commandButton id="importBtn" styleClass="button" action="#{MultiCriterionTableBackingBean.processImportDetails}" 
+									 value="#{msg.importDetailsBtn}" immediate="false" disabled="#{MultiCriterionTableBackingBean.importDisabled}" 
+									 rendered="#{MultiCriterionTableBackingBean.cmdImportBtnAllowed}"/>
+				</td>
+				
+			</tr>
+		</table>
+
+       </h:panelGroup>
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{MultiCriterionTableBackingBean.processSubmit}" 
+           rendered="#{MultiCriterionTableBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{MultiCriterionTableBackingBean.processCancel}" 
+           onclick="onCancel()" 
+           rendered="#{MultiCriterionTableBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{MultiCriterionTableBackingBean.processDelete}" 
+           onclick="onCancel()" 
+           rendered="#{MultiCriterionTableBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+     
+     <a:modalDialog backingBean="#{MultiCriterionTableBackingBean}" dialogId="selectCriteriaModalDialog" cappedDialogId="SelectCriteriaModalDialog"  title="Select Criteria">
+
+       <h:panelGroup layout="block" style="margin-top:7px;">
+        
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%">
+			<tr>
+        		<td colspan="1">
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="selectCriteriaLabel"
+                      styleClass="textLabelRequired" value="#{msg.selectCriteria}"/>
+				</td>
+				<td>
+					<s:selectOneMenu id="selectCriteria" styleClass="textInput"   immediate="true" 
+					value="#{MultiCriterionTableBackingBean.selectedCriteria}" onchange="setFieldChange(true);onSelectCriteriaChange();" >
+						<f:selectItems id="selectCriteriaItems" value="#{MultiCriterionTableBackingBean.selectCriteriaOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="selectCriteria" id="selectCriteriaMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="fromValueLabel"
+					  styleClass="textLabelRequired" value="#{msg.fromValue}" rendered="#{MultiCriterionTableBackingBean.renderFromValue}" />
+				</td>
+				<td>
+					<s:inputText id="fromValue" styleClass="textInput"  value="#{MultiCriterionTableBackingBean.fromValue}"  
+					required="true"  maxlength="15" size="20" onchange="setFieldChange(true);" 
+					rendered="#{MultiCriterionTableBackingBean.renderFromValue}">
+					</s:inputText>
+
+					<p:message for="fromValue" id="fromValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+		</table>
+
+       </h:panelGroup>
+   </a:modalDialog>
+     
+     <a:modalDialog backingBean="#{MultiCriterionTableBackingBean}" dialogId="importModalDialog" cappedDialogId="ImportModalDialog"  title="Import Details">
+
+       <h:panelGroup layout="block" style="margin-top:7px;">
+        
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%">
+			<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.importTableGroup}</div>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<p:fileUpload id="uploadFiles"
+									 required="false"
+									 onstart="setFieldChange(true);onUploadComplete()"
+									 multiple="true"
+									 listener="#{MultiCriterionTableBackingBean.handleFileUpload}"
+									 oncomplete="onUploadComplete()"
+									 allowTypes="/(\.|\/)(csv)$/"
+									 disabled="false"
+									 update=":errorMessages"
+									 label="Add File..."
+									 uploadLabel="Upload Files"
+									 cancelLabel="Cancel"
+									 invalidSizeMessage="File size exceeds the supported maximum."
+									 invalidFileMessage="Invalid file."
+									 style="width:500px;">
+						</p:fileUpload>
+						<p:message for="uploadFiles" id="uploadFilesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+   <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{MultiCriterionTableBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+    
+  </ui:define>
+ 
+ </body>
+ </ui:composition>

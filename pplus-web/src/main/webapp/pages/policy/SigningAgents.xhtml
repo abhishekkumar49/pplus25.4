@@ -1,0 +1,2370 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="SigningAgents.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          operation_changed();
+          calculateTotal1();
+          calculateTotal2();
+          calculateTotal3();
+          calculateTotal4();
+          enableGetRecords();
+          planLevelAgentchanged();
+          enableButton();
+          onSegmentClick();
+          enableClear();
+	  if(getById("ActiveSgnAgents_SelectedRows")!=null)	
+          onLoadSelect("ActiveSgnAgents");
+	  if(getById("RoleTestRoleInfo_SelectedRows")!=null)	
+          onLoadSelect("RoleTestRoleInfo");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/SigningAgents_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function operation_changed()
+    {
+        if (getById("operation") == null)
+            return;
+        var fieldValue = getById("operation").value
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy1").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy2").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy3").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy4").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy5").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy6").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy7").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy8").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy9").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            getById("replaceHierarchy10").checked = false;
+        }
+
+        if (fieldValue == "ADD")
+        {
+            if (getById("commission1stTot") != null) {
+                getById("commission1stTot").value = '';
+            }
+        }
+
+        if (fieldValue == "ADD")
+        {
+            if (getById("commissionRnlTot") != null) {
+                getById("commissionRnlTot").value = '';
+            }
+        }
+
+        if (fieldValue == "ADD")
+        {
+            if (getById("production1stTot") != null) {
+                getById("production1stTot").value = '';
+            }
+        }
+
+        if (fieldValue == "ADD")
+        {
+            if (getById("productionRnlTot") != null) {
+                getById("productionRnlTot").value = '';
+            }
+        }
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.SigningAgents" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{SigningAgentsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="SigningAgentsBackingBean" value="#{SigningAgentsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{SigningAgentsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{SigningAgentsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{SigningAgentsBackingBean.operation}" />
+        <h:inputHidden id="zeroField" value="#{SigningAgentsBackingBean.zeroField}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupFirstTitle"> #{msg.signingAgentsIndexGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="4" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="indexGroup1"/>
+		<table  id="indexGroup1"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="recordsTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.recordsType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="recordsType" value="#{SigningAgentsBackingBean.recordsType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{SigningAgentsBackingBean.processSelection}"						onclick="setFieldChange(true); ;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{SigningAgentsBackingBean.recordsTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="recordsType" id="recordsTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="4" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="indexGroup2"/>
+		<table  id="indexGroup2"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accessDateLabel"
+					  value="#{msg.accessDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="accessDate"
+                                style="white-space:nowrap"
+                                widgetVar="accessDate_DateWidget"
+                                value="#{SigningAgentsBackingBean.accessDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableGetRecords();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableGetRecords();
+;" />
+                    </s:calendar>
+
+					<p:message for="accessDate" id="accessDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="sgnAgentsLabel"
+					  value="#{msg.sgnAgents}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="sgnAgents" styleClass="textInput"   value="#{SigningAgentsBackingBean.sgnAgents}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="sgnAgentsSelectItems" value="#{SigningAgentsBackingBean.sgnAgentsOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="sgnAgents" id="sgnAgentsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="getRecords" styleClass="button"  action="#{SigningAgentsBackingBean.getRecords}" value="#{msg.getRecords}" immediate="false"    />
+						<p:tooltip for="getRecords" value="#{msg.getRecords__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="ActiveSgnAgentsDiv" width="75%">
+		<a name="activeRecordTableGrp"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ActiveSgnAgents_SelectedRows" 
+                        value="#{SigningAgentsBackingBean.activeSgnAgentsSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{SigningAgentsBackingBean.activeSgnAgentsSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ActiveSgnAgents" 
+           width="75%"
+           columnClasses="#{SigningAgentsBackingBean.activeSgnAgentsColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{SigningAgentsBackingBean.activeSgnAgentsTableModel}"
+
+		   rowOnClick="selectRow(this, 'ActiveSgnAgents', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.signingAgentsRoleActiveRecordsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{SigningAgentsBackingBean.generateExcelFileToExportActiveSgnAgentsData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsSigningAgentHeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsSigningAgent}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsSigningAgent" styleClass="text" value="#{row.signingAgent}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsRoleCodeHeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsRoleCode}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsRoleCode" styleClass="text" value="#{row.roleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer1HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer1}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer1" styleClass="text" value="#{row.producer1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer2HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer2}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer2" styleClass="text" value="#{row.producer2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer3HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer3}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer3" styleClass="text" value="#{row.producer3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer4HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer4}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer4" styleClass="text" value="#{row.producer4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer5HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer5}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer5" styleClass="text" value="#{row.producer5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer6HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer6}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer6" styleClass="text" value="#{row.producer6}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer7HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer7}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer7" styleClass="text" value="#{row.producer7}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer8HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer8}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer8" styleClass="text" value="#{row.producer8}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer9HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer9}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer9" styleClass="text" value="#{row.producer9}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="activeSgnAgentsActiveSgnAgentsProducer10HeaderText" value="#{msg.activeSgnAgentsActiveSgnAgentsProducer10}" />
+					</f:facet>
+					<s:inputText id="activeSgnAgentsActiveSgnAgentsProducer10" styleClass="text" value="#{row.producer10}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+		<div style="margin-top:7px;" align="center" id="RoleTestRoleInfoDiv" width="75%">
+		<a name="allRecordTableGrp"/>
+		<div style="visibility: hidden">
+           <h:inputText id="RoleTestRoleInfo_SelectedRows" 
+                        value="#{SigningAgentsBackingBean.roleTestRoleInfoSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{SigningAgentsBackingBean.roleTestRoleInfoSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="RoleTestRoleInfo" 
+           width="75%"
+           columnClasses="#{SigningAgentsBackingBean.roleTestRoleInfoColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{SigningAgentsBackingBean.roleTestRoleInfoTableModel}"
+
+		   rowOnClick="selectRow(this, 'RoleTestRoleInfo', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.signingAgentsRoleRecordsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="roleTestRoleTestRoleInfoSigningAgentHeaderText" value="#{msg.roleTestRoleTestRoleInfoSigningAgent}" />
+					</f:facet>
+					<s:inputText id="roleTestRoleTestRoleInfoSigningAgent" styleClass="text" value="#{row.signingAgent}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="roleTestRoleTestRoleInfoRoleCodeHeaderText" value="#{msg.roleTestRoleTestRoleInfoRoleCode}" />
+					</f:facet>
+					<s:inputText id="roleTestRoleTestRoleInfoRoleCode" styleClass="text" value="#{row.roleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="roleTestRoleTestRoleInfoRoleEffDteHeaderText" value="#{msg.roleTestRoleTestRoleInfoRoleEffDte}" />
+					</f:facet>
+					<s:inputText value="#{row.roleEffDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="roleTestRoleTestRoleInfoRoleTermDteHeaderText" value="#{msg.roleTestRoleTestRoleInfoRoleTermDte}" />
+					</f:facet>
+					<s:inputText value="#{row.roleTermDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="roleTestRoleTestRoleInfoTermReasonCodeHeaderText" value="#{msg.roleTestRoleTestRoleInfoTermReasonCode}" />
+					</f:facet>
+					<s:inputText id="roleTestRoleTestRoleInfoTermReasonCode" styleClass="text" value="#{row.termReasonCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+        <ui:fragment>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="planLevelAgent" value="#{SigningAgentsBackingBean.planLevelAgent}" onclick="setFieldChange(true);;planLevelAgentchanged();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="planLevelAgent" id="planLevelAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planLevelAgentLabel"
+					  value="#{msg.planLevelAgent}"
+					/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.signingAgentRoleBuildAreaGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoSigningAgentLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.roleInfoSigningAgent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoSigningAgent" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.signingAgent}"  required="#{!empty param['mainform:Submit']}"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoSigningAgent" id="roleInfoSigningAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoRoleCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.roleInfoRoleCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="roleInfoRoleCode" styleClass="textInput"   value="#{SigningAgentsBackingBean.roleInfo.roleCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="roleInfoRoleCodeSelectItems" value="#{SigningAgentsBackingBean.roleInfoRoleCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="roleInfoRoleCode" id="roleInfoRoleCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="segmentLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.segment}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="segment" value="#{SigningAgentsBackingBean.segment}" styleClass="radioLabel"
+						onclick="setFieldChange(true); onSegmentClick();
+; "
+						>
+						<f:selectItems value="#{SigningAgentsBackingBean.segmentOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="segment" id="segmentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="changeEffDateLabel"
+					  value="#{msg.changeEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="changeEffDate"
+                                style="white-space:nowrap"
+                                widgetVar="changeEffDate_DateWidget"
+                                value="#{SigningAgentsBackingBean.changeEffDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="changeEffDate" id="changeEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoRoleEffDteLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.roleInfoRoleEffDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="roleInfoRoleEffDte"
+                                style="white-space:nowrap"
+                                widgetVar="roleInfoRoleEffDte_DateWidget"
+                                value="#{SigningAgentsBackingBean.roleInfo.roleEffDte}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="roleInfoRoleEffDte" id="roleInfoRoleEffDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoRoleTermDteLabel"
+					  value="#{msg.roleInfoRoleTermDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="roleInfoRoleTermDte"
+                                style="white-space:nowrap"
+                                widgetVar="roleInfoRoleTermDte_DateWidget"
+                                value="#{SigningAgentsBackingBean.roleInfo.roleTermDte}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="roleInfoRoleTermDte" id="roleInfoRoleTermDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoRoleLastChgDteLabel"
+					  value="#{msg.roleInfoRoleLastChgDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoRoleLastChgDte" value="#{SigningAgentsBackingBean.roleInfo.roleLastChgDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="roleInfoRoleLastChgDte" id="roleInfoRoleLastChgDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoTermReasonCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.roleInfoTermReasonCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="roleInfoTermReasonCode" styleClass="textInput"   value="#{SigningAgentsBackingBean.roleInfo.termReasonCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="roleInfoTermReasonCodeSelectItems" value="#{SigningAgentsBackingBean.roleInfoTermReasonCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="roleInfoTermReasonCode" id="roleInfoTermReasonCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoRoleLastChgOperatorLabel"
+					  value="#{msg.roleInfoRoleLastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="roleInfoRoleLastChgOperator" styleClass="text" value="#{SigningAgentsBackingBean.roleInfo.roleLastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="roleInfoRoleLastChgOperator" id="roleInfoRoleLastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissionSplit}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.productionSplit}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="clear" styleClass="button"  action="#{SigningAgentsBackingBean.resetGrid}" value="#{msg.clear}" immediate="false"    />
+						<p:tooltip for="clear" value="#{msg.clear__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.producerId}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.profile}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.name}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg._stYear}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.renewals}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg._stYear}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.renewals}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy1Label"
+					  value="#{msg.replaceHierarchy1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy1" value="#{SigningAgentsBackingBean.replaceHierarchy1}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy1" id="replaceHierarchy1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId1Label"
+					  value="#{msg.roleInfoAgentId1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId1" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId1}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId1" id="roleInfoAgentId1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile1Label"
+					  value="#{msg.roleInfoAgentProfile1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile1" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile1}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile1" id="roleInfoAgentProfile1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName1Label"
+					  value="#{msg.agentName1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName1" styleClass="text" value="#{SigningAgentsBackingBean.agentName1}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName1" id="agentName1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st1Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st1" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st1}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st1" id="roleInfoCommissionPercentSplit1st1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl1Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl1" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl1}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl1" id="roleInfoCommissionPercentSplitRnl1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st1Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st1" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st1}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st1" id="roleInfoProductionPercentSplit1st1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl1Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl1" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl1}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl1" id="roleInfoProductionPercentSplitRnl1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy2Label"
+					  value="#{msg.replaceHierarchy2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy2" value="#{SigningAgentsBackingBean.replaceHierarchy2}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy2" id="replaceHierarchy2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId2Label"
+					  value="#{msg.roleInfoAgentId2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId2" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId2}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId2" id="roleInfoAgentId2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile2Label"
+					  value="#{msg.roleInfoAgentProfile2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile2" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile2}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile2" id="roleInfoAgentProfile2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName2Label"
+					  value="#{msg.agentName2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName2" styleClass="text" value="#{SigningAgentsBackingBean.agentName2}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName2" id="agentName2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st2Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st2" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st2}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st2" id="roleInfoCommissionPercentSplit1st2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl2Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl2" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl2}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl2" id="roleInfoCommissionPercentSplitRnl2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st2Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st2" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st2}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st2" id="roleInfoProductionPercentSplit1st2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl2Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl2" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl2}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl2" id="roleInfoProductionPercentSplitRnl2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy3Label"
+					  value="#{msg.replaceHierarchy3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy3" value="#{SigningAgentsBackingBean.replaceHierarchy3}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy3" id="replaceHierarchy3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId3Label"
+					  value="#{msg.roleInfoAgentId3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId3" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId3}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId3" id="roleInfoAgentId3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile3Label"
+					  value="#{msg.roleInfoAgentProfile3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile3" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile3}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile3" id="roleInfoAgentProfile3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName3Label"
+					  value="#{msg.agentName3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName3" styleClass="text" value="#{SigningAgentsBackingBean.agentName3}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName3" id="agentName3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st3Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st3" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st3}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st3" id="roleInfoCommissionPercentSplit1st3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl3Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl3" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl3}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl3" id="roleInfoCommissionPercentSplitRnl3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st3Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st3" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st3}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st3" id="roleInfoProductionPercentSplit1st3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl3Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl3" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl3}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl3" id="roleInfoProductionPercentSplitRnl3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy4Label"
+					  value="#{msg.replaceHierarchy4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy4" value="#{SigningAgentsBackingBean.replaceHierarchy4}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy4" id="replaceHierarchy4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId4Label"
+					  value="#{msg.roleInfoAgentId4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId4" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId4}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId4" id="roleInfoAgentId4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile4Label"
+					  value="#{msg.roleInfoAgentProfile4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile4" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile4}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile4" id="roleInfoAgentProfile4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName4Label"
+					  value="#{msg.agentName4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName4" styleClass="text" value="#{SigningAgentsBackingBean.agentName4}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName4" id="agentName4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st4Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st4" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st4}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st4" id="roleInfoCommissionPercentSplit1st4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl4Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl4" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl4}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl4" id="roleInfoCommissionPercentSplitRnl4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st4Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st4" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st4}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st4" id="roleInfoProductionPercentSplit1st4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl4Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl4" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl4}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl4" id="roleInfoProductionPercentSplitRnl4Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy5Label"
+					  value="#{msg.replaceHierarchy5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy5" value="#{SigningAgentsBackingBean.replaceHierarchy5}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy5" id="replaceHierarchy5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId5Label"
+					  value="#{msg.roleInfoAgentId5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId5" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId5}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId5" id="roleInfoAgentId5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile5Label"
+					  value="#{msg.roleInfoAgentProfile5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile5" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile5}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile5" id="roleInfoAgentProfile5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName5Label"
+					  value="#{msg.agentName5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName5" styleClass="text" value="#{SigningAgentsBackingBean.agentName5}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName5" id="agentName5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st5Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st5" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st5}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st5" id="roleInfoCommissionPercentSplit1st5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl5Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl5" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl5}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl5" id="roleInfoCommissionPercentSplitRnl5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st5Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st5" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st5}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st5" id="roleInfoProductionPercentSplit1st5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl5Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl5" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl5}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl5" id="roleInfoProductionPercentSplitRnl5Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy6Label"
+					  value="#{msg.replaceHierarchy6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy6" value="#{SigningAgentsBackingBean.replaceHierarchy6}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy6" id="replaceHierarchy6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId6Label"
+					  value="#{msg.roleInfoAgentId6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId6" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId6}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId6" id="roleInfoAgentId6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile6Label"
+					  value="#{msg.roleInfoAgentProfile6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile6" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile6}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile6" id="roleInfoAgentProfile6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName6Label"
+					  value="#{msg.agentName6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName6" styleClass="text" value="#{SigningAgentsBackingBean.agentName6}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName6" id="agentName6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st6Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st6" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st6}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st6" id="roleInfoCommissionPercentSplit1st6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl6Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl6" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl6}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl6" id="roleInfoCommissionPercentSplitRnl6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st6Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st6" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st6}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st6" id="roleInfoProductionPercentSplit1st6Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl6Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl6" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl6}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl6" id="roleInfoProductionPercentSplitRnl6Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy7Label"
+					  value="#{msg.replaceHierarchy7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy7" value="#{SigningAgentsBackingBean.replaceHierarchy7}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy7" id="replaceHierarchy7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId7Label"
+					  value="#{msg.roleInfoAgentId7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId7" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId7}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId7" id="roleInfoAgentId7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile7Label"
+					  value="#{msg.roleInfoAgentProfile7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile7" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile7}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile7" id="roleInfoAgentProfile7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName7Label"
+					  value="#{msg.agentName7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName7" styleClass="text" value="#{SigningAgentsBackingBean.agentName7}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName7" id="agentName7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st7Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st7" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st7}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st7" id="roleInfoCommissionPercentSplit1st7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl7Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl7" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl7}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl7" id="roleInfoCommissionPercentSplitRnl7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st7Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st7" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st7}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st7" id="roleInfoProductionPercentSplit1st7Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl7Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl7}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl7" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl7}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl7" id="roleInfoProductionPercentSplitRnl7Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy8Label"
+					  value="#{msg.replaceHierarchy8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy8" value="#{SigningAgentsBackingBean.replaceHierarchy8}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy8" id="replaceHierarchy8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId8Label"
+					  value="#{msg.roleInfoAgentId8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId8" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId8}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId8" id="roleInfoAgentId8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile8Label"
+					  value="#{msg.roleInfoAgentProfile8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile8" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile8}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile8" id="roleInfoAgentProfile8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName8Label"
+					  value="#{msg.agentName8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName8" styleClass="text" value="#{SigningAgentsBackingBean.agentName8}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName8" id="agentName8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st8Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st8" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st8}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st8" id="roleInfoCommissionPercentSplit1st8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl8Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl8" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl8}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl8" id="roleInfoCommissionPercentSplitRnl8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st8Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st8" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st8}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st8" id="roleInfoProductionPercentSplit1st8Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl8Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl8}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl8" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl8}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl8" id="roleInfoProductionPercentSplitRnl8Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy9Label"
+					  value="#{msg.replaceHierarchy9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy9" value="#{SigningAgentsBackingBean.replaceHierarchy9}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy9" id="replaceHierarchy9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId9Label"
+					  value="#{msg.roleInfoAgentId9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId9" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId9}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId9" id="roleInfoAgentId9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile9Label"
+					  value="#{msg.roleInfoAgentProfile9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile9" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile9}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile9" id="roleInfoAgentProfile9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName9Label"
+					  value="#{msg.agentName9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName9" styleClass="text" value="#{SigningAgentsBackingBean.agentName9}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName9" id="agentName9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st9Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st9" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st9}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st9" id="roleInfoCommissionPercentSplit1st9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl9Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl9" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl9}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl9" id="roleInfoCommissionPercentSplitRnl9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st9Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st9" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st9}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st9" id="roleInfoProductionPercentSplit1st9Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl9Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl9}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl9" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl9}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl9" id="roleInfoProductionPercentSplitRnl9Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceHierarchy10Label"
+					  value="#{msg.replaceHierarchy10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceHierarchy10" value="#{SigningAgentsBackingBean.replaceHierarchy10}" onclick="setFieldChange(true);;enableClear();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceHierarchy10" id="replaceHierarchy10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentId10Label"
+					  value="#{msg.roleInfoAgentId10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentId10" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentId10}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentId10" id="roleInfoAgentId10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoAgentProfile10Label"
+					  value="#{msg.roleInfoAgentProfile10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoAgentProfile10" styleClass="textInput"  value="#{SigningAgentsBackingBean.roleInfo.agentProfile10}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="roleInfoAgentProfile10" id="roleInfoAgentProfile10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentName10Label"
+					  value="#{msg.agentName10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName10" styleClass="text" value="#{SigningAgentsBackingBean.agentName10}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName10" id="agentName10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplit1st10Label"
+					  value="#{msg.roleInfoCommissionPercentSplit1st10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplit1st10" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplit1st10}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal1();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplit1st10" id="roleInfoCommissionPercentSplit1st10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoCommissionPercentSplitRnl10Label"
+					  value="#{msg.roleInfoCommissionPercentSplitRnl10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoCommissionPercentSplitRnl10" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.commissionPercentSplitRnl10}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal2();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoCommissionPercentSplitRnl10" id="roleInfoCommissionPercentSplitRnl10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplit1st10Label"
+					  value="#{msg.roleInfoProductionPercentSplit1st10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplit1st10" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplit1st10}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal3();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplit1st10" id="roleInfoProductionPercentSplit1st10Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleInfoProductionPercentSplitRnl10Label"
+					  value="#{msg.roleInfoProductionPercentSplitRnl10}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="roleInfoProductionPercentSplitRnl10" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.roleInfo.productionPercentSplitRnl10}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;calculateTotal4();
+;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="roleInfoProductionPercentSplitRnl10" id="roleInfoProductionPercentSplitRnl10Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.splitTotals}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commission1stTotLabel"
+					  value="#{msg.commission1stTot}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commission1stTot" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.commission1stTot}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="commission1stTot" id="commission1stTotMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionRnlTotLabel"
+					  value="#{msg.commissionRnlTot}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commissionRnlTot" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.commissionRnlTot}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="commissionRnlTot" id="commissionRnlTotMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="production1stTotLabel"
+					  value="#{msg.production1stTot}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="production1stTot" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.production1stTot}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="production1stTot" id="production1stTotMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productionRnlTotLabel"
+					  value="#{msg.productionRnlTot}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="productionRnlTot" styleClass="textInput numberText" value="#{SigningAgentsBackingBean.productionRnlTot}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="productionRnlTot" id="productionRnlTotMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{SigningAgentsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{SigningAgentsBackingBean.validateSubmitEvent}" 
+           rendered="#{SigningAgentsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{SigningAgentsBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{SigningAgentsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{SigningAgentsBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{SigningAgentsBackingBean.validateDeleteEvent}" 
+           rendered="#{SigningAgentsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{SigningAgentsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

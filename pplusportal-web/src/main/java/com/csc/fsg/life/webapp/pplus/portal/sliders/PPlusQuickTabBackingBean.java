@@ -1,0 +1,192 @@
+package com.csc.fsg.life.webapp.pplus.portal.sliders;
+
+// J2EE
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.context.ApplicationContext;
+import org.springframework.web.context.support.WebApplicationContextUtils;
+
+//import com.csc.fsg.life.pplus.policy.bo.PolicyCommission;
+//import com.csc.fsg.life.pplus.portal.arch.bo.Agency;
+//import com.csc.fsg.life.pplus.portal.arch.bo.Producer;
+import com.csc.fsg.life.pplus.portal.context.PPlusPortalUserContext;
+//import com.csc.fsg.life.pplus.producer.bo.AgentTemplate;
+import com.csc.fsg.life.webapp.sliders.QuickTabBackingBean;
+import com.csc.fsg.life.webapp.sliders.SliderData;
+import com.csc.fsg.life.webapp.sliders.Sliders;
+
+/**
+   This class is used to render the Quick Tabs.
+**/
+public class PPlusQuickTabBackingBean
+	extends QuickTabBackingBean
+{
+
+	/**
+	 * @return List
+	 * @param session
+	 * 
+	 * Return a list of the applicable sliders in the current context.
+	 */
+/**
+	public List<SliderData> getSliders(HttpSession session)
+	{
+		List<SliderData> sliders = new ArrayList<SliderData>();
+		PolicyCommission policyComm = null;
+		Producer producer = null;
+		AgentTemplate agentTemplate = null;
+		Agency agency = null;
+		int mode = 0;
+
+		// Get policy summary from the session
+		PPlusPortalUserContext userContext = (PPlusPortalUserContext)getUserContext();
+		if (userContext != null)
+		{
+			policyComm = userContext.getCurrentPolicy();
+			producer = userContext.getCurrentProducer();
+			agency = userContext.getCurrentAgency();
+			agentTemplate = userContext.getCurrentAgentTemplate(); 
+			mode = userContext.getMode();
+		}
+
+		// Iterate over sliders configured and determine those applicable
+		// based on current state.
+		ServletContext servletContext = session.getServletContext();
+		ApplicationContext appContext = WebApplicationContextUtils.getWebApplicationContext(servletContext);
+		Sliders s = (Sliders) appContext.getBean("Sliders");
+
+		for (Iterator<SliderData> itt = s.getSliders().iterator(); itt.hasNext();)
+		{
+			SliderData nextSlider = itt.next();
+			if (isSliderRendered(nextSlider))
+			{
+				String sliderContext = nextSlider.getContext();
+				
+				if(mode == PPlusPortalUserContext.MODE_POLICY)
+				{
+					if(isPolicyContextSlider(sliderContext) && policyComm != null)
+					{
+						sliders.add(nextSlider);
+					}
+						
+				}
+				else if(mode == PPlusPortalUserContext.MODE_PRODUCER)
+				{
+					if(isProducerContextSlider(sliderContext) && producer != null)
+					{
+						sliders.add(nextSlider);
+					}
+				}
+				else if(mode == PPlusPortalUserContext.MODE_OFFICE)
+				{
+					if(isOfficeContextSlider(sliderContext) && agency != null)
+					{
+						sliders.add(nextSlider);
+					}
+				}
+				else if(mode == PPlusPortalUserContext.MODE_TAX && producer != null)
+				{
+					if(isTaxContextSlider(sliderContext))
+					{
+						sliders.add(nextSlider);
+					}
+				}
+				else if(mode == PPlusPortalUserContext.MODE_TEMPLATE)
+				{
+					if(isTemplateContextSlider(sliderContext) && agentTemplate != null)
+					{
+						sliders.add(nextSlider);
+					}
+				}
+				else if(mode == PPlusPortalUserContext.MODE_CASE)
+				{
+					if(isCaseContextSlider(sliderContext) && policyComm != null)
+					{
+						sliders.add(nextSlider);
+					}
+				}
+				else if(mode == PPlusPortalUserContext.MODE_PRECALC_HISTORY)
+				{
+					if(isPreCalcHistoryContextSlider(sliderContext) && policyComm != null)
+					{
+						sliders.add(nextSlider);
+					}
+				}
+				
+			}
+		}
+
+		return sliders;
+	}
+*/
+
+	/**
+	 * @param context
+	 * @return boolean
+	 */
+	private boolean isProducerContextSlider(String context) 
+	{ 
+		return (context.indexOf("P") != -1); 
+	}
+
+	/**
+	 * @param context
+	 * @return boolean
+	 */
+	private boolean isPolicyContextSlider(String context) 
+	{ 
+		return (context.indexOf("A") != -1); 
+	}	
+
+	/**
+	 * @param context
+	 * @return boolean
+	 */
+	private boolean isOfficeContextSlider(String context) 
+	{ 
+		return (context.indexOf("O") != -1); 
+	}
+	
+	/**
+	 * @param context
+	 * @return boolean
+	 */
+	private boolean isTaxContextSlider(String context) 
+	{ 
+		return (context.indexOf("T") != -1); 
+	}
+	
+	/**
+	 * @param context
+	 * @return boolean
+	 */
+	private boolean isTemplateContextSlider(String context) 
+	{ 
+		return (context.indexOf("TMP") != -1); 
+	}
+	
+	/**
+	 * @param context
+	 * @return boolean
+	 */
+	private boolean isCaseContextSlider(String context) 
+	{ 
+		return (context.indexOf("C") != -1); 
+	}
+	
+	/**
+	 * @param context
+	 * @return boolean
+	 */
+	private boolean isPreCalcHistoryContextSlider(String context) 
+	{ 
+		return (context.indexOf("CAJXH") != -1); 
+	}
+	
+}
+

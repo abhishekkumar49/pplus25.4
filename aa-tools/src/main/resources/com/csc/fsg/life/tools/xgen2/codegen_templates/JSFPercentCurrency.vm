@@ -1,0 +1,88 @@
+##
+#set($hasDisableAndSetValueCond = $field.hasDisableAndSetValueConditions())
+#set($customCond = $field.CustomOnChangeJavaCondition)
+#set($customDisableCond = $field.CustomDisableJavaCondition)
+#set($customHideCond = $field.CustomHideJavaCondition)
+#set($hasFuncIdentifer = $field.hasFunctionalIdentifier())
+#if($field.DynamicLabel) 
+#set($labelValue="#{${backingBean}.${id}Label}")
+#else 
+#set($labelValue="#{msg.$id}")
+#end
+#if($field.InTable)
+#set($tableName = $generator.lowerCaseFirstChar($group.tableName))
+				<h:column #if($field.ConditionallyHidden)rendered="#{${backingBean}.${id}Rendered}"#end>
+					<f:facet name="header">
+#if($group.TableSort)
+					    <a:sortHeader label="$labelValue" fieldName="$fieldLeaf" tableId="$group.tableName" sorter="#{${backingBean}.${tableName}Sorter}"/>
+#else
+			            <h:outputText id="${id}HeaderText" value="$labelValue" />
+#end
+					</f:facet>
+#if($field.ReadOnly)
+					<s:inputText value="#{row.$fieldLeaf}" displayValueOnly="true" inTable="true"
+#if($hasFuncIdentifer)
+							auth="#{${backingBean}.${id}Auth}" 
+#end
+						>
+						<a:percentcurrencyConverter scale="$field.percentPicSizePrecision"/>
+					</s:inputText>
+#else
+					<s:inputText id="$id" styleClass="textInput numberText" value="#{row.$fieldLeaf}" inTable="true" maxlength="$field.maxLength"#if($field.width) size="$field.width"#end#if($customHideCond) rendered="#{row.${customHideCond.function}}"#end#if($customDisableCond) displayValueOnly="#{row.${customDisableCond.function}}"#end
+#if($hasFuncIdentifer)
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+							onblur="blurPercentCurrencyControl(this,'$field.controllerName', $field.percentPicSizeLength, $field.percentPicSizePrecision, $field.amountPicSizeLength, $field.amountPicSizePrecision);" onchange="setFieldChange(true); #if($field.hasAbstractFieldConditions())${field.getScopedId()}_changed(this);#end $generator.renderCustomConditionCall($field); #if($field.hasTotal()) setTotal('$id', 1, $field.total, $field.percentPicSizeLength, $field.percentPicSizePrecision);#end"#if(!$group.rowTabbing) tabindex="#{(rowCount * $fieldIndex) + rowIndex}"#end >
+						<a:percentcurrencyConverter scale="$field.percentPicSizePrecision"/>
+					</s:inputText>
+					<h:outputScript>getById("$id").controller= "$field.controllerName"
+						blurPercentCurrencyControl(getById("$id"),'$field.controllerName', $field.percentPicSizeLength, $field.percentPicSizePrecision, $field.amountPicSizeLength, $field.amountPicSizePrecision);
+					</h:outputScript>
+					
+#if ($field.hasTotal())
+					<f:facet name="footer">
+						<h:panelGroup>
+#if($field.total == 1)
+							<h:outputText value="Count: "/>
+#elseif($field.total == 2)
+							<h:outputText value="Remaining: "/>
+#else
+							<h:outputText value="Total: "/>
+#end
+							<h:outputText id="${id}Total" value="" />
+#if($group.targetTotalRow >= 0)
+							<h:inputHidden id="${id}TotalRow" value="$group.targetTotalRow" />
+#end
+						</h:panelGroup>
+				    </f:facet>
+#end
+#end
+				</h:column>
+#else
+#if($field.ReadOnly)
+					<s:inputText id="$id" value="#{${backingBean}.$value}" styleClass="text" 
+#if($hasFuncIdentifer)
+								   auth="#{${backingBean}.${id}Auth}" 
+#end
+ 								   displayValueOnly="true">
+ 						 <a:percentcurrencyConverter scale="$field.percentPicSizePrecision"/>
+ 				    </s:inputText>
+ 				    <h:outputScript>getById("$id").controller= "$field.controllerName"
+					</h:outputScript>
+#else
+					<s:inputText id="$id" styleClass="textInput numberText" value="#{${backingBean}.$value}" maxlength="$field.maxLength"#if($field.width) size="$field.width"#end required="${field.isRequired()}" #if($customCond) immediate="true" valueChangeListener="#{$backingBean.${customCond.function}}"#end#if($hasDisableAndSetValueCond) valueChangeListener="#{$backingBean.${field.valueChangeListenerName}}"#end
+#if($customDisableCond)
+                            
+                                 displayValueOnly="#{${backingBean}.${customDisableCond.function}}" displayValueOnlyStyleClass="text"
+#end
+#if($hasFuncIdentifer)
+						         auth="#{${backingBean}.${id}Auth}" 
+#end
+					             onblur="blurPercentCurrencyControl(this,'$field.controllerName', $field.percentPicSizeLength, $field.percentPicSizePrecision, $field.amountPicSizeLength, $field.amountPicSizePrecision);" onchange="setFieldChange(true); $generator.renderAbstractFieldConditionCall($field);$generator.renderCustomConditionCall($field);#if($customCond)this.form.onsubmit();this.form.submit();#end">
+                         <a:percentcurrencyConverter scale="$field.percentPicSizePrecision"/>
+               		</s:inputText>
+					<h:outputScript>getById("$id").controller= "$field.controllerName"
+						blurPercentCurrencyControl(getById("$id"),'$field.controllerName', $field.percentPicSizeLength, $field.percentPicSizePrecision, $field.amountPicSizeLength, $field.amountPicSizePrecision);
+					</h:outputScript>
+#end
+#end

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1524 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="XATRX">
+
+	<resultMap id="XATRXResult" type="XATRX">
+		<result property="seqNum" column="SEQUENCE_NUM" />
+		<result property="cyclNo" column="CYCLE_NUMBER" />
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="trxCode" column="TRX_CODE" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="groupProcessInd" column="GROUP_PROCESS_IND" />
+		<result property="originatorCode" column="ORIGINATOR_CODE" />
+		<result property="processDate" column="PROCESS_DATE" />
+		<result property="systemSorceCode" column="SYSTEM_SORCE_CODE" />
+		<result property="reversalCode" column="REVERSAL_CODE" />
+		<result property="trxAmount" column="TRX_AMOUNT" />
+		<result property="adminSequenceNo" column="ADMIN_SEQUENCE_NO" />
+		<result property="coverageSeqNo" column="COVERAGE_SEQ_NO" />
+		<result property="productCode1" column="PRODUCT_CODE1" />
+		<result property="insuredLastName" column="INSURED_LAST_NAME" />
+		<result property="policyStatus" column="POLICY_STATUS" />
+		<result property="userArea1" column="USER_AREA1" />
+		<result property="coverageQualifier" column="COVERAGE_QUALIFIER" />
+		<result property="userArea2" column="USER_AREA2" />
+		<result property="specialClassCode" column="SPECIAL_CLASS_CODE" />
+		<result property="premiumClassCode" column="PREMIUM_CLASS_CODE" />
+		<result property="fundNumber" column="FUND_NUMBER" />
+		<result property="commRteVarCodeA" column="COMM_RTE_VAR_CDE_A" />
+		<result property="commRteVarCodeB" column="COMM_RTE_VAR_CDE_B" />
+		<result property="commRteVarCodeC" column="COMM_RTE_VAR_CDE_C" />
+		<result property="confirmationIdInd" column="CONFIRMATION_ID_IND" />
+		<result property="confirmationIdName" column="CONFIRMATION_ID" />
+		<result property="origProcessDate" column="ORIG_PROCESS_DT_R" />
+	</resultMap>
+	
+	<select id="selectListFromXATRX" resultMap="XATRXResult" parameterType="XATRX">
+		SELECT
+			SEQUENCE_NUM,
+			CYCLE_NUMBER,
+			COMPANY_CODE,
+			POLICY_NUMBER,
+			TRX_CODE,
+			EFFECTIVE_DATE,
+			GROUP_PROCESS_IND,
+			ORIGINATOR_CODE,
+			PROCESS_DATE,
+			SYSTEM_SORCE_CODE,
+			REVERSAL_CODE,
+			TRX_AMOUNT,
+			ADMIN_SEQUENCE_NO,
+			COVERAGE_SEQ_NO,
+			PRODUCT_CODE1,
+			INSURED_LAST_NAME,
+			POLICY_STATUS,
+			USER_AREA1,
+			COVERAGE_QUALIFIER,
+			USER_AREA2,
+			SPECIAL_CLASS_CODE,
+			PREMIUM_CLASS_CODE,
+			FUND_NUMBER,
+			COMM_RTE_VAR_CDE_A,
+			COMM_RTE_VAR_CDE_B,
+			COMM_RTE_VAR_CDE_C,
+			CONFIRMATION_ID_IND,
+			CONFIRMATION_ID,
+			ORIG_PROCESS_DT_R
+		FROM ${schema}.XATRX
+			<where>
+					<if test="searchInd != 'Q'.toString() and searchInd != 'V'.toString() and policyNumber != null and policyNumber != ''">
+						AND (POLICY_NUMBER) like CONCAT('%', CONCAT(#{policyNumber}, '%'))
+					</if>
+					<if test="cyclNo != null and cyclNo != ''">
+						AND (CYCLE_NUMBER) like CONCAT('%', CONCAT(#{cyclNo}, '%'))
+					</if> 
+					<if test="searchInd == 'V'.toString()">
+						AND POLICY_NUMBER = #{policyNumber}
+    				</if>
+		   </where>
+		   <if test="searchInd != 'A'.toString()">
+		   		ORDER BY COMPANY_CODE, POLICY_NUMBER
+		   		FETCH FIRST 201 ROWS ONLY
+		   </if>
+	</select>
+	
+	<select id="selectXATRXByPrimaryKey" resultMap="XATRXResult" parameterType="java.lang.Long">
+	
+		SELECT
+			SEQUENCE_NUM,
+			CYCLE_NUMBER,
+			COMPANY_CODE,
+			POLICY_NUMBER,
+			TRX_CODE,
+			EFFECTIVE_DATE,
+			GROUP_PROCESS_IND,
+			ORIGINATOR_CODE,
+			PROCESS_DATE,
+			SYSTEM_SORCE_CODE,
+			REVERSAL_CODE,
+			TRX_AMOUNT,
+			ADMIN_SEQUENCE_NO,
+			COVERAGE_SEQ_NO,
+			PRODUCT_CODE1,
+			INSURED_LAST_NAME,
+			POLICY_STATUS,
+			USER_AREA1,
+			COVERAGE_QUALIFIER,
+			USER_AREA2,
+			SPECIAL_CLASS_CODE,
+			PREMIUM_CLASS_CODE,
+			FUND_NUMBER,
+			COMM_RTE_VAR_CDE_A,
+			COMM_RTE_VAR_CDE_B,
+			COMM_RTE_VAR_CDE_C,
+			CONFIRMATION_ID_IND,
+			CONFIRMATION_ID,
+			ORIG_PROCESS_DT_R
+		FROM ${schema}.XATRX WHERE SEQUENCE_NUM = #{seqNum}
+		ORDER BY COMPANY_CODE, POLICY_NUMBER
+	</select>
+	
+	<insert id="insertXATRX"  parameterType="XATRX">
+
+		INSERT into
+		${schema}.XATRX(
+		CYCLE_NUMBER,
+		COMPANY_CODE,
+		POLICY_NUMBER,
+		REVERSAL_CODE,
+		EFFECTIVE_DATE,
+		PROCESS_DATE,
+		TRX_AMOUNT,
+		COVERAGE_QUALIFIER,
+		PRODUCT_CODE1,
+		INSURED_LAST_NAME,
+		COMM_RTE_VAR_CDE_A,
+		COMM_RTE_VAR_CDE_B,
+		COMM_RTE_VAR_CDE_C,
+		SPECIAL_CLASS_CODE,
+		PREMIUM_CLASS_CODE,
+		SYSTEM_SORCE_CODE,
+		POLICY_STATUS,
+		ORIGINATOR_CODE,
+		CONFIRMATION_ID_IND,
+		CONFIRMATION_ID,
+		GROUP_PROCESS_IND,
+		TRX_CODE,
+		ORIG_PROCESS_DT_R
+		) VALUES
+		( #{cyclNo},
+		#{companyCode},
+		#{policyNumber},
+		#{reversalCode},
+		#{effectiveDate},
+		#{processDate},
+		#{trxAmount},
+		#{coverageQualifier},
+		#{productCode1},
+		#{insuredLastName},
+		#{commRteVarCodeA},
+		#{commRteVarCodeB},
+		#{commRteVarCodeC},
+		#{specialClassCode},
+		#{premiumClassCode},
+		#{systemSorceCode},
+		#{policyStatus},
+		#{originatorCode},
+		#{confirmationIdInd},
+		#{confirmationIdName},
+		#{groupProcessInd},
+		#{trxCode},
+		#{origProcessDate}
+		)
+	</insert>
+	
+	<select id="selectMaxSequenceNumFromXATRX" resultType="java.lang.Long">
+		SELECT MAX(SEQUENCE_NUM)FROM ${schema}.XATRX
+	</select>
+	
+	<update id="updateXATRX" parameterType="XATRX">
+		UPDATE ${schema}.XATRX SET
+			CYCLE_NUMBER = #{cyclNo},
+			COMPANY_CODE  = #{companyCode},
+			POLICY_NUMBER = #{policyNumber},
+			REVERSAL_CODE = #{reversalCode},
+			EFFECTIVE_DATE = #{effectiveDate},
+			PROCESS_DATE = #{processDate},
+			TRX_AMOUNT = #{trxAmount},
+			COVERAGE_QUALIFIER = #{coverageQualifier},
+			PRODUCT_CODE1 = #{productCode1},
+			INSURED_LAST_NAME = #{insuredLastName},
+			COMM_RTE_VAR_CDE_A = #{commRteVarCodeA},
+			COMM_RTE_VAR_CDE_B = #{commRteVarCodeB},
+			COMM_RTE_VAR_CDE_C = #{commRteVarCodeC},
+			SPECIAL_CLASS_CODE = #{specialClassCode},
+			PREMIUM_CLASS_CODE = #{premiumClassCode},
+			SYSTEM_SORCE_CODE = #{systemSorceCode},
+			POLICY_STATUS = #{policyStatus},
+			ORIGINATOR_CODE = #{originatorCode},
+			CONFIRMATION_ID_IND = #{confirmationIdInd},
+			CONFIRMATION_ID	= #{confirmationIdName},
+			GROUP_PROCESS_IND = #{groupProcessInd},
+			ORIG_PROCESS_DT_R = #{origProcessDate}
+			WHERE
+			SEQUENCE_NUM = #{seqNum}		
+	</update>
+	
+	<delete id="deleteXATRX" parameterType="java.lang.Long">
+		DELETE FROM ${schema}.XATRX WHERE SEQUENCE_NUM = #{seqNum}
+	</delete>
+	
+</mapper>

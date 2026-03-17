@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1261, PPLUS-1509, T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBXO">
+
+	<resultMap id="TOBXOResult" type="TOBXO">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="variationCode1" column="VARIATION_CODE_1" typeHandler="HighValueStringHandler" />
+		<result property="variationCode2" column="VARIATION_CODE_2" typeHandler="HighValueStringHandler" />
+		<result property="advancePlanCode" column="ADVANCE_PLAN_CODE" typeHandler="HighValueStringHandler" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="covPlanCode" column="COV_PLAN_CODE" typeHandler="HighValueStringHandler" />
+		<result property="trxType" column="TRX_TYPE" typeHandler="HighValueStringHandler" />
+		<result property="termDuration" column="TERM_DURATION" />
+		<result property="paidToDuration" column="PAID_TO_DURATION" />
+		<result property="userArea" column="USER_AREA" />
+		<result property="termRecoupRule" column="TERM_RECOUP_RULE" />
+		<result property="recoupPct" column="RECOUP_PCT" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromTOBXO" resultMap="TOBXOResult" parameterType="TOBXO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			VARIATION_CODE_1,	
+			VARIATION_CODE_2,	
+			RTRIM(ADVANCE_PLAN_CODE) as ADVANCE_PLAN_CODE,	
+			EFFECTIVE_DATE,	
+			RTRIM(COV_PLAN_CODE) as COV_PLAN_CODE,	
+			RTRIM(TRX_TYPE) as TRX_TYPE,	
+			TERM_DURATION,	
+			PAID_TO_DURATION,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			RTRIM(TERM_RECOUP_RULE) as TERM_RECOUP_RULE,
+			RECOUP_PCT 
+		FROM ${schema}.TOBXO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			VARIATION_CODE_1 = #{variationCode1} AND			
+			VARIATION_CODE_2 = #{variationCode2} AND			
+			ADVANCE_PLAN_CODE = #{advancePlanCode} AND			
+			EFFECTIVE_DATE = #{effectiveDate} AND			
+			COV_PLAN_CODE = #{covPlanCode} AND			
+			TRX_TYPE = #{trxType} AND			
+			TERM_DURATION = #{termDuration} AND			
+			PAID_TO_DURATION = #{paidToDuration} AND			
+			USER_AREA = #{userArea} AND			
+			TERM_RECOUP_RULE = #{termRecoupRule}
+	</select>
+	
+	<select id="selectListFromTOBXO" resultMap="TOBXOResult" parameterType="TOBXO">
+		SELECT 
+			TOBXO.COMPANY_CODE,	
+			TOBXO.VARIATION_CODE_1,	
+			TOBXO.VARIATION_CODE_2,	
+			TOBXO.ADVANCE_PLAN_CODE,	
+			TOBXO.EFFECTIVE_DATE,	
+			TOBXO.COV_PLAN_CODE,	
+			TOBXO.TRX_TYPE,	
+			TOBXO.TERM_DURATION,	
+			TOBXO.PAID_TO_DURATION,	
+			TOBXO.USER_AREA,	
+			TOBXO.TERM_RECOUP_RULE,
+			TOBXO.RECOUP_PCT 
+		FROM ${schema}.TOBXO TOBXO
+		<where>
+            <if test="companyCode != null">
+                AND TOBXO.COMPANY_CODE = #{companyCode}
+            </if>
+            <if test="productCode != null and productCode != ''">
+              	AND ((TOBXO.VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  TOBXO.VARIATION_CODE_2 = #{variationCode2,typeHandler=HighValueStringHandler})
+              	OR (TOBXO.VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  TOBXO.VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler})
+              	OR (TOBXO.VARIATION_CODE_1 = #{wildCard_1,typeHandler=HighValueStringHandler}      AND  TOBXO.VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler}))
+            </if>
+            <if test="advancePlanCode != null">
+              	AND (TOBXO.ADVANCE_PLAN_CODE = #{advancePlanCode,typeHandler=HighValueStringHandler}
+              	OR TOBXO.ADVANCE_PLAN_CODE = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+            <if test="effectiveDate != null">
+              	AND <![CDATA[ TOBXO.EFFECTIVE_DATE <= #{effectiveDate}]]>
+            </if>
+            <if test="covPlanCode != null">
+              	AND (TOBXO.COV_PLAN_CODE = #{covPlanCode,typeHandler=HighValueStringHandler}
+              	OR TOBXO.COV_PLAN_CODE = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+            <if test="trxType != null">
+              	AND (TOBXO.TRX_TYPE = #{trxType,typeHandler=HighValueStringHandler}
+              	OR TOBXO.TRX_TYPE = #{wildCard_4,typeHandler=HighValueStringHandler})
+            </if>
+            <if test="termDuration != null">
+               	AND TOBXO.TERM_DURATION = #{termDuration}
+            </if>
+            <if test="paidToDuration != null">
+               	AND TOBXO.PAID_TO_DURATION = #{paidToDuration}
+            </if>
+            <if test="userArea != null">
+               	AND TOBXO.USER_AREA = #{userArea}
+            </if>
+            <if test="termRecoupRule != null">
+               	AND TOBXO.TERM_RECOUP_RULE = #{termRecoupRule}
+            </if>
+            <if test="recoupPct != null">
+               	AND TOBXO.RECOUP_PCT = #{recoupPct}
+            </if>
+           </where>
+		
+		ORDER BY TOBXO.VARIATION_CODE_1 ASC,
+                  TOBXO.VARIATION_CODE_2 ASC,
+                  TOBXO.ADVANCE_PLAN_CODE    ASC,
+                  TOBXO.EFFECTIVE_DATE   DESC,
+                  TOBXO.COV_PLAN_CODE    ASC,
+                  TOBXO.TRX_TYPE         ASC,
+                  TOBXO.TERM_DURATION    ASC,
+                  TOBXO.PAID_TO_DURATION ASC,
+                  TOBXO.USER_AREA        ASC
+                  
+	</select>
+</mapper>

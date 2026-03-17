@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="DISTRIBUTOR_PRODUCT_LINE">
+	
+	<resultMap id="DISTRIBUTOR_PRODUCT_LINEResult" type="DISTRIBUTOR_PRODUCT_LINE">
+		<result property="mstrCompanyCode" column="MSTR_COMPANY_CODE" />
+		<result property="mstrAgentId" column="MSTR_AGENT_ID" />
+		<result property="productLine" column="PRODUCT_LINE" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+		<result property="timeStamp" column="TIME_STAMP" />
+	</resultMap>
+	
+	<select id="selectListFromDISTRIBUTOR_PRODUCT_LINE" resultMap="DISTRIBUTOR_PRODUCT_LINEResult" parameterType="DISTRIBUTOR_PRODUCT_LINE">
+		SELECT 
+			MSTR_COMPANY_CODE as MSTR_COMPANY_CODE,
+			MSTR_AGENT_ID as MSTR_AGENT_ID,
+			PRODUCT_LINE as PRODUCT_LINE,	
+			LAST_CHG_OPERATOR as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE as LAST_CHANGE_DTE,	
+			TIME_STAMP
+		FROM ${schema}.DISTRIBUTOR_PRODUCT_LINE
+		WHERE 
+			MSTR_COMPANY_CODE = #{mstrCompanyCode} AND			
+			MSTR_AGENT_ID = #{mstrAgentId} 
+	</select>
+	
+	<insert id="insertIntoDISTRIBUTOR_PRODUCT_LINE" parameterType="DISTRIBUTOR_PRODUCT_LINE">
+		INSERT into ${schema}.DISTRIBUTOR_PRODUCT_LINE(
+				PRODUCT_LINE,	
+				MSTR_AGENT_ID,	
+				MSTR_COMPANY_CODE,	
+				LAST_CHG_OPERATOR,	
+				LAST_CHANGE_DTE,	
+				TIME_STAMP
+			) VALUES (
+				#{productLine},	
+				#{mstrAgentId},	
+				#{mstrCompanyCode},	
+				#{lastChgOperator},	
+				#{lastChangeDte},	
+				#{timeStamp}
+			)
+	</insert>
+	
+	<update id="updateDISTRIBUTOR_PRODUCT_LINE" parameterType="DISTRIBUTOR_PRODUCT_LINE">
+		UPDATE ${schema}.DISTRIBUTOR_PRODUCT_LINE SET 
+			LAST_CHG_OPERATOR = #{lastChgOperator},			
+			LAST_CHANGE_DTE = #{lastChangeDte},			
+			PRODUCT_LINE = #{productLine}			
+		WHERE 
+			MSTR_COMPANY_CODE = #{mstrCompanyCode} AND			
+			MSTR_AGENT_ID = #{mstrAgentId} AND
+			PRODUCT_LINE = #{productLine}
+	</update>
+	
+	<delete id="deleteFromDISTRIBUTOR_PRODUCT_LINE" parameterType="DISTRIBUTOR_PRODUCT_LINE">
+		DELETE FROM ${schema}.DISTRIBUTOR_PRODUCT_LINE WHERE 
+			MSTR_COMPANY_CODE = #{mstrCompanyCode} AND			
+			MSTR_AGENT_ID = #{mstrAgentId} AND
+			PRODUCT_LINE = #{productLine}
+	</delete> 
+</mapper>

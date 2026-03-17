@@ -1,0 +1,605 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="BonusResults.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableAgentSearch();
+          enableAgentSearch();
+          enableAgentSearch();
+          enableSave();
+	  if(getById("TimePeriod_SelectedRows")!=null)	
+          onLoadSelect("TimePeriod");
+	  if(getById("PlanResult_SelectedRows")!=null)	
+          onLoadSelect("PlanResult");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/plan/BonusResults_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.plan.BonusResults" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{BonusResultsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="BonusResultsBackingBean" value="#{BonusResultsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{BonusResultsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{BonusResultsBackingBean.scrollOffset}" />
+
+        <h:inputHidden id="planProdMode" value="#{BonusResultsBackingBean.planProdMode}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="EffectiveDateSelection"/>
+		<table  id="effectiveDateSelection"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{BonusResultsBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                immediate="true"
+                                valueChangeListener="#{BonusResultsBackingBean.effectiveDateChanged}"
+                                onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+                                    <p:ajax event="dateSelect" onstart=" onAjaxSubmit();" oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;onAjaxComplete();var thisForm=getById(this.source).form;thisForm.onsubmit();thisForm.submit();" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nextDateRangeLabel"
+					  value="#{msg.nextDateRange}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="nextDateRange" styleClass="text" value="#{BonusResultsBackingBean.nextDateRange}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="nextDateRange" id="nextDateRangeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="TimePeriodDiv" width="100%">
+		<a name="PlanDatesIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="TimePeriod_SelectedRows" 
+                        value="#{BonusResultsBackingBean.timePeriodSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{BonusResultsBackingBean.timePeriodSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="TimePeriod" 
+           width="100%"
+           columnClasses="#{BonusResultsBackingBean.timePeriodColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{BonusResultsBackingBean.timePeriodTableModel}"
+		   page="#{BonusResultsBackingBean.timePeriodDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'TimePeriod', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.periodRangeGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsTimePeriodEffectiveDateHeaderText" value="#{msg.planResultsTimePeriodEffectiveDate}" />
+					</f:facet>
+					<s:inputText id="planResultsTimePeriodEffectiveDate" styleClass="text" value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsTimePeriodProcessDateHeaderText" value="#{msg.planResultsTimePeriodProcessDate}" />
+					</f:facet>
+					<s:inputText id="planResultsTimePeriodProcessDate" styleClass="text" value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="TimePeriodScroller"
+								tableId="TimePeriod"
+								tableComponent="#{BonusResultsBackingBean.timePeriodTableComponent}"
+								rendered="#{BonusResultsBackingBean.timePeriodTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="processButton" styleClass="button"  action="#{BonusResultsBackingBean.process}" value="#{msg.processButton}" immediate="false"  disabled="#{BonusResultsBackingBean.processDisabled}" />
+						<p:tooltip for="processButton" value="#{msg.processButton__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PlanResultDiv" width="70%">
+		<a name="BonusResultsIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PlanResult_SelectedRows" 
+                        value="#{BonusResultsBackingBean.planResultSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{BonusResultsBackingBean.planResultSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PlanResult" 
+           width="70%"
+           columnClasses="#{BonusResultsBackingBean.planResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+           rowClasses="#{BonusResultsBackingBean.planResultRowClasses}"
+		   styleClass="complexTable"
+		   value="#{BonusResultsBackingBean.planResultTableModel}"
+		   page="#{BonusResultsBackingBean.planResultDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'PlanResult', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.planResultsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{BonusResultsBackingBean.planResultGenerateCSVFile}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column>
+					<f:facet name="header">
+						<h:outputText id="notesHeaderText" value="#{msg.notes}" />
+					</f:facet>
+					<h:graphicImage id="notes" url="#{row.url}" rendered="#{row.notesRendered}" />
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsPlanResultProcessDateHeaderText" value="#{msg.planResultsPlanResultProcessDate}" />
+					</f:facet>
+					<s:inputText id="planResultsPlanResultProcessDate" styleClass="text" value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsPlanResultAgentDisplayHeaderText" value="#{msg.planResultsPlanResultAgentDisplay}" />
+					</f:facet>
+					<s:inputText id="planResultsPlanResultAgentDisplay" styleClass="text" value="#{row.agentDisplay}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsPlanResultRoleHeaderText" value="#{msg.planResultsPlanResultRole}" />
+					</f:facet>
+					<s:inputText id="planResultsPlanResultRole" styleClass="text" value="#{row.role}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsPlanResultLobHeaderText" value="#{msg.planResultsPlanResultLob}" />
+					</f:facet>
+					<s:inputText id="planResultsPlanResultLob" styleClass="text" value="#{row.lob}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="planResultsPlanResultAmountHeaderText" value="#{msg.planResultsPlanResultAmount}" />
+					</f:facet>
+					<s:inputText id="planResultsPlanResultAmount" styleClass="textInput numberText" value="#{row.amount}" inTable="true" maxlength="16" disabled="#{row.amountRendered}"
+						onblur="blurUnitControl(this,12,2);"
+						onchange="setFieldChange(true);  ; ">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PlanResultScroller"
+								tableId="PlanResult"
+								tableComponent="#{BonusResultsBackingBean.planResultTableComponent}"
+								rendered="#{BonusResultsBackingBean.planResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="export" styleClass="button"  action="#{BonusResultsBackingBean.planResultGenerateCSVFile}" value="#{msg.export}" immediate="false"  onclick="return onExportBtnClick()" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="8">
+					<div class="compositeGroupFirstTitle"> #{msg.searchByGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentIDLabel"
+					  value="#{msg.agentID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentID" styleClass="textInput"  value="#{BonusResultsBackingBean.agentID}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableAgentSearch();">
+ 
+					</s:inputText>
+
+					<p:message for="agentID" id="agentIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="agentSearch" styleClass="button"  action="#{BonusResultsBackingBean.agentSearch}" value="#{msg.agentSearch}" immediate="false"  />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					<h:commandButton id="displayAllResults" styleClass="button"  action="#{BonusResultsBackingBean.displayAll}" value="#{msg.displayAllResults}" immediate="false"  disabled="#{BonusResultsBackingBean.displayAllResultsEnabled}" />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentLastNameLabel"
+					  value="#{msg.agentLastName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentLastName" styleClass="textInput"  value="#{BonusResultsBackingBean.agentLastName}"  required="false"  maxlength="46" size="81" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableAgentSearch();">
+ 
+					</s:inputText>
+
+					<p:message for="agentLastName" id="agentLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentFirstNameLabel"
+					  value="#{msg.agentFirstName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentFirstName" styleClass="textInput"  value="#{BonusResultsBackingBean.agentFirstName}"  required="false"  maxlength="25" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableAgentSearch();">
+ 
+					</s:inputText>
+
+					<p:message for="agentFirstName" id="agentFirstNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="8">
+					<div class="compositeGroupTitle"> #{msg.resultOverrideInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="8" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AmountOverrideInfoGroup"/>
+		<table  id="amountOverrideInfoGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangedByLabel"
+					  value="#{msg.lastChangedBy}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+ 					<s:inputText id="lastChangedBy" styleClass="text" value="#{BonusResultsBackingBean.lastChangedBy}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChangedBy" id="lastChangedByMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangedDateLabel"
+					  value="#{msg.lastChangedDate}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+ 					<s:inputText id="lastChangedDate" styleClass="text" value="#{BonusResultsBackingBean.lastChangedDate}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChangedDate" id="lastChangedDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangedTimeLabel"
+					  value="#{msg.lastChangedTime}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+ 					<s:inputText id="lastChangedTime" styleClass="text" value="#{BonusResultsBackingBean.lastChangedTime}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChangedTime" id="lastChangedTimeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originalAmountLabel"
+					  value="#{msg.originalAmount}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="originalAmount" value="#{BonusResultsBackingBean.originalAmount}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="originalAmount" id="originalAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="4" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="8">
+					<div class="compositeGroupTitle"> #{msg.planResultNotesGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="notepadDataLabel"
+					  value="#{msg.notepadData}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputTextarea id="notepadData" rows="16" cols="78" value="#{BonusResultsBackingBean.notepadData}" required="false" styleClass="textInput"  
+						onchange="setFieldChange(true);;enableSave();"
+					>
+					</s:inputTextarea>
+
+					<p:message for="notepadData" id="notepadDataMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="4" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="8">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="indexSave" styleClass="button"  action="#{BonusResultsBackingBean.save}" value="#{msg.indexSave}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{BonusResultsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{BonusResultsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{BonusResultsBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{BonusResultsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return onCancel()" 
+           rendered="#{BonusResultsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{BonusResultsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

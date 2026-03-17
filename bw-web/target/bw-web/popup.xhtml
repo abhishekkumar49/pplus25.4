@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator">
+
+<!-- Modifications: T0180, T0192, T0196, T0221, T0239 -->
+<h:head>
+	
+
+	<link rel="icon" type="image/png" href="#{request.contextPath}/resources/images/favicon-16x16.png" sizes="16x16"/>
+	<link rel="icon" type="image/png" href="#{request.contextPath}/resources/images/favicon-32x32.png" sizes="32x32"/>
+	<h:outputStylesheet library="css" name="cscStyle.css" />
+
+	<h:outputScript library="primefaces" name="jquery/jquery.js" />
+	<h:outputScript library="primefaces" name="core.js" />
+	<h:outputScript library="scripts" name="common/common.js" />
+	<h:outputScript library="scripts" name="common/jsf_table.js" />
+	<h:outputScript library="scripts" name="common/util_date.js" />
+	<h:outputScript library="scripts" name="common/util_num.js" />
+	<h:outputScript library="scripts" name="pplusCommon.js" />
+	<h:outputScript library="scripts" name="common/NumberFormat101.js" />
+	<h:outputScript library="scripts" name="common/jsunit.js" />
+
+	<ui:insert name="includes"> </ui:insert>
+
+	<style>
+		#content {
+			position:fixed;
+			top: 0px;
+			right: 0px;
+			left: 0px;
+			padding: 0px;
+			overflow:auto;
+			margin: 15px 15px 0px 15px;
+		}
+		.button-panel {
+			position: fixed;
+			right: 0px;
+			bottom: 0px;
+			left: 0px;
+			padding: 5px;
+			overflow: hidden;
+			margin: 0px 15px 15px 15px;
+		}
+	</style>
+
+	<h:outputScript>
+		//<![CDATA[
+		// allow access to context in javascript
+		var context = "#{facesContext.externalContext.requestContextPath}";
+
+		jQuery(document).ready(
+			function() {
+				jQuery(window).resize(finishResize);
+				jQuery(window).on("load", function(){setTimeout(onBodyLoad, 1)});
+			}
+		);
+
+		function onBodyLoad() {
+			jQuery(".textInput, .textInputDisabled").unbind("mouseenter mouseleave focus");
+			jQuery(".ui-datepicker-trigger").attr("tabindex", -1);
+			finishResize();
+			onLoadMain();
+		}
+
+		function finishResize() {
+			var buttonBarHeight = 0;
+			var $buttonBar = jQuery("#buttonBar");
+			if ($buttonBar.length !== 0) 
+				buttonBarHeight = $buttonBar.outerHeight(true);
+		
+			jQuery("#content").css("bottom", "" + buttonBarHeight + "px");
+		}
+		//]]>
+	</h:outputScript>
+</h:head>
+
+<h:body styleClass="quickviewbody">
+	<f:view>
+		<input type="hidden" id="title" value="#{msg.pageTitle}" />
+		<ui:insert name="bundle"></ui:insert>
+
+		<ui:insert name="init"></ui:insert>
+
+		<div id="contentdiv" class="popupbody"> 
+			<a:securityWrapper>
+				<ui:insert name="body">Default Body</ui:insert>
+			</a:securityWrapper>
+		</div>
+
+		<a:securityWrapper isMessageSuppressed="true">
+			<ui:insert name="buttonbar"/>
+		</a:securityWrapper>
+	</f:view>
+</h:body>
+</html>

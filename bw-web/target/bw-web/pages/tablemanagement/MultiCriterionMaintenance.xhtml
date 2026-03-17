@@ -1,0 +1,874 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="MultiCriterionMaintenance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableCancelButton();
+          enableCancelButton();
+          onAccessCriteriaTypeChange(this);
+          onUnitChange(this);
+          onDecimalChange(this);
+          onRatioChange(this);
+          onChangeUpdateFromAndTo(this, true);
+          onChangeUpdateFromAndTo(this, true);
+          onReturnedValueTypeChange(this);
+	  if(getById("TableAccessCriteria_SelectedRows")!=null)	
+          onLoadSelect("TableAccessCriteria");
+	  if(getById("TableReturnValue_SelectedRows")!=null)	
+          onLoadSelect("TableReturnValue");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/tablemanagement/MultiCriterionMaintenance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionMaintenance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{MultiCriterionMaintenanceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="MultiCriterionMaintenanceBackingBean" value="#{MultiCriterionMaintenanceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{MultiCriterionMaintenanceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{MultiCriterionMaintenanceBackingBean.scrollOffset}" />
+
+        <h:inputHidden id="pageMode" value="#{MultiCriterionMaintenanceBackingBean.pageMode}" />
+        <h:inputHidden id="operationAccessCriteria" value="#{MultiCriterionMaintenanceBackingBean.operationAccessCriteria}" />
+        <h:inputHidden id="operationReturnedValue" value="#{MultiCriterionMaintenanceBackingBean.operationReturnedValue}" />
+        <h:inputHidden id="validationStatus" value="#{MultiCriterionMaintenanceBackingBean.validationStatus}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="TableGroup"/>
+		<table  id="tableGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="tableIdLabel"
+					  value="#{msg.tableId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="tableId" styleClass="text" value="#{MultiCriterionMaintenanceBackingBean.tableId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="tableId" id="tableIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="tableIdNameLabel"
+					  value="#{msg.tableIdName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="tableIdName" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.tableIdName}"  required="false"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableCancelButton();">
+ 
+					</s:inputText>
+
+					<p:message for="tableIdName" id="tableIdNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="creationDateLabel"
+					  value="#{msg.creationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="creationDate" value="#{MultiCriterionMaintenanceBackingBean.creationDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="creationDate" id="creationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{MultiCriterionMaintenanceBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableCancelButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableCancelButton();" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ratchetLabel"
+					  value="#{msg.ratchet}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="ratchet" value="#{MultiCriterionMaintenanceBackingBean.ratchet}" disabled="#{booleanProxy.trueValue}" 
+					>
+						<f:converter converterId="BooleanDisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="ratchet" id="ratchetMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="TableAccessCriteriaDiv" width="75%">
+		<a name="AccessCriteriaIndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="TableAccessCriteria_SelectedRows" 
+                        value="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="TableAccessCriteria" 
+           width="75%"
+           columnClasses="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+           rowClasses="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaRowClasses}"
+		   styleClass="complexTable"
+		   value="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaTableModel}"
+		   page="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'TableAccessCriteria', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.accessCriteriaIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaGenerateCSVFile}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaLabel}" fieldName="label" tableId="TableAccessCriteria" sorter="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<s:inputText id="tableAccessCriteriaLabel" styleClass="text" value="#{row.label}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableAccessCriteriaType}" fieldName="type" tableId="TableAccessCriteria" sorter="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaSorter}"/>
+					</f:facet>
+					<s:inputText id="tableAccessCriteriaType" styleClass="text" value="#{row.type}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="TableAccessCriteriaScroller"
+								tableId="TableAccessCriteria"
+								tableComponent="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaTableComponent}"
+								rendered="#{MultiCriterionMaintenanceBackingBean.tableAccessCriteriaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addAccessCriteria" styleClass="button"  action="#{MultiCriterionMaintenanceBackingBean.processAddAccessCriteria}" value="#{msg.addAccessCriteria}" immediate="false"  />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="removeAccessCriteria" styleClass="button"  action="#{MultiCriterionMaintenanceBackingBean.processRemoveAccessCriteria}" value="#{msg.removeAccessCriteria}" immediate="false"  />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="refreshAccessCriteria" styleClass="button"  action="#{MultiCriterionMaintenanceBackingBean.processRefreshAccessCriteria}" value="#{msg.refreshAccessCriteria}" immediate="false"  onclick="return validateOnRefreshAccessCriteria()" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AccessCriteriaDetailGroup"/>
+		<table  id="accessCriteriaDetailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="8"> #{msg.accessCriteriaDetailGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accessCriteriaTypeLabel"
+					  value="#{msg.accessCriteriaType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="accessCriteriaType" styleClass="textInput"   value="#{MultiCriterionMaintenanceBackingBean.accessCriteriaType}" 
+onchange="setFieldChange(true);;onAccessCriteriaTypeChange(this);">
+						<f:selectItems id="accessCriteriaTypeSelectItems" value="#{MultiCriterionMaintenanceBackingBean.accessCriteriaTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="accessCriteriaType" id="accessCriteriaTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accessCriteriaIntegerPartLabel"
+					  value="#{msg.accessCriteriaIntegerPart}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accessCriteriaIntegerPart" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.accessCriteriaIntegerPart}"  required="false"  maxlength="1" size="7" 
+ onblur=";blurUnitControl(this,1,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="accessCriteriaIntegerPart" id="accessCriteriaIntegerPartMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accessCriteriaUnitLabel"
+					  value="#{msg.accessCriteriaUnit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accessCriteriaUnit" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.accessCriteriaUnit}"  required="false"  maxlength="2" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);onUnitChange(this);">
+ 
+					</s:inputText>
+
+					<p:message for="accessCriteriaUnit" id="accessCriteriaUnitMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accessCriteriaLengthLabel"
+					  value="#{msg.accessCriteriaLength}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accessCriteriaLength" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.accessCriteriaLength}"  required="false"  maxlength="2" size="7" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="accessCriteriaLength" id="accessCriteriaLengthMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accessCriteriaLabelLabel"
+					  value="#{msg.accessCriteriaLabel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accessCriteriaLabel" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.accessCriteriaLabel}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="accessCriteriaLabel" id="accessCriteriaLabelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accessCriteriaDecimalPartLabel"
+					  value="#{msg.accessCriteriaDecimalPart}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accessCriteriaDecimalPart" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.accessCriteriaDecimalPart}"  required="false"  maxlength="1" size="7" 
+ onblur=";blurUnitControl(this,1,-1);" 
+ onchange="setFieldChange(true);onDecimalChange(this);">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="accessCriteriaDecimalPart" id="accessCriteriaDecimalPartMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accessCriteriaRatioLabel"
+					  value="#{msg.accessCriteriaRatio}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accessCriteriaRatio" styleClass="textInput numberText" value="#{MultiCriterionMaintenanceBackingBean.accessCriteriaRatio}" required="false" maxlength="17" 
+								 onblur="blurUnitControl(this,9,6);"
+						         onchange="setFieldChange(true);;onRatioChange(this);">
+						<a:unitConverter scale="6"/>
+					</s:inputText>
+
+					<p:message for="accessCriteriaRatio" id="accessCriteriaRatioMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="samplingLabel"
+					  value="#{msg.sampling}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="sampling" value="#{MultiCriterionMaintenanceBackingBean.sampling}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true);"
+						>
+						<f:selectItems value="#{MultiCriterionMaintenanceBackingBean.samplingOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="sampling" id="samplingMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fromLabel"
+					  value="#{msg.from}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="from" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.from}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);onChangeUpdateFromAndTo(this, true);">
+ 
+					</s:inputText>
+
+					<p:message for="from" id="fromMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="toLabel"
+					  value="#{msg.to}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="to" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.to}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);onChangeUpdateFromAndTo(this, true);">
+ 
+					</s:inputText>
+
+					<p:message for="to" id="toMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fromDateLabel"
+					  value="#{msg.fromDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="fromDate"
+                                style="white-space:nowrap"
+                                widgetVar="fromDate_DateWidget"
+                                value="#{MultiCriterionMaintenanceBackingBean.fromDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="fromDate" id="fromDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="toDateLabel"
+					  value="#{msg.toDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="toDate"
+                                style="white-space:nowrap"
+                                widgetVar="toDate_DateWidget"
+                                value="#{MultiCriterionMaintenanceBackingBean.toDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="toDate" id="toDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="TableReturnValueDiv" width="75%">
+		<a name="ReturnedValueIndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="TableReturnValue_SelectedRows" 
+                        value="#{MultiCriterionMaintenanceBackingBean.tableReturnValueSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{MultiCriterionMaintenanceBackingBean.tableReturnValueSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="TableReturnValue" 
+           width="75%"
+           columnClasses="#{MultiCriterionMaintenanceBackingBean.tableReturnValueColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+           rowClasses="#{MultiCriterionMaintenanceBackingBean.tableReturnValueRowClasses}"
+		   styleClass="complexTable"
+		   value="#{MultiCriterionMaintenanceBackingBean.tableReturnValueTableModel}"
+		   page="#{MultiCriterionMaintenanceBackingBean.tableReturnValueDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'TableReturnValue', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.returnedValueIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{MultiCriterionMaintenanceBackingBean.tableReturnValueGenerateCSVFile}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableReturnValueLabel}" fieldName="label" tableId="TableReturnValue" sorter="#{MultiCriterionMaintenanceBackingBean.tableReturnValueSorter}"/>
+					</f:facet>
+					<s:inputText id="tableReturnValueLabel" styleClass="text" value="#{row.label}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.tableReturnValueType}" fieldName="type" tableId="TableReturnValue" sorter="#{MultiCriterionMaintenanceBackingBean.tableReturnValueSorter}"/>
+					</f:facet>
+					<s:inputText id="tableReturnValueType" styleClass="text" value="#{row.type}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="TableReturnValueScroller"
+								tableId="TableReturnValue"
+								tableComponent="#{MultiCriterionMaintenanceBackingBean.tableReturnValueTableComponent}"
+								rendered="#{MultiCriterionMaintenanceBackingBean.tableReturnValueTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addReturnedValue" styleClass="button"  action="#{MultiCriterionMaintenanceBackingBean.processAddReturnedValue}" value="#{msg.addReturnedValue}" immediate="false"  />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="removeReturnedValue" styleClass="button"  action="#{MultiCriterionMaintenanceBackingBean.processRemoveReturnedValue}" value="#{msg.removeReturnedValue}" immediate="false"  />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="refreshReturnedValue" styleClass="button"  action="#{MultiCriterionMaintenanceBackingBean.processRefreshReturnedValue}" value="#{msg.refreshReturnedValue}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ReturnedValueDetailGroup"/>
+		<table  id="returnedValueDetailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="8"> #{msg.returnedValueDetailGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="returnedValueTypeLabel"
+					  value="#{msg.returnedValueType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="returnedValueType" styleClass="textInput"   value="#{MultiCriterionMaintenanceBackingBean.returnedValueType}" 
+onchange="setFieldChange(true);;onReturnedValueTypeChange(this);">
+						<f:selectItems id="returnedValueTypeSelectItems" value="#{MultiCriterionMaintenanceBackingBean.returnedValueTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="returnedValueType" id="returnedValueTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="returnedValueIntegerPartLabel"
+					  value="#{msg.returnedValueIntegerPart}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="returnedValueIntegerPart" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.returnedValueIntegerPart}"  required="false"  maxlength="1" size="7" 
+ onblur=";blurUnitControl(this,1,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="returnedValueIntegerPart" id="returnedValueIntegerPartMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="returnedValueUnitLabel"
+					  value="#{msg.returnedValueUnit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="returnedValueUnit" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.returnedValueUnit}"  required="false"  maxlength="2" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="returnedValueUnit" id="returnedValueUnitMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="returnedValueLengthLabel"
+					  value="#{msg.returnedValueLength}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="returnedValueLength" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.returnedValueLength}"  required="false"  maxlength="2" size="7" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="returnedValueLength" id="returnedValueLengthMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="returnedValueLabelLabel"
+					  value="#{msg.returnedValueLabel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="returnedValueLabel" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.returnedValueLabel}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="returnedValueLabel" id="returnedValueLabelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="returnedValueDecimalPartLabel"
+					  value="#{msg.returnedValueDecimalPart}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="returnedValueDecimalPart" styleClass="textInput"  value="#{MultiCriterionMaintenanceBackingBean.returnedValueDecimalPart}"  required="false"  maxlength="1" size="7" 
+ onblur=";blurUnitControl(this,1,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="returnedValueDecimalPart" id="returnedValueDecimalPartMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="returnedValueRatioLabel"
+					  value="#{msg.returnedValueRatio}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="returnedValueRatio" styleClass="textInput numberText" value="#{MultiCriterionMaintenanceBackingBean.returnedValueRatio}" required="false" maxlength="17" 
+								 onblur="blurUnitControl(this,9,6);"
+						         onchange="setFieldChange(true);;;">
+						<a:unitConverter scale="6"/>
+					</s:inputText>
+
+					<p:message for="returnedValueRatio" id="returnedValueRatioMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{MultiCriterionMaintenanceBackingBean.processSubmit}" 
+           rendered="#{MultiCriterionMaintenanceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{MultiCriterionMaintenanceBackingBean.processCancel}" 
+           rendered="#{MultiCriterionMaintenanceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{MultiCriterionMaintenanceBackingBean.processDelete}" 
+           rendered="#{MultiCriterionMaintenanceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{MultiCriterionMaintenanceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

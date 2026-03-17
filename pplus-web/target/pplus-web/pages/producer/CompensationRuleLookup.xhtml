@@ -1,0 +1,2343 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="AgreementInquiryMaintenance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/CompensationRuleLookup_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.CompensationRuleLookup" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{AgreementInquiryMaintenanceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="AgreementInquiryMaintenanceBackingBean" value="#{AgreementInquiryMaintenanceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{AgreementInquiryMaintenanceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{AgreementInquiryMaintenanceBackingBean.scrollOffset}" />
+		<h:inputHidden id="selectedPanelIndex" value="#{AgreementInquiryMaintenanceBackingBean.selectedPanelIndex}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{AgreementInquiryMaintenanceBackingBean.operation}" />
+        <h:inputHidden id="supAgtInd" value="#{AgreementInquiryMaintenanceBackingBean.supAgtInd}" />
+        <h:inputHidden id="printEntireHierarchyBtnMode" value="#{AgreementInquiryMaintenanceBackingBean.printEntireHierarchyBtnMode}" />
+        <h:inputHidden id="displayHierarchyBtnMode" value="#{AgreementInquiryMaintenanceBackingBean.displayHierarchyBtnMode}" />
+        <h:inputHidden id="flexOperation" value="#{AgreementInquiryMaintenanceBackingBean.flexOperation}" />
+        <h:inputHidden id="attachFlexCompSchemaData" value="#{AgreementInquiryMaintenanceBackingBean.attachFlexCompSchemaData}" />
+        <h:inputHidden id="flexCompSchemaDataRowCount" value="#{AgreementInquiryMaintenanceBackingBean.flexCompSchemaDataRowCount}" />
+        <h:inputHidden id="currentPage" value="#{AgreementInquiryMaintenanceBackingBean.currentPage}" />
+        <h:inputHidden id="billingPageOperation" value="#{AgreementInquiryMaintenanceBackingBean.billingPageOperation}" />
+        <h:inputHidden id="moreIndicator" value="#{AgreementInquiryMaintenanceBackingBean.moreIndicator}" />
+        <h:inputHidden id="previousIndicator" value="#{AgreementInquiryMaintenanceBackingBean.previousIndicator}" />
+        <h:inputHidden id="statusMessage" value="#{AgreementInquiryMaintenanceBackingBean.statusMessage}" />
+        <h:inputHidden id="idChangeDisplay" value="#{AgreementInquiryMaintenanceBackingBean.idChangeDisplay}" />
+        <h:inputHidden id="hierarchyIndexDisplayMode" value="#{AgreementInquiryMaintenanceBackingBean.hierarchyIndexDisplayMode}" />
+        <h:inputHidden id="rateOverrideDisplayMode" value="#{AgreementInquiryMaintenanceBackingBean.rateOverrideDisplayMode}" />
+        <h:inputHidden id="isRulesLookupInputDialogVisible" value="#{AgreementInquiryMaintenanceBackingBean.isRulesLookupInputDialogVisible}" />
+        <h:inputHidden id="isRulesLookupPageVisible" value="#{AgreementInquiryMaintenanceBackingBean.isRulesLookupPageVisible}" />
+        <h:inputHidden id="flexCompSchemaDisplayMode" value="#{AgreementInquiryMaintenanceBackingBean.flexCompSchemaDisplayMode}" />
+        <h:inputHidden id="advisorBillingAbilityDialogVisible" value="#{AgreementInquiryMaintenanceBackingBean.advisorBillingAbilityDialogVisible}" />
+        <h:inputHidden id="totalRecordCount" value="#{AgreementInquiryMaintenanceBackingBean.totalRecordCount}" />
+        <h:inputHidden id="totalRecordCountAvailableForSelection" value="#{AgreementInquiryMaintenanceBackingBean.totalRecordCountAvailableForSelection}" />
+        <h:inputHidden id="selectedRecordCount" value="#{AgreementInquiryMaintenanceBackingBean.selectedRecordCount}" />
+        <h:inputHidden id="riaBillingGroupPolicyDialogVisible" value="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyDialogVisible}" />
+        <h:inputHidden id="selectedPolicyIndex" value="#{AgreementInquiryMaintenanceBackingBean.selectedPolicyIndex}" />
+        <h:inputHidden id="policyExistInGroup" value="#{AgreementInquiryMaintenanceBackingBean.policyExistInGroup}" />
+        <h:inputHidden id="policyChecked" value="#{AgreementInquiryMaintenanceBackingBean.policyChecked}" />
+        <h:inputHidden id="selectAllInd" value="#{AgreementInquiryMaintenanceBackingBean.selectAllInd}" />
+        <h:inputHidden id="totalPolicyRecordCount" value="#{AgreementInquiryMaintenanceBackingBean.totalPolicyRecordCount}" />
+        <h:inputHidden id="selectedPolicyRecordCount" value="#{AgreementInquiryMaintenanceBackingBean.selectedPolicyRecordCount}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		<tr>
+			<td>
+			<p:accordionPanel  activeIndex="#{AgreementInquiryMaintenanceBackingBean.selectedPanelIndex}" >
+				<p:tab title=" #{msg.oBACompensationPolicyPlanGroup} " id="oBACompensationPolicyPlan" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ObaRulesDiv" width="100%">
+		<a name="obaRulesGroup"/>
+        <a:dataTable id="ObaRules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.obaRulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.obaRulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesCompanyCodeHeaderText" value="#{msg.obaRulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="obaRulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesProductCodeHeaderText" value="#{msg.obaRulesProductCode}" />
+					</f:facet>
+					<s:inputText id="obaRulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesBasePlanCodeHeaderText" value="#{msg.obaRulesBasePlanCode}" />
+					</f:facet>
+					<s:inputText id="obaRulesBasePlanCode" styleClass="text" value="#{row.basePlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="obaRulesEffectiveDateHeaderText" value="#{msg.obaRulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesBandingDefHeaderText" value="#{msg.obaRulesBandingDef}" />
+					</f:facet>
+					<s:inputText id="obaRulesBandingDef" styleClass="text" value="#{row.bandingDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesBandingMethodHeaderText" value="#{msg.obaRulesBandingMethod}" />
+					</f:facet>
+					<s:inputText id="obaRulesBandingMethod" styleClass="text" value="#{row.bandingMethod}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesCommRateDurDefHeaderText" value="#{msg.obaRulesCommRateDurDef}" />
+					</f:facet>
+					<s:inputText id="obaRulesCommRateDurDef" styleClass="text" value="#{row.commRateDurDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesCoverageIndHeaderText" value="#{msg.obaRulesCoverageInd}" />
+					</f:facet>
+					<s:inputText id="obaRulesCoverageInd" styleClass="text" value="#{row.coverageInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesPremiumIndHeaderText" value="#{msg.obaRulesPremiumInd}" />
+					</f:facet>
+					<s:inputText id="obaRulesPremiumInd" styleClass="text" value="#{row.premiumInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesMinPremEndDurHeaderText" value="#{msg.obaRulesMinPremEndDur}" />
+					</f:facet>
+					<s:inputText id="obaRulesMinPremEndDur" styleClass="text" value="#{row.minPremEndDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesCoiBegDurHeaderText" value="#{msg.obaRulesCoiBegDur}" />
+					</f:facet>
+					<s:inputText id="obaRulesCoiBegDur" styleClass="text" value="#{row.coiBegDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesCoiEndDurHeaderText" value="#{msg.obaRulesCoiEndDur}" />
+					</f:facet>
+					<s:inputText id="obaRulesCoiEndDur" styleClass="text" value="#{row.coiEndDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesTableSubsetHeaderText" value="#{msg.obaRulesTableSubset}" />
+					</f:facet>
+					<s:inputText id="obaRulesTableSubset" styleClass="text" value="#{row.tableSubset}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesChrbkIndHeaderText" value="#{msg.obaRulesChrbkInd}" />
+					</f:facet>
+					<s:inputText id="obaRulesChrbkInd" styleClass="text" value="#{row.chrbkInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesChrbkMaxDurHeaderText" value="#{msg.obaRulesChrbkMaxDur}" />
+					</f:facet>
+					<s:inputText id="obaRulesChrbkMaxDur" styleClass="text" value="#{row.chrbkMaxDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesChrbkBasisHeaderText" value="#{msg.obaRulesChrbkBasis}" />
+					</f:facet>
+					<s:inputText id="obaRulesChrbkBasis" styleClass="text" value="#{row.chrbkBasis}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesChrbkCntrlHeaderText" value="#{msg.obaRulesChrbkCntrl}" />
+					</f:facet>
+					<s:inputText id="obaRulesChrbkCntrl" styleClass="text" value="#{row.chrbkCntrl}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesChrbkDurDefHeaderText" value="#{msg.obaRulesChrbkDurDef}" />
+					</f:facet>
+					<s:inputText id="obaRulesChrbkDurDef" styleClass="text" value="#{row.chrbkDurDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesAgeDefHeaderText" value="#{msg.obaRulesAgeDef}" />
+					</f:facet>
+					<s:inputText id="obaRulesAgeDef" styleClass="text" value="#{row.ageDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesHighWaterIndHeaderText" value="#{msg.obaRulesHighWaterInd}" />
+					</f:facet>
+					<s:inputText id="obaRulesHighWaterInd" styleClass="text" value="#{row.highWaterInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesProductLineHeaderText" value="#{msg.obaRulesProductLine}" />
+					</f:facet>
+					<s:inputText id="obaRulesProductLine" styleClass="text" value="#{row.productLine}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesBusinessCodeHeaderText" value="#{msg.obaRulesBusinessCode}" />
+					</f:facet>
+					<s:inputText id="obaRulesBusinessCode" styleClass="text" value="#{row.businessCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesCusipHeaderText" value="#{msg.obaRulesCusip}" />
+					</f:facet>
+					<s:inputText id="obaRulesCusip" styleClass="text" value="#{row.cusip}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesProductTypeCodeHeaderText" value="#{msg.obaRulesProductTypeCode}" />
+					</f:facet>
+					<s:inputText id="obaRulesProductTypeCode" styleClass="text" value="#{row.productTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obaRulesRiaIndHeaderText" value="#{msg.obaRulesRiaInd}" />
+					</f:facet>
+					<s:inputText id="obaRulesRiaInd" styleClass="text" value="#{row.riaInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB2CommissionSpecificationGroup} " id="oB2CommissionSpecification" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Ob2RulesDiv" width="100%">
+		<a name="ob2RulesGroup"/>
+        <a:dataTable id="Ob2Rules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.ob2RulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.ob2RulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesCompanyCodeHeaderText" value="#{msg.ob2RulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="ob2RulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesProductCodeHeaderText" value="#{msg.ob2RulesProductCode}" />
+					</f:facet>
+					<s:inputText id="ob2RulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesBaseCovPlanCdHeaderText" value="#{msg.ob2RulesBaseCovPlanCd}" />
+					</f:facet>
+					<s:inputText id="ob2RulesBaseCovPlanCd" styleClass="text" value="#{row.baseCovPlanCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesContractTypeHeaderText" value="#{msg.ob2RulesContractType}" />
+					</f:facet>
+					<s:inputText id="ob2RulesContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesLevelIndicatorHeaderText" value="#{msg.ob2RulesLevelIndicator}" />
+					</f:facet>
+					<s:inputText id="ob2RulesLevelIndicator" styleClass="text" value="#{row.levelIndicator}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesCommOptionHeaderText" value="#{msg.ob2RulesCommOption}" />
+					</f:facet>
+					<s:inputText id="ob2RulesCommOption" styleClass="text" value="#{row.commOption}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesAgentRoleCodeHeaderText" value="#{msg.ob2RulesAgentRoleCode}" />
+					</f:facet>
+					<s:inputText id="ob2RulesAgentRoleCode" styleClass="text" value="#{row.agentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesIssueStateHeaderText" value="#{msg.ob2RulesIssueState}" />
+					</f:facet>
+					<s:inputText id="ob2RulesIssueState" styleClass="text" value="#{row.issueState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="ob2RulesEffectiveDateHeaderText" value="#{msg.ob2RulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesCommRateTbl1HeaderText" value="#{msg.ob2RulesCommRateTbl1}" />
+					</f:facet>
+					<s:inputText id="ob2RulesCommRateTbl1" styleClass="text" value="#{row.commRateTbl1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesCommRateTbl2HeaderText" value="#{msg.ob2RulesCommRateTbl2}" />
+					</f:facet>
+					<s:inputText id="ob2RulesCommRateTbl2" styleClass="text" value="#{row.commRateTbl2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesCommRateTbl3HeaderText" value="#{msg.ob2RulesCommRateTbl3}" />
+					</f:facet>
+					<s:inputText id="ob2RulesCommRateTbl3" styleClass="text" value="#{row.commRateTbl3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesCommCalcRuleHeaderText" value="#{msg.ob2RulesCommCalcRule}" />
+					</f:facet>
+					<s:inputText id="ob2RulesCommCalcRule" styleClass="text" value="#{row.commCalcRule}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesReferralFeeHeaderText" value="#{msg.ob2RulesReferralFee}" />
+					</f:facet>
+					<s:inputText id="ob2RulesReferralFee" styleClass="text" value="#{row.referralFee}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesCommMaxDurationHeaderText" value="#{msg.ob2RulesCommMaxDuration}" />
+					</f:facet>
+					<s:inputText id="ob2RulesCommMaxDuration" styleClass="text" value="#{row.commMaxDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesExpAllowRuleHeaderText" value="#{msg.ob2RulesExpAllowRule}" />
+					</f:facet>
+					<s:inputText id="ob2RulesExpAllowRule" styleClass="text" value="#{row.expAllowRule}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesExpAllowDurHeaderText" value="#{msg.ob2RulesExpAllowDur}" />
+					</f:facet>
+					<s:inputText id="ob2RulesExpAllowDur" styleClass="text" value="#{row.expAllowDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesExpAllowTblHeaderText" value="#{msg.ob2RulesExpAllowTbl}" />
+					</f:facet>
+					<s:inputText id="ob2RulesExpAllowTbl" styleClass="text" value="#{row.expAllowTbl}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesSerFeeMaxDurHeaderText" value="#{msg.ob2RulesSerFeeMaxDur}" />
+					</f:facet>
+					<s:inputText id="ob2RulesSerFeeMaxDur" styleClass="text" value="#{row.serFeeMaxDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesRiaAllowTblHeaderText" value="#{msg.ob2RulesRiaAllowTbl}" />
+					</f:facet>
+					<s:inputText id="ob2RulesRiaAllowTbl" styleClass="text" value="#{row.riaAllowTbl}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob2RulesRiaAllowDurHeaderText" value="#{msg.ob2RulesRiaAllowDur}" />
+					</f:facet>
+					<s:inputText id="ob2RulesRiaAllowDur" styleClass="text" value="#{row.riaAllowDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{AgreementInquiryMaintenanceBackingBean.ob2RulesTableMessageFound}">
+
+		<a name="ob2RulesMessageGroup"/>
+		<table  id="ob2RulesMessageGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="1" >
+			<tr>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="ob2RulesMessage" styleClass="text" value="#{AgreementInquiryMaintenanceBackingBean.ob2RulesMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="ob2RulesMessage" id="ob2RulesMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ob2RulesMessageLabel"
+					  value="#{msg.ob2RulesMessage}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBCCoverageSpecificationGroup} " id="oBCCoverageSpecification" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ObcRulesDiv" width="100%">
+		<a name="obcRulesGroup"/>
+        <a:dataTable id="ObcRules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.obcRulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.obcRulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesCompanyCodeHeaderText" value="#{msg.obcRulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="obcRulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesProductCodeHeaderText" value="#{msg.obcRulesProductCode}" />
+					</f:facet>
+					<s:inputText id="obcRulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesBaseCovPlanCdHeaderText" value="#{msg.obcRulesBaseCovPlanCd}" />
+					</f:facet>
+					<s:inputText id="obcRulesBaseCovPlanCd" styleClass="text" value="#{row.baseCovPlanCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesContractTypeHeaderText" value="#{msg.obcRulesContractType}" />
+					</f:facet>
+					<s:inputText id="obcRulesContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesLevelIndicatorHeaderText" value="#{msg.obcRulesLevelIndicator}" />
+					</f:facet>
+					<s:inputText id="obcRulesLevelIndicator" styleClass="text" value="#{row.levelIndicator}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesCommOptionHeaderText" value="#{msg.obcRulesCommOption}" />
+					</f:facet>
+					<s:inputText id="obcRulesCommOption" styleClass="text" value="#{row.commOption}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesAgentRoleCodeHeaderText" value="#{msg.obcRulesAgentRoleCode}" />
+					</f:facet>
+					<s:inputText id="obcRulesAgentRoleCode" styleClass="text" value="#{row.agentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesIssueStateHeaderText" value="#{msg.obcRulesIssueState}" />
+					</f:facet>
+					<s:inputText id="obcRulesIssueState" styleClass="text" value="#{row.issueState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="obcRulesEffectiveDateHeaderText" value="#{msg.obcRulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesCommRateTbl1HeaderText" value="#{msg.obcRulesCommRateTbl1}" />
+					</f:facet>
+					<s:inputText id="obcRulesCommRateTbl1" styleClass="text" value="#{row.commRateTbl1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesCommRateTbl2HeaderText" value="#{msg.obcRulesCommRateTbl2}" />
+					</f:facet>
+					<s:inputText id="obcRulesCommRateTbl2" styleClass="text" value="#{row.commRateTbl2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obcRulesCommRateTbl3HeaderText" value="#{msg.obcRulesCommRateTbl3}" />
+					</f:facet>
+					<s:inputText id="obcRulesCommRateTbl3" styleClass="text" value="#{row.commRateTbl3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB3CommissionRatesGroup} " id="oB3CommissionRates" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Ob3RulesDiv" width="100%">
+		<a name="ob3RulesGroup"/>
+        <a:dataTable id="Ob3Rules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.ob3RulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.ob3RulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesCompanyCode}" fieldName="companyCode" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesTableSubset}" fieldName="tableSubset" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesTableSubset" styleClass="text" value="#{row.tableSubset}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesStatCompCode}" fieldName="statCompCode" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesStatCompCode" styleClass="text" value="#{row.statCompCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesNumberOfLives}" fieldName="numberOfLives" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesNumberOfLives" styleClass="text" value="#{row.numberOfLives}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.ob3RulesEffectiveDate}" fieldName="effectiveDate" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesIssueAge}" fieldName="issueAge" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesIssueAge" styleClass="text" value="#{row.issueAge}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesDuration}" fieldName="duration" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesDuration" styleClass="text" value="#{row.duration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesBusinessType}" fieldName="businessType" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesBusinessType" styleClass="text" value="#{row.businessType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesInsuredSex}" fieldName="insuredSex" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesInsuredSex" styleClass="text" value="#{row.insuredSex}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesTrxType}" fieldName="trxType" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesTrxType" styleClass="text" value="#{row.trxType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesPremiumClassCode}" fieldName="premiumClassCode" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesPremiumClassCode" styleClass="text" value="#{row.premiumClassCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesSpecialClassCode}" fieldName="specialClassCode" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesSpecialClassCode" styleClass="text" value="#{row.specialClassCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesFundNumber}" fieldName="fundNumber" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesFundNumber" styleClass="text" value="#{row.fundNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesCommRteVarCdes}" fieldName="commRteVarCdes" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesCommRteVarCdes" styleClass="text" value="#{row.commRteVarCdes}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.ob3RulesCcpaAmount}" fieldName="ccpaAmount" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesCcpaAmount" value="#{row.ccpaAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesLegendCode}" fieldName="legendCode" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesLegendCode" styleClass="text" value="#{row.legendCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesEntryDef}" fieldName="entryDef" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesEntryDef" styleClass="text" value="#{row.entryDef}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesCommRateAmount}" fieldName="commRateAmount" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesCommRateAmount" styleClass="text" value="#{row.commRateAmount}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesCommRateCode}" fieldName="commRateCode" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesCommRateCode" styleClass="text" value="#{row.commRateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesCommRteVarCdeA}" fieldName="commRteVarCdeA" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesCommRteVarCdeA" styleClass="text" value="#{row.commRteVarCdeA}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesCommRteVarCdeB}" fieldName="commRteVarCdeB" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesCommRteVarCdeB" styleClass="text" value="#{row.commRteVarCdeB}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ob3RulesCommRteVarCdeC}" fieldName="commRteVarCdeC" tableId="Ob3Rules" sorter="#{AgreementInquiryMaintenanceBackingBean.ob3RulesSorter}"/>
+					</f:facet>
+					<s:inputText id="ob3RulesCommRteVarCdeC" styleClass="text" value="#{row.commRteVarCdeC}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{AgreementInquiryMaintenanceBackingBean.ob3RulesTableMessageFound}">
+
+		<a name="ob3RulesMessageGroup"/>
+		<table  id="ob3RulesMessageGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="1" >
+			<tr>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="ob3RulesMessage" styleClass="text" value="#{AgreementInquiryMaintenanceBackingBean.ob3RulesMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="ob3RulesMessage" id="ob3RulesMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ob3RulesMessageLabel"
+					  value="#{msg.ob3RulesMessage}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB4AdvancePlanGroup} " id="oB4AdvancePlan" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Ob4RulesDiv" width="100%">
+		<a name="ob4RulesGroup"/>
+        <a:dataTable id="Ob4Rules" 
+           width="100%"
+           rendered="#{AgreementInquiryMaintenanceBackingBean.advancePlanFound}"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.ob4RulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.ob4RulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesCompanyCodeHeaderText" value="#{msg.ob4RulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="ob4RulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesProductCodeHeaderText" value="#{msg.ob4RulesProductCode}" />
+					</f:facet>
+					<s:inputText id="ob4RulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesAdvPlanCodeHeaderText" value="#{msg.ob4RulesAdvPlanCode}" />
+					</f:facet>
+					<s:inputText id="ob4RulesAdvPlanCode" styleClass="text" value="#{row.advPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="ob4RulesEffectiveDateHeaderText" value="#{msg.ob4RulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesCovPlanCodeHeaderText" value="#{msg.ob4RulesCovPlanCode}" />
+					</f:facet>
+					<s:inputText id="ob4RulesCovPlanCode" styleClass="text" value="#{row.covPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesProducerTypeHeaderText" value="#{msg.ob4RulesProducerType}" />
+					</f:facet>
+					<s:inputText id="ob4RulesProducerType" styleClass="text" value="#{row.producerType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesTrxTypeHeaderText" value="#{msg.ob4RulesTrxType}" />
+					</f:facet>
+					<s:inputText id="ob4RulesTrxType" styleClass="text" value="#{row.trxType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesDurationHeaderText" value="#{msg.ob4RulesDuration}" />
+					</f:facet>
+					<s:inputText id="ob4RulesDuration" styleClass="text" value="#{row.duration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesLevelCodeHeaderText" value="#{msg.ob4RulesLevelCode}" />
+					</f:facet>
+					<s:inputText id="ob4RulesLevelCode" styleClass="text" value="#{row.levelCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesAgentRoleCodeHeaderText" value="#{msg.ob4RulesAgentRoleCode}" />
+					</f:facet>
+					<s:inputText id="ob4RulesAgentRoleCode" styleClass="text" value="#{row.agentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesAdvanceBasisHeaderText" value="#{msg.ob4RulesAdvanceBasis}" />
+					</f:facet>
+					<s:inputText id="ob4RulesAdvanceBasis" styleClass="text" value="#{row.advanceBasis}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesBillOptCd1HeaderText" value="#{msg.ob4RulesBillOptCd1}" />
+					</f:facet>
+					<s:inputText id="ob4RulesBillOptCd1" styleClass="text" value="#{row.billOptCd1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesBillOptCd2HeaderText" value="#{msg.ob4RulesBillOptCd2}" />
+					</f:facet>
+					<s:inputText id="ob4RulesBillOptCd2" styleClass="text" value="#{row.billOptCd2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesBillOptCd3HeaderText" value="#{msg.ob4RulesBillOptCd3}" />
+					</f:facet>
+					<s:inputText id="ob4RulesBillOptCd3" styleClass="text" value="#{row.billOptCd3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesBillOptCd4HeaderText" value="#{msg.ob4RulesBillOptCd4}" />
+					</f:facet>
+					<s:inputText id="ob4RulesBillOptCd4" styleClass="text" value="#{row.billOptCd4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesBillOptCd5HeaderText" value="#{msg.ob4RulesBillOptCd5}" />
+					</f:facet>
+					<s:inputText id="ob4RulesBillOptCd5" styleClass="text" value="#{row.billOptCd5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesBillOptCd6HeaderText" value="#{msg.ob4RulesBillOptCd6}" />
+					</f:facet>
+					<s:inputText id="ob4RulesBillOptCd6" styleClass="text" value="#{row.billOptCd6}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesPctMonUseCodeHeaderText" value="#{msg.ob4RulesPctMonUseCode}" />
+					</f:facet>
+					<s:inputText id="ob4RulesPctMonUseCode" styleClass="text" value="#{row.pctMonUseCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+						>
+					<f:facet name="header">
+						<h:outputText id="ob4RulesAdvancePctHeaderText" value="#{msg.ob4RulesAdvancePct}" />
+					</f:facet>
+					<s:inputText id="ob4RulesAdvancePct" value="#{row.advancePct}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:percentConverter scale="2" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesAdvanceMonHeaderText" value="#{msg.ob4RulesAdvanceMon}" />
+					</f:facet>
+					<s:inputText id="ob4RulesAdvanceMon" styleClass="text" value="#{row.advanceMon}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesInterimRecDaysHeaderText" value="#{msg.ob4RulesInterimRecDays}" />
+					</f:facet>
+					<s:inputText id="ob4RulesInterimRecDays" styleClass="text" value="#{row.interimRecDays}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesUltimateRecDaysHeaderText" value="#{msg.ob4RulesUltimateRecDays}" />
+					</f:facet>
+					<s:inputText id="ob4RulesUltimateRecDays" styleClass="text" value="#{row.ultimateRecDays}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob4RulesAsEarnedIndHeaderText" value="#{msg.ob4RulesAsEarnedInd}" />
+					</f:facet>
+					<s:inputText id="ob4RulesAsEarnedInd" styleClass="text" value="#{row.asEarnedInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{AgreementInquiryMaintenanceBackingBean.ob4RulesTableMessageFound}">
+
+		<a name="ob4RulesMessageGroup"/>
+		<table  id="ob4RulesMessageGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="1" >
+			<tr>
+				<td align="right" class="fieldMarker">
+ 					<s:inputText id="ob4RulesMessage" styleClass="text" value="#{AgreementInquiryMaintenanceBackingBean.ob4RulesMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="ob4RulesMessage" id="ob4RulesMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ob4RulesMessageLabel"
+					  value="#{msg.ob4RulesMessage}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oB5ChargebackProcessingGroup} " id="oB5ChargebackProcessing" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Ob5RulesDiv" width="100%">
+		<a name="ob5RulesGroup"/>
+        <a:dataTable id="Ob5Rules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.ob5RulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.ob5RulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesCompanyCodeHeaderText" value="#{msg.ob5RulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="ob5RulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesProductCodeHeaderText" value="#{msg.ob5RulesProductCode}" />
+					</f:facet>
+					<s:inputText id="ob5RulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesBaseCovPlanCdHeaderText" value="#{msg.ob5RulesBaseCovPlanCd}" />
+					</f:facet>
+					<s:inputText id="ob5RulesBaseCovPlanCd" styleClass="text" value="#{row.baseCovPlanCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesContractTypeHeaderText" value="#{msg.ob5RulesContractType}" />
+					</f:facet>
+					<s:inputText id="ob5RulesContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesLevelIndicatorHeaderText" value="#{msg.ob5RulesLevelIndicator}" />
+					</f:facet>
+					<s:inputText id="ob5RulesLevelIndicator" styleClass="text" value="#{row.levelIndicator}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="ob5RulesEffectiveDateHeaderText" value="#{msg.ob5RulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesChgbkEventHeaderText" value="#{msg.ob5RulesChgbkEvent}" />
+					</f:facet>
+					<s:inputText id="ob5RulesChgbkEvent" styleClass="text" value="#{row.chgbkEvent}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesTrxCodeHeaderText" value="#{msg.ob5RulesTrxCode}" />
+					</f:facet>
+					<s:inputText id="ob5RulesTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesIssueAgeHeaderText" value="#{msg.ob5RulesIssueAge}" />
+					</f:facet>
+					<s:inputText id="ob5RulesIssueAge" styleClass="text" value="#{row.issueAge}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesDurationHeaderText" value="#{msg.ob5RulesDuration}" />
+					</f:facet>
+					<s:inputText id="ob5RulesDuration" styleClass="text" value="#{row.duration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="ob5RulesPaidToDurationHeaderText" value="#{msg.ob5RulesPaidToDuration}" />
+					</f:facet>
+					<s:inputText id="ob5RulesPaidToDuration" styleClass="text" value="#{row.paidToDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+						>
+					<f:facet name="header">
+						<h:outputText id="ob5RulesChgbkPercentHeaderText" value="#{msg.ob5RulesChgbkPercent}" />
+					</f:facet>
+					<s:inputText id="ob5RulesChgbkPercent" value="#{row.chgbkPercent}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:percentConverter scale="4" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBEAssetBasedCommissionsGroup} " id="oBEAssetBasedCommissions" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ObeRulesDiv" width="100%">
+		<a name="obeRulesGroup"/>
+        <a:dataTable id="ObeRules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.obeRulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.obeRulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obeRulesCompanyCodeHeaderText" value="#{msg.obeRulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="obeRulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obeRulesStatCoCodeHeaderText" value="#{msg.obeRulesStatCoCode}" />
+					</f:facet>
+					<s:inputText id="obeRulesStatCoCode" styleClass="text" value="#{row.statCoCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obeRulesProductCodeHeaderText" value="#{msg.obeRulesProductCode}" />
+					</f:facet>
+					<s:inputText id="obeRulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obeRulesCovPlanCodeHeaderText" value="#{msg.obeRulesCovPlanCode}" />
+					</f:facet>
+					<s:inputText id="obeRulesCovPlanCode" styleClass="text" value="#{row.covPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="obeRulesEffectiveDateHeaderText" value="#{msg.obeRulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obeRulesCommOptionHeaderText" value="#{msg.obeRulesCommOption}" />
+					</f:facet>
+					<s:inputText id="obeRulesCommOption" styleClass="text" value="#{row.commOption}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obeRulesAbcValFreqHeaderText" value="#{msg.obeRulesAbcValFreq}" />
+					</f:facet>
+					<s:inputText id="obeRulesAbcValFreq" styleClass="text" value="#{row.abcValFreq}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obeRulesAbcValMethodHeaderText" value="#{msg.obeRulesAbcValMethod}" />
+					</f:facet>
+					<s:inputText id="obeRulesAbcValMethod" styleClass="text" value="#{row.abcValMethod}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obeRulesWaitingPeriodHeaderText" value="#{msg.obeRulesWaitingPeriod}" />
+					</f:facet>
+					<s:inputText id="obeRulesWaitingPeriod" styleClass="text" value="#{row.waitingPeriod}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="obeRulesMinAssetValueHeaderText" value="#{msg.obeRulesMinAssetValue}" />
+					</f:facet>
+					<s:inputText id="obeRulesMinAssetValue" value="#{row.minAssetValue}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBVVestingGroup} " id="oBVVesting" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ObvRulesDiv" width="100%">
+		<a name="obvRulesGroup"/>
+        <a:dataTable id="ObvRules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.obvRulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.obvRulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesCompanyCodeHeaderText" value="#{msg.obvRulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="obvRulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesStatutoryCompanyHeaderText" value="#{msg.obvRulesStatutoryCompany}" />
+					</f:facet>
+					<s:inputText id="obvRulesStatutoryCompany" styleClass="text" value="#{row.statutoryCompany}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesProductCodeHeaderText" value="#{msg.obvRulesProductCode}" />
+					</f:facet>
+					<s:inputText id="obvRulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesLobHeaderText" value="#{msg.obvRulesLob}" />
+					</f:facet>
+					<s:inputText id="obvRulesLob" styleClass="text" value="#{row.lob}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesPlanCodeHeaderText" value="#{msg.obvRulesPlanCode}" />
+					</f:facet>
+					<s:inputText id="obvRulesPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesContractTypeHeaderText" value="#{msg.obvRulesContractType}" />
+					</f:facet>
+					<s:inputText id="obvRulesContractType" styleClass="text" value="#{row.contractType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesLevelHeaderText" value="#{msg.obvRulesLevel}" />
+					</f:facet>
+					<s:inputText id="obvRulesLevel" styleClass="text" value="#{row.level}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesRoleHeaderText" value="#{msg.obvRulesRole}" />
+					</f:facet>
+					<s:inputText id="obvRulesRole" styleClass="text" value="#{row.role}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesPayTypeHeaderText" value="#{msg.obvRulesPayType}" />
+					</f:facet>
+					<s:inputText id="obvRulesPayType" styleClass="text" value="#{row.payType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesTermReasonHeaderText" value="#{msg.obvRulesTermReason}" />
+					</f:facet>
+					<s:inputText id="obvRulesTermReason" styleClass="text" value="#{row.termReason}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesDurOfServiceHeaderText" value="#{msg.obvRulesDurOfService}" />
+					</f:facet>
+					<s:inputText id="obvRulesDurOfService" styleClass="text" value="#{row.durOfService}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="obvRulesEffectiveDateHeaderText" value="#{msg.obvRulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesVestDurTypeHeaderText" value="#{msg.obvRulesVestDurType}" />
+					</f:facet>
+					<s:inputText id="obvRulesVestDurType" styleClass="text" value="#{row.vestDurType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesVestDurHeaderText" value="#{msg.obvRulesVestDur}" />
+					</f:facet>
+					<s:inputText id="obvRulesVestDur" styleClass="text" value="#{row.vestDur}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+						>
+					<f:facet name="header">
+						<h:outputText id="obvRulesVestPctHeaderText" value="#{msg.obvRulesVestPct}" />
+					</f:facet>
+					<s:inputText id="obvRulesVestPct" value="#{row.vestPct}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:percentConverter scale="3" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obvRulesReverDateRuleHeaderText" value="#{msg.obvRulesReverDateRule}" />
+					</f:facet>
+					<s:inputText id="obvRulesReverDateRule" styleClass="text" value="#{row.reverDateRule}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oBXAdvanceRecoupmentGroup} " id="oBXAdvanceRecoupment" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ObxRulesDiv" width="100%">
+		<a name="obxRulesGroup"/>
+        <a:dataTable id="ObxRules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.obxRulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.obxRulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesCompanyCodeHeaderText" value="#{msg.obxRulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="obxRulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesProductCodeHeaderText" value="#{msg.obxRulesProductCode}" />
+					</f:facet>
+					<s:inputText id="obxRulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesAdvancePlanCodeHeaderText" value="#{msg.obxRulesAdvancePlanCode}" />
+					</f:facet>
+					<s:inputText id="obxRulesAdvancePlanCode" styleClass="text" value="#{row.advancePlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="obxRulesEffectiveDateHeaderText" value="#{msg.obxRulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesCovPlanCodeHeaderText" value="#{msg.obxRulesCovPlanCode}" />
+					</f:facet>
+					<s:inputText id="obxRulesCovPlanCode" styleClass="text" value="#{row.covPlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesTrxTypeHeaderText" value="#{msg.obxRulesTrxType}" />
+					</f:facet>
+					<s:inputText id="obxRulesTrxType" styleClass="text" value="#{row.trxType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesTermDurationHeaderText" value="#{msg.obxRulesTermDuration}" />
+					</f:facet>
+					<s:inputText id="obxRulesTermDuration" styleClass="text" value="#{row.termDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesPaidToDurationHeaderText" value="#{msg.obxRulesPaidToDuration}" />
+					</f:facet>
+					<s:inputText id="obxRulesPaidToDuration" styleClass="text" value="#{row.paidToDuration}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesUserAreaHeaderText" value="#{msg.obxRulesUserArea}" />
+					</f:facet>
+					<s:inputText id="obxRulesUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="obxRulesTermRecoupRuleHeaderText" value="#{msg.obxRulesTermRecoupRule}" />
+					</f:facet>
+					<s:inputText id="obxRulesTermRecoupRule" styleClass="text" value="#{row.termRecoupRule}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="obxRulesRecoupPctHeaderText" value="#{msg.obxRulesRecoupPct}" />
+					</f:facet>
+					<s:inputText id="obxRulesRecoupPct" value="#{row.recoupPct}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="4" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.oC2CommissionBasisReasonCodeGroup} " id="oC2CommissionBasisReasonCode" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="Oc2RulesDiv" width="100%">
+		<a name="oc2RulesGroup"/>
+        <a:dataTable id="Oc2Rules" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.oc2RulesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.oc2RulesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesCompanyCodeHeaderText" value="#{msg.oc2RulesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="oc2RulesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesProductCodeHeaderText" value="#{msg.oc2RulesProductCode}" />
+					</f:facet>
+					<s:inputText id="oc2RulesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesPlanCodeHeaderText" value="#{msg.oc2RulesPlanCode}" />
+					</f:facet>
+					<s:inputText id="oc2RulesPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesPayEventHeaderText" value="#{msg.oc2RulesPayEvent}" />
+					</f:facet>
+					<s:inputText id="oc2RulesPayEvent" styleClass="text" value="#{row.payEvent}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesRevarsalIndHeaderText" value="#{msg.oc2RulesRevarsalInd}" />
+					</f:facet>
+					<s:inputText id="oc2RulesRevarsalInd" styleClass="text" value="#{row.revarsalInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesOriginatingTrxHeaderText" value="#{msg.oc2RulesOriginatingTrx}" />
+					</f:facet>
+					<s:inputText id="oc2RulesOriginatingTrx" styleClass="text" value="#{row.originatingTrx}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesTen35IndHeaderText" value="#{msg.oc2RulesTen35Ind}" />
+					</f:facet>
+					<s:inputText id="oc2RulesTen35Ind" styleClass="text" value="#{row.ten35Ind}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesPremCategoryHeaderText" value="#{msg.oc2RulesPremCategory}" />
+					</f:facet>
+					<s:inputText id="oc2RulesPremCategory" styleClass="text" value="#{row.premCategory}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesCbrcDurationHeaderText" value="#{msg.oc2RulesCbrcDuration}" />
+					</f:facet>
+					<s:inputText id="oc2RulesCbrcDuration" value="#{row.cbrcDuration}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="-1" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesInitialPaidIndHeaderText" value="#{msg.oc2RulesInitialPaidInd}" />
+					</f:facet>
+					<s:inputText id="oc2RulesInitialPaidInd" styleClass="text" value="#{row.initialPaidInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesPaidAgentLevelHeaderText" value="#{msg.oc2RulesPaidAgentLevel}" />
+					</f:facet>
+					<s:inputText id="oc2RulesPaidAgentLevel" value="#{row.paidAgentLevel}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="-1" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesPositionTypeHeaderText" value="#{msg.oc2RulesPositionType}" />
+					</f:facet>
+					<s:inputText id="oc2RulesPositionType" value="#{row.positionType}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="-1" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesPaymentSourceHeaderText" value="#{msg.oc2RulesPaymentSource}" />
+					</f:facet>
+					<s:inputText id="oc2RulesPaymentSource" value="#{row.paymentSource}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="-1" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<h:outputText id="oc2RulesEffectiveDateHeaderText" value="#{msg.oc2RulesEffectiveDate}" />
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesUserAreaHeaderText" value="#{msg.oc2RulesUserArea}" />
+					</f:facet>
+					<s:inputText id="oc2RulesUserArea" styleClass="text" value="#{row.userArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesCbrcCodeHeaderText" value="#{msg.oc2RulesCbrcCode}" />
+					</f:facet>
+					<s:inputText id="oc2RulesCbrcCode" styleClass="text" value="#{row.cbrcCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="oc2RulesCbrcDescriptionHeaderText" value="#{msg.oc2RulesCbrcDescription}" />
+					</f:facet>
+					<s:inputText id="oc2RulesCbrcDescription" styleClass="text" value="#{row.cbrcDescription}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.commissionRatesOverridesGroup} " id="commissionRatesOverrides" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="RateOverridesDiv" width="100%">
+		<a name="rateOverridesGroup"/>
+        <a:dataTable id="RateOverrides" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.rateOverridesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.rateOverridesTableModel}"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="rateOverridesCompanyCodeHeaderText" value="#{msg.rateOverridesCompanyCode}" />
+					</f:facet>
+					<s:inputText id="rateOverridesCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="rateOverridesAgentIdHeaderText" value="#{msg.rateOverridesAgentId}" />
+					</f:facet>
+					<s:inputText id="rateOverridesAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="rateOverridesAgentProfileHeaderText" value="#{msg.rateOverridesAgentProfile}" />
+					</f:facet>
+					<s:inputText id="rateOverridesAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="rateOverridesTerminationDteHeaderText" value="#{msg.rateOverridesTerminationDte}" />
+					</f:facet>
+					<s:inputText id="rateOverridesTerminationDte" styleClass="text" value="#{row.terminationDte}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="rateOverridesCoveragePlanCodeHeaderText" value="#{msg.rateOverridesCoveragePlanCode}" />
+					</f:facet>
+					<s:inputText id="rateOverridesCoveragePlanCode" styleClass="text" value="#{row.coveragePlanCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="rateOverridesProductCodeHeaderText" value="#{msg.rateOverridesProductCode}" />
+					</f:facet>
+					<s:inputText id="rateOverridesProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+			            <h:outputText id="rateOverridesCommRateOrideHeaderText" value="#{msg.rateOverridesCommRateOride}" />
+					</f:facet>
+					<s:inputText id="rateOverridesCommRateOride" value="#{row.commRateOride}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="rateOverridesTblEntOrideHeaderText" value="#{msg.rateOverridesTblEntOride}" />
+					</f:facet>
+					<s:inputText id="rateOverridesTblEntOride" styleClass="text" value="#{row.tblEntOride}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+			</p:accordionPanel>
+			</td>
+		</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{AgreementInquiryMaintenanceBackingBean.submit}" 
+           actionListener="#{AgreementInquiryMaintenanceBackingBean.validateSubmitEvent}" 
+           rendered="#{AgreementInquiryMaintenanceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{AgreementInquiryMaintenanceBackingBean.returnFromBusinessRuleLookup}" 
+           rendered="#{AgreementInquiryMaintenanceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{AgreementInquiryMaintenanceBackingBean.delete}" 
+           actionListener="#{AgreementInquiryMaintenanceBackingBean.validateDeleteEvent}" 
+           rendered="#{AgreementInquiryMaintenanceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{AgreementInquiryMaintenanceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,624 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="AgreementInquiryMaintenance.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableRiaBillingGroupButton(this);
+          searchType_changed();
+	  if(getById("RiaBillingGroupModel_SelectedRows")!=null)	
+          onLoadSelect("RiaBillingGroupModel");
+
+		  prepareRiaBillingGroupPolicyModalDialogControls();
+		  hideRiaBillingGroupPolicyModalDialog();
+          if (isRiaBillingGroupPolicyModalDialogRendered())
+          	displayRiaBillingGroupPolicyModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/RiaBillingGroup_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.RiaBillingGroup" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{AgreementInquiryMaintenanceBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="AgreementInquiryMaintenanceBackingBean" value="#{AgreementInquiryMaintenanceBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{AgreementInquiryMaintenanceBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{AgreementInquiryMaintenanceBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{AgreementInquiryMaintenanceBackingBean.operation}" />
+        <h:inputHidden id="supAgtInd" value="#{AgreementInquiryMaintenanceBackingBean.supAgtInd}" />
+        <h:inputHidden id="printEntireHierarchyBtnMode" value="#{AgreementInquiryMaintenanceBackingBean.printEntireHierarchyBtnMode}" />
+        <h:inputHidden id="displayHierarchyBtnMode" value="#{AgreementInquiryMaintenanceBackingBean.displayHierarchyBtnMode}" />
+        <h:inputHidden id="flexOperation" value="#{AgreementInquiryMaintenanceBackingBean.flexOperation}" />
+        <h:inputHidden id="attachFlexCompSchemaData" value="#{AgreementInquiryMaintenanceBackingBean.attachFlexCompSchemaData}" />
+        <h:inputHidden id="flexCompSchemaDataRowCount" value="#{AgreementInquiryMaintenanceBackingBean.flexCompSchemaDataRowCount}" />
+        <h:inputHidden id="currentPage" value="#{AgreementInquiryMaintenanceBackingBean.currentPage}" />
+        <h:inputHidden id="billingPageOperation" value="#{AgreementInquiryMaintenanceBackingBean.billingPageOperation}" />
+        <h:inputHidden id="moreIndicator" value="#{AgreementInquiryMaintenanceBackingBean.moreIndicator}" />
+        <h:inputHidden id="previousIndicator" value="#{AgreementInquiryMaintenanceBackingBean.previousIndicator}" />
+        <h:inputHidden id="statusMessage" value="#{AgreementInquiryMaintenanceBackingBean.statusMessage}" />
+        <h:inputHidden id="idChangeDisplay" value="#{AgreementInquiryMaintenanceBackingBean.idChangeDisplay}" />
+        <h:inputHidden id="hierarchyIndexDisplayMode" value="#{AgreementInquiryMaintenanceBackingBean.hierarchyIndexDisplayMode}" />
+        <h:inputHidden id="rateOverrideDisplayMode" value="#{AgreementInquiryMaintenanceBackingBean.rateOverrideDisplayMode}" />
+        <h:inputHidden id="isRulesLookupInputDialogVisible" value="#{AgreementInquiryMaintenanceBackingBean.isRulesLookupInputDialogVisible}" />
+        <h:inputHidden id="isRulesLookupPageVisible" value="#{AgreementInquiryMaintenanceBackingBean.isRulesLookupPageVisible}" />
+        <h:inputHidden id="flexCompSchemaDisplayMode" value="#{AgreementInquiryMaintenanceBackingBean.flexCompSchemaDisplayMode}" />
+        <h:inputHidden id="advisorBillingAbilityDialogVisible" value="#{AgreementInquiryMaintenanceBackingBean.advisorBillingAbilityDialogVisible}" />
+        <h:inputHidden id="totalRecordCount" value="#{AgreementInquiryMaintenanceBackingBean.totalRecordCount}" />
+        <h:inputHidden id="totalRecordCountAvailableForSelection" value="#{AgreementInquiryMaintenanceBackingBean.totalRecordCountAvailableForSelection}" />
+        <h:inputHidden id="selectedRecordCount" value="#{AgreementInquiryMaintenanceBackingBean.selectedRecordCount}" />
+        <h:inputHidden id="riaBillingGroupPolicyDialogVisible" value="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyDialogVisible}" />
+        <h:inputHidden id="selectedPolicyIndex" value="#{AgreementInquiryMaintenanceBackingBean.selectedPolicyIndex}" />
+        <h:inputHidden id="policyExistInGroup" value="#{AgreementInquiryMaintenanceBackingBean.policyExistInGroup}" />
+        <h:inputHidden id="policyChecked" value="#{AgreementInquiryMaintenanceBackingBean.policyChecked}" />
+        <h:inputHidden id="selectAllInd" value="#{AgreementInquiryMaintenanceBackingBean.selectAllInd}" />
+        <h:inputHidden id="totalPolicyRecordCount" value="#{AgreementInquiryMaintenanceBackingBean.totalPolicyRecordCount}" />
+        <h:inputHidden id="selectedPolicyRecordCount" value="#{AgreementInquiryMaintenanceBackingBean.selectedPolicyRecordCount}" />
+    </h:panelGroup>
+		<div style="margin-top:7px;" align="center" id="RiaBillingGroupModelDiv" width="75%">
+		<a name="RiaBillingGroupTable"/>
+		<div style="visibility: hidden">
+           <h:inputText id="RiaBillingGroupModel_SelectedRows" 
+                        value="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="RiaBillingGroupModel" 
+           width="75%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelTableModel}"
+		   page="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'RiaBillingGroupModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.rIABillingGroupIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.riaBillingGroupModelGroupNum}" fieldName="groupNum" tableId="RiaBillingGroupModel" sorter="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelSorter}"/>
+					</f:facet>
+					<s:inputText id="riaBillingGroupModelGroupNum" styleClass="text" value="#{row.groupNum}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.riaBillingGroupModelGroupName}" fieldName="groupName" tableId="RiaBillingGroupModel" sorter="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelSorter}"/>
+					</f:facet>
+					<s:inputText id="riaBillingGroupModelGroupName" styleClass="text" value="#{row.groupName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.riaBillingGroupModelRiaBillingFrequency}" fieldName="riaBillingFrequency" tableId="RiaBillingGroupModel" sorter="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelSorter}"/>
+					</f:facet>
+					<s:inputText id="riaBillingGroupModelRiaBillingFrequency" styleClass="text" value="#{row.riaBillingFrequency}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="RiaBillingGroupModelScroller"
+								tableId="RiaBillingGroupModel"
+								tableComponent="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelTableComponent}"
+								rendered="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addBillingGroup" styleClass="button"  action="#{AgreementInquiryMaintenanceBackingBean.processAddBillingGroup}" value="#{msg.addBillingGroup}" immediate="false"    />
+						<p:tooltip for="addBillingGroup" value="#{msg.addBillingGroup__tooltip}" />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="RiaBillingGroupDetailFields"/>
+		<table  id="riaBillingGroupDetailFields"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.rIABillingGroupInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupNameLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.groupName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="groupName" styleClass="textInput"  value="#{AgreementInquiryMaintenanceBackingBean.groupName}"  required="#{!empty param['mainform:Submit']}"  maxlength="50" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableRiaBillingGroupButton(this);
+;">
+ 
+					</s:inputText>
+
+					<p:message for="groupName" id="groupNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="billingFrequencyLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.billingFrequency}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="billingFrequency" styleClass="textInput"   value="#{AgreementInquiryMaintenanceBackingBean.billingFrequency}" 
+onchange="setFieldChange(true);;enableRiaBillingGroupButton(this);
+;">
+						<f:selectItems id="billingFrequencySelectItems" value="#{AgreementInquiryMaintenanceBackingBean.billingFrequencyOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="billingFrequency" id="billingFrequencyMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="associatePolicyBtn" styleClass="button"  action="#{AgreementInquiryMaintenanceBackingBean.displayRiaBillingGroupPolicyDialog}" value="#{msg.associatePolicyBtn}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="backToAgreementsPage" styleClass="button"  action="#{AgreementInquiryMaintenanceBackingBean.backToAgreementsPage}" value="#{msg.backToAgreementsPage}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{AgreementInquiryMaintenanceBackingBean.processSubmitBillingGroup}" 
+           onclick="return onSubmitBillingGroup()" 
+           actionListener="#{AgreementInquiryMaintenanceBackingBean.validateSubmitEvent}" 
+           rendered="#{AgreementInquiryMaintenanceBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{AgreementInquiryMaintenanceBackingBean.processCancelBillingGroup}" 
+           onclick="return onCancelBillingGroup()" 
+           rendered="#{AgreementInquiryMaintenanceBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{AgreementInquiryMaintenanceBackingBean.processDeleteBillingGroup}" 
+           onclick="return onDeleteBillingGroup()" 
+           actionListener="#{AgreementInquiryMaintenanceBackingBean.validateDeleteEvent}" 
+           rendered="#{AgreementInquiryMaintenanceBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{AgreementInquiryMaintenanceBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{AgreementInquiryMaintenanceBackingBean}" dialogId="riaBillingGroupPolicyModalDialog" cappedDialogId="RiaBillingGroupPolicyModalDialog" title="RIA Billing Group Policy">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="RiaBillingGroupPolicy"/>
+		<table  id="riaBillingGroupPolicy"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="currentGroupNameLabel"
+					  value="#{msg.currentGroupName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="currentGroupName" styleClass="text" value="#{AgreementInquiryMaintenanceBackingBean.currentGroupName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="currentGroupName" id="currentGroupNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="currentBillingFrequencyLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.currentBillingFrequency}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="currentBillingFrequency" styleClass="text" value="#{AgreementInquiryMaintenanceBackingBean.currentBillingFrequency}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="currentBillingFrequency" id="currentBillingFrequencyMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="RiaBillingGroupPolicySearchGroup"/>
+		<table  id="riaBillingGroupPolicySearchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{AgreementInquiryMaintenanceBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{AgreementInquiryMaintenanceBackingBean.searchOptionChanged}"						onclick="setFieldChange(true); searchType_changed();
+;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{AgreementInquiryMaintenanceBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumberLabel"
+					  value="#{msg.policyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber" styleClass="textInput"  value="#{AgreementInquiryMaintenanceBackingBean.policyNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber" id="policyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="searchPolicyBtn" styleClass="button"  action="#{AgreementInquiryMaintenanceBackingBean.searchPolicy}" value="#{msg.searchPolicyBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="RiaBillingGroupPolicySelectAllGroup"/>
+		<table  id="riaBillingGroupPolicySelectAllGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="10%" >
+			<tr>
+				<td align="left" class="fieldMarker">
+					<s:selectBooleanCheckbox id="selectAllPolicy" value="#{AgreementInquiryMaintenanceBackingBean.selectAllPolicy}" onclick="setFieldChange(true);;onChangeSelectAllPolicy(this);
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAllPolicy" id="selectAllPolicyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectAllPolicyLabel"
+					  value="#{msg.selectAllPolicy}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="RiaBillingGroupPolicyModelDiv" width="100%">
+		<a name="RiaBillingGroupPolicyTable"/>
+        <a:dataTable id="RiaBillingGroupPolicyModel" 
+           width="100%"
+           columnClasses="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelTableModel}"
+		   page="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.rIABillingGroupPolicyIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{AgreementInquiryMaintenanceBackingBean.generateExcelFileToExportRiaBillingGroupPolicyModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.riaBillingGroupPolicyModelPolicyInSelectedGroup}" fieldName="policyInSelectedGroup" tableId="RiaBillingGroupPolicyModel" sorter="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="riaBillingGroupPolicyModelPolicyInSelectedGroup" value="#{row.policyInSelectedGroup}" inTable="true" onclick="setFieldChange(true);onClickSelectPolicyCheckBox(this);
+;"
+					/>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.riaBillingGroupPolicyModelPolicyNumber}" fieldName="policyNumber" tableId="RiaBillingGroupPolicyModel" sorter="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelSorter}"/>
+					</f:facet>
+					<s:inputText id="riaBillingGroupPolicyModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.riaBillingGroupPolicyModelPolicyStatus}" fieldName="policyStatus" tableId="RiaBillingGroupPolicyModel" sorter="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelSorter}"/>
+					</f:facet>
+					<s:inputText id="riaBillingGroupPolicyModelPolicyStatus" styleClass="text" value="#{row.policyStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.riaBillingGroupPolicyModelGroupName}" fieldName="groupName" tableId="RiaBillingGroupPolicyModel" sorter="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelSorter}"/>
+					</f:facet>
+					<s:inputText id="riaBillingGroupPolicyModelGroupName" styleClass="text" value="#{row.groupName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.riaBillingGroupPolicyModelRiaBillingFrequency}" fieldName="riaBillingFrequency" tableId="RiaBillingGroupPolicyModel" sorter="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelSorter}"/>
+					</f:facet>
+					<s:inputText id="riaBillingGroupPolicyModelRiaBillingFrequency" styleClass="text" value="#{row.riaBillingFrequency}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="RiaBillingGroupPolicyModelScroller"
+								tableId="RiaBillingGroupPolicyModel"
+								tableComponent="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelTableComponent}"
+								rendered="#{AgreementInquiryMaintenanceBackingBean.riaBillingGroupPolicyModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

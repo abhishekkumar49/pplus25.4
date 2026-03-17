@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY" menuitem="Multi Criterion Search" name="Multi Criterion Search" menu="not.on.menus" trx="N/A" functional.area="tablemanagement"
+	business.function="inquiry" business.event="MultiCriterionSearch">
+	<revision.history />
+	<dev.details.uc axPackage="tablemanagement" generateBO="N" generateService="N"  custom.init.code="initCustom()" id="MultiCriterionSearch">
+		<custom.include name="MultiCriterionSearch.js" type="javascript" />
+		<business.object name="TableSearchResult" package="tablemanagement" type="new" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="MultiCriterionSearchFields">
+			<field controltype="date" datatype="date" label="Active On" name="activeOn" picsize="8" properties="conditional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableCancelButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Table ID" name="tableId" picsize="15" properties="conditional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableCancelButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Table ID Name" name="tableIdName" picsize="30" properties="conditional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableCancelButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="MultiCriterionTableResultsIndex" occurrence="999">
+			<field controltype="text" datatype="text" label="Table ID" name="TableSearchResult.tableID" picsize="15" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" label="Table ID Name" name="TableSearchResult.tableName" picsize="30" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="N" title="Multi Criterion Search" delete="N" reset="Y">
+			<standard.buttons>
+					<submit action="processSubmit()" available="Y" />
+					<cancel action="processCancel()"  onclick="onCancel()" />
+					<delete/>
+				</standard.buttons>
+				<pgroup layout="1col" width="75%"/>
+				<pgroup layout="composite.group" heading="Y">
+					<pgroup border="Y" heading="N" label="" layout="2col" name="MultiCriterionSearchFields">
+						<label align="center" header="Y" bold="Y" colspan="1" row.col="1.1" >Search By Identifier</label>
+						<blank row.col="1.2"/>
+						<blank row.col="2.1"/><pfield name="activeOn" row.col="2.2"/>
+						<blank row.col="3.1"/><pfield name="tableId" visible.picsize="16" row.col="3.2"/>
+						<blank row.col="4.1"/><pfield name="tableIdName" visible.picsize="25" row.col="4.2"/>
+						<blank row.col="5.1"/>
+						<button action="search()" label="Search" name="Search" type="other" row.col="5.2">
+							<description />
+						</button>
+						</pgroup>
+					<pgroup layout="composite.group"><blank colspan="2"/></pgroup>
+					<pgroup layout="2col"><blank/><blank/>
+						<label align="center" header="Y" bold="Y" colspan="1" row.col="1.1" >Table Search Results</label>
+						<pgroup heading="N" label="" layout="table" name="MultiCriterionTableResultsIndex" width="100%" height="150" table.customRowClasses="Y" table.pageable="Y" 
+							table.rows="10" >
+							<dev.details.pgroup selection="single" sort="Y" use.selection.event="Y" />
+							<pfield name="TableSearchResult.tableID" align="left" />
+							<pfield name="TableSearchResult.tableName" align="left"/>
+						</pgroup>
+					</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBQO">
+	
+	<resultMap id="TOBQOResult" type="TOBQO">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="variationCode1" column="VARIATION_CODE_1" typeHandler="HighValueStringHandler" />
+		<result property="variationCode2" column="VARIATION_CODE_2" typeHandler="HighValueStringHandler" />
+		<result property="trxType" column="TRX_TYPE" typeHandler="HighValueStringHandler" />
+		<result property="payCode" column="PAY_CODE" typeHandler="HighValueStringHandler" />
+		<result property="duration" column="DURATION" />
+		<result property="agentRoleCode" column="AGENT_ROLE_CODE" typeHandler="HighValueStringHandler" />
+		<result property="levelIndicator" column="LEVEL_INDICATOR" />
+		<result property="premiumCategory" column="PREMIUM_CATEGORY" typeHandler="HighValueStringHandler" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE"  />
+		<result property="userArea" column="USER_AREA" />
+		<result property="detailCompElemnt" column="DETAIL_COMP_ELEMNT" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromTOBQO" resultMap="TOBQOResult" parameterType="TOBQO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			VARIATION_CODE_1,	
+			VARIATION_CODE_2,	
+			RTRIM(TRX_TYPE) as TRX_TYPE,	
+			RTRIM(PAY_CODE) as PAY_CODE,	
+			DURATION,	
+			RTRIM(AGENT_ROLE_CODE) as AGENT_ROLE_CODE,	
+			LEVEL_INDICATOR,	
+			PREMIUM_CATEGORY,	
+			EFFECTIVE_DATE,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			RTRIM(DETAIL_COMP_ELEMNT) as DETAIL_COMP_ELEMNT	
+		FROM ${schema}.TOBQO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			VARIATION_CODE_1 = #{variationCode1} AND			
+			VARIATION_CODE_2 = #{variationCode2} AND			
+			TRX_TYPE = #{trxType} AND			
+			PAY_CODE = #{payCode} AND			
+			DURATION = #{duration} AND			
+			AGENT_ROLE_CODE = #{agentRoleCode} AND			
+			LEVEL_INDICATOR = #{levelIndicator} AND			
+			PREMIUM_CATEGORY = #{premiumCategory} AND			
+			EFFECTIVE_DATE = #{effectiveDate} AND			
+			USER_AREA = #{userArea} AND			
+			DETAIL_COMP_ELEMNT = #{detailCompElemnt}
+	</select>
+	
+	<select id="selectListFromTOBQO" resultMap="TOBQOResult" parameterType="TOBQO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			VARIATION_CODE_1,	
+			VARIATION_CODE_2,	
+			RTRIM(TRX_TYPE) as TRX_TYPE,	
+			RTRIM(PAY_CODE) as PAY_CODE,	
+			DURATION,	
+			RTRIM(AGENT_ROLE_CODE) as AGENT_ROLE_CODE,	
+			LEVEL_INDICATOR,	
+			PREMIUM_CATEGORY,	
+			EFFECTIVE_DATE,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			RTRIM(DETAIL_COMP_ELEMNT) as DETAIL_COMP_ELEMNT	
+		FROM ${schema}.TOBQO
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+           <if test="productCode != null and productCode != ''">
+                AND ((VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  VARIATION_CODE_2 = #{variationCode2,typeHandler=HighValueStringHandler})
+              	OR (VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler})
+              	OR (VARIATION_CODE_1 = #{wildCard_1,typeHandler=HighValueStringHandler}      AND  VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler}))
+            </if>
+    	    <if test="trxType != null">
+				AND (TRX_TYPE = #{trxType,typeHandler=HighValueStringHandler}
+				OR TRX_TYPE = #{wildCard_4,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="payCode != null">
+				AND (PAY_CODE = #{payCode,typeHandler=HighValueStringHandler}
+				OR PAY_CODE = #{wildCard_4,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="duration != null">
+				AND (DURATION >= #{duration}
+  				OR DURATION = 99)
+			</if>
+    	    <if test="agentRoleCode != null">
+				AND (AGENT_ROLE_CODE = #{agentRoleCode,typeHandler=HighValueStringHandler}
+				OR AGENT_ROLE_CODE = #{wildCard_2,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="levelIndicator != null">
+				AND (LEVEL_INDICATOR = #{levelIndicator}
+				OR LEVEL_INDICATOR = 99)
+			</if>
+    	    <if test="premiumCategory != null">
+				AND (PREMIUM_CATEGORY = #{premiumCategory,typeHandler=HighValueStringHandler}
+				OR PREMIUM_CATEGORY = #{wildCard_1,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="effectiveDate != null">
+				AND <![CDATA[EFFECTIVE_DATE <= #{effectiveDate}]]>		
+			</if>
+    	    <if test="userArea != null">
+        	 	AND USER_AREA = #{userArea}
+    		</if>
+		</where>
+				ORDER BY  	VARIATION_CODE_1 ASC,
+                  			VARIATION_CODE_2 ASC,
+                  			TRX_TYPE         ASC,
+                  			PAY_CODE         ASC,
+                  			DURATION         ASC,
+                  			AGENT_ROLE_CODE  ASC,
+                  			LEVEL_INDICATOR  ASC,
+                  			PREMIUM_CATEGORY ASC,
+                  			EFFECTIVE_DATE   DESC,
+                  			USER_AREA        ASC
+
+	</select>
+</mapper>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ <!-- Modifications:  ENH1382 --> 
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="NIPR_XML_DATA">
+   <resultMap id="NIPR_XML_DATAResult" type="NIPR_XML_DATA" >
+      <result property="companyCode" column="COMPANY_CODE" />
+      <result property="ssn" column="SSN" />
+      <result property="npnNumber" column="NPN_NUMBER" />
+      <result property="xmlData" column="XML_DATA" />
+      <result property="requestDate" column="REQUEST_DATE" />
+   </resultMap>
+   <insert id="insertNiprData" parameterType="NIPR_XML_DATA" >
+   INSERT into ${schema}.NIPR_XML_DATA(
+			COMPANY_CODE,	
+			SSN,	
+			NPN_NUMBER,
+			XML_DATA, 
+			REQUEST_DATE 
+		)VALUES (
+			 #{companyCode},
+			 #{ssn},
+			 #{npnNumber},
+			 #{xmlData},
+			 #{requestDate}
+			 )</insert>
+			 
+	<select id="selectXmlDataFromNipr" resultMap="NIPR_XML_DATAResult" parameterType="String">
+	
+		SELECT COMPANY_CODE,	
+			SSN,	
+			NPN_NUMBER,
+			XML_DATA, 
+			REQUEST_DATE  FROM ${schema}.NIPR_XML_DATA
+        WHERE (TRIM(NPN_NUMBER))= #{npnNumber}
+	
+	</select>
+	
+	<select id="selectListXmlDataFromNipr" resultMap="NIPR_XML_DATAResult" parameterType="String">
+	
+		SELECT COMPANY_CODE,	
+			SSN,	
+			NPN_NUMBER,
+			XML_DATA, 
+			REQUEST_DATE  FROM ${schema}.NIPR_XML_DATA
+        WHERE (TRIM(NPN_NUMBER))= #{npnNumber}
+	
+	</select>
+	
+	<select id="selectListXmlDataWithDate" resultMap="NIPR_XML_DATAResult" parameterType="String">
+	
+		SELECT COMPANY_CODE,	
+			SSN,	
+			NPN_NUMBER,
+			XML_DATA, 
+			REQUEST_DATE  FROM ${schema}.NIPR_XML_DATA
+         WHERE <![CDATA[(DATE(CURRENT TIMESTAMP) - DATE(REQUEST_DATE)) < 31]]> AND UPPER(TRIM(NPN_NUMBER))= #{npnNumber} 
+	
+	</select>
+	
+</mapper>

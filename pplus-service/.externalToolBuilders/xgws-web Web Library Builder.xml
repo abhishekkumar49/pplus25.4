@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<!-- Modifications: T0234 -->
+<project name="xgws-web Web Library Builder" default="build" basedir="..">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<target name="build">
+		<buildweblibrary artifactid="xgws-web" />
+	</target>
+
+	<target name="clean">
+		<cleanweblibrary artifactid="xgws-web" />
+	</target>
+
+	<macrodef name="buildweblibrary">
+		<attribute name="artifactId" />
+		<sequential>
+			<if>
+				<available file="${workspace.root.dir}/@{artifactId}" type="dir" />
+				<then>
+					<mkdir dir="${pplus-service.root}/target/classes" />
+					<mkdir dir="${workspace.root.dir}/@{artifactId}/src/main/webapp/WEB-INF/lib" />
+					<outofdate>
+						<sourcefiles>
+							<fileset dir="${pplus-service.root}/target/classes" />
+						</sourcefiles>
+						<targetfiles path="${workspace.root.dir}/@{artifactId}/src/main/webapp/WEB-INF/lib/@{artifactId}.jar" />
+						<sequential>
+							<echo level="info" message="[pplus-service] Building @{artifactId} pplus-service web library from workspace..." />
+							<jar jarfile="${workspace.root.dir}/@{artifactId}/src/main/webapp/WEB-INF/lib/pplus-service.jar">
+								<fileset dir="${pplus-service.root}/target/classes" />
+							</jar>
+							<if>
+								<isset property="eclipse.running" />
+								<then>
+									<eclipse.refreshLocal resource="@{artifactId}/src/main/webapp/WEB-INF/lib" depth="infinite" />
+								</then>
+							</if>
+						</sequential>
+					</outofdate>
+				</then>
+			</if>
+		</sequential>
+	</macrodef>
+
+	<macrodef name="cleanweblibrary">
+		<attribute name="artifactId" />
+		<sequential>
+			<if>
+				<available file="${workspace.root.dir}/@{artifactId}" type="dir" />
+				<then>
+					<echo level="info" message="[pplus-service] Cleaning @{artifactId} pplus-service web library..." />
+					<delete file="${workspace.root.dir}/@{artifactId}/src/main/webapp/WEB-INF/lib/pplus-service.jar" failonerror="false" />
+					<if>
+						<isset property="eclipse.running" />
+						<then>
+							<eclipse.refreshLocal resource="@{artifactId}/src/main/webapp/WEB-INF/lib" depth="infinite" />
+						</then>
+					</if>
+				</then>
+			</if>
+		</sequential>
+	</macrodef>
+</project>

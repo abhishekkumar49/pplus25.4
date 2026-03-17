@@ -1,0 +1,1290 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+	  if(getById("ProdHistDetail_SelectedRows")!=null)	
+          onLoadSelect("ProdHistDetail");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerHistoryDetail_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerHistoryDetail" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerHistoryDetailBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerHistoryDetailBackingBean" value="#{ProducerHistoryDetailBackingBean}"/>
+
+   	 <a:viewScopeExtender id="ProducerHistoryBackingBean" value="#{ProducerHistoryBackingBean}"/>
+   	 <a:viewScopeExtender id="PolicyHistoryBackingBean" value="#{PolicyHistoryBackingBean}"/>
+   	 <a:viewScopeExtender id="PreCalcCompensationHistoryBackingBean" value="#{PreCalcCompensationHistoryBackingBean}"/>
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerHistoryDetailBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerHistoryDetailBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupFirstTitle"> #{msg.eventDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelTransIdLabel"
+					  value="#{msg.agthistModelTransId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelTransId" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.transId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelTransId" id="agthistModelTransIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPolicyNumberLabel"
+					  value="#{msg.agthistModelPolicyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPolicyNumber" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.policyNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelPolicyNumber" id="agthistModelPolicyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPolicyDurationLabel"
+					  value="#{msg.agthistModelPolicyDuration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPolicyDuration" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.policyDuration}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelPolicyDuration" id="agthistModelPolicyDurationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelOriginalTrxCodeLabel"
+					  value="#{msg.agthistModelOriginalTrxCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelOriginalTrxCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.originalTrxCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelOriginalTrxCode" id="agthistModelOriginalTrxCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelEffectiveDteLabel"
+					  value="#{msg.agthistModelEffectiveDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelEffectiveDte" value="#{ProducerHistoryDetailBackingBean.agthistModel.effectiveDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agthistModelEffectiveDte" id="agthistModelEffectiveDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelProcessDteLabel"
+					  value="#{msg.agthistModelProcessDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelProcessDte" value="#{ProducerHistoryDetailBackingBean.agthistModel.processDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agthistModelProcessDte" id="agthistModelProcessDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelRealAmountPaidLabel"
+					  value="#{msg.agthistModelRealAmountPaid}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelRealAmountPaid" value="#{ProducerHistoryDetailBackingBean.agthistModel.realAmountPaid}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelRealAmountPaid" id="agthistModelRealAmountPaidMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPaymentEffecDateLabel"
+					  value="#{msg.agthistModelPaymentEffecDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelPaymentEffecDate" value="#{ProducerHistoryDetailBackingBean.agthistModel.paymentEffecDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agthistModelPaymentEffecDate" id="agthistModelPaymentEffecDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCoveragePlanCodeLabel"
+					  value="#{msg.agthistModelCoveragePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCoveragePlanCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.coveragePlanCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelCoveragePlanCode" id="agthistModelCoveragePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelOtherRealAmountLabel"
+					  value="#{msg.agthistModelOtherRealAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelOtherRealAmount" value="#{ProducerHistoryDetailBackingBean.agthistModel.otherRealAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelOtherRealAmount" id="agthistModelOtherRealAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCoverageSeqNoLabel"
+					  value="#{msg.agthistModelCoverageSeqNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCoverageSeqNo" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.coverageSeqNo}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelCoverageSeqNo" id="agthistModelCoverageSeqNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPayIndicatorLabel"
+					  value="#{msg.agthistModelPayIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPayIndicator" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.payIndicator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="BooleanDisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="agthistModelPayIndicator" id="agthistModelPayIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPremiumAmountLabel"
+					  value="#{msg.agthistModelPremiumAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelPremiumAmount" value="#{ProducerHistoryDetailBackingBean.agthistModel.premiumAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelPremiumAmount" id="agthistModelPremiumAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelReversalCodeLabel"
+					  value="#{msg.agthistModelReversalCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelReversalCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.reversalCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelReversalCode" id="agthistModelReversalCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelDebitCreditCodeLabel"
+					  value="#{msg.agthistModelDebitCreditCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelDebitCreditCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.debitCreditCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelDebitCreditCode" id="agthistModelDebitCreditCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelContraPremiumIndLabel"
+					  value="#{msg.agthistModelContraPremiumInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelContraPremiumInd" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.contraPremiumInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelContraPremiumInd" id="agthistModelContraPremiumIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelBonusPlanIdLabel"
+					  value="#{msg.agthistModelBonusPlanId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelBonusPlanId" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.bonusPlanId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelBonusPlanId" id="agthistModelBonusPlanIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelReasonCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agthistModelReasonCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelReasonCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.reasonCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="agthistModelReasonCode" id="agthistModelReasonCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.paidProducerDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelBasisAmountLabel"
+					  value="#{msg.agthistModelBasisAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelBasisAmount" value="#{ProducerHistoryDetailBackingBean.agthistModel.basisAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelBasisAmount" id="agthistModelBasisAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAgentIdLabel"
+					  value="#{msg.agthistModelAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAgentId" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.agentId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelAgentId" id="agthistModelAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPaidAgentProfileLabel"
+					  value="#{msg.agthistModelPaidAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPaidAgentProfile" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.paidAgentProfile}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelPaidAgentProfile" id="agthistModelPaidAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPaidAgentLevelLabel"
+					  value="#{msg.agthistModelPaidAgentLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPaidAgentLevel" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.paidAgentLevel}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="agthistModelPaidAgentLevel" id="agthistModelPaidAgentLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPaidAgtRoleCdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agthistModelPaidAgtRoleCd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPaidAgtRoleCd" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.paidAgtRoleCd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="agthistModelPaidAgtRoleCd" id="agthistModelPaidAgtRoleCdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCommPctSplitLabel"
+					  value="#{msg.agthistModelCommPctSplit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelCommPctSplit" value="#{ProducerHistoryDetailBackingBean.agthistModel.commPctSplit}" disabled="#{booleanProxy.trueValue}"
+					>
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelCommPctSplit" id="agthistModelCommPctSplitMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCommissionRateLabel"
+					  value="#{msg.agthistModelCommissionRate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelCommissionRate" value="#{ProducerHistoryDetailBackingBean.agthistModel.commissionRate}" disabled="true"
+					>
+                         <a:unitConverter scale="5"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelCommissionRate" id="agthistModelCommissionRateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAdvancePlanCodeLabel"
+					  value="#{msg.agthistModelAdvancePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAdvancePlanCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.advancePlanCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelAdvancePlanCode" id="agthistModelAdvancePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advRateOrNumOfMthsLabel"
+					  value="#{msg.advRateOrNumOfMths}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="advRateOrNumOfMths" styleClass="text" value="#{ProducerHistoryDetailBackingBean.advRateOrNumOfMths}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="advRateOrNumOfMths" id="advRateOrNumOfMthsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelVestingPercentLabel"
+					  value="#{msg.agthistModelVestingPercent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelVestingPercent" value="#{ProducerHistoryDetailBackingBean.agthistModel.vestingPercent}" disabled="#{booleanProxy.trueValue}"
+					>
+                         <a:percentConverter scale="3" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelVestingPercent" id="agthistModelVestingPercentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCommCalcRuleLabel"
+					  value="#{msg.agthistModelCommCalcRule}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCommCalcRule" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.commCalcRule}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelCommCalcRule" id="agthistModelCommCalcRuleMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelFundNumberLabel"
+					  value="#{msg.agthistModelFundNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelFundNumber" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.fundNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelFundNumber" id="agthistModelFundNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCommOptionCodeLabel"
+					  value="#{msg.agthistModelCommOptionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCommOptionCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.commOptionCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelCommOptionCode" id="agthistModelCommOptionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelSurrenderedCommLabel"
+					  value="#{msg.agthistModelSurrenderedComm}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelSurrenderedComm" value="#{ProducerHistoryDetailBackingBean.agthistModel.surrenderedComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelSurrenderedComm" id="agthistModelSurrenderedCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCommRteVarCdeALabel"
+					  value="#{msg.agthistModelCommRteVarCdeA}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCommRteVarCdeA" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.commRteVarCdeA}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelCommRteVarCdeA" id="agthistModelCommRteVarCdeAMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCommRteVarCdeBLabel"
+					  value="#{msg.agthistModelCommRteVarCdeB}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCommRteVarCdeB" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.commRteVarCdeB}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelCommRteVarCdeB" id="agthistModelCommRteVarCdeBMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCommRteVarCdeCLabel"
+					  value="#{msg.agthistModelCommRteVarCdeC}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCommRteVarCdeC" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.commRteVarCdeC}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelCommRteVarCdeC" id="agthistModelCommRteVarCdeCMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelSkipCalcIndLabel"
+					  value="#{msg.agthistModelSkipCalcInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelSkipCalcInd" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.skipCalcInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelSkipCalcInd" id="agthistModelSkipCalcIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelEntryDefCodeLabel"
+					  value="#{msg.agthistModelEntryDefCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelEntryDefCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.entryDefCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelEntryDefCode" id="agthistModelEntryDefCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelFlexCompPctSplitLabel"
+					  value="#{msg.agthistModelFlexCompPctSplit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelFlexCompPctSplit" value="#{ProducerHistoryDetailBackingBean.agthistModel.flexCompPctSplit}" disabled="#{booleanProxy.trueValue}"
+					>
+                         <a:percentConverter scale="4" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="agthistModelFlexCompPctSplit" id="agthistModelFlexCompPctSplitMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAdvanceBasisLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agthistModelAdvanceBasis}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAdvanceBasis" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.advanceBasis}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="agthistModelAdvanceBasis" id="agthistModelAdvanceBasisMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelWithHoldingState1Label"
+					  value="#{msg.agthistModelWithHoldingState1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelWithHoldingState1" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.withHoldingState1}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelWithHoldingState1" id="agthistModelWithHoldingState1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelWithHoldingState2Label"
+					  value="#{msg.agthistModelWithHoldingState2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelWithHoldingState2" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.withHoldingState2}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelWithHoldingState2" id="agthistModelWithHoldingState2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelWithHoldingState3Label"
+					  value="#{msg.agthistModelWithHoldingState3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelWithHoldingState3" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.withHoldingState3}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelWithHoldingState3" id="agthistModelWithHoldingState3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelWithHoldingState4Label"
+					  value="#{msg.agthistModelWithHoldingState4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelWithHoldingState4" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.withHoldingState4}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelWithHoldingState4" id="agthistModelWithHoldingState4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelWithHoldingState5Label"
+					  value="#{msg.agthistModelWithHoldingState5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelWithHoldingState5" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.withHoldingState5}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelWithHoldingState5" id="agthistModelWithHoldingState5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCbrcCodeLabel"
+					  value="#{msg.agthistModelCbrcCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCbrcCode" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.cbrcCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelCbrcCode" id="agthistModelCbrcCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelTeamIDLabel"
+					  value="#{msg.agthistModelTeamID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelTeamID" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.teamID}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelTeamID" id="agthistModelTeamIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPayMethodLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agthistModelPayMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPayMethod" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.payMethod}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="agthistModelPayMethod" id="agthistModelPayMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.accountDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelMiscDescriptionLabel"
+					  value="#{msg.agthistModelMiscDescription}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelMiscDescription" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.miscDescription}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelMiscDescription" id="agthistModelMiscDescriptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPaymentAccountLabel"
+					  value="#{msg.agthistModelPaymentAccount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPaymentAccount" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.paymentAccount}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelPaymentAccount" id="agthistModelPaymentAccountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAccountNumberLabel"
+					  value="#{msg.agthistModelAccountNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAccountNumber" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.accountNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelAccountNumber" id="agthistModelAccountNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCheckDateLabel"
+					  value="#{msg.agthistModelCheckDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agthistModelCheckDate" value="#{ProducerHistoryDetailBackingBean.agthistModel.checkDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agthistModelCheckDate" id="agthistModelCheckDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelCheckNumberLabel"
+					  value="#{msg.agthistModelCheckNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelCheckNumber" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.checkNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="agthistModelCheckNumber" id="agthistModelCheckNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAccountTypeLabel"
+					  value="#{msg.agthistModelAccountType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAccountType" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.accountType}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelAccountType" id="agthistModelAccountTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelRoutingNumberLabel"
+					  value="#{msg.agthistModelRoutingNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelRoutingNumber" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.routingNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelRoutingNumber" id="agthistModelRoutingNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAccountNumLabel"
+					  value="#{msg.agthistModelAccountNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAccountNum" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.accountNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelAccountNum" id="agthistModelAccountNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelProductTypeLabel"
+					  value="#{msg.agthistModelProductType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelProductType" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.productType}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelProductType" id="agthistModelProductTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.additionalProducerDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPaySubordAgentLabel"
+					  value="#{msg.agthistModelPaySubordAgent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPaySubordAgent" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.paySubordAgent}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelPaySubordAgent" id="agthistModelPaySubordAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPaySubordLevelLabel"
+					  value="#{msg.agthistModelPaySubordLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPaySubordLevel" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.paySubordLevel}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="agthistModelPaySubordLevel" id="agthistModelPaySubordLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAgentNumEarnedLabel"
+					  value="#{msg.agthistModelAgentNumEarned}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAgentNumEarned" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.agentNumEarned}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelAgentNumEarned" id="agthistModelAgentNumEarnedMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelTradePtnrIdNumLabel"
+					  value="#{msg.agthistModelTradePtnrIdNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelTradePtnrIdNum" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.tradePtnrIdNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelTradePtnrIdNum" id="agthistModelTradePtnrIdNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelTradePtnrCtlNumLabel"
+					  value="#{msg.agthistModelTradePtnrCtlNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelTradePtnrCtlNum" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.tradePtnrCtlNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelTradePtnrCtlNum" id="agthistModelTradePtnrCtlNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelApplCtlNumLabel"
+					  value="#{msg.agthistModelApplCtlNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelApplCtlNum" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.applCtlNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelApplCtlNum" id="agthistModelApplCtlNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelClrngHouseNameLabel"
+					  value="#{msg.agthistModelClrngHouseName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelClrngHouseName" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.clrngHouseName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelClrngHouseName" id="agthistModelClrngHouseNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelClrngHousCtlNumLabel"
+					  value="#{msg.agthistModelClrngHousCtlNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelClrngHousCtlNum" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.clrngHousCtlNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelClrngHousCtlNum" id="agthistModelClrngHousCtlNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAdmnPostNumberLabel"
+					  value="#{msg.agthistModelAdmnPostNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAdmnPostNumber" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.admnPostNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelAdmnPostNumber" id="agthistModelAdmnPostNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelDistrCustActNumLabel"
+					  value="#{msg.agthistModelDistrCustActNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelDistrCustActNum" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.distrCustActNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelDistrCustActNum" id="agthistModelDistrCustActNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelDistrTrxIdNumLabel"
+					  value="#{msg.agthistModelDistrTrxIdNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelDistrTrxIdNum" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.distrTrxIdNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelDistrTrxIdNum" id="agthistModelDistrTrxIdNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelAssigneeTaxIdLabel"
+					  value="#{msg.agthistModelAssigneeTaxId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelAssigneeTaxId" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.assigneeTaxId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelAssigneeTaxId" id="agthistModelAssigneeTaxIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelDetCompElementLabel"
+					  value="#{msg.agthistModelDetCompElement}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelDetCompElement" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.detCompElement}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelDetCompElement" id="agthistModelDetCompElementMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelDetCompEleDescLabel"
+					  value="#{msg.agthistModelDetCompEleDesc}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelDetCompEleDesc" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.detCompEleDesc}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelDetCompEleDesc" id="agthistModelDetCompEleDescMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelDebitCreditAgentIdLabel"
+					  value="#{msg.agthistModelDebitCreditAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelDebitCreditAgentId" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.debitCreditAgentId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelDebitCreditAgentId" id="agthistModelDebitCreditAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agthistModelPositionTypeIndLabel"
+					  value="#{msg.agthistModelPositionTypeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agthistModelPositionTypeInd" styleClass="text" value="#{ProducerHistoryDetailBackingBean.agthistModel.positionTypeInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agthistModelPositionTypeInd" id="agthistModelPositionTypeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdShowPolicyHistory" styleClass="button"  action="#{ProducerHistoryDetailBackingBean.showPolicyHistory}" value="#{msg.cmdShowPolicyHistory}" immediate="false"    disabled="#{ProducerHistoryDetailBackingBean.showPolicyHistoryDisabled}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cmdShowProducerHistoryIndex" styleClass="button"  action="#{ProducerHistoryDetailBackingBean.showProducerHistoryIndex}" value="#{msg.cmdShowProducerHistoryIndex}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="ProdHistDetailDiv">
+		<a name="indexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ProdHistDetail_SelectedRows" 
+                        value="#{ProducerHistoryDetailBackingBean.prodHistDetailSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerHistoryDetailBackingBean.prodHistDetailSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ProdHistDetail" 
+           columnClasses="#{ProducerHistoryDetailBackingBean.prodHistDetailColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerHistoryDetailBackingBean.prodHistDetailTableModel}"
+
+		   rowOnClick="selectRow(this, 'ProdHistDetail', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.prodHistDetailReceiverId}" fieldName="receiverId" tableId="ProdHistDetail" sorter="#{ProducerHistoryDetailBackingBean.prodHistDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="prodHistDetailReceiverId" styleClass="text" value="#{row.receiverId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.prodHistDetailStatCompany}" fieldName="statCompany" tableId="ProdHistDetail" sorter="#{ProducerHistoryDetailBackingBean.prodHistDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="prodHistDetailStatCompany" styleClass="text" value="#{row.statCompany}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.prodHistDetailAmountPaid}" fieldName="amountPaid" tableId="ProdHistDetail" sorter="#{ProducerHistoryDetailBackingBean.prodHistDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="prodHistDetailAmountPaid" value="#{row.amountPaid}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.prodHistDetailBasicAmount}" fieldName="basicAmount" tableId="ProdHistDetail" sorter="#{ProducerHistoryDetailBackingBean.prodHistDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="prodHistDetailBasicAmount" value="#{row.basicAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.prodHistDetailWritingAgentId}" fieldName="writingAgentId" tableId="ProdHistDetail" sorter="#{ProducerHistoryDetailBackingBean.prodHistDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="prodHistDetailWritingAgentId" styleClass="text" value="#{row.writingAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.prodHistDetailWritingAgentProfile}" fieldName="writingAgentProfile" tableId="ProdHistDetail" sorter="#{ProducerHistoryDetailBackingBean.prodHistDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="prodHistDetailWritingAgentProfile" styleClass="text" value="#{row.writingAgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.prodHistDetailPaidProducerProfile}" fieldName="paidProducerProfile" tableId="ProdHistDetail" sorter="#{ProducerHistoryDetailBackingBean.prodHistDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="prodHistDetailPaidProducerProfile" styleClass="text" value="#{row.paidProducerProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.prodHistDetailDebitCreditCode}" fieldName="debitCreditCode" tableId="ProdHistDetail" sorter="#{ProducerHistoryDetailBackingBean.prodHistDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="prodHistDetailDebitCreditCode" styleClass="text" value="#{row.debitCreditCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerHistoryDetailBackingBean.submit}" 
+           actionListener="#{ProducerHistoryDetailBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerHistoryDetailBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{ProducerHistoryDetailBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerHistoryDetailBackingBean.delete}" 
+           actionListener="#{ProducerHistoryDetailBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerHistoryDetailBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerHistoryDetailBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1146, T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="FLEXIBLE_COMPENSATION_SCHEMA">
+	
+	<resultMap id="FLEXIBLE_COMPENSATION_SCHEMAResult" type="FLEXIBLE_COMPENSATION_SCHEMA">
+		<result property="schemaId" column="SCHEMA_ID" />
+		<result property="schemaName" column="SCHEMA_NAME" />
+		<result property="numberOfPercents" column="NUMBER_OF_PERCENTS" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChgDate" column="LAST_CHG_DATE" />
+		<result property="timeStamp" column="TIME_STAMP" />
+	</resultMap>
+
+	<resultMap id="FLEXIBLE_COMPENSATION_SCHEMASchemaIdResult" type="FLEXIBLE_COMPENSATION_SCHEMA">
+		<result property="schemaId" column="SCHEMA_ID" />		
+	</resultMap>
+	
+	<insert id="insertFLEXIBLE_COMPENSATION_SCHEMA" parameterType="FLEXIBLE_COMPENSATION_SCHEMA">
+		INSERT into ${schema}.FLEXIBLE_COMPENSATION_SCHEMA(
+			SCHEMA_ID,	
+			SCHEMA_NAME,	
+			NUMBER_OF_PERCENTS,	
+			LAST_CHG_OPERATOR,	
+			LAST_CHG_DATE,
+			TIME_STAMP
+		)VALUES (
+			 #{schemaId},
+			 #{schemaName},
+			 #{numberOfPercents},
+			 #{lastChgOperator},
+			 #{lastChgDate},
+			 #{timeStamp}
+		)
+	</insert>
+	
+	<select id="inquireMaxSchemaIdFromFLEXIBLE_COMPENSATION_SCHEMA" resultMap="FLEXIBLE_COMPENSATION_SCHEMASchemaIdResult" parameterType="FLEXIBLE_COMPENSATION_SCHEMA">
+		SELECT 
+			MAX(SCHEMA_ID) as SCHEMA_ID		
+		FROM ${schema}.FLEXIBLE_COMPENSATION_SCHEMA		
+	</select>
+	
+	<select id="selectByPrimaryKeyFromFLEXIBLE_COMPENSATION_SCHEMA" resultMap="FLEXIBLE_COMPENSATION_SCHEMAResult" parameterType="FLEXIBLE_COMPENSATION_SCHEMA">
+		SELECT 
+			SCHEMA_ID,	
+			RTRIM(SCHEMA_NAME) as SCHEMA_NAME,	
+			NUMBER_OF_PERCENTS,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHG_DATE,	
+			TIME_STAMP	
+		FROM ${schema}.FLEXIBLE_COMPENSATION_SCHEMA WHERE 
+			SCHEMA_ID = #{schemaId}
+	</select>
+	
+	<select id="selectListFromFlexibleCompensationSchema" resultMap="FLEXIBLE_COMPENSATION_SCHEMAResult" parameterType="FLEXIBLE_COMPENSATION_SCHEMA">
+		SELECT 
+			SCHEMA_ID,	
+			RTRIM(SCHEMA_NAME) as SCHEMA_NAME,	
+			NUMBER_OF_PERCENTS,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHG_DATE,	
+			TIME_STAMP	
+		FROM ${schema}.FLEXIBLE_COMPENSATION_SCHEMA
+		<where>
+		    <if test="schemaId != null">
+        	 	AND SCHEMA_ID = #{schemaId}
+    		</if>
+    	    <if test="schemaName != null">
+        	 	AND SCHEMA_NAME = #{schemaName}
+    		</if>
+    	    <if test="numberOfPercents != null">
+        	 	AND NUMBER_OF_PERCENTS = #{numberOfPercents}
+    		</if>
+    	    <if test="lastChgOperator != null">
+        	 	AND LAST_CHG_OPERATOR = #{lastChgOperator}
+    		</if>
+    	    <if test="lastChgDate != null">
+        	 	AND LAST_CHG_DATE = #{lastChgDate}
+    		</if>
+    	    <if test="timeStamp != null">
+        	 	AND TIME_STAMP = #{timeStamp}
+    		</if>
+    	  </where>
+	</select>
+</mapper>

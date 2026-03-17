@@ -1,0 +1,1663 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+	  if(getById("PolhierModel_SelectedRows")!=null)	
+          onLoadSelect("PolhierModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/CompensationAccumulators_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.CompensationAccumulators" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CompensationAccumulatorsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CompensationAccumulatorsBackingBean" value="#{CompensationAccumulatorsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CompensationAccumulatorsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CompensationAccumulatorsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="backButton" styleClass="button"  action="#{CompensationAccumulatorsBackingBean.backToPage}" value="#{msg.backButton}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PolhierModelDiv" width="75%">
+		<a name="AccountDetailProducerTable"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PolhierModel_SelectedRows" 
+                        value="#{CompensationAccumulatorsBackingBean.polhierModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{CompensationAccumulatorsBackingBean.polhierModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PolhierModel" 
+           width="75%"
+           columnClasses="#{CompensationAccumulatorsBackingBean.polhierModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{CompensationAccumulatorsBackingBean.polhierModelTableModel}"
+		   page="#{CompensationAccumulatorsBackingBean.polhierModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PolhierModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerGroupIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierModelProducerGrpCode}" fieldName="producerGrpCode" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierModelProducerGrpCode" styleClass="text" value="#{row.producerGrpCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierModelLvl1AgentRoleCd}" fieldName="lvl1AgentRoleCd" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierModelLvl1AgentRoleCd" styleClass="text" value="#{row.lvl1AgentRoleCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polhierModelTerminationDte}" fieldName="terminationDte" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.terminationDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierModelAgentId}" fieldName="agentId" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierModelAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.polhierModelAgentProfile}" fieldName="agentProfile" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierModelAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polhierModelHierEffectDte}" fieldName="hierEffectDte" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.hierEffectDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polhierModelAdvanceBalance}" fieldName="advanceBalance" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierModelAdvanceBalance" value="#{row.advanceBalance}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polhierModelSurrenderedComm}" fieldName="surrenderedComm" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierModelSurrenderedComm" value="#{row.surrenderedComm}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.polhierModelSurrExpAllowance}" fieldName="surrExpAllowance" tableId="PolhierModel" sorter="#{CompensationAccumulatorsBackingBean.polhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="polhierModelSurrExpAllowance" value="#{row.surrExpAllowance}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PolhierModelScroller"
+								tableId="PolhierModel"
+								tableComponent="#{CompensationAccumulatorsBackingBean.polhierModelTableComponent}"
+								rendered="#{CompensationAccumulatorsBackingBean.polhierModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="flexCompSchemaInformation"/>
+		<table  id="flexCompSchemaInformation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.flexCompSchemaInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="FlexCompSchemaDataDiv" width="75%">
+		<a name="flexCompSchemaInfo"/>
+	<p:dataTable id="FlexCompSchemaData" 
+           		 rendered="#{CompensationAccumulatorsBackingBean.flexCompRendered}"
+				 var="row"   
+		   		 rows="100" width="75%"       
+		   		 styleClass="complexTable"
+		         value="#{CompensationAccumulatorsBackingBean.flexCompSchemaDataTableModel}"
+		   		 scrollable="true" 
+		   		 scrollHeight="50"
+		   		 >
+		   
+									<p:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.flexCompSchemaDataLevel}" fieldName="level" tableId="FlexCompSchemaData" sorter="#{CompensationAccumulatorsBackingBean.flexCompSchemaDataSorter}"/>
+					</f:facet>
+					<s:inputText id="flexCompSchemaDataLevel" styleClass="text" value="#{row.level}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</p:column>
+
+									<p:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.flexCompSchemaDataProducerName}" fieldName="producerName" tableId="FlexCompSchemaData" sorter="#{CompensationAccumulatorsBackingBean.flexCompSchemaDataSorter}"/>
+					</f:facet>
+					<s:inputText id="flexCompSchemaDataProducerName" styleClass="text" value="#{row.producerName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</p:column>
+
+				<p:columns value="#{CompensationAccumulatorsBackingBean.columns}" var="column" columnIndexVar="ind" id="columns#{ind}" >
+					<f:facet name="header">
+						#{column.columnHeader}
+					</f:facet>	
+					<s:inputText id="inputCell#{ind}" styleClass="text" value="#{row.cells[ind].cellValue}" inTable="true"
+								 onblur="#{row.cells[ind].onBlurJSFunction}" onchange="setFieldChange(true);#{row.cells[ind].onChangeJSFunction}" 
+								 maxlength="#{column.length}" size="#{column.size}" disabled="#{row.cells[ind].disabled}"/>
+					
+				</p:columns>
+	</p:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SelectedProdCommAccumulators"/>
+		<table  id="selectedProdCommAccumulators"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="8"> #{msg.selectedProducerCompensationAccumulatorsGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissionsAndFees}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalFirstYear}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalRenewal}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalCommissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.andServiceFees}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.regular}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="regCommDetailLabel"
+					  value="#{msg.regCommDetail}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="regCommDetail" value="#{CompensationAccumulatorsBackingBean.regCommDetail}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="regCommDetail" id="regCommDetailMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewRegCommDetailLabel"
+					  value="#{msg.renewRegCommDetail}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewRegCommDetail" value="#{CompensationAccumulatorsBackingBean.renewRegCommDetail}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="renewRegCommDetail" id="renewRegCommDetailMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="regSfeeCommDetailLabel"
+					  value="#{msg.regSfeeCommDetail}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="regSfeeCommDetail" value="#{CompensationAccumulatorsBackingBean.regSfeeCommDetail}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="regSfeeCommDetail" id="regSfeeCommDetailMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.dumpIn}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dumpInCommLabel"
+					  value="#{msg.dumpInComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="dumpInComm" value="#{CompensationAccumulatorsBackingBean.dumpInComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="dumpInComm" id="dumpInCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewDumpinCommLabel"
+					  value="#{msg.renewDumpinComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewDumpinComm" value="#{CompensationAccumulatorsBackingBean.renewDumpinComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="renewDumpinComm" id="renewDumpinCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="sfeeDumpInCommLabel"
+					  value="#{msg.sfeeDumpInComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="sfeeDumpInComm" value="#{CompensationAccumulatorsBackingBean.sfeeDumpInComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="sfeeDumpInComm" id="sfeeDumpInCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.total}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="totalFirstYrLabel"
+					  value="#{msg.totalFirstYr}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="totalFirstYr" value="#{CompensationAccumulatorsBackingBean.totalFirstYr}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="totalFirstYr" id="totalFirstYrMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="totRenewalLabel"
+					  value="#{msg.totRenewal}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="totRenewal" value="#{CompensationAccumulatorsBackingBean.totRenewal}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="totRenewal" id="totRenewalMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="totalCommLabel"
+					  value="#{msg.totalComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="totalComm" value="#{CompensationAccumulatorsBackingBean.totalComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="totalComm" id="totalCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category1}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cat1CommLabel"
+					  value="#{msg.cat1Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="cat1Comm" value="#{CompensationAccumulatorsBackingBean.cat1Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="cat1Comm" id="cat1CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewCat1CommLabel"
+					  value="#{msg.renewCat1Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewCat1Comm" value="#{CompensationAccumulatorsBackingBean.renewCat1Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="renewCat1Comm" id="renewCat1CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="sfeeCat1CommLabel"
+					  value="#{msg.sfeeCat1Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="sfeeCat1Comm" value="#{CompensationAccumulatorsBackingBean.sfeeCat1Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="sfeeCat1Comm" id="sfeeCat1CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category2}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cat2CommLabel"
+					  value="#{msg.cat2Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="cat2Comm" value="#{CompensationAccumulatorsBackingBean.cat2Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="cat2Comm" id="cat2CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewCat2CommLabel"
+					  value="#{msg.renewCat2Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewCat2Comm" value="#{CompensationAccumulatorsBackingBean.renewCat2Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="renewCat2Comm" id="renewCat2CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="sfeeCat2CommLabel"
+					  value="#{msg.sfeeCat2Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="sfeeCat2Comm" value="#{CompensationAccumulatorsBackingBean.sfeeCat2Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="sfeeCat2Comm" id="sfeeCat2CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category3}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cat3CommLabel"
+					  value="#{msg.cat3Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="cat3Comm" value="#{CompensationAccumulatorsBackingBean.cat3Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="cat3Comm" id="cat3CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewCat3CommLabel"
+					  value="#{msg.renewCat3Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewCat3Comm" value="#{CompensationAccumulatorsBackingBean.renewCat3Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="renewCat3Comm" id="renewCat3CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="sfeeCat3CommLabel"
+					  value="#{msg.sfeeCat3Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="sfeeCat3Comm" value="#{CompensationAccumulatorsBackingBean.sfeeCat3Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="sfeeCat3Comm" id="sfeeCat3CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.total}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="totalFirstYrCatLabel"
+					  value="#{msg.totalFirstYrCat}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="totalFirstYrCat" value="#{CompensationAccumulatorsBackingBean.totalFirstYrCat}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="totalFirstYrCat" id="totalFirstYrCatMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="totalRenewalCatLabel"
+					  value="#{msg.totalRenewalCat}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="totalRenewalCat" value="#{CompensationAccumulatorsBackingBean.totalRenewalCat}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="totalRenewalCat" id="totalRenewalCatMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="totalCommCatLabel"
+					  value="#{msg.totalCommCat}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="totalCommCat" value="#{CompensationAccumulatorsBackingBean.totalCommCat}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="totalCommCat" id="totalCommCatMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.costOfInsurance}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="coiCommissionsLabel"
+					  value="#{msg.coiCommissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="coiCommissions" value="#{CompensationAccumulatorsBackingBean.coiCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="coiCommissions" id="coiCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.assetBased}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="assetBasedCommLabel"
+					  value="#{msg.assetBasedComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="assetBasedComm" value="#{CompensationAccumulatorsBackingBean.assetBasedComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="assetBasedComm" id="assetBasedCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.expenseAllowance}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="expenseAllowancesLabel"
+					  value="#{msg.expenseAllowances}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="expenseAllowances" value="#{CompensationAccumulatorsBackingBean.expenseAllowances}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="expenseAllowances" id="expenseAllowancesMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="GrandTotalCommAccumulators"/>
+		<table  id="grandTotalCommAccumulators"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="8"> #{msg.grandTotalForProducerIdGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissionsAndFees}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalFirstYear}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalRenewal}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalCommissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.andServiceFees}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.regular}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtRegCommLabel"
+					  value="#{msg.gtRegComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtRegComm" value="#{CompensationAccumulatorsBackingBean.gtRegComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtRegComm" id="gtRegCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtRenewRegCommLabel"
+					  value="#{msg.gtRenewRegComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtRenewRegComm" value="#{CompensationAccumulatorsBackingBean.gtRenewRegComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtRenewRegComm" id="gtRenewRegCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtRegSfeeCommLabel"
+					  value="#{msg.gtRegSfeeComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtRegSfeeComm" value="#{CompensationAccumulatorsBackingBean.gtRegSfeeComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtRegSfeeComm" id="gtRegSfeeCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.dumpIn}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtDumpInCommLabel"
+					  value="#{msg.gtDumpInComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtDumpInComm" value="#{CompensationAccumulatorsBackingBean.gtDumpInComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtDumpInComm" id="gtDumpInCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtRenewDumpInCommLabel"
+					  value="#{msg.gtRenewDumpInComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtRenewDumpInComm" value="#{CompensationAccumulatorsBackingBean.gtRenewDumpInComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtRenewDumpInComm" id="gtRenewDumpInCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtSfeeDumpInCommLabel"
+					  value="#{msg.gtSfeeDumpInComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtSfeeDumpInComm" value="#{CompensationAccumulatorsBackingBean.gtSfeeDumpInComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtSfeeDumpInComm" id="gtSfeeDumpInCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.total}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtTotal1CommLabel"
+					  value="#{msg.gtTotal1Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtTotal1Comm" value="#{CompensationAccumulatorsBackingBean.gtTotal1Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtTotal1Comm" id="gtTotal1CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtTotal2CommLabel"
+					  value="#{msg.gtTotal2Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtTotal2Comm" value="#{CompensationAccumulatorsBackingBean.gtTotal2Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtTotal2Comm" id="gtTotal2CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtTotal3CommLabel"
+					  value="#{msg.gtTotal3Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtTotal3Comm" value="#{CompensationAccumulatorsBackingBean.gtTotal3Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtTotal3Comm" id="gtTotal3CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category1}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtCat1CommLabel"
+					  value="#{msg.gtCat1Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtCat1Comm" value="#{CompensationAccumulatorsBackingBean.gtCat1Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtCat1Comm" id="gtCat1CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtRenewCat1CommLabel"
+					  value="#{msg.gtRenewCat1Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtRenewCat1Comm" value="#{CompensationAccumulatorsBackingBean.gtRenewCat1Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtRenewCat1Comm" id="gtRenewCat1CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtSfeeCat1CommLabel"
+					  value="#{msg.gtSfeeCat1Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtSfeeCat1Comm" value="#{CompensationAccumulatorsBackingBean.gtSfeeCat1Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtSfeeCat1Comm" id="gtSfeeCat1CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category2}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtCat2CommLabel"
+					  value="#{msg.gtCat2Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtCat2Comm" value="#{CompensationAccumulatorsBackingBean.gtCat2Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtCat2Comm" id="gtCat2CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtRenewCat2CommLabel"
+					  value="#{msg.gtRenewCat2Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtRenewCat2Comm" value="#{CompensationAccumulatorsBackingBean.gtRenewCat2Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtRenewCat2Comm" id="gtRenewCat2CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtSfeeCat2CommLabel"
+					  value="#{msg.gtSfeeCat2Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtSfeeCat2Comm" value="#{CompensationAccumulatorsBackingBean.gtSfeeCat2Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtSfeeCat2Comm" id="gtSfeeCat2CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category3}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtCat3CommLabel"
+					  value="#{msg.gtCat3Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtCat3Comm" value="#{CompensationAccumulatorsBackingBean.gtCat3Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtCat3Comm" id="gtCat3CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtRenewCat3CommLabel"
+					  value="#{msg.gtRenewCat3Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtRenewCat3Comm" value="#{CompensationAccumulatorsBackingBean.gtRenewCat3Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtRenewCat3Comm" id="gtRenewCat3CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtSfeeCat3CommLabel"
+					  value="#{msg.gtSfeeCat3Comm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtSfeeCat3Comm" value="#{CompensationAccumulatorsBackingBean.gtSfeeCat3Comm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtSfeeCat3Comm" id="gtSfeeCat3CommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.total}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtTotalCatCommLabel"
+					  value="#{msg.gtTotalCatComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtTotalCatComm" value="#{CompensationAccumulatorsBackingBean.gtTotalCatComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtTotalCatComm" id="gtTotalCatCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtTotalRenewCatCommLabel"
+					  value="#{msg.gtTotalRenewCatComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtTotalRenewCatComm" value="#{CompensationAccumulatorsBackingBean.gtTotalRenewCatComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtTotalRenewCatComm" id="gtTotalRenewCatCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtTotalSfeeCatCommLabel"
+					  value="#{msg.gtTotalSfeeCatComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtTotalSfeeCatComm" value="#{CompensationAccumulatorsBackingBean.gtTotalSfeeCatComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtTotalSfeeCatComm" id="gtTotalSfeeCatCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.costOfInsurance}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtCoiCommissionsLabel"
+					  value="#{msg.gtCoiCommissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtCoiCommissions" value="#{CompensationAccumulatorsBackingBean.gtCoiCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtCoiCommissions" id="gtCoiCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.assetBased}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtAssetbasedCommLabel"
+					  value="#{msg.gtAssetbasedComm}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtAssetbasedComm" value="#{CompensationAccumulatorsBackingBean.gtAssetbasedComm}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtAssetbasedComm" id="gtAssetbasedCommMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.expenseAllowance}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="gtExpenseAllowLabel"
+					  value="#{msg.gtExpenseAllow}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="gtExpenseAllow" value="#{CompensationAccumulatorsBackingBean.gtExpenseAllow}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="gtExpenseAllow" id="gtExpenseAllowMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CompensationAccumulatorsBackingBean.submit}" 
+           actionListener="#{CompensationAccumulatorsBackingBean.validateSubmitEvent}" 
+           rendered="#{CompensationAccumulatorsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{CompensationAccumulatorsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CompensationAccumulatorsBackingBean.delete}" 
+           actionListener="#{CompensationAccumulatorsBackingBean.validateDeleteEvent}" 
+           rendered="#{CompensationAccumulatorsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CompensationAccumulatorsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" menuitem="Participant Numbers"
+	name="Participant Numbers" menu="not.on.menus" trx="N/A"
+	functional.area="rules" business.function="maintenance" business.event="ParticipantNumbers">
+	<revision.history>
+		<modification number="ENH1319" />
+	</revision.history>
+	<dev.details.uc axPackage="rules" generateBO="N"
+		id="ParticipantNumber" generateService="N" custom.init.code="init()"
+		event.condition.handler="ParticipantNumberEventConditionHandler">
+		<custom.include name="ParticipantNumber.js" type="javascript" />
+		<business.object name="ParticipantNumberModel" package="np" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="hiddenGroup">
+			<field controltype="text" readonly="yes" name="operation"
+				properties="conditional" datatype="text" picsize="3">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="ParticipantNumberIndex" occurrence="99">
+			<dev.details.g existingJbo="ParticipantNumberModel" />
+			<field controltype="text" datatype="text" label="Statutory Company"
+				name="ParticipantNumberModel.statCompanycode" picsize="20" properties="required"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values ref="StatCompanyCode" />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Extract Type"
+				name="ParticipantNumberModel.extractType" picsize="25" properties="required"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values ref="CompExtractType" />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Participant Number"
+				name="ParticipantNumberModel.partNumber" picsize="10" properties="required"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description></description>
+				<error.codes />
+				<allowable.values ref="" />
+				<conditions />
+			</field>
+		</group>
+		<group name="ParticipantNumberDetail">
+			<!-- dev.details.g existingJbo="VendorExtract" / -->
+			<field controltype="dropdown" datatype="text" label="Statutory Company Code"
+				name="statCompanycode" picsize="3" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="StatCompanyCode" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Extract Type"
+				name="extractType" picsize="10" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="CompExtractType" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Participant Number"
+				name="partNumber" picsize="10" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page title="Company Participant Numbers">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="enableFields()" />
+					<cancel action="processCancel()" />
+					<delete action="processDelete()" />
+				</standard.buttons>
+				<pgroup layout="1col" name="hiddenGroup">
+					<pfield name="operation" hide="Y" />
+				</pgroup>
+				<pgroup border="N" heading="Y" height="150"
+					label="Company Participant Numbers" layout="table" name="ParticipantNumberIndex"
+					width="50%" table.pageable="Y" table.rows="10" export="N">
+					<dev.details.pgroup selection="single" sort="Y"
+						use.selection.event="Y" />
+				</pgroup>
+				<pgroup layout="1col" />
+				<pgroup layout="1col" vspace.before="1" width="50%">
+					<button align="center" label="Add Participant Number" name="add"
+						type="other" action="processAdd()">
+						<description />
+					</button>
+				</pgroup>
+				<pgroup layout="1col" />
+				<pgroup layout="2col" name="ParticipantNumberDetail">
+
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

@@ -1,0 +1,311 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="DistributorProductLines.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+          enableButton();
+	  if(getById("Distributor_product_lineModel_SelectedRows")!=null)	
+          onLoadSelect("Distributor_product_lineModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/DistributorProductLines_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.DistributorProductLines" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{DistributorProductLinesBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="DistributorProductLinesBackingBean" value="#{DistributorProductLinesBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{DistributorProductLinesBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{DistributorProductLinesBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{DistributorProductLinesBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="Distributor_product_lineModelDiv" width="50%">
+		<a name="ProductLineIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="Distributor_product_lineModel_SelectedRows" 
+                        value="#{DistributorProductLinesBackingBean.distributor_product_lineModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{DistributorProductLinesBackingBean.distributor_product_lineModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="Distributor_product_lineModel" 
+           width="50%"
+           columnClasses="#{DistributorProductLinesBackingBean.distributor_product_lineModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{DistributorProductLinesBackingBean.distributor_product_lineModelTableModel}"
+		   page="#{DistributorProductLinesBackingBean.distributor_product_lineModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'Distributor_product_lineModel', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.distributor_product_lineModelProductLine}" fieldName="productLine" tableId="Distributor_product_lineModel" sorter="#{DistributorProductLinesBackingBean.distributor_product_lineModelSorter}"/>
+					</f:facet>
+					<s:inputText id="distributor_product_lineModelProductLine" styleClass="text" value="#{row.productLine}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="Distributor_product_lineModelScroller"
+								tableId="Distributor_product_lineModel"
+								tableComponent="#{DistributorProductLinesBackingBean.distributor_product_lineModelTableComponent}"
+								rendered="#{DistributorProductLinesBackingBean.distributor_product_lineModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AddGroup"/>
+		<table  id="addGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{DistributorProductLinesBackingBean.processAdd}" value="#{msg.add}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productLineLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.productLine}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productLine" styleClass="textInput"   value="#{DistributorProductLinesBackingBean.productLine}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="productLineSelectItems" value="#{DistributorProductLinesBackingBean.productLineOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productLine" id="productLineMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="LastModifiedInfo"/>
+		<table  id="lastModifiedInfo"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangeOperatorLabel"
+					  value="#{msg.lastChangeOperator}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+ 					<s:inputText id="lastChangeOperator" styleClass="text" value="#{DistributorProductLinesBackingBean.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChangeOperator" id="lastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangeDateLabel"
+					  value="#{msg.lastChangeDate}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="lastChangeDate" value="#{DistributorProductLinesBackingBean.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastChangeDate" id="lastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{DistributorProductLinesBackingBean.processSubmit}" 
+           actionListener="#{DistributorProductLinesBackingBean.validateSubmitEvent}" 
+           rendered="#{DistributorProductLinesBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{DistributorProductLinesBackingBean.processCancel}" 
+           rendered="#{DistributorProductLinesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{DistributorProductLinesBackingBean.processDelete}" 
+           actionListener="#{DistributorProductLinesBackingBean.validateDeleteEvent}" 
+           rendered="#{DistributorProductLinesBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{DistributorProductLinesBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

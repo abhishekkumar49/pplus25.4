@@ -1,0 +1,129 @@
+## Modifications: ENH855, T0150, ENH1132, ENH1132B, T0180, ENH1146, ENH1220
+##
+#set($customCond = $field.CustomOnChangeJavaCondition)
+#set($hasDisableAndSetValueCond = $field.hasDisableAndSetValueConditions())
+#set($customDisableCond = $field.CustomDisableJavaCondition)
+#set($customHideCond = $field.CustomHideJavaCondition)
+#set($isSecured = ${field.secured})
+#if($field.DynamicLabel) 
+#set($labelValue="#{${backingBean}.${id}Label}")
+#else 
+#set($labelValue="#{msg.$id}")
+#end
+#if($field.InTable)
+#set($tableName = $generator.lowerCaseFirstChar($group.tableName))
+#if($group.isTableDynamic())
+				<p:column
+#else
+				<h:column
+#end
+#if($field.ConditionallyHidden) 
+						rendered="#{${backingBean}.${id}Rendered#if($isSecured) and ${backingBean}.${id}Allowed#end}"
+#elseif($isSecured)
+						rendered="#{${backingBean}.${id}Allowed}"
+#end>
+					<f:facet name="header">
+#if($group.TableSort)
+					    <a:sortHeader label="$labelValue" fieldName="$fieldLeaf" tableId="$group.tableName" sorter="#{${backingBean}.${tableName}Sorter}"/>
+#else
+			            <h:outputText id="${id}HeaderText" value="$labelValue" />
+#end
+					</f:facet>
+#if($field.ReadOnly)
+					<s:inputText id="$id" styleClass="text" value="#{row.$fieldLeaf}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+#if($isSecured)
+					   auth="#{${backingBean}.${id}Auth}" 
+#end
+					   >
+#if($field.hasAllowableValues())
+					   <f:converter converterId="DisplayConverter"/>
+#elseif($field.booleanType)
+					   <f:converter converterId="BooleanDisplayConverter"/>
+#elseif($field.intType)
+					   <a:numberConverter displayZeroes="${field.displayZeroes}"/>
+#elseif($field.timestampType)
+					   <f:converter converterId="TimestampConverter"/>
+#end
+#if($field.MaskData)
+					   <a:displayConverter maskingRequested="#{AppConfigContext.maskingEnabled}"/>
+#end
+					</s:inputText>
+#else
+					<s:inputText id="$id" styleClass="textInput" value="#{row.$fieldLeaf}" inTable="true"#if($size) size="$size"#end onchange="setFieldChange(true);"#if($customHideCond) rendered="#{row.${customHideCond.function}}"#end#if(!$group.rowTabbing) tabindex="#{(rowCount * $fieldIndex) + rowIndex}"#end
+
+#if($field.hasAbstractFieldConditions())
+                                 onblur="${field.getScopedId()}_changed(this);"
+#end
+#if($isSecured)
+								   auth="#{${backingBean}.${id}Auth}" 
+#end
+#if($customDisableCond)
+                                 disabled="#{row.${customDisableCond.function}}"
+#end
+#if($field.intType)				 blurUnitControl(this,$field.picSizeLength,$field.picSizePrecision);#end
+					             maxlength="$field.maxLength">
+#if($field.intType)
+					   <a:numberConverter displayZeroes="${field.displayZeroes}"/>
+#end
+#if($field.MaskData)
+					   <a:displayConverter maskingRequested="#{AppConfigContext.maskingEnabled}"/>
+#end
+					</s:inputText>
+#end
+#if($group.isTableDynamic())
+				</p:column>
+#else
+				</h:column>
+#end
+#else
+#if($field.ReadOnly)
+ 					<s:inputText id="$id" styleClass="text" value="#{${backingBean}.$value}" disabled="#{booleanProxy.trueValue}" 
+#if($isSecured)
+					   auth="#{${backingBean}.${id}Auth}" 
+#end
+					   >
+#if($field.hasAllowableValues())
+					   <f:converter converterId="DisplayConverter"/>
+#elseif($field.booleanType)
+					   <f:converter converterId="BooleanDisplayConverter"/>
+#elseif($field.intType)
+					   <a:numberConverter displayZeroes="${field.displayZeroes}"/>
+#elseif($field.timestampType)
+					   <f:converter converterId="TimestampConverter"/>
+#end
+#if($field.MaskData)
+					   <a:displayConverter maskingRequested="#{AppConfigContext.maskingEnabled}"/>
+#end
+					</s:inputText>
+#else
+					<s:inputText id="$id" styleClass="textInput" #if($customCond)immediate="true" valueChangeListener="#{$backingBean.${customCond.function}}"#end value="#{${backingBean}.$value}" #if($field.isRequired()) required="#{!empty param['mainform:Submit']}" #else required="false" #end maxlength="$field.maxLength"#if($size) size="$size"#end #if($hasDisableAndSetValueCond) valueChangeListener="#{$backingBean.${field.valueChangeListenerName}}"#end
+#if($customDisableCond)
+ disabled="#{${backingBean}.${customDisableCond.function}}"
+#end
+#if($isSecured)
+								   auth="#{${backingBean}.${id}Auth}" 
+#end
+#if($customHideCond) 
+ rendered="#{${backingBean}.${customHideCond.function}}"
+#end
+#if($field.hasHideObjectConditions())
+ rendered="#{${backingBean}.${id}Rendered}"
+#end
+#if($field.hasDisableObjectConditions())
+ disabled="#{${backingBean}.${id}Disabled}"
+#end
+ onblur="$generator.renderAbstractFieldConditionCall($field);#if($field.intType)blurUnitControl(this,$field.picSizeLength,$field.picSizePrecision);#end" 
+ #if(!${customCond.rerender}) onchange="setFieldChange(true);$generator.renderCustomConditionCall($field);#if($customCond)this.form.onsubmit();this.form.submit();#end"#end>
+ 
+#if(${customCond.rerender})
+						<p:ajax id="${id}AjaxSupport" event="change" #if(${customCond.rerender.ajaxSingle})process="@this"#else process="@form"#end#if(${customCond.rerender.rerender}) update="${customCond.rerender.rerender}"#end onstart="onAjaxSubmit()" oncomplete="#if(${customCond.rerender.onRerenderComplete})${customCond.rerender.onRerenderComplete};#end setFieldChange(true);onAjaxComplete()" />
+#end 
+#if($field.intType)
+					   <a:numberConverter displayZeroes="${field.displayZeroes}"/>
+#end
+#if($field.MaskData)
+					   <a:displayConverter maskingRequested="#{AppConfigContext.maskingEnabled}"/>
+#end
+					</s:inputText>
+#end
+#end

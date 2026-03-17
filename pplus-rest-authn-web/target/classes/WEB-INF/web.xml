@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1286, WMA-2734, T0258, T0263 -->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0"
+         id="WebApp_ID"
+         metadata-complete="true">
+
+	<display-name>PPlus REST Authentication Service</display-name>
+
+	<listener>
+		<listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+	</listener>
+
+	<context-param>
+		<param-name>contextConfigLocation</param-name>
+		<param-value>
+			classpath*:config/pplusRestCommonServiceContext.xml
+			classpath*:config/pplusRestAuthnWebContext.xml
+		</param-value>
+	</context-param>
+	<filter>
+		<filter-name>SecureChannelFilter</filter-name>
+		<filter-class>com.csc.fsg.life.filter.SecureChannelFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>SecureChannelFilter</filter-name>
+		<servlet-name>dispatcher</servlet-name>
+	</filter-mapping>
+	<!-- <filter>
+		<filter-name>ForwardedHeadersFilter</filter-name>
+		<filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+		<init-param>
+			<param-name>targetBeanName</param-name>
+			<param-value>forwardedHeadersFilter</param-value>
+		</init-param>
+		<init-param>
+			<param-name>targetFilterLifecycle</param-name>
+			<param-value>true</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>ForwardedHeadersFilter</filter-name>
+		<servlet-name>dispatcher</servlet-name>
+	</filter-mapping> -->
+	<servlet>
+		<servlet-name>dispatcher</servlet-name>
+		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+		<init-param>
+			<param-name>contextConfigLocation</param-name>
+			<param-value>/WEB-INF/dispatcher-context.xml</param-value>
+		</init-param>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>dispatcher</servlet-name>
+		<url-pattern>/*</url-pattern>
+	</servlet-mapping>
+</web-app>

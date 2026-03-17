@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBTO">
+
+	<resultMap id="TOBTOResult" type="TOBTO">
+		<result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler"/>
+		<result property="contractType" column="CONTRACT_TYPE" typeHandler="StringUpperCaseHandler"/>
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="compArrangemnt" column="COMP_ARRANGEMNT" typeHandler="StringUpperCaseHandler"/>
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromTOBTO" resultMap="TOBTOResult" parameterType="TOBTO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(CONTRACT_TYPE) as CONTRACT_TYPE,	
+			EFFECTIVE_DATE,	
+			RTRIM(COMP_ARRANGEMNT) as COMP_ARRANGEMNT	
+		FROM ${schema}.TOBTO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			CONTRACT_TYPE = #{contractType} AND			
+			EFFECTIVE_DATE = #{effectiveDate} AND			
+			COMP_ARRANGEMNT = #{compArrangemnt}
+	</select>
+	
+	<select id="selectListFromTOBTO" resultMap="TOBTOResult" parameterType="TOBTO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(CONTRACT_TYPE) as CONTRACT_TYPE,	
+			EFFECTIVE_DATE,	
+			RTRIM(COMP_ARRANGEMNT) as COMP_ARRANGEMNT	
+		FROM ${schema}.TOBTO
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="contractType != null">
+        	 	AND CONTRACT_TYPE = #{contractType}
+    		</if>
+    	    <if test="effectiveDate != null">
+        	 	AND <![CDATA[ EFFECTIVE_DATE <= #{effectiveDate}]]>
+    		</if>
+    	    <if test="compArrangemnt != null">
+        	 	AND COMP_ARRANGEMNT = #{compArrangemnt}
+    		</if>
+    	  </where>
+	</select>
+</mapper>

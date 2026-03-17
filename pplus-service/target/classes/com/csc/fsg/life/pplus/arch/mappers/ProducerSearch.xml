@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ProducerSearch">
+  
+  <resultMap id="result" type="Producer">
+    <result property="companyCode" column="COMPANY_CODE" />
+    <result property="producerId" column="AGENT_ID" />
+    <result property="lastName" column="LAST_NAME" />
+    <result property="firstName" column="FIRST_NAME" />
+    <result property="suffix" column="NAME_SUFFIX" />
+    <result property="prefix" column="NAME_PREFIX" />
+    <result property="corporateName" column="CORPORATE_NAME" />
+    <result property="sexCode" column="SEX_CODE" />
+  </resultMap>
+    
+  <select id="getProducerById" resultMap="result" parameterType="Producer">
+	select
+		COMPANY_CODE, 
+		AGENT_ID,
+		LAST_NAME, 
+		FIRST_NAME,
+		NAME_PREFIX,
+		NAME_SUFFIX,
+		CORPORATE_NAME,
+		SEX_CODE
+	from ${schema}.APR
+	<where>
+		<if test="companyCode != null">
+			COMPANY_CODE = #{companyCode}
+		</if>
+		<!-- value of #producerId# must be right-justified -->
+		<if test="producerId != null">
+			AGENT_ID = #{producerId}
+		</if>
+	</where>
+  </select>
+</mapper>

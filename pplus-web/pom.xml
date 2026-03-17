@@ -1,0 +1,483 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<!-- Modifications: ENH1267, T0196, T0234, T0243, T0241, T0247 -->
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<artifactId>pplus-app</artifactId>
+		<groupId>com.csc.fsg.life</groupId>
+		<version>2.3-SNAPSHOT</version>
+		<relativePath>../pplus-app</relativePath>
+	</parent>
+	<artifactId>pplus-web</artifactId>
+	<packaging>war</packaging>
+	<name>pplus-web</name>
+	<description>PPLUS web application</description>
+	<url>http://maven.apache.org</url>
+	<build>
+		<finalName>pplus-web</finalName>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+				<filtering>true</filtering>
+			</resource>
+			<resource>
+				<directory>src/main/resources-generated</directory>
+			</resource>
+		</resources>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin </artifactId>
+				<executions>
+					<execution>
+						<id>add-source</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>add-source</goal>
+						</goals>
+						<configuration>
+							<sources>
+								<source>src/main/java-generated</source>
+							</sources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+	<profiles>
+		<profile>
+			<id>default</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-war-plugin</artifactId>
+						<configuration>
+							<archive>
+								<manifestFile>
+									src/main/webapp/META-INF/MANIFEST.MF</manifestFile>
+							</archive>
+							<packagingExcludes>META-INF/context.xml</packagingExcludes>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-dependency-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>get.pplus.gen.path</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>build-classpath</goal>
+								</goals>
+								<configuration>
+									<outputFile>
+										${project.build.directory}/workspace/pplus-gen-web-path.txt</outputFile>
+									<includeArtifactIds>pplus-gen</includeArtifactIds>
+									<includeTypes>zip</includeTypes>
+								</configuration>
+							</execution>
+							<execution>
+								<id>get.life.web.path</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>build-classpath</goal>
+								</goals>
+								<configuration>
+									<outputFile>
+										${project.build.directory}/workspace/life-web-webapp-content-path.txt</outputFile>
+									<includeArtifactIds>life-web</includeArtifactIds>
+									<includeTypes>zip</includeTypes>
+									<includeClassifiers>webapp-content</includeClassifiers>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>pplus-web-generate-resources</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<property name="maven.class.path"
+											refid="maven.compile.classpath" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/pplus-gen Dependency Builder.xml"
+											target="build" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/life-web Dependency Builder.xml"
+											target="build" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/Linked Resource Builder.xml"
+											target="build" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/JDBC Config Builder.xml"
+											target="build" />
+									</target>
+								</configuration>
+							</execution>
+							<execution>
+								<id>pplus-web-clean</id>
+								<phase>pre-clean</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<property name="maven.class.path"
+											refid="maven.compile.classpath" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/pplus-gen Dependency Builder.xml"
+											target="clean" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/life-web Dependency Builder.xml"
+											target="clean" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/Linked Resource Builder.xml"
+											target="clean" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/JDBC Config Builder.xml"
+											target="clean" />
+									</target>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-assembly-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>resources-jdbc-config</id>
+								<goals>
+									<goal>single</goal>
+								</goals>
+								<phase>package</phase>
+								<configuration>
+									<descriptors>
+										<descriptor>
+											src/main/assembly/resources-jdbc-config.xml</descriptor>
+									</descriptors>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+			<dependencies>
+				
+				<dependency>
+					<groupId>jakarta.servlet.jsp</groupId>
+					<artifactId>jakarta.servlet.jsp-api</artifactId>
+				</dependency>
+				<dependency>
+					<groupId>jakarta.el</groupId>
+					<artifactId>jakarta.el-api</artifactId>
+				</dependency>
+				<dependency>
+					<groupId>jakarta.servlet</groupId>
+					<artifactId>jakarta.servlet-api</artifactId>
+				</dependency>
+			</dependencies>
+		</profile>
+		<profile>
+			<id>warconfig</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>build-properties-build</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<property
+											name="project.properties.maven.build.timestamp.format"
+											value="${maven.build.timestamp.format}" />
+										<property
+											name="project.properties.build.timestamp"
+											value="${build.timestamp}" />
+										<property
+											name="project.properties.pplus.designator"
+											value="${pplus.designator}" />
+										<property
+											name="project.properties.pplus.version"
+											value="${pplus.version}" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/Build Properties Builder.xml"
+											target="build" />
+									</target>
+								</configuration>
+							</execution>
+							<execution>
+								<id>build-properties-clean</id>
+								<phase>pre-clean</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<ant
+											antfile="${basedir}/.externalToolBuilders/Build Properties Builder.xml"
+											target="clean" />
+									</target>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+			<dependencies>
+				<dependency>
+					<groupId>${pplus-app-config.groupId}</groupId>
+					<artifactId>pplus-app-config</artifactId>
+					<version>${pplus-app-config.version}</version>
+					<classifier>${pplus-web-configclassifier}</classifier>
+				</dependency>
+			</dependencies>
+		</profile>
+		<profile>
+			<id>warlogger</id>
+			<dependencies>
+				<dependency>
+					<groupId>${life-logger.groupId}</groupId>
+					<artifactId>life-logger</artifactId>
+				</dependency>
+			</dependencies>
+		</profile>
+		<profile>
+			<id>sca-translate</id>
+			<dependencies>
+				<dependency>
+					<!--<groupId>javax</groupId>
+					<artifactId>javaee-api</artifactId>-->
+					<groupId>jakarta.platform</groupId>
+					<artifactId>jakarta.jakartaee-api</artifactId>
+				</dependency>
+			</dependencies>
+		</profile>
+		<profile>
+			<id>ec2</id>
+			<properties>
+				<pplus-web-configclassifier>ec2</pplus-web-configclassifier>
+			</properties>
+		</profile>
+		<profile>
+			<id>assure</id>
+			<properties>
+				<pplus-web-configclassifier>assure</pplus-web-configclassifier>
+			</properties>
+		</profile>
+		<profile>
+			<id>eclipse</id>
+		</profile>
+		<profile>
+			<id>tomcat</id>
+			<dependencies>
+				<!--<dependency>
+					<groupId>javax.enterprise</groupId>
+					<artifactId>cdi-api</artifactId>
+				</dependency>
+				<dependency>
+					<groupId>jakarta.enterprise</groupId>
+					<artifactId>jakarta.enterprise.cdi-api</artifactId>
+					<version>4.1.0</version>
+				</dependency>-->
+				<dependency>
+					<groupId>org.jboss.weld.servlet</groupId>
+					<artifactId>weld-servlet-core</artifactId>
+				</dependency>
+			</dependencies>
+		</profile>
+	</profiles>
+	<dependencies>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for WAR and JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-frontend-jaxws</artifactId>
+
+			<exclusions>
+				<exclusion>
+					<groupId>org.glassfish.jaxb</groupId>
+					<artifactId>jaxb-runtime</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>jakarta.xml.bind</groupId>
+					<artifactId>jakarta.xml.bind-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-transports-http</artifactId>
+
+		</dependency>
+		<dependency>
+			<groupId>${pplus-service.groupId}</groupId>
+			<artifactId>pplus-service</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>${life-web.groupId}</groupId>
+			<artifactId>life-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>${life-web.groupId}</groupId>
+			<artifactId>life-web</artifactId>
+			<type>zip</type>
+			<classifier>webapp-content</classifier>
+		</dependency>
+		<dependency>
+			<groupId>${pplus-gen.groupId}</groupId>
+			<artifactId>pplus-gen</artifactId>
+			<type>zip</type>
+			<classifier>web</classifier>
+		</dependency>
+		<dependency>
+			<groupId>${life-build.groupId}</groupId>
+			<artifactId>life-build</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>commons-fileupload</groupId>
+			<artifactId>commons-fileupload</artifactId>
+			<!--<version>1.5</version>-->
+		</dependency>
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<!--<version>2.8.0</version>-->
+		</dependency>
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+			<exclusions>
+				<exclusion>
+					<artifactId>xml-apis</artifactId>
+					<groupId>xml-apis</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>xercesImpl</artifactId>
+					<groupId>xerces</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>stax-api</artifactId>
+					<groupId>stax</groupId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-scratchpad</artifactId>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml-full</artifactId>
+				<version>${poi.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>xml-apis</groupId>
+						<artifactId>xml-apis</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+		<dependency>
+			<groupId>jakarta.xml.ws</groupId>
+			<artifactId>jakarta.xml.ws-api</artifactId>
+		</dependency>
+
+		<!--<dependency>
+			<groupId>com.sun.xml.ws</groupId>
+			<artifactId>jaxws-rt</artifactId>
+			<version>2.3.7</version>
+		</dependency>-->
+
+		<dependency>
+			<groupId>org.glassfish.jaxb</groupId>
+			<artifactId>jaxb-runtime</artifactId>
+			<version>2.3.8</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.sun.xml.bind</groupId>
+			<artifactId>jaxb-impl</artifactId>
+			<version>4.0.4</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.primefaces</groupId>
+			<artifactId>primefaces</artifactId>
+			<classifier>jakarta</classifier>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.xml.bind</groupId>
+			<artifactId>jakarta.xml.bind-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.shiro</groupId>
+			<artifactId>shiro-spring</artifactId>
+			<classifier>jakarta</classifier>
+			<!--<version>${shiro.version}</version>-->
+			<exclusions>
+				<exclusion>
+					<groupId>commons-collections</groupId>
+					<artifactId>commons-collections</artifactId>
+				</exclusion>
+				<exclusion>
+					<!-- Excluded, because Maven downloades the jar without  -->
+					<!-- the classifier; explicit dependency is used instead -->
+					<groupId>org.apache.shiro</groupId>
+					<artifactId>shiro-web</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.shiro</groupId>
+			<artifactId>shiro-web</artifactId>
+			<classifier>jakarta</classifier>
+			<!--<version>${shiro.version}</version>-->
+		</dependency>
+		<dependency>
+			<groupId>com.sun.xml.messaging.saaj</groupId>
+			<artifactId>saaj-impl</artifactId>
+			<!--<version>${saaj.version}</version>-->
+		</dependency>
+		<dependency>
+			<groupId>commons-net</groupId>
+			<artifactId>commons-net</artifactId>
+			<!--<version>${commons-net.version}</version>-->
+		</dependency>
+		<!-- db driver versions -->
+			<dependency>
+				<groupId>com.ibm.db2</groupId>
+				<artifactId>db2jcc</artifactId>
+				<!-- scope>runtime</scope -->
+			</dependency>
+			<dependency>
+				<groupId>com.ibm.db2</groupId>
+				<artifactId>db2jcc-license-cisuz</artifactId>
+				<!-- scope>runtime</scope -->
+			</dependency>
+	</dependencies>
+	<properties>
+		<pplus-web-configclassifier></pplus-web-configclassifier>
+		<!--<cxf.version>3.1.6</cxf.version>-->
+		<poi.version>5.2.3</poi.version>
+	</properties>
+</project>

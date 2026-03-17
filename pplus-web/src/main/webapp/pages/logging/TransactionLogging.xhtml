@@ -1,0 +1,520 @@
+<ui:composition template="/popup.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/popupbuttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="HostLogging.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+	  if(getById("TrxLogItems_SelectedRows")!=null)	
+          onLoadSelect("TrxLogItems");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/logging/TransactionLogging_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.logging.TransactionLogging" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{HostLoggingBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="HostLoggingBackingBean" value="#{HostLoggingBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{HostLoggingBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{HostLoggingBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+
+        </ui:fragment>
+        <ui:fragment rendered="#{HostLoggingBackingBean.selectedLogItemRendered}">
+        	<tr>
+        		<td colspan="8">
+					<div class="compositeGroupTitle"> #{msg.hostLogInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogModelLogSequenceNoDisplayLabel"
+					  value="#{msg.vlogModelLogSequenceNoDisplay}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogModelLogSequenceNoDisplay" styleClass="text" value="#{HostLoggingBackingBean.vlogModel.logSequenceNoDisplay}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="vlogModelLogSequenceNoDisplay" id="vlogModelLogSequenceNoDisplayMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogModelLogEndTimestampLabel"
+					  value="#{msg.vlogModelLogEndTimestamp}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogModelLogEndTimestamp" styleClass="text" value="#{HostLoggingBackingBean.vlogModel.logEndTimestamp}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="TimestampConverter"/>
+					</s:inputText>
+
+					<p:message for="vlogModelLogEndTimestamp" id="vlogModelLogEndTimestampMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogModelLogElapsedTimeLabel"
+					  value="#{msg.vlogModelLogElapsedTime}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="vlogModelLogElapsedTime" value="#{HostLoggingBackingBean.vlogModel.logElapsedTime}" disabled="true"
+					>
+                         <a:unitConverter scale="6"/>
+               		</s:inputText>
+
+					<p:message for="vlogModelLogElapsedTime" id="vlogModelLogElapsedTimeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogModelLogTaskIdLabel"
+					  value="#{msg.vlogModelLogTaskId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogModelLogTaskId" styleClass="text" value="#{HostLoggingBackingBean.vlogModel.logTaskId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogModelLogTaskId" id="vlogModelLogTaskIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="vlogModelLogLabelLabel"
+					  value="#{msg.vlogModelLogLabel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="vlogModelLogLabel" styleClass="text" value="#{HostLoggingBackingBean.vlogModel.logLabel}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="vlogModelLogLabel" id="vlogModelLogLabelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="8">
+					<div class="compositeGroupTitle"> #{msg.searchCriteriaGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logTrxOriginatorCodeLabel"
+					  value="#{msg.logTrxOriginatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="logTrxOriginatorCode" styleClass="textInput"  value="#{HostLoggingBackingBean.logTrxOriginatorCode}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="logTrxOriginatorCode" id="logTrxOriginatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logTrxCodeLabel"
+					  value="#{msg.logTrxCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="logTrxCode" styleClass="textInput"  value="#{HostLoggingBackingBean.logTrxCode}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="logTrxCode" id="logTrxCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logTrxPolicyNumberLabel"
+					  value="#{msg.logTrxPolicyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="logTrxPolicyNumber" styleClass="textInput"  value="#{HostLoggingBackingBean.logTrxPolicyNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="logTrxPolicyNumber" id="logTrxPolicyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logTrxAgentIdLabel"
+					  value="#{msg.logTrxAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="logTrxAgentId" styleClass="textInput"  value="#{HostLoggingBackingBean.logTrxAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="logTrxAgentId" id="logTrxAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="5" class="fieldMarker">
+					<h:commandButton id="transactionSearch" styleClass="button"  action="#{HostLoggingBackingBean.fetchTransactionLogItems}" value="#{msg.transactionSearch}" immediate="false"    />
+						<p:tooltip for="transactionSearch" value="#{msg.transactionSearch__tooltip}" />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="TrxLogItemsDiv">
+		<a name="TrxLogList"/>
+        <h:inputHidden id="TrxLogItems_SelectedRows" 
+                       value="#{HostLoggingBackingBean.trxLogItemsSelectedRows}" />
+        <a:dataTable id="TrxLogItems" 
+           columnClasses="#{HostLoggingBackingBean.trxLogItemsColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{HostLoggingBackingBean.trxLogItemsTableModel}"
+		   page="#{HostLoggingBackingBean.trxLogItemsDataScrollerPage}"
+		   rows="20"
+
+		   rowOnClick="selectRow(this, 'TrxLogItems', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.transactionLoggingGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{HostLoggingBackingBean.generateExcelFileToExportTrxLogItemsData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogSequenceNoDisplay}" fieldName="logSequenceNoDisplay" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogSequenceNoDisplay" styleClass="text" value="#{row.logSequenceNoDisplay}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxCompanyCode}" fieldName="logTrxCompanyCode" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxCompanyCode" styleClass="text" value="#{row.logTrxCompanyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxProductCode}" fieldName="logTrxProductCode" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxProductCode" styleClass="text" value="#{row.logTrxProductCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxPolicyNumber}" fieldName="logTrxPolicyNumber" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxPolicyNumber" styleClass="text" value="#{row.logTrxPolicyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxAgentId}" fieldName="logTrxAgentId" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxAgentId" styleClass="text" value="#{row.logTrxAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxCode}" fieldName="logTrxCode" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxCode" styleClass="text" value="#{row.logTrxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogLabel}" fieldName="logLabel" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogLabel" styleClass="text" value="#{row.logLabel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.trxLogItemsLogTrxEffectiveDate}" fieldName="logTrxEffectiveDate" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.logTrxEffectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxOriginatorCode}" fieldName="logTrxOriginatorCode" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxOriginatorCode" styleClass="text" value="#{row.logTrxOriginatorCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxFileCode}" fieldName="logTrxFileCode" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxFileCode" styleClass="text" value="#{row.logTrxFileCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxReversalCode}" fieldName="logTrxReversalCode" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxReversalCode" styleClass="text" value="#{row.logTrxReversalCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogEndTimestamp}" fieldName="logEndTimestamp" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogEndTimestamp" styleClass="text" value="#{row.logEndTimestamp}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="TimestampConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogElapsedTime}" fieldName="logElapsedTime" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogElapsedTime" value="#{row.logElapsedTime}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="6" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.trxLogItemsLogTrxErrorArea}" fieldName="logTrxErrorArea" tableId="TrxLogItems" sorter="#{HostLoggingBackingBean.trxLogItemsSorter}"/>
+					</f:facet>
+					<s:inputText id="trxLogItemsLogTrxErrorArea" styleClass="text" value="#{row.logTrxErrorArea}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="TrxLogItemsScroller"
+								tableId="TrxLogItems"
+								tableComponent="#{HostLoggingBackingBean.trxLogItemsTableComponent}"
+								rendered="#{HostLoggingBackingBean.trxLogItemsTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="trxViewDetails" styleClass="button"  action="#{HostLoggingBackingBean.viewTransactionDetails}" value="#{msg.trxViewDetails}" immediate="false"  onclick="return transactionLogOnClick()"   />
+						<p:tooltip for="trxViewDetails" value="#{msg.trxViewDetails__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="trxViewRules" styleClass="button"  action="#{HostLoggingBackingBean.viewRules}" value="#{msg.trxViewRules}" immediate="false"  onclick="return transactionLogOnClick()"   />
+						<p:tooltip for="trxViewRules" value="#{msg.trxViewRules__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="trxViewExtracts" styleClass="button"  action="#{HostLoggingBackingBean.viewExtracts}" value="#{msg.trxViewExtracts}" immediate="false"  onclick="return transactionLogOnClick()"   />
+						<p:tooltip for="trxViewExtracts" value="#{msg.trxViewExtracts__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="clearLog" styleClass="button"  action="#{HostLoggingBackingBean.clearLog}" value="#{msg.clearLog}" immediate="false"  onclick="return clearLogOnClick()"   />
+						<p:tooltip for="clearLog" value="#{msg.clearLog__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="trxBack" styleClass="button"  action="#{HostLoggingBackingBean.trxBack}" value="#{msg.trxBack}" immediate="false"    />
+						<p:tooltip for="trxBack" value="#{msg.trxBack__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{HostLoggingBackingBean.submit}" 
+           actionListener="#{HostLoggingBackingBean.validateSubmitEvent}" 
+           rendered="#{HostLoggingBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{HostLoggingBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{HostLoggingBackingBean.delete}" 
+           actionListener="#{HostLoggingBackingBean.validateDeleteEvent}" 
+           rendered="#{HostLoggingBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{HostLoggingBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="HIERUPL">
+  
+  <resultMap id="HIERUPLResult" type="HIERUPL">
+    <result property="taskKey" column="TASK_KEY" />
+    <result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+    <result property="hierarchyLevel" column="HIERARCHY_LEVEL" />
+    <result property="agentId" column="AGENT_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="agentProfile" column="AGENT_PROFILE" typeHandler="StringUpperCaseHandler" />
+    <result property="superiorAgentId" column="SUPERIOR_AGENT_ID" typeHandler="StringUpperCaseHandler" />
+    <result property="superiorAgtPro" column="SUPERIOR_AGT_PRO" typeHandler="StringUpperCaseHandler" />
+    <result property="acrTermDte" column="ACR_TERM_DTE" />
+    <result property="hindexEffDte" column="HINDEX_EFF_DTE" />
+    <result property="lastName" column="LAST_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="firstName" column="FIRST_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="corporateName" column="CORPORATE_NAME" typeHandler="StringUpperCaseHandler" />
+    <result property="acrTimeStamp" column="ACR_TIME_STAMP" />
+    <result property="hindexTimeStamp" column="HINDEX_TIME_STAMP" />
+    <result property="contractType" column="CONTRACT_TYPE" typeHandler="StringUpperCaseHandler" />
+    <result property="subordinateInd" column="SUBORDINATE_IND" typeHandler="StringUpperCaseHandler" />
+  </resultMap>
+
+  <select id="selectByPrimaryKeyFromHIERUPL" resultMap="HIERUPLResult" parameterType="HIERUPL">
+    SELECT TASK_KEY,  
+           RTRIM(COMPANY_CODE) as COMPANY_CODE,  
+           HIERARCHY_LEVEL,  
+           RTRIM(AGENT_ID) as AGENT_ID,  
+           RTRIM(AGENT_PROFILE) as AGENT_PROFILE,  
+           RTRIM(SUPERIOR_AGENT_ID) as SUPERIOR_AGENT_ID,  
+           RTRIM(SUPERIOR_AGT_PRO) as SUPERIOR_AGT_PRO,  
+           ACR_TERM_DTE,  
+           HINDEX_EFF_DTE,  
+           RTRIM(LAST_NAME) as LAST_NAME,  
+           RTRIM(FIRST_NAME) as FIRST_NAME,  
+           RTRIM(CORPORATE_NAME) as CORPORATE_NAME,  
+           ACR_TIME_STAMP,  
+           HINDEX_TIME_STAMP,  
+           RTRIM(CONTRACT_TYPE) as CONTRACT_TYPE,  
+           SUBORDINATE_IND  
+      FROM ${schema}.HIERUPL 
+     WHERE TASK_KEY = #{taskKey} 
+       AND COMPANY_CODE = #{companyCode} 
+       AND HIERARCHY_LEVEL = #{hierarchyLevel} 
+       AND AGENT_ID = #{agentId} 
+       AND AGENT_PROFILE = #{agentProfile}
+  </select>
+
+  <select id="selectListFromHIERUPL" resultMap="HIERUPLResult" parameterType="HIERUPL">
+    SELECT TASK_KEY,  
+           RTRIM(COMPANY_CODE) as COMPANY_CODE,  
+           HIERARCHY_LEVEL,  
+           RTRIM(AGENT_ID) as AGENT_ID,  
+           RTRIM(AGENT_PROFILE) as AGENT_PROFILE,  
+           RTRIM(SUPERIOR_AGENT_ID) as SUPERIOR_AGENT_ID,  
+           RTRIM(SUPERIOR_AGT_PRO) as SUPERIOR_AGT_PRO,  
+           ACR_TERM_DTE,  
+           HINDEX_EFF_DTE,  
+           RTRIM(LAST_NAME) as LAST_NAME,  
+           RTRIM(FIRST_NAME) as FIRST_NAME,  
+           RTRIM(CORPORATE_NAME) as CORPORATE_NAME,  
+           ACR_TIME_STAMP,  
+           HINDEX_TIME_STAMP,  
+           RTRIM(CONTRACT_TYPE) as CONTRACT_TYPE,  
+           SUBORDINATE_IND  
+      FROM ${schema}.HIERUPL
+       <where>
+		    <if test="taskKey != null">
+        	 	AND TASK_KEY = #{taskKey}
+    		</if>
+    	    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="hierarchyLevel != null">
+        	 	AND HIERARCHY_LEVEL = #{hierarchyLevel}
+    		</if>
+    	    <if test="agentId != null">
+        	 	AND AGENT_ID = #{agentId}
+    		</if>
+    	    <if test="agentProfile != null">
+        	 	AND AGENT_PROFILE = #{agentProfile}
+    		</if>
+    	    <if test="superiorAgentId != null">
+        	 	AND SUPERIOR_AGENT_ID = #{superiorAgentId}
+    		</if>
+    	    <if test="superiorAgtPro != null">
+        	 	AND SUPERIOR_AGT_PRO = #{superiorAgtPro}
+    		</if>
+    	    <if test="acrTermDte != null">
+        	 	AND ACR_TERM_DTE = #{acrTermDte}
+    		</if>
+    	    <if test="hindexEffDte != null">
+        	 	AND HINDEX_EFF_DTE = #{hindexEffDte}
+    		</if>
+    	    <if test="lastName != null">
+        	 	AND LAST_NAME = #{lastName}
+    		</if>
+    	    <if test="firstName != null">
+        	 	AND FIRST_NAME = #{firstName}
+    		</if>
+    	    <if test="corporateName != null">
+        	 	AND CORPORATE_NAME = #{corporateName}
+    		</if>
+    	    <if test="acrTimeStamp != null">
+        	 	AND ACR_TIME_STAMP = #{acrTimeStamp}
+    		</if>
+    	    <if test="hindexTimeStamp != null">
+        	 	AND HINDEX_TIME_STAMP = #{hindexTimeStamp}
+    		</if>
+    	    <if test="contractType != null">
+        	 	AND CONTRACT_TYPE = #{contractType}
+    		</if>
+    	    <if test="subordinateInd != null">
+        	 	AND SUBORDINATE_IND = #{subordinateInd}
+    		</if>
+    	  </where>
+  </select>
+
+  <select id="selectTaskOutcomeFromHIERUPL" resultMap="HIERUPLResult" parameterType="HIERUPL">
+    SELECT DISTINCT HIERUPL.TASK_KEY, 
+                    HIERUPL.COMPANY_CODE, 
+                    HIERUPL.HIERARCHY_LEVEL, 
+                    HIERUPL.AGENT_ID, 
+                    HIERUPL.AGENT_PROFILE, 
+                    HIERUPL.SUPERIOR_AGENT_ID, 
+                    HIERUPL.SUPERIOR_AGT_PRO, 
+                    HIERUPL.ACR_TERM_DTE, 
+                    HIERUPL.HINDEX_EFF_DTE, 
+                    HIERUPL.LAST_NAME, 
+                    HIERUPL.FIRST_NAME, 
+                    HIERUPL.CORPORATE_NAME, 
+                    HIERUPL.ACR_TIME_STAMP, 
+                    HIERUPL.HINDEX_TIME_STAMP, 
+                    HIERUPL.CONTRACT_TYPE,
+                    HIERUPL.SUBORDINATE_IND
+               FROM ${schema}.HIERUPL HIERUPL 
+              WHERE HIERUPL.TASK_KEY = #{taskKey} 
+              ORDER BY HIERUPL.HIERARCHY_LEVEL DESC, 
+                       HIERUPL.AGENT_ID, 
+                       HIERUPL.AGENT_PROFILE 
+  </select>
+
+  <delete id="deleteFromHIERUPL" parameterType="HIERUPL">
+    DELETE FROM ${schema}.HIERUPL 
+     WHERE TASK_KEY = #{taskKey} 
+  </delete>
+</mapper>

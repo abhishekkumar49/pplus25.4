@@ -1,0 +1,282 @@
+<!-- Modifications: T0180, ENH1220P, ENH1281 -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">  
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+ 
+  <ui:define name="includes">
+	
+	<style>
+ 		.ui-picklist-list {
+			width:500px !important;
+	 	}
+	 	
+		.ui-picklist-column-header {
+			margin: 0px;
+			padding: 0px;
+			width : 25%;
+			font: 8pt "Verdana";
+			text-align: center;
+			font-weight: normal;
+			background-color: #eaf4fd;
+			color: black;
+			height: 14pt;
+			border: solid 1px #C1C1C1;
+			border-bottom: solid 1px #C1C1C1;
+		}
+		
+		.picklist-column-style {
+			text-align: left;
+			width : 25%;
+			margin: 0px;
+			padding: 0px;
+		}
+	 	
+ 	</style>
+ 	
+    <h:outputScript>
+    //<![CDATA[
+       
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+	function onLoadMain() {
+		disableStandardButtons(true, true, true);
+	}
+	
+	$(document).ready(function() {
+		fixPickList();
+	});
+	
+	function enableButtons() {
+		if (getById("fieldChangeInd").value == "true") {
+			disableStandardButtons(false, true, false);
+		} else {
+			disableStandardButtons(true, true, true);
+		}
+	}
+
+	/**
+	 *  Show the online help dialog.
+	 */
+	function showHelp(fieldId) {
+		window
+				.open(
+						"#{facesContext.externalContext.requestContextPath}/ExtractLayout_Help.html#"
+								+ fieldId,
+						"help",
+						"location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+	}
+	
+	function disableStandardButtons(sub, del, cancl) {
+		getById("submitbutton").disabled = sub;
+		getById("deletebutton").disabled = del;
+		getById("cancelbutton").disabled = cancl;
+	}
+	
+ 	// Code to fix pick list up and down movement.
+ fixPickList = function() {
+	if (typeof PrimeFaces.widget.PickList != 'undefined') {
+		PrimeFaces.widget.PickList.prototype.bindButtonEvents = function() {
+			var a = this;
+			PrimeFaces.skinButton(this.jq.find(".ui-button"));
+			$(this.jqId + " .ui-picklist-button-add").click(function() {
+				a.add();
+			});
+			$(this.jqId + " .ui-picklist-button-add-all").click(function() {
+				a.addAll();
+			});
+			$(this.jqId + " .ui-picklist-button-remove").click(function() {
+				a.remove();
+			});
+			$(this.jqId + " .ui-picklist-button-remove-all").click(function() {
+				a.removeAll();
+			});
+			if (this.cfg.showSourceControls) {
+				$(
+						this.jqId
+								+ " div.ui-picklist-source-controls .ui-picklist-button-move-up")
+						.click(function() {
+							a.moveUp(a.sourceList);
+						});
+				$(
+						this.jqId
+								+ " div.ui-picklist-source-controls .ui-picklist-button-move-top")
+						.click(function() {
+							a.moveTop(a.sourceList);
+						});
+				$(
+						this.jqId
+								+ " div.ui-picklist-source-controls .ui-picklist-button-move-down")
+						.click(function() {
+							a.moveDown(a.sourceList);
+						});
+				$(
+						this.jqId
+								+ " div.ui-picklist-source-controls .ui-picklist-button-move-bottom")
+						.click(function() {
+							a.moveBottom(a.sourceList);
+						});
+			}
+			if (this.cfg.showTargetControls) {
+				$(
+						this.jqId
+								+ " div.ui-picklist-target-controls .ui-picklist-button-move-up")
+						.click(function() {
+							a.moveUp(a.targetList);
+						});
+				$(
+						this.jqId
+								+ " div.ui-picklist-target-controls .ui-picklist-button-move-top")
+						.click(function() {
+							a.moveTop(a.targetList);
+						});
+				$(
+						this.jqId
+								+ " div.ui-picklist-target-controls .ui-picklist-button-move-down")
+						.click(function() {
+							a.moveDown(a.targetList);
+						});
+				$(
+						this.jqId
+								+ " div.ui-picklist-target-controls .ui-picklist-button-move-bottom")
+						.click(function() {
+							a.moveBottom(a.targetList);
+						});
+			}
+		};
+	  }
+};
+	//]]>
+	</h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.planextractmanagement.ExtractLayout" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ExtractLayoutBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ExtractLayoutBackingBean" value="#{ExtractLayoutBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+     <h:form id="mainform">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ExtractLayoutBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ExtractLayoutBackingBean.scrollOffset}" />
+
+        <h:panelGroup id="selectedElements" layout="block" style="margin-top:7px;">
+
+		<a name="IdGroup"/>
+		<table  id="idGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="groupIdLabel"
+					  value="#{msg.groupId}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="groupId" value="#{ExtractLayoutBackingBean.groupId}" styleClass="text"/>
+
+					<p:message for="groupId" id="groupIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="effectiveDate" value="#{ExtractLayoutBackingBean.effectiveDate}" styleClass="text"/>
+					
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="fieldsLabel"
+					  value="#{msg.fields}"
+					/>
+				</td>
+				<td align="left">
+				<br/><br/>
+				
+				<p:pickList id="ExtractShuttle" value="#{ExtractLayoutBackingBean.fields}" var="item"
+							converter="LayoutConverter" immediate="true" 
+            				showSourceControls="true" showTargetControls="true" required="false" 
+            				itemLabel="#{item}" itemValue="#{item}" 
+            				addLabel="Copy" addAllLabel="Copy All"
+            				removeLabel="Remove" removeAllLabel="Remove All"
+							onTransfer="setFieldChange(true);enableButtons();"
+							itemDisabled="#{ExtractLayoutBackingBean.isItemDisabled(item)}">
+					
+					<f:facet name="sourceCaption">Available Business Unit Fields</f:facet>  
+					<f:facet name="targetCaption">Selected Elements/Order</f:facet>
+            		
+            		<p:column headerText="Name" styleClass="picklist-column-style">
+	   					<h:outputText value="#{item.returnFieldName}" />
+   					</p:column>
+   					 	 
+            		<p:column headerText="Type" styleClass="picklist-column-style">
+   					    <h:outputText value="#{item.returnItemType}" />
+   					  </p:column>
+   					  
+   					 <p:column headerText="Storage" styleClass="picklist-column-style">
+   					       <h:outputText value="#{item.returnStorage}" />
+   					 </p:column>
+   					 
+   					 <p:column headerText="Source" styleClass="picklist-column-style">
+   					       <h:outputText value="#{item.returnClassName}" />
+   					 </p:column>
+            
+        		</p:pickList>
+				
+				<p:message for="ExtractShuttle" id="fieldsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ExtractLayoutBackingBean.processSubmit}" 
+           rendered="#{ExtractLayoutBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ExtractLayoutBackingBean.processCancel}" 
+           rendered="#{ExtractLayoutBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ExtractLayoutBackingBean.processCancel}" 
+           rendered="#{ExtractLayoutBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+	<h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ExtractLayoutBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>	
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

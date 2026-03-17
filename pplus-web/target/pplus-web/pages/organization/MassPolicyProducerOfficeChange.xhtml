@@ -1,0 +1,1396 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="MassPolicyProducerOfficeChange.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          massChangeActionOnChange();
+          onChangeReverse(this);
+          onChangeSelectAll(this);
+          onChangeReplaceAll(this);
+          onPolicySelected(this);
+          onReplaceHierarchyClicked(this);
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/organization/MassPolicyProducerOfficeChange_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.organization.MassPolicyProducerOfficeChange" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{MassPolicyProducerOfficeChangeBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="MassPolicyProducerOfficeChangeBackingBean" value="#{MassPolicyProducerOfficeChangeBackingBean}"/>
+
+   	 <a:viewScopeExtender id="PendingEventsBackingBean" value="#{PendingEventsBackingBean}"/>
+   	 <a:viewScopeExtender id="ErrorEventsBackingBean" value="#{ErrorEventsBackingBean}"/>
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{MassPolicyProducerOfficeChangeBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{MassPolicyProducerOfficeChangeBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{MassPolicyProducerOfficeChangeBackingBean.operation}" />
+        <h:inputHidden id="searchClicked" value="#{MassPolicyProducerOfficeChangeBackingBean.searchClicked}" />
+        <h:inputHidden id="selectAllClicked" value="#{MassPolicyProducerOfficeChangeBackingBean.selectAllClicked}" />
+        <h:inputHidden id="replaceAllClicked" value="#{MassPolicyProducerOfficeChangeBackingBean.replaceAllClicked}" />
+        <h:inputHidden id="totalRecordCount" value="#{MassPolicyProducerOfficeChangeBackingBean.totalRecordCount}" />
+        <h:inputHidden id="selectedRecordCount" value="#{MassPolicyProducerOfficeChangeBackingBean.selectedRecordCount}" />
+        <h:inputHidden id="selectedReplaceHierarchyCount" value="#{MassPolicyProducerOfficeChangeBackingBean.selectedReplaceHierarchyCount}" />
+        <h:inputHidden id="currentProducerHierLevel" value="#{MassPolicyProducerOfficeChangeBackingBean.currentProducerHierLevel}" />
+        <h:inputHidden id="policySelected" value="#{MassPolicyProducerOfficeChangeBackingBean.policySelected}" />
+        <h:inputHidden id="oldServicingAgentExist" value="#{MassPolicyProducerOfficeChangeBackingBean.oldServicingAgentExist}" />
+        <h:inputHidden id="newServicingAgentExist" value="#{MassPolicyProducerOfficeChangeBackingBean.newServicingAgentExist}" />
+        <h:inputHidden id="servicingAgentExist" value="#{MassPolicyProducerOfficeChangeBackingBean.servicingAgentExist}" />
+        <h:inputHidden id="oldServicingAgencyExist" value="#{MassPolicyProducerOfficeChangeBackingBean.oldServicingAgencyExist}" />
+        <h:inputHidden id="newServicingAgencyExist" value="#{MassPolicyProducerOfficeChangeBackingBean.newServicingAgencyExist}" />
+        <h:inputHidden id="servicingAgencyExist" value="#{MassPolicyProducerOfficeChangeBackingBean.servicingAgencyExist}" />
+        <h:inputHidden id="submitOperation" value="#{MassPolicyProducerOfficeChangeBackingBean.submitOperation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="MainGroup"/>
+		<table  id="mainGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massChangeActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.massChangeAction}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="massChangeAction" styleClass="textInput"   immediate="true" valueChangeListener="#{MassPolicyProducerOfficeChangeBackingBean.massChangeActionChanged}"  value="#{MassPolicyProducerOfficeChangeBackingBean.massChangeAction}" 
+onchange="setFieldChange(true);;massChangeActionOnChange();
+;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="massChangeActionSelectItems" value="#{MassPolicyProducerOfficeChangeBackingBean.massChangeActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massChangeAction" id="massChangeActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeEffectiveDateLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeEffectiveDate}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+
+                    <s:calendar id="massPolicyProducerOfficeChangeEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="massPolicyProducerOfficeChangeEffectiveDate_DateWidget"
+                                value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="massPolicyProducerOfficeChangeEffectiveDate" id="massPolicyProducerOfficeChangeEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentIdLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentId}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentId" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.oldAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentId" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentProfileLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentProfile}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentProfile" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.oldAgentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentProfile" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="oldAgentNameLabel"
+					  value="#{msg.oldAgentName}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+ 					<s:inputText id="oldAgentName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.oldAgentName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="oldAgentName" id="oldAgentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentIdLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentId" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.newAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentId" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentProfileLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentProfile" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.newAgentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentProfile" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="newAgentNameLabel"
+					  value="#{msg.newAgentName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="newAgentName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.newAgentName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="newAgentName" id="newAgentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldServicingAgencyLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldServicingAgency}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldServicingAgency" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.oldServicingAgency}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldServicingAgency" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationOldServicingAgencyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="oldServicingAgencyNameLabel"
+					  value="#{msg.oldServicingAgencyName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="oldServicingAgencyName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.oldServicingAgencyName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="oldServicingAgencyName" id="oldServicingAgencyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewServicingAgencyLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewServicingAgency}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewServicingAgency" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.newServicingAgency}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewServicingAgency" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationNewServicingAgencyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="newServicingAgencyNameLabel"
+					  value="#{msg.newServicingAgencyName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="newServicingAgencyName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.newServicingAgencyName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="newServicingAgencyName" id="newServicingAgencyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="currentTeamIDLabel"
+					  value="#{msg.currentTeamID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="currentTeamID" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.currentTeamID}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="currentTeamID" id="currentTeamIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="currentTeamNameLabel"
+					  value="#{msg.currentTeamName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="currentTeamName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.currentTeamName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="currentTeamName" id="currentTeamNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="newTeamIDLabel"
+					  value="#{msg.newTeamID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="newTeamID" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.newTeamID}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="newTeamID" id="newTeamIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="newTeamNameLabel"
+					  value="#{msg.newTeamName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="newTeamName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.newTeamName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="newTeamName" id="newTeamNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="verifyButton" styleClass="button"  action="#{MassPolicyProducerOfficeChangeBackingBean.verify_1}" value="#{msg.verifyButton}" immediate="false"  onclick="return onClickVerify()"   />
+						<p:tooltip for="verifyButton" value="#{msg.verifyButton__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ReversalInformation"/>
+     	<table  id="reversalInformation"  class="panelBody" cellpadding="1" cellspacing="0" align="right" width="75%">
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.reversalInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reverseLabel"
+					  value="#{msg.reverse}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="reverse" value="#{MassPolicyProducerOfficeChangeBackingBean.reverse}" immediate="true" valueChangeListener="#{MassPolicyProducerOfficeChangeBackingBean.reverseChanged}"  onclick="setFieldChange(true);;onChangeReverse(this);
+;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="reverse" id="reverseMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCpmCounterLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCpmCounter}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCpmCounter" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.cpmCounter}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCpmCounter" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCpmCounterMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProcessDateLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProcessDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProcessDate"
+                                style="white-space:nowrap"
+                                widgetVar="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProcessDate_DateWidget"
+                                value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.processDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProcessDate" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProcessDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.selectionCriteriaOptionalGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SelectionCriteria1"/>
+		<table  id="selectionCriteria1"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentIdLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentId}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentId" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.agentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentId" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentProfileLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentProfile}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentProfile" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.agentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentProfile" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentNameLabel"
+					  value="#{msg.agentName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.agentName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName" id="agentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromNumberLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromNumber" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.policyFromNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromNumber" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruNumberLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruNumber" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.policyThruNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruNumber" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyStatus" value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.policyStatus}" styleClass="radioLabel"
+						onclick="setFieldChange(true); enableButton();
+; "
+						>
+						<f:selectItems value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyStatusOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyStatus" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromDateLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromDate"
+                                style="white-space:nowrap"
+                                widgetVar="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromDate_DateWidget"
+                                value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.policyFromDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromDate" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyFromDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruDateLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruDate"
+                                style="white-space:nowrap"
+                                widgetVar="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruDate_DateWidget"
+                                value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.policyThruDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruDate" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationPolicyThruDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProductCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProductCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProductCode" styleClass="textInput"   value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.productCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProductCodeSelectItems" value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProductCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProductCode" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationProductCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCoveragePlanCodeLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCoveragePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCoveragePlanCode" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.coveragePlanCode}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCoveragePlanCode" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCoveragePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationResidentStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationResidentState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationResidentState" styleClass="textInput"   value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.residentState}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationResidentStateSelectItems" value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationResidentStateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationResidentState" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationResidentStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationIssueStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationIssueState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationIssueState" styleClass="textInput"   value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.issueState}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationIssueStateSelectItems" value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationIssueStateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationIssueState" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationIssueStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommissionOptionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommissionOptionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommissionOptionCode" styleClass="textInput"   value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.commissionOptionCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommissionOptionCodeSelectItems" value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommissionOptionCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommissionOptionCode" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommissionOptionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentRoleCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentRoleCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentRoleCode" styleClass="textInput"   value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.agentRoleCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentRoleCodeSelectItems" value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentRoleCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentRoleCode" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationAgentRoleCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgentLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgent" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.servicingAgent}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgent" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgentProfileLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgentProfile" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.servicingAgentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgentProfile" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="servicingAgentNameLabel"
+					  value="#{msg.servicingAgentName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="servicingAgentName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.servicingAgentName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="servicingAgentName" id="servicingAgentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgencyLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgency}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgency" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.servicingAgency}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgency" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationServicingAgencyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="servicingAgencyNameLabel"
+					  value="#{msg.servicingAgencyName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="servicingAgencyName" styleClass="text" value="#{MassPolicyProducerOfficeChangeBackingBean.servicingAgencyName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="servicingAgencyName" id="servicingAgencyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="GeneralGroup"/>
+		<table  id="generalGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommentLabel"
+					  value="#{msg.massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationComment}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputText id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationComment" styleClass="textInput"  value="#{MassPolicyProducerOfficeChangeBackingBean.massPolicyProducerOfficeChange.massPolicyProducerOfficeChangeTransactionInformation.comment}"  required="false"  maxlength="50" size="88" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationComment" id="massPolicyProducerOfficeChangeMassPolicyProducerOfficeChangeTransactionInformationCommentMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					<h:commandButton id="verifySelectionCriteria" styleClass="button"  action="#{MassPolicyProducerOfficeChangeBackingBean.verify_2}" value="#{msg.verifySelectionCriteria}" immediate="false"  onclick="return onClickVerify()"   />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="searchSelectionCriteria" styleClass="button"  action="#{MassPolicyProducerOfficeChangeBackingBean.search}" value="#{msg.searchSelectionCriteria}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.policyRecordsIndexGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="selectAndReplaceAll"/>
+		<table  id="selectAndReplaceAll"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td align="left" class="fieldMarker">
+					<s:selectBooleanCheckbox id="selectAll" value="#{MassPolicyProducerOfficeChangeBackingBean.selectAll}" immediate="true" valueChangeListener="#{MassPolicyProducerOfficeChangeBackingBean.selectAllChanged}"  onclick="setFieldChange(true);;onChangeSelectAll(this);
+;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAll" id="selectAllMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectAllLabel"
+					  value="#{msg.selectAll}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="replaceAll" value="#{MassPolicyProducerOfficeChangeBackingBean.replaceAll}" immediate="true" valueChangeListener="#{MassPolicyProducerOfficeChangeBackingBean.replaceAllChanged}"  onclick="setFieldChange(true);;onChangeReplaceAll(this);
+;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="replaceAll" id="replaceAllMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="replaceAllLabel"
+					  value="#{msg.replaceAll}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="PcrPcrs3PolhierModelDiv" width="100%">
+		<a name="PolicyRecordsIndex"/>
+        <a:dataTable id="PcrPcrs3PolhierModel" 
+           width="100%"
+           columnClasses="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelTableModel}"
+		   page="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.pcrPcrs3PolhierModelPolicySelected}" fieldName="policySelected" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="pcrPcrs3PolhierModelPolicySelected" value="#{row.policySelected}" inTable="true" onclick="setFieldChange(true);onPolicySelected(this);
+;"
+					/>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelPolicyNumber}" fieldName="policyNumber" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelPolicyStatus}" fieldName="policyStatus" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelPolicyStatus" styleClass="text" value="#{row.policyStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.pcrPcrs3PolhierModelPolicyEffectDte}" fieldName="policyEffectDte" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.policyEffectDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelProducerGrpCode}" fieldName="producerGrpCode" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelProducerGrpCode" styleClass="text" value="#{row.producerGrpCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelLvl1AgentRoleCd}" fieldName="lvl1AgentRoleCd" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelLvl1AgentRoleCd" styleClass="text" value="#{row.lvl1AgentRoleCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelLevel1AgentId}" fieldName="level1AgentId" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelLevel1AgentId" styleClass="text" value="#{row.level1AgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelLevel1AgentPro}" fieldName="level1AgentPro" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelLevel1AgentPro" styleClass="text" value="#{row.level1AgentPro}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelProductCode}" fieldName="productCode" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelProductCode" styleClass="text" value="#{row.productCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelPlanCode}" fieldName="planCode" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelIssueState}" fieldName="issueState" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelIssueState" styleClass="text" value="#{row.issueState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelResidentState}" fieldName="residentState" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelResidentState" styleClass="text" value="#{row.residentState}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelCommOptionCode}" fieldName="commOptionCode" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelCommOptionCode" styleClass="text" value="#{row.commOptionCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelOutstandingAdvanceBalance}" fieldName="outstandingAdvanceBalance" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelOutstandingAdvanceBalance" styleClass="text" value="#{row.outstandingAdvanceBalance}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelServicingOffice}" fieldName="servicingOffice" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelServicingOffice" styleClass="text" value="#{row.servicingOffice}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelServicingProducerId}" fieldName="servicingProducerId" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelServicingProducerId" styleClass="text" value="#{row.servicingProducerId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelServicingProducerProfile}" fieldName="servicingProducerProfile" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelServicingProducerProfile" styleClass="text" value="#{row.servicingProducerProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pcrPcrs3PolhierModelContractTypeCode}" fieldName="contractTypeCode" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:inputText id="pcrPcrs3PolhierModelContractTypeCode" styleClass="text" value="#{row.contractTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.pcrPcrs3PolhierModelReplaceHierarchy}" fieldName="replaceHierarchy" tableId="PcrPcrs3PolhierModel" sorter="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="pcrPcrs3PolhierModelReplaceHierarchy" value="#{row.replaceHierarchy}" inTable="true" onclick="setFieldChange(true);onReplaceHierarchyClicked(this);
+;"
+					/>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PcrPcrs3PolhierModelScroller"
+								tableId="PcrPcrs3PolhierModel"
+								tableComponent="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelTableComponent}"
+								rendered="#{MassPolicyProducerOfficeChangeBackingBean.pcrPcrs3PolhierModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{MassPolicyProducerOfficeChangeBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{MassPolicyProducerOfficeChangeBackingBean.validateSubmitEvent}" 
+           rendered="#{MassPolicyProducerOfficeChangeBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{MassPolicyProducerOfficeChangeBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{MassPolicyProducerOfficeChangeBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{MassPolicyProducerOfficeChangeBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{MassPolicyProducerOfficeChangeBackingBean.validateDeleteEvent}" 
+           rendered="#{MassPolicyProducerOfficeChangeBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+        <h:commandButton id="cmdReturnToPending" immediate="true"
+                         rendered="#{NavigationHistory.returnToPendingEventsApplicable}"
+                         action="#{NavigationHistory.returnToPendingEvents}" />
+        <h:commandButton id="cmdReturnToError" immediate="true"
+                         rendered="#{NavigationHistory.returnToErrorEventsApplicable}"
+                         action="#{NavigationHistory.returnToErrorEvents}" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{MassPolicyProducerOfficeChangeBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

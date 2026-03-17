@@ -1,0 +1,97 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html">
+
+   <!-- Include common button bar -->
+   
+        <!-- <table cellpadding="0" cellspacing="0" border="0" width="50%" style="padding: 4px">
+          <tr>
+            <td style="padding-left: 15px">
+              <h:commandButton value="Return" styleClass="buttonTiny"
+                               onclick="returnToPendingEvents()"
+                               rendered="#{NavigationHistory.returnToPendingEventsApplicable}" />
+              <h:commandButton value="Return" styleClass="buttonTiny" 
+                               onclick="returnToErrorEvents()"
+                               rendered="#{NavigationHistory.returnToErrorEventsApplicable}" />
+              <h:inputHidden id="isReturnNavigationToTopFrame"  
+                             value="#{PPlusNavigationHistory.returnNavigationToTopFrame}" />                               
+            </td>
+          </tr>
+        </table> -->
+        
+        <table cellpadding="0" cellspacing="0" border="0" width="50%" height="100%" align="right">
+        <tr>
+          <td style="padding-left: 15;">
+             <input class="buttonTiny" type="button" name="cancelbutton" id="cancelbutton" value="Cancel" onClick="cancel()"/>
+          </td>
+          <td width="33%" align="center">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="deletebutton" id="deletebutton" value="Delete" 
+                onclick="deleteOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>          
+          <td width="33%" align="right">
+            <table  cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding-right: 25px;">
+                <input class="buttonTiny" type="button"
+		name="submitbutton" id="submitbutton" value="Submit" 
+                onClick="submitOnClick()"/>
+              </td>
+            </tr>
+            </table>
+          </td>
+        </tr>
+        </table>
+      
+
+<h:outputScript>
+//<![CDATA[ 
+
+function cancel()
+{
+    var fieldChanged = getById("fieldChangeInd").value;
+    
+    if (fieldChanged == "false")
+        getById('Cancel').click();
+    else if (confirm("Are you sure you want to cancel your changes?"))
+        getById('Cancel').click();
+}
+
+function submitOnClick(){
+	getById('Submit').click();
+}
+
+function deleteOnClick(){
+	var conf = confirm("Are you sure you want to delete this record");
+    if (conf== true){
+    	getById('Delete').click();
+    	return true;
+    }else
+    	return false;
+}
+
+/**
+   Set the initial button state when the page displays.
+**/
+function setButtonState()
+{
+   if (getById('Submit') == null)
+     getById('submitbutton').disabled = true;
+   if (getById('Cancel') == null)
+     getById('cancelbutton').disabled = true;
+   if (getById('Delete') == null)
+	 getById('deletebutton').disabled = true;
+}
+
+jQuery(window).bind("load", setButtonState);
+
+//]]>
+	</h:outputScript>
+</ui:composition>

@@ -1,0 +1,199 @@
+## Modifications: ENH835, T0180, ENH1146, ENH1146B, ENH1220P, ENH1267, T0196
+##
+## Macro used to help create the reRender value for a Data Table Scroller element.
+##
+#macro(buildScrollerReRender $renderedTable)
+#foreach(${pgroup} in ${generator.getGroupsWithSumTotal(${pageTitle})})
+#if(${pgroup} == ${renderedTable})
+#set($pgroupTotals = ${generator.getFieldsWithSumTotal(${pgroup})})
+#foreach(${pgroupTotal} in ${pgroupTotals})${generator.buildFieldId(${pgroupTotal})}FirstRowIdx,${generator.buildFieldId(${pgroupTotal})}InitialTotal,#end
+#end
+#end
+#end
+##
+## End of macro
+##
+#set($groupId = $generator.getFieldNameAsId($group.label))
+#set($customCond = $group.CustomHideJavaCondition)
+#if($group.borderWidth == "Y")
+		<div style="margin-top:7px;" id="${group.tableName}Div" class="panelBody"#if($group.width) align="center" width="$group.width"#end>
+#else
+		<div style="margin-top:7px;#if(${group.hasCustomAlign()}) float:${group.align};#end" align="$group.align" id="${group.tableName}Div"#if($group.width) width="$group.width"#end>
+#end
+#if($group.name)
+		<a name="$group.name"/>
+#end
+#set($tableName = $generator.lowerCaseFirstChar($group.tableName))
+#set($cappedTableName = $generator.capitalizeFirstChar($group.tableName))
+#if($group.isTableDynamic())
+	<p:dataTable id="$group.tableName" 
+	#if($customCond)
+           		 rendered="#{${backingBean}.${customCond.function}}"
+   #end
+				 var="row"   
+		   		 rows="$group.tableRows" width="75%"       
+		   		 styleClass="complexTable"
+		         value="#{${generator.backingBeanName}.${generator.lowerCaseFirstChar(${tableName})}TableModel}"
+		   		 scrollable="true" 
+	#if($group.height != "")	   		 
+		   		 scrollHeight="$group.height"
+	#else
+				 scrollHeight="150"
+	 #end
+		   		 >
+		   
+#set($fields = $group.getAllFieldsInLayoutOrder(false, true))
+#foreach($field in $fields)
+#if(!$field.isHidden())
+					$generator.renderField($field)
+#end
+#end
+				<p:columns value="#{${generator.backingBeanName}.columns}" var="column" columnIndexVar="ind" id="columns#{ind}" >
+					<f:facet name="header">
+						#{column.columnHeader}
+					</f:facet>	
+					<s:inputText id="inputCell#{ind}" styleClass="text" value="#{row.cells[ind].cellValue}" inTable="true"
+								 onblur="#{row.cells[ind].onBlurJSFunction}" onchange="setFieldChange(true);#{row.cells[ind].onChangeJSFunction}" 
+								 maxlength="#{column.length}" size="#{column.size}" disabled="#{row.cells[ind].disabled}"/>
+					
+				</p:columns>
+	</p:dataTable>
+#else
+#if($group.isTableSelectable())
+#if($group.SelectionEvent)
+#if($group.rerender)
+        <div style="visibility: hidden">
+           <h:inputText id="${group.tableName}_SelectedRows" 
+                        value="#{${generator.BackingBeanName}.${tableName}SelectedRows}"
+                        immediate="true" 
+                        valueChangeListener="#{${generator.BackingBeanName}.${tableName}SelectedRowChanged}" >
+           		 <p:ajax id="${groupId}AjaxSupport" event="change" process="@this"#if(${group.rerender.rerender}) update="${group.rerender.rerender}"#end onstart="onAjaxSubmit()" oncomplete="#if(${group.rerender.onRerenderComplete})${group.rerender.onRerenderComplete};#end onAjaxComplete();setFieldChange(true);" />
+            </h:inputText>                                         
+        </div>
+#else
+		<div style="visibility: hidden">
+           <h:inputText id="${group.tableName}_SelectedRows" 
+                        value="#{${generator.BackingBeanName}.${tableName}SelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{${generator.BackingBeanName}.${tableName}SelectedRowChanged}" />
+        </div>
+#end
+#else
+        <h:inputHidden id="${group.tableName}_SelectedRows" 
+                       value="#{${generator.BackingBeanName}.${tableName}SelectedRows}" />
+#end
+#end
+#if($group.isTableDoubleClick())
+        <h:inputHidden id="${group.tableName}_DblClickRow" 
+                       value="#{${generator.BackingBeanName}.${tableName}DblClickRow}" />
+	    <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+           <h:commandButton action="#{${generator.BackingBeanName}.${tableName}DblClick}" 
+              id="${group.tableName}_DblClickButton" immediate="false" />
+	    </div>
+#end
+        <a:dataTable id="$group.tableName" 
+#if($group.width)
+           width="$group.width"
+#end
+#if($customCond)
+           rendered="#{${backingBean}.${customCond.function}#if($isSecured) and ${backingBean}.${id}GroupVisibleSecurityRendered#end}"
+#elseif($isSecured)
+           rendered="#{${backingBean}.${id}GroupVisibleSecurityRendered}"
+#end
+           columnClasses="#{${backingBean}.${tableName}ColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+#if(($group.tableCustomRowClasses) == "Y")          
+           rowClasses="#{${backingBean}.${tableName}RowClasses}"
+#else     
+ 	       rowClasses="rowOdd,rowEven"
+#end
+		   styleClass="complexTable"
+		   value="#{${generator.backingBeanName}.${generator.lowerCaseFirstChar(${tableName})}TableModel}"
+#if($group.tablePageable)
+		   page="#{${generator.backingBeanName}.${generator.lowerCaseFirstChar(${tableName})}DataScrollerPage}"
+		   rows="$group.tableRows"
+#end
+#if($group.isTableSelectable())
+		   rowOnClick="selectRow(this, '$group.tableName', $group.isTableMultiSelect(), event);"
+#end
+#if($group.isTableDoubleClick())
+		   rowOnDblClick="dblClickRow(this, '$group.tableName');"
+#end
+		   var="row">
+#if($group.doHeading())
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+#if($group.DynamicHeading)
+					    #{${generator.BackingBeanName}.${groupId}Label}
+#else 
+					    #{msg.${groupId}Group}
+#end
+                      		</td>
+					  		<td align="right">
+#if($group.TableAddFund)
+                                <h:commandButton image="/resources/images/addfund.gif" title="Show Extended List" immediate="false"
+                                   onclick="return showFundExtendedList(this, '${group.tableName}DivExtendedFunds', '${group.tableName}DivExtendedFundsTable')" />
+#end
+#if($group.TableAdd)
+		                        <h:commandButton image="/resources/images/new.gif" title="Add Row" action="#{${generator.BackingBeanName}.add${group.tableName}}"
+		                           id="Add${group.tableName}RowButton" value="Add" immediate="false" onclick="setScrollOffset()"/>
+#end
+#if($group.TableAddMultiple)
+					  			<h:selectOneMenu id="add${group.tableName}Count" styleClass="textInput" style="margin: 2" value="#{${generator.BackingBeanName}.add${group.tableName}Count}">
+									<f:selectItems value="#{${generator.BackingBeanName}.add${group.tableName}Options}"/>
+								</h:selectOneMenu>
+		                        <h:commandButton title="Add Rows" action="#{${generator.BackingBeanName}.add${group.tableName}}"
+		                           id="Add${group.tableName}RowsButton" value="Add" immediate="false" styleClass="buttonTiny"/>
+#end
+#if($group.TableDelete)
+		                        <h:commandButton image="/resources/images/delete.gif" title="Delete Selected Row" action="#{${generator.BackingBeanName}.remove${group.tableName}}"
+		                           id="Remove${group.tableName}RowButton" value="Remove" immediate="false" onclick="setScrollOffset()"/>
+#end
+		            		</td>
+
+#if(($group.tableExport) != "N")
+							<td align="right"><h:commandLink id="addlink" action="#{${generator.BackingBeanName}.generateExcelFileToExport${cappedTableName}Data}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+#end
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+#end
+#set($fields = $group.getAllFieldsInLayoutOrder(false, true))
+#foreach($field in $fields)
+#if(!$field.isHidden())
+$generator.renderField($field)
+#end
+#end
+#if($group.tablePageable)
+			<f:facet name="footer">
+				<a:dataScroller id="${group.tableName}Scroller"
+								tableId="${group.tableName}"
+								tableComponent="#{${generator.BackingBeanName}.${generator.lowerCaseFirstChar(${group.tableName})}TableComponent}"
+								rendered="#{${generator.BackingBeanName}.${generator.lowerCaseFirstChar(${group.tableName})}TableComponent.multiplePages}" />
+			</f:facet>
+#else
+## Empty footer included to prevent merging of bottom borders of the last row and table itself; thus ensuring presentation consistent with pageable tables
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+#end
+		</a:dataTable>
+#end
+		</div>
+#if($group.TableAddFund)
+		<div id="${group.tableName}DivExtendedFunds" style="display:none; visibility:hidden; overflow-x:hidden; overflow-y:auto">
+			<ui:include src="/fundExtendedList.xhtml">
+				<ui:param name="FundExtendedList" value="#{${generator.BackingBeanName}.${tableName}ExtendedListModel}" />
+				<ui:param name="FundExtendedListTableId" value="${group.tableName}DivExtendedFundsTable" />
+			</ui:include>
+		</div>
+#end

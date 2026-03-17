@@ -1,0 +1,213 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerDistributionTableIndex.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+	  if(getById("AprModel_SelectedRows")!=null)	
+          onLoadSelect("AprModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/financials/TemplateSelection_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.financials.TemplateSelection" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerDistributionTableIndexBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerDistributionTableIndexBackingBean" value="#{ProducerDistributionTableIndexBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerDistributionTableIndexBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerDistributionTableIndexBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="validationErrorsProcessAction" value="#{ProducerDistributionTableIndexBackingBean.validationErrorsProcessAction}" />
+        <h:inputHidden id="page" value="#{ProducerDistributionTableIndexBackingBean.page}" />
+        <h:inputHidden id="operation" value="#{ProducerDistributionTableIndexBackingBean.operation}" />
+        <h:inputHidden id="templateInd" value="#{ProducerDistributionTableIndexBackingBean.templateInd}" />
+        <h:inputHidden id="indexSerialKeyNo" value="#{ProducerDistributionTableIndexBackingBean.indexSerialKeyNo}" />
+        <h:inputHidden id="indMainDetailMode" value="#{ProducerDistributionTableIndexBackingBean.indMainDetailMode}" />
+        <h:inputHidden id="mainDetailMode" value="#{ProducerDistributionTableIndexBackingBean.mainDetailMode}" />
+        <h:inputHidden id="isRealtimeValidationWarningMessageDialogVisible" value="#{ProducerDistributionTableIndexBackingBean.isRealtimeValidationWarningMessageDialogVisible}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="TemplateType"/>
+     	<table  id="templateType"  class="panelBody" cellpadding="1" cellspacing="0" align="center">
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.templateInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="templateTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.templateType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="templateType" value="#{ProducerDistributionTableIndexBackingBean.templateType}" styleClass="text" disabled="#{booleanProxy.trueValue}" 
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+
+					<p:message for="templateType" id="templateTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AprModelDiv" width="75%">
+		<a name="TemplateTable"/>
+        <h:inputHidden id="AprModel_SelectedRows" 
+                       value="#{ProducerDistributionTableIndexBackingBean.aprModelSelectedRows}" />
+        <a:dataTable id="AprModel" 
+           width="75%"
+           columnClasses="#{ProducerDistributionTableIndexBackingBean.aprModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerDistributionTableIndexBackingBean.aprModelTableModel}"
+		   page="#{ProducerDistributionTableIndexBackingBean.aprModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AprModel', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="aprModelAgentIdHeaderText" value="#{msg.aprModelAgentId}" />
+					</f:facet>
+					<s:inputText id="aprModelAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="aprModelCorporateNameHeaderText" value="#{msg.aprModelCorporateName}" />
+					</f:facet>
+					<s:inputText id="aprModelCorporateName" styleClass="text" value="#{row.corporateName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AprModelScroller"
+								tableId="AprModel"
+								tableComponent="#{ProducerDistributionTableIndexBackingBean.aprModelTableComponent}"
+								rendered="#{ProducerDistributionTableIndexBackingBean.aprModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="select" styleClass="button"  action="#{ProducerDistributionTableIndexBackingBean.processSelect}" value="#{msg.select}" immediate="false"    />
+						<p:tooltip for="select" value="#{msg.select__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cancel" styleClass="button"  action="#{ProducerDistributionTableIndexBackingBean.cancelTemplate}" value="#{msg.cancel}" immediate="true"    />
+						<p:tooltip for="cancel" value="#{msg.cancel__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerDistributionTableIndexBackingBean.submit}" 
+           actionListener="#{ProducerDistributionTableIndexBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerDistributionTableIndexBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{ProducerDistributionTableIndexBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerDistributionTableIndexBackingBean.delete}" 
+           actionListener="#{ProducerDistributionTableIndexBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerDistributionTableIndexBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerDistributionTableIndexBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

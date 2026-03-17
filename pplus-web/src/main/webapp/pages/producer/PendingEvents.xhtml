@@ -1,0 +1,835 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PendingEvents.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          criteriasDisabled();
+	  if(getById("PendingEventsInqDcIndexLine_SelectedRows")!=null)	
+          onLoadSelect("PendingEventsInqDcIndexLine");
+
+		  prepareApproverInfoModalDialogControls();
+		  hideApproverInfoModalDialog();
+          if (isApproverInfoModalDialogRendered())
+          	displayApproverInfoModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/PendingEvents_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.PendingEvents" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PendingEventsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PendingEventsBackingBean" value="#{PendingEventsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PendingEventsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PendingEventsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="fieldChangeVal" value="#{PendingEventsBackingBean.fieldChangeVal}" />
+        <h:inputHidden id="enableNextBtn" value="#{PendingEventsBackingBean.enableNextBtn}" />
+        <h:inputHidden id="enablePrevBtn" value="#{PendingEventsBackingBean.enablePrevBtn}" />
+        <h:inputHidden id="criteriaDisabled" value="#{PendingEventsBackingBean.criteriaDisabled}" />
+        <h:inputHidden id="deleteStatus" value="#{PendingEventsBackingBean.deleteStatus}" />
+        <h:inputHidden id="isUserIdPresent" value="#{PendingEventsBackingBean.isUserIdPresent}" />
+        <h:inputHidden id="withdrawApproval" value="#{PendingEventsBackingBean.withdrawApproval}" />
+        <h:inputHidden id="isAlreadyApprover" value="#{PendingEventsBackingBean.isAlreadyApprover}" />
+        <h:inputHidden id="operation" value="#{PendingEventsBackingBean.operation}" />
+        <h:inputHidden id="isSearchForApprover" value="#{PendingEventsBackingBean.isSearchForApprover}" />
+        <h:inputHidden id="isApproverInfoDialogVisible" value="#{PendingEventsBackingBean.isApproverInfoDialogVisible}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchType"/>
+		<table  id="searchType"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{PendingEventsBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{PendingEventsBackingBean.pendingEventsSearchOptionChanged}"						onclick="setFieldChange(true); ;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{PendingEventsBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchCriteria"/>
+		<table  id="searchCriteria"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentIdLabel"
+					  value="#{msg.agentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentId" styleClass="textInput"  value="#{PendingEventsBackingBean.agentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);criteriasDisabled();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentId" id="agentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="searchCompanyCode" styleClass="textInput"   value="#{PendingEventsBackingBean.searchCompanyCode}" 
+onchange="setFieldChange(true);;criteriasDisabled();
+;">
+						<f:selectItems id="searchCompanyCodeSelectItems" value="#{PendingEventsBackingBean.searchCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="searchCompanyCode" id="searchCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentProfileLabel"
+					  value="#{msg.agentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentProfile" styleClass="textInput"  value="#{PendingEventsBackingBean.agentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);criteriasDisabled();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentProfile" id="agentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterIdLabel"
+					  value="#{msg.masterId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterId" styleClass="textInput"  value="#{PendingEventsBackingBean.masterId}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="masterId" id="masterIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{PendingEventsBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;criteriasDisabled();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;criteriasDisabled();
+;" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dcTrxLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.dcTrx}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="dcTrx" styleClass="textInput"   value="#{PendingEventsBackingBean.dcTrx}" 
+onchange="setFieldChange(true);;criteriasDisabled();
+;">
+						<f:selectItems id="dcTrxSelectItems" value="#{PendingEventsBackingBean.dcTrxOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="dcTrx" id="dcTrxMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originatorCodeLabel"
+					  value="#{msg.originatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="originatorCode" styleClass="textInput"  value="#{PendingEventsBackingBean.originatorCode}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);criteriasDisabled();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="originatorCode" id="originatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="resultFilterGroup"/>
+		<table  id="resultFilterGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="85%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="revDelIndicator" value="#{PendingEventsBackingBean.revDelIndicator}" immediate="true" valueChangeListener="#{PendingEventsBackingBean.showRevDelIndChanged}"   
+					>
+						<p:ajax id="revDelIndicatorAjaxSupport" event="click" process="@this" update=":errorMessages,revDelIndicator" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); setFieldChange(true);onAjaxComplete()" />
+					</s:selectBooleanCheckbox>
+
+					<p:message for="revDelIndicator" id="revDelIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="revDelIndicatorLabel"
+					  value="#{msg.revDelIndicator}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="90%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="30%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="searchBtn" styleClass="button"  action="#{PendingEventsBackingBean.processSearch}" value="#{msg.searchBtn}" immediate="false"    />
+						<p:tooltip for="searchBtn" value="#{msg.searchBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="30%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="searchForApproval" styleClass="button"  action="#{PendingEventsBackingBean.displayPendingTransactions}" value="#{msg.searchForApproval}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="PendingEventsInqDcIndexLineDiv" width="80%">
+		<a name="IndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PendingEventsInqDcIndexLine_SelectedRows" 
+                        value="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PendingEventsInqDcIndexLine" 
+           width="80%"
+           columnClasses="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineTableModel}"
+		   page="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PendingEventsInqDcIndexLine', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.pendingEventsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PendingEventsBackingBean.generateExcelFileToExportPendingEventsInqDcIndexLineData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineDeletedRevisedInd}" fieldName="deletedRevisedInd" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLineDeletedRevisedInd" styleClass="text" value="#{row.deletedRevisedInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineApprovalInd}" fieldName="approvalInd" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLineApprovalInd" styleClass="text" value="#{row.approvalInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineCompanyCode}" fieldName="companyCode" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLineCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLinePolicyNumber}" fieldName="policyNumber" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLinePolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineAgentId}" fieldName="agentId" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLineAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineAgentProfile}" fieldName="agentProfile" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLineAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineEffectiveDate}" fieldName="effectiveDate" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineTrxCode}" fieldName="trxCode" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLineTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineTrxAmount}" fieldName="trxAmount" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLineTrxAmount" value="#{row.trxAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.pendingEventsInqPendingEventsInqDcIndexLineOriginatorCode}" fieldName="originatorCode" tableId="PendingEventsInqDcIndexLine" sorter="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineSorter}"/>
+					</f:facet>
+					<s:inputText id="pendingEventsInqPendingEventsInqDcIndexLineOriginatorCode" styleClass="text" value="#{row.originatorCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PendingEventsInqDcIndexLineScroller"
+								tableId="PendingEventsInqDcIndexLine"
+								tableComponent="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineTableComponent}"
+								rendered="#{PendingEventsBackingBean.pendingEventsInqDcIndexLineTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="20%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewApprovers" styleClass="button"  action="#{PendingEventsBackingBean.showApprovers}" value="#{msg.viewApprovers}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="approveWithdraw" styleClass="button"  action="#{PendingEventsBackingBean.processApproveWithdraw}" value="#{msg.approveWithdraw}" immediate="false"  onclick="return onApproveWithdraw()"   />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewButton" styleClass="button"  action="#{PendingEventsBackingBean.processView}" value="#{msg.viewButton}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="delete" styleClass="button"  action="#{PendingEventsBackingBean.processDelete}" value="#{msg.delete}" immediate="false"  onclick="return onDelete()"   />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="exportAllRecordsBtn" styleClass="button"  action="#{PendingEventsBackingBean.exportAllRecords}" value="#{msg.exportAllRecordsBtn}" immediate="false"   onblur="stopWaiting();"  />
+						<p:tooltip for="exportAllRecordsBtn" value="#{msg.exportAllRecordsBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="25%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="prevBtn" styleClass="button"  action="#{PendingEventsBackingBean.getPreviousSetOfRecords}" value="#{msg.prevBtn}" immediate="false"    />
+						<p:tooltip for="prevBtn" value="#{msg.prevBtn__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="nextBtn" styleClass="button"  action="#{PendingEventsBackingBean.getNextSetOfRecords}" value="#{msg.nextBtn}" immediate="false"    />
+						<p:tooltip for="nextBtn" value="#{msg.nextBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PendingEventsBackingBean.submit}" 
+           actionListener="#{PendingEventsBackingBean.validateSubmitEvent}" 
+           rendered="#{PendingEventsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PendingEventsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PendingEventsBackingBean.delete}" 
+           actionListener="#{PendingEventsBackingBean.validateDeleteEvent}" 
+           rendered="#{PendingEventsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PendingEventsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{PendingEventsBackingBean}" dialogId="approverInfoModalDialog" cappedDialogId="ApproverInfoModalDialog" title="">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transactionCodeLabel"
+					  value="#{msg.transactionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="transactionCode" styleClass="text" value="#{PendingEventsBackingBean.transactionCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="transactionCode" id="transactionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="transactionAmountLabel"
+					  value="#{msg.transactionAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="transactionAmount" value="#{PendingEventsBackingBean.transactionAmount}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="transactionAmount" id="transactionAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="numOfApproversLabel"
+					  value="#{msg.numOfApprovers}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="numOfApprovers" styleClass="text" value="#{PendingEventsBackingBean.numOfApprovers}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="numOfApprovers" id="numOfApproversMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originalUserIdLabel"
+					  value="#{msg.originalUserId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="originalUserId" styleClass="text" value="#{PendingEventsBackingBean.originalUserId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="originalUserId" id="originalUserIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ApproverModelDiv" width="75%">
+		<a name="ApproverInfoIndex"/>
+        <a:dataTable id="ApproverModel" 
+           width="75%"
+           columnClasses="#{PendingEventsBackingBean.approverModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PendingEventsBackingBean.approverModelTableModel}"
+		   page="#{PendingEventsBackingBean.approverModelDataScrollerPage}"
+		   rows="5"
+
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.approverModelApproverUserId}" fieldName="approverUserId" tableId="ApproverModel" sorter="#{PendingEventsBackingBean.approverModelSorter}"/>
+					</f:facet>
+					<s:inputText id="approverModelApproverUserId" styleClass="text" value="#{row.approverUserId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.approverModelApprovalDate}" fieldName="approvalDate" tableId="ApproverModel" sorter="#{PendingEventsBackingBean.approverModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.approvalDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ApproverModelScroller"
+								tableId="ApproverModel"
+								tableComponent="#{PendingEventsBackingBean.approverModelTableComponent}"
+								rendered="#{PendingEventsBackingBean.approverModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

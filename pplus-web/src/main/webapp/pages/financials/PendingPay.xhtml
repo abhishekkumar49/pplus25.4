@@ -1,0 +1,799 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PendingPay.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchType_changed();
+          lowLevelSearchType_changed();
+          setFieldChange(false);
+          enableAll();
+          enablePolicy();
+	  if(getById("ProducerPaymentRecordsApayOccursData_SelectedRows")!=null)	
+          onLoadSelect("ProducerPaymentRecordsApayOccursData");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/financials/PendingPay_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function searchType_changed()
+    {
+        if (getById("searchType") == null)
+            return;
+        var fieldValue = getById("searchType").value
+        if (fieldValue == "SA" || 
+             fieldValue == "SH" || 
+             fieldValue == "SV")
+        {
+            var obj = getById("account");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("account");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+    }
+
+    
+    function lowLevelSearchType_changed()
+    {
+        if (getById("lowLevelSearchType") == null)
+            return;
+        var fieldValue = getById("lowLevelSearchType").value
+        if (fieldValue == "E")
+        {
+			var obj = getById("account");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("account");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+        if (fieldValue == "A" || 
+             fieldValue == "B" || 
+             fieldValue == "C" || 
+             fieldValue == "D")
+        {
+            if (getById("account") != null) {
+                getById("account").value = '';
+            }
+        }
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.financials.PendingPay" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PendingPayBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PendingPayBackingBean" value="#{PendingPayBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PendingPayBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PendingPayBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="enableNextBtn" value="#{PendingPayBackingBean.enableNextBtn}" />
+        <h:inputHidden id="enablePrevBtn" value="#{PendingPayBackingBean.enablePrevBtn}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="searchOptionGroup"/>
+		<table  id="searchOptionGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.searchCriteriaGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="searchType" styleClass="textInput"   value="#{PendingPayBackingBean.searchType}" 
+onchange="setFieldChange(true);searchType_changed();setFieldChange(false);
+;">
+						<f:selectItems id="searchTypeSelectItems" value="#{PendingPayBackingBean.searchTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lowLevelSearchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.lowLevelSearchType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="lowLevelSearchType" styleClass="textInput"   value="#{PendingPayBackingBean.lowLevelSearchType}" 
+onchange="setFieldChange(true);lowLevelSearchType_changed();setFieldChange(false);
+enablePolicy();
+;">
+						<f:selectItems id="lowLevelSearchTypeSelectItems" value="#{PendingPayBackingBean.lowLevelSearchTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="lowLevelSearchType" id="lowLevelSearchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="eventListLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.eventList}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="eventList" styleClass="textInput"   value="#{PendingPayBackingBean.eventList}" 
+onchange="setFieldChange(true);;setFieldChange(false);
+;">
+						<f:selectItems id="eventListSelectItems" value="#{PendingPayBackingBean.eventListOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="eventList" id="eventListMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dateSearchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.dateSearchType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="dateSearchType" value="#{PendingPayBackingBean.dateSearchType}" styleClass="radioLabel"
+						onclick="setFieldChange(true); setFieldChange(false);
+enableAll();
+; "
+						>
+						<f:selectItems value="#{PendingPayBackingBean.dateSearchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="dateSearchType" id="dateSearchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="searchDataGroup"/>
+		<table  id="searchDataGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startDateLabel"
+					  value="#{msg.startDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="startDate"
+                                style="white-space:nowrap"
+                                widgetVar="startDate_DateWidget"
+                                value="#{PendingPayBackingBean.startDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;setFieldChange(false);
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;setFieldChange(false);
+;" />
+                    </s:calendar>
+
+					<p:message for="startDate" id="startDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{PendingPayBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;setFieldChange(false);
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;setFieldChange(false);
+;" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accountLabel"
+					  value="#{msg.account}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<p:autoComplete id="account"
+									styleClass="textInput"
+									value="#{PendingPayBackingBean.account}"
+									required="false"
+									maxlength="12"
+									size="15"
+									onchange="setFieldChange(true);"
+									completeMethod="#{PendingPayBackingBean.getAccountSuggestions}"
+									var="result"
+									itemValue="#{result.value}"
+									itemLabel="#{result.value}"
+									converter="SelectItemAccountConverter"
+									onstart="if(document.isWaitingForCompletion){document.isWaitingForCompletion=null;onAjaxComplete();}else{onAjaxSubmit();document.isWaitingForCompletion=true;}" 
+									oncomplete="onAjaxComplete()">
+						<p:column>
+							<h:outputText value="#{result.value}">
+								<f:converter converterId="DisplayConverter" />
+							</h:outputText>
+						</p:column>
+						<p:column>
+							<h:outputText value="#{result.label}">
+								<f:converter converterId="DisplayConverter" />
+							</h:outputText>
+						</p:column>
+					</p:autoComplete>
+
+					<p:message for="account" id="accountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nextSchDateLabel"
+					  value="#{msg.nextSchDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="nextSchDate" value="#{PendingPayBackingBean.nextSchDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="nextSchDate" id="nextSchDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="accountGroup"/>
+		<table  id="accountGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agntPriAcctBalLabel"
+					  value="#{msg.agntPriAcctBal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agntPriAcctBal" value="#{PendingPayBackingBean.agntPriAcctBal}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agntPriAcctBal" id="agntPriAcctBalMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="netPendPayBalLabel"
+					  value="#{msg.netPendPayBal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="netPendPayBal" value="#{PendingPayBackingBean.netPendPayBal}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="netPendPayBal" id="netPendPayBalMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dtccAccBalLabel"
+					  value="#{msg.dtccAccBal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="dtccAccBal" value="#{PendingPayBackingBean.dtccAccBal}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="dtccAccBal" id="dtccAccBalMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="15%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{PendingPayBackingBean.getAgentPaymentRecords}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="exportAllRecordsBtn" styleClass="button"  action="#{PendingPayBackingBean.exportAllRecords}" value="#{msg.exportAllRecordsBtn}" immediate="false"   onblur="stopWaiting();"  />
+						<p:tooltip for="exportAllRecordsBtn" value="#{msg.exportAllRecordsBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" valign="top">
+		<div style="margin-top:7px;" align="center" id="ProducerPaymentRecordsApayOccursDataDiv" width="100%">
+		<a name="pendingPayRecordsGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ProducerPaymentRecordsApayOccursData_SelectedRows" 
+                        value="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ProducerPaymentRecordsApayOccursData" 
+           width="100%"
+           columnClasses="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataTableModel}"
+		   page="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ProducerPaymentRecordsApayOccursData', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.pendingPayRecordGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PendingPayBackingBean.generateExcelFileToExportProducerPaymentRecordsApayOccursDataData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataPolicyNumber}" fieldName="policyNumber" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataProcessDate}" fieldName="processDate" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataTransId}" fieldName="transId" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataTransId" styleClass="text" value="#{row.transId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataReversalCode}" fieldName="reversalCode" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataReversalCode" styleClass="text" value="#{row.reversalCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataContraPremiumInd}" fieldName="contraPremiumInd" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataContraPremiumInd" styleClass="text" value="#{row.contraPremiumInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataPaidAgentId}" fieldName="paidAgentId" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataPaidAgentId" styleClass="text" value="#{row.paidAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataPaidAgentNumber}" fieldName="paidAgentNumber" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataPaidAgentNumber" styleClass="text" value="#{row.paidAgentNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataDistribAgentId}" fieldName="distribAgentId" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataDistribAgentId" styleClass="text" value="#{row.distribAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataDistributionSplit}" fieldName="distributionSplit" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataDistributionSplit" styleClass="text" value="#{row.distributionSplit}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataRealAmountPaid}" fieldName="realAmountPaid" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataRealAmountPaid" value="#{row.realAmountPaid}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataOtherRealAmount}" fieldName="otherRealAmount" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataOtherRealAmount" value="#{row.otherRealAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataPaymentAccount}" fieldName="paymentAccount" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataPaymentAccount" styleClass="text" value="#{row.paymentAccount}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataPostingAmountSign}" fieldName="postingAmountSign" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataPostingAmountSign" styleClass="text" value="#{row.postingAmountSign}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataDistribAcctId}" fieldName="distribAcctId" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataDistribAcctId" styleClass="text" value="#{row.distribAcctId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataHeldIndicator}" fieldName="heldIndicator" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText id="producerPaymentRecordsProducerPaymentRecordsApayOccursDataHeldIndicator" styleClass="text" value="#{row.heldIndicator}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.producerPaymentRecordsProducerPaymentRecordsApayOccursDataEffectiveDate}" fieldName="effectiveDate" tableId="ProducerPaymentRecordsApayOccursData" sorter="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProducerPaymentRecordsApayOccursDataScroller"
+								tableId="ProducerPaymentRecordsApayOccursData"
+								tableComponent="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataTableComponent}"
+								rendered="#{PendingPayBackingBean.producerPaymentRecordsApayOccursDataTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="15%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="prevBtn" styleClass="button"  action="#{PendingPayBackingBean.getPreviousSetOfRecords}" value="#{msg.prevBtn}" immediate="false"    />
+						<p:tooltip for="prevBtn" value="#{msg.prevBtn__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="nextBtn" styleClass="button"  action="#{PendingPayBackingBean.getNextSetOfRecords}" value="#{msg.nextBtn}" immediate="false"    />
+						<p:tooltip for="nextBtn" value="#{msg.nextBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PendingPayBackingBean.submit}" 
+           actionListener="#{PendingPayBackingBean.validateSubmitEvent}" 
+           rendered="#{PendingPayBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PendingPayBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PendingPayBackingBean.delete}" 
+           actionListener="#{PendingPayBackingBean.validateDeleteEvent}" 
+           rendered="#{PendingPayBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PendingPayBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

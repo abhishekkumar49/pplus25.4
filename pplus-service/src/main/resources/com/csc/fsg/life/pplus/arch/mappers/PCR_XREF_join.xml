@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="PCR_XREF">
+
+	<resultMap id="PcrxrefResult" type="Pcrxref">
+		<result property="polNumber" column="POLICY_NUMBER" />
+		<result property="polEffDate" column="POLICY_EFFECT_DTE" />
+		<result property="appSignedDate" column="APP_SIGNED_DTE" />
+		<result property="insuredLastName" column="INSURED_LAST_NAME" />
+		<result property="issueState" column="ISSUE_STATE" />
+		<result property="residentState" column="RESIDENT_STATE" />
+	</resultMap>
+   
+   <select id="selectListFromPcrxref" resultMap="PcrxrefResult" parameterType="Pcrxref">
+      Select P.POLICY_NUMBER, P.POLICY_EFFECT_DTE, P.APP_SIGNED_DTE, P.INSURED_LAST_NAME, P.ISSUE_STATE , P.RESIDENT_STATE
+      FROM
+         ${schema}.PCR as P,
+         ${schema}.XREF as X
+      where
+         X.AGENT_ID = #{agentID} and
+         X.COMPANY_CD = #{companyCode} and
+         X.RECORD_TYPE = '1' and 
+         P.POLICY_NUMBER = X.POLICY_NUM 
+         FETCH FIRST 200 ROWS ONLY
+   </select>
+</mapper>

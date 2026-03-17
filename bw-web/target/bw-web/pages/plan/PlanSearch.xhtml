@@ -1,0 +1,395 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PlanSearch.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+	  if(getById("PlanResult_SelectedRows")!=null)	
+          onLoadSelect("PlanResult");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/plan/PlanSearch_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.plan.PlanSearch" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PlanSearchBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PlanSearchBackingBean" value="#{PlanSearchBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PlanSearchBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PlanSearchBackingBean.scrollOffset}" />
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.searchByIdentifier}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planPageTypeLabel"
+					  value="#{msg.planPageType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="planPageType" value="#{PlanSearchBackingBean.planPageType}" styleClass="radioLabel"
+immediate="true" valueChangeListener="#{PlanSearchBackingBean.onPlanPageTypeChange}"						onclick="setFieldChange(true); ;this.form.onsubmit();this.form.submit(); "
+ 						disabled="#{PlanSearchBackingBean.planPageTypeRendered}"
+						>
+						<f:selectItems value="#{PlanSearchBackingBean.planPageTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="planPageType" id="planPageTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planInfoSourceInfoIdLabel"
+					  value="#{msg.planInfoSourceInfoId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planInfoSourceInfoId" styleClass="textInput"  value="#{PlanSearchBackingBean.planInfo.sourceInfoId}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="planInfoSourceInfoId" id="planInfoSourceInfoIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planInfoSourceInfoNameLabel"
+					  value="#{msg.planInfoSourceInfoName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planInfoSourceInfoName" styleClass="textInput"  value="#{PlanSearchBackingBean.planInfo.sourceInfoName}"  required="false"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="planInfoSourceInfoName" id="planInfoSourceInfoNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planInfoPlanTypeLabel"
+					  value="#{msg.planInfoPlanType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planInfoPlanType" styleClass="textInput"   value="#{PlanSearchBackingBean.planInfo.planType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="planInfoPlanTypeSelectItems" value="#{PlanSearchBackingBean.planInfoPlanTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planInfoPlanType" id="planInfoPlanTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planInfoPlanEffDateLabel"
+					  value="#{msg.planInfoPlanEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="planInfoPlanEffDate"
+                                style="white-space:nowrap"
+                                widgetVar="planInfoPlanEffDate_DateWidget"
+                                value="#{PlanSearchBackingBean.planInfo.planEffDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="planInfoPlanEffDate" id="planInfoPlanEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{PlanSearchBackingBean.search}" value="#{msg.search}" immediate="false"  disabled="#{PlanSearchBackingBean.searchRendered}" />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.planSearchResults}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="4" >
+		<div style="margin-top:7px;" align="center" id="PlanResultDiv" width="100%">
+		<a name="PlanResultsIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PlanResult_SelectedRows" 
+                        value="#{PlanSearchBackingBean.planResultSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PlanSearchBackingBean.planResultSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PlanResult" 
+           width="100%"
+           columnClasses="#{PlanSearchBackingBean.planResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+           rowClasses="#{PlanSearchBackingBean.planResultRowClasses}"
+		   styleClass="complexTable"
+		   value="#{PlanSearchBackingBean.planResultTableModel}"
+		   page="#{PlanSearchBackingBean.planResultDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'PlanResult', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsPlanResultPlanIDHeaderText" value="#{msg.planResultsPlanResultPlanID}" />
+					</f:facet>
+					<s:inputText id="planResultsPlanResultPlanID" styleClass="text" value="#{row.planID}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsPlanResultPlanNameHeaderText" value="#{msg.planResultsPlanResultPlanName}" />
+					</f:facet>
+					<s:inputText id="planResultsPlanResultPlanName" styleClass="text" value="#{row.planName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="planResultsPlanResultPlanTypeHeaderText" value="#{msg.planResultsPlanResultPlanType}" />
+					</f:facet>
+					<s:inputText id="planResultsPlanResultPlanType" styleClass="text" value="#{row.planType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PlanResultScroller"
+								tableId="PlanResult"
+								tableComponent="#{PlanSearchBackingBean.planResultTableComponent}"
+								rendered="#{PlanSearchBackingBean.planResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PlanSearchBackingBean.processSubmit}" 
+           rendered="#{PlanSearchBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PlanSearchBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{PlanSearchBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return onCancel()" 
+           rendered="#{PlanSearchBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PlanSearchBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

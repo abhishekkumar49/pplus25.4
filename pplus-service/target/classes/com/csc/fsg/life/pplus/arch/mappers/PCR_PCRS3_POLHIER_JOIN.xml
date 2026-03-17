@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1271, PPLUSDEV-2021, ENH0789 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="PCR_PCRS3_POLHIER">
+	
+	<resultMap id="PCR_POLHIER_Result" type="PCR_PCRS3_POLHIER">
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="policyStatus" column="POLICY_STATUS" />
+		<result property="policyEffectDte" column="POLICY_EFFECT_DTE" />
+		<result property="producerGrpCode" column="PRODUCER_GRP_CODE" />
+		<result property="lvl1AgentRoleCd" column="LVL1_AGENT_ROLE_CD" />
+		<result property="level1AgentId" column="LEVEL1_AGENT_ID" />
+		<result property="level1AgentPro" column="LEVEL1_AGENT_PRO" />
+		<result property="productCode" column="PRODUCT_CODE" />
+		<result property="planCode" column="COVERAGE_PLAN_CODE" />
+		<result property="issueState" column="ISSUE_STATE" />
+		<result property="residentState" column="RESIDENT_STATE" />
+		<result property="commOptionCode" column="COMM_OPTION_CODE" />
+		<result property="outstandingAdvanceBalance" column="ADVANCE_BALANCE" />
+		<result property="servicingOffice" column="SERVICE_AGY_CODE" />
+		<result property="hierarchyLevel" column="HIERARCHY_LEVEL" />
+		<result property="contractTypeCode" column="CONTRACT_TYPE_CODE" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="terminationDte" column="TERMINATION_DTE" />
+	</resultMap>
+	
+	<resultMap id="PCR_PCRS3_Result" type="PCR_PCRS3_POLHIER">
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="policyStatus" column="POLICY_STATUS" />
+		<result property="policyEffectDte" column="POLICY_EFFECT_DTE" />
+		<result property="productCode" column="PRODUCT_CODE" />
+		<result property="planCode" column="COVERAGE_PLAN_CODE" />
+		<result property="issueState" column="ISSUE_STATE" />
+		<result property="residentState" column="RESIDENT_STATE" />
+		<result property="commOptionCode" column="COMM_OPTION_CODE" />
+		<result property="outstandingAdvanceBalance" column="ADVANCE_BAL_AMT" />
+		<result property="servicingOffice" column="SERVICE_AGY_CODE" />
+		<result property="servicingProducerId" column="SERV_AGENT_ID" />
+		<result property="servicingProducerProfile" column="SERV_AGENT_PROFILE" />
+	</resultMap>
+	
+	<resultMap id="PCR_Result" type="PCR_PCRS3_POLHIER">
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="policyStatus" column="POLICY_STATUS" />
+		<result property="policyEffectDte" column="POLICY_EFFECT_DTE" />
+		<result property="productCode" column="PRODUCT_CODE" />
+		<result property="planCode" column="COVERAGE_PLAN_CODE" />
+		<result property="issueState" column="ISSUE_STATE" />
+		<result property="residentState" column="RESIDENT_STATE" />
+		<result property="commOptionCode" column="COMM_OPTION_CODE" />
+		<result property="outstandingAdvanceBalance" column="ADVANCE_BAL_AMT" />
+		<result property="servicingOffice" column="SERVICE_AGY_CODE" />
+	</resultMap>
+	
+	<resultMap id="PCR_PCRS3_POLHIER_Result" type="PCR_PCRS3_POLHIER">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="policyStatus" column="POLICY_STATUS" />
+		<result property="policyEffectDte" column="POLICY_EFFECT_DTE" />
+		<result property="producerGrpCode" column="PRODUCER_GRP_CODE" />
+		<result property="productCode" column="PRODUCT_CODE" />
+		<result property="planCode" column="COVERAGE_PLAN_CODE" />
+		<result property="issueState" column="ISSUE_STATE" />
+		<result property="residentState" column="RESIDENT_STATE" />
+		<result property="commOptionCode" column="COMM_OPTION_CODE" />
+		<result property="outstandingAdvanceBalance" column="ADVANCE_BAL_AMT" />
+		<result property="servicingOffice" column="SERVICE_AGY_CODE" />
+		<result property="contractTypeCode" column="CONTRACT_TYPE_CODE" />
+		<result property="servicingProducerId" column="SERV_AGENT_ID" />
+		<result property="servicingProducerProfile" column="SERV_AGENT_PROFILE" />
+	</resultMap>
+	
+	<select id="selectPolicyListByHierarchyProducer" resultMap="PCR_POLHIER_Result" parameterType="PCR_PCRS3_POLHIER">
+		SELECT DISTINCT 
+			PCR.POLICY_NUMBER,
+			PCR.POLICY_STATUS,
+			PCR.POLICY_EFFECT_DTE,
+			POLHIER.PRODUCER_GRP_CODE,
+			POLHIER.LVL1_AGENT_ROLE_CD,
+			POLHIER.LEVEL1_AGENT_ID,
+			POLHIER.LEVEL1_AGENT_PRO,
+			PCR.PRODUCT_CODE,
+			PCR.COVERAGE_PLAN_CODE,
+			PCR.ISSUE_STATE,
+			PCR.RESIDENT_STATE,
+			PCR.COMM_OPTION_CODE,
+			POLHIER.ADVANCE_BALANCE,
+			PCR.SERVICE_AGY_CODE,
+			POLHIER.HIERARCHY_LEVEL,
+			POLHIER.CONTRACT_TYPE_CODE,
+			POLHIER.AGENT_ID,
+			POLHIER.AGENT_PROFILE,
+			POLHIER.TERMINATION_DTE 
+			 
+			FROM ${schema}.PCR AS PCR,${schema}.POLHIER AS POLHIER,${schema}.PCRS3 AS PCRS3
+				WHERE PCR.COMPANY_CODE = POLHIER.COMPANY_CODE
+						AND PCR.POLICY_NUMBER = POLHIER.POLICY_NUMBER
+						AND POLHIER.COMPANY_CODE = #{companyCode}
+						AND <![CDATA[POLHIER.HIER_EFFECT_DTE <= #{policyEffectDte}]]>
+						AND <![CDATA[POLHIER.TERMINATION_DTE = '9999-12-31']]>
+					
+					<if test="currentAgentId != null and currentAgentId != ''">
+		        		AND POLHIER.AGENT_ID = #{currentAgentId}
+		        		<if test="level1AgentId != null and level1AgentId != ''">
+		        	 		AND POLHIER.LEVEL1_AGENT_ID = #{level1AgentId}
+		    			</if>
+		    		</if>
+		   	 		<if test="currentAgentProfile != null and currentAgentProfile != ''">
+		        		AND POLHIER.AGENT_PROFILE = #{currentAgentProfile}
+		        		<if test="level1AgentPro != null and level1AgentPro != ''">
+		        	 		AND POLHIER.LEVEL1_AGENT_PRO = #{level1AgentPro}
+		    			</if>
+		    		</if>
+		    		<if test="currentLevel1AgentId != null and currentLevel1AgentId != ''">
+		        		AND POLHIER.LEVEL1_AGENT_ID = #{currentLevel1AgentId}
+		        		AND POLHIER.HIERARCHY_LEVEL = '01'
+		    		</if>
+		   	 		<if test="currentLevel1AgentProfile != null and currentLevel1AgentProfile != ''">
+		        		AND POLHIER.LEVEL1_AGENT_PRO = #{currentLevel1AgentProfile}
+		    		</if>
+		    		
+		    		<if test="lvl1AgentRoleCd != null and lvl1AgentRoleCd != ''">
+		        	 	AND POLHIER.LVL1_AGENT_ROLE_CD = #{lvl1AgentRoleCd}
+		    		</if>
+		    		<if test="policyNumberFrom != null and policyNumberTo != null">
+		              	AND <![CDATA[PCR.POLICY_NUMBER >= #{policyNumberFrom}]]>
+		              	AND <![CDATA[PCR.POLICY_NUMBER <= #{policyNumberTo}]]>
+		            </if>
+		    		<if test="policyFromDate != null and policyThruDate != null">
+		              	AND <![CDATA[PCR.POLICY_EFFECT_DTE >= #{policyFromDate}]]>
+		              	AND <![CDATA[PCR.POLICY_EFFECT_DTE <= #{policyThruDate}]]>
+		            </if>
+					<if test="planCode != null and planCode != ''">
+		        		AND PCR.COVERAGE_PLAN_CODE = #{planCode}
+		    		</if>
+					<if test="issueState != null and issueState != ''">
+		        	 	AND PCR.ISSUE_STATE = #{issueState}
+		    		</if>
+					<if test="residentState != null and residentState != ''">
+		        	 	AND PCR.RESIDENT_STATE = #{residentState}
+		    		</if>
+					<if test="productCode != null and productCode != ''">
+		        	 	AND PCR.PRODUCT_CODE = #{productCode}
+		    		</if>
+		    		<if test="commOptionCode != null and commOptionCode != ''">
+		        	 	AND PCR.COMM_OPTION_CODE = #{commOptionCode}
+		    		</if>
+		    		<if test="servicingOffice != null and servicingOffice != ''">
+		        	 	AND PCR.SERVICE_AGY_CODE = #{servicingOffice}
+		        	</if>
+		        	<if test="servicingProducerId != null and servicingProducerId != ''">
+		        		AND PCR.COMPANY_CODE = PCRS3.COMPANY_CODE
+						AND PCR.POLICY_NUMBER = PCRS3.POLICY_NUMBER
+        	 			AND PCRS3.SERV_AGENT_ID = #{servicingProducerId}
+    				</if>
+					<if test="servicingProducerProfile != null and servicingProducerProfile != ''">
+        	 			AND PCRS3.SERV_AGENT_PROFILE = #{servicingProducerProfile}
+    				</if>
+		    		<if test="policyStatusList != null">
+		        	 	AND ( <foreach item="item" collection="policyStatusList" open="(" separator="OR" close=")"> 
+       							PCR.POLICY_STATUS = #{item} 
+  					          </foreach> )
+		    		</if>
+		    		<if test="policyList != null">
+		        	 	AND ( <foreach item="item" collection="policyList" open="(" separator="OR" close=")"> 
+       							PCR.POLICY_NUMBER = #{item} 
+  					          </foreach> )
+		    		</if>
+		    		ORDER BY PCR.POLICY_NUMBER,
+							PCR.POLICY_STATUS,
+							PCR.POLICY_EFFECT_DTE,
+							POLHIER.PRODUCER_GRP_CODE,
+							POLHIER.LVL1_AGENT_ROLE_CD,
+							POLHIER.LEVEL1_AGENT_ID,
+							POLHIER.LEVEL1_AGENT_PRO,
+							PCR.PRODUCT_CODE,
+							PCR.COVERAGE_PLAN_CODE,
+							PCR.ISSUE_STATE,
+							PCR.RESIDENT_STATE,
+							PCR.COMM_OPTION_CODE,
+							POLHIER.ADVANCE_BALANCE,
+							PCR.SERVICE_AGY_CODE,
+							POLHIER.HIERARCHY_LEVEL,
+							POLHIER.CONTRACT_TYPE_CODE
+	</select>
+	
+	<select id="selectPolicyListByServicingProducer" resultMap="PCR_PCRS3_Result" parameterType="PCR_PCRS3_POLHIER">
+		SELECT DISTINCT
+					PCR.POLICY_NUMBER,
+					PCR.POLICY_STATUS,
+					PCR.POLICY_EFFECT_DTE,
+					PCR.PRODUCT_CODE,
+					PCR.COVERAGE_PLAN_CODE,
+					PCR.ISSUE_STATE,
+					PCR.RESIDENT_STATE,
+					PCR.COMM_OPTION_CODE,
+					PCR.ADVANCE_BAL_AMT,
+					PCR.SERVICE_AGY_CODE,
+					PCRS3.SERV_AGENT_ID,
+					PCRS3.SERV_AGENT_PROFILE 
+				FROM ${schema}.PCR AS PCR,${schema}.POLHIER AS POLHIER,${schema}.PCRS3 AS PCRS3
+				WHERE PCR.COMPANY_CODE = POLHIER.COMPANY_CODE
+						AND PCR.POLICY_NUMBER = POLHIER.POLICY_NUMBER
+						AND PCR.COMPANY_CODE = PCRS3.COMPANY_CODE
+						AND PCR.POLICY_NUMBER = PCRS3.POLICY_NUMBER
+						AND PCRS3.COMPANY_CODE = #{companyCode}
+						AND <![CDATA[PCR.POLICY_EFFECT_DTE <= #{policyEffectDte}]]>
+						AND PCRS3.SERV_AGENT_ID = #{servicingProducerId}
+					<if test="servicingProducerProfile != null and servicingProducerProfile != ''">
+        	 			AND PCRS3.SERV_AGENT_PROFILE = #{servicingProducerProfile}
+    				</if>
+		    		<if test="agentId != null and agentId != ''">
+		        		AND POLHIER.AGENT_ID = #{agentId}
+		    		</if>
+		   	 		<if test="agentProfile != null and agentProfile != ''">
+		        		AND POLHIER.AGENT_PROFILE = #{agentProfile}
+		    		</if>
+		    		<if test="lvl1AgentRoleCd != null and lvl1AgentRoleCd != ''">
+		        	 	AND POLHIER.LVL1_AGENT_ROLE_CD = #{lvl1AgentRoleCd}
+		    		</if>
+		    		<if test="policyNumberFrom != null and policyNumberTo != null">
+		              	AND <![CDATA[PCR.POLICY_NUMBER >= #{policyNumberFrom}]]>
+		              	AND <![CDATA[PCR.POLICY_NUMBER <= #{policyNumberTo}]]>
+		            </if>
+		    		<if test="policyFromDate != null and policyThruDate != null">
+		              	AND <![CDATA[PCR.POLICY_EFFECT_DTE >= #{policyFromDate}]]>
+		              	AND <![CDATA[PCR.POLICY_EFFECT_DTE <= #{policyThruDate}]]>
+		            </if>
+					<if test="planCode != null and planCode != ''">
+		        		AND PCR.COVERAGE_PLAN_CODE = #{planCode}
+		    		</if>
+					<if test="issueState != null and issueState != ''">
+		        	 	AND PCR.ISSUE_STATE = #{issueState}
+		    		</if>
+					<if test="residentState != null and residentState != ''">
+		        	 	AND PCR.RESIDENT_STATE = #{residentState}
+		    		</if>
+					<if test="productCode != null and productCode != ''">
+		        	 	AND PCR.PRODUCT_CODE = #{productCode}
+		    		</if>
+		    		<if test="commOptionCode != null and commOptionCode != ''">
+		        	 	AND PCR.COMM_OPTION_CODE = #{commOptionCode}
+		    		</if>
+		    		<if test="servicingOffice != null and servicingOffice != ''">
+		        	 	AND PCR.SERVICE_AGY_CODE = #{servicingOffice}
+		        	</if>
+		    		<if test="policyStatusList != null">
+		        	 	AND ( <foreach item="item" collection="policyStatusList" open="(" separator="OR" close=")"> 
+       							PCR.POLICY_STATUS = #{item} 
+  					          </foreach> )
+		    		</if>
+		    		<if test="policyList != null">
+		        	 	AND ( <foreach item="item" collection="policyList" open="(" separator="OR" close=")"> 
+       							PCR.POLICY_NUMBER = #{item} 
+  					          </foreach> )
+		    		</if>
+    		  		 	ORDER BY PCR.POLICY_NUMBER,
+								 PCR.POLICY_STATUS,
+								 PCR.POLICY_EFFECT_DTE,
+								 PCR.PRODUCT_CODE,
+								 PCR.COVERAGE_PLAN_CODE,
+								 PCR.ISSUE_STATE,
+								 PCR.RESIDENT_STATE,
+								 PCR.COMM_OPTION_CODE,
+								 PCR.ADVANCE_BAL_AMT,
+								 PCR.SERVICE_AGY_CODE,
+								 PCRS3.SERV_AGENT_ID,
+								 PCRS3.SERV_AGENT_PROFILE 
+	</select>
+	
+	<select id="selectPolicyListByServicingOffice" resultMap="PCR_Result" parameterType="PCR_PCRS3_POLHIER">
+		SELECT DISTINCT 
+			PCR.POLICY_NUMBER,
+			PCR.POLICY_STATUS,
+			PCR.POLICY_EFFECT_DTE,
+			PCR.PRODUCT_CODE,
+			PCR.COVERAGE_PLAN_CODE,
+			PCR.ISSUE_STATE,
+			PCR.RESIDENT_STATE,
+			PCR.COMM_OPTION_CODE,
+			PCR.ADVANCE_BAL_AMT,
+			PCR.SERVICE_AGY_CODE 
+		FROM ${schema}.PCR AS PCR,${schema}.POLHIER AS POLHIER,${schema}.PCRS3 AS PCRS3
+		WHERE PCR.COMPANY_CODE = POLHIER.COMPANY_CODE
+				AND PCR.POLICY_NUMBER = POLHIER.POLICY_NUMBER
+				AND PCR.COMPANY_CODE = PCRS3.COMPANY_CODE
+				AND PCR.POLICY_NUMBER = PCRS3.POLICY_NUMBER
+				AND PCR.COMPANY_CODE = #{companyCode}
+				AND PCR.SERVICE_AGY_CODE = #{servicingOffice}
+				AND <![CDATA[PCR.POLICY_EFFECT_DTE <= #{policyEffectDte}]]>
+			
+    		<if test="agentId != null and agentId != ''">
+		        AND POLHIER.AGENT_ID = #{agentId}
+		    </if>
+		    <if test="agentProfile != null and agentProfile != ''">
+		        AND POLHIER.AGENT_PROFILE = #{agentProfile}
+		    </if>
+    		<if test="lvl1AgentRoleCd != null and lvl1AgentRoleCd != ''">
+        	 	AND POLHIER.LVL1_AGENT_ROLE_CD = #{lvl1AgentRoleCd}
+    		</if>
+    		<if test="policyNumberFrom != null and policyNumberTo != null">
+              	AND <![CDATA[PCR.POLICY_NUMBER >= #{policyNumberFrom}]]>
+              	AND <![CDATA[PCR.POLICY_NUMBER <= #{policyNumberTo}]]>
+            </if>
+    		<if test="policyFromDate != null and policyThruDate != null">
+              	AND <![CDATA[PCR.POLICY_EFFECT_DTE >= #{policyFromDate}]]>
+              	AND <![CDATA[PCR.POLICY_EFFECT_DTE <= #{policyThruDate}]]>
+            </if>
+			<if test="planCode != null and planCode != ''">
+        		AND PCR.COVERAGE_PLAN_CODE = #{planCode}
+    		</if>
+			<if test="issueState != null and issueState != ''">
+        	 	AND PCR.ISSUE_STATE = #{issueState}
+    		</if>
+			<if test="residentState != null and residentState != ''">
+        	 	AND PCR.RESIDENT_STATE = #{residentState}
+    		</if>
+			<if test="productCode != null and productCode != ''">
+        	 	AND PCR.PRODUCT_CODE = #{productCode}
+    		</if>
+    		<if test="commOptionCode != null and commOptionCode != ''">
+        	 	AND PCR.COMM_OPTION_CODE = #{commOptionCode}
+    		</if>
+    		<if test="servicingProducerId != null and servicingProducerId != ''">
+        	 	AND PCRS3.SERV_AGENT_ID = #{servicingProducerId}
+    		</if>
+			<if test="servicingProducerProfile != null and servicingProducerProfile != ''">
+        	 	AND PCRS3.SERV_AGENT_PROFILE = #{servicingProducerProfile}
+    		</if>
+    		<if test="policyStatusList != null">
+		        AND ( <foreach item="item" collection="policyStatusList" open="(" separator="OR" close=")"> 
+       					PCR.POLICY_STATUS = #{item} 
+  					  </foreach> )
+		    </if>
+		    <if test="policyList != null">
+		        	 	AND ( <foreach item="item" collection="policyList" open="(" separator="OR" close=")"> 
+       							PCR.POLICY_NUMBER = #{item} 
+  					          </foreach> )
+		    </if>
+    		   ORDER BY PCR.POLICY_NUMBER,
+						PCR.POLICY_STATUS,
+						PCR.POLICY_EFFECT_DTE,
+						PCR.PRODUCT_CODE,
+						PCR.COVERAGE_PLAN_CODE,
+						PCR.ISSUE_STATE,
+						PCR.RESIDENT_STATE,
+						PCR.COMM_OPTION_CODE,
+						PCR.ADVANCE_BAL_AMT,
+						PCR.SERVICE_AGY_CODE 
+	</select>
+	
+	<select id="selectPolicyListByTeamId" resultMap="PCR_PCRS3_POLHIER_Result" parameterType="PCR_PCRS3_POLHIER">
+		SELECT DISTINCT 
+			PCR.COMPANY_CODE,
+			PCR.POLICY_NUMBER,
+			PCR.POLICY_STATUS,
+			PCR.POLICY_EFFECT_DTE,
+			POLHIER.PRODUCER_GRP_CODE,
+			PCR.PRODUCT_CODE,
+			PCR.COVERAGE_PLAN_CODE,
+			PCR.ISSUE_STATE,
+			PCR.RESIDENT_STATE,
+			PCR.COMM_OPTION_CODE,
+			PCR.ADVANCE_BAL_AMT,
+			PCR.SERVICE_AGY_CODE,
+			PCRS3.SERV_AGENT_ID,
+			PCRS3.SERV_AGENT_PROFILE,	
+			POLHIER.CONTRACT_TYPE_CODE
+
+		FROM ${schema}.PCR AS PCR,${schema}.POLHIER AS POLHIER,${schema}.PCRS3 AS PCRS3
+			WHERE 		PCR.COMPANY_CODE = POLHIER.COMPANY_CODE
+						AND PCR.POLICY_NUMBER = POLHIER.POLICY_NUMBER
+						AND PCR.COMPANY_CODE = PCRS3.COMPANY_CODE
+						AND PCR.POLICY_NUMBER = PCRS3.POLICY_NUMBER
+						AND PCRS3.COMPANY_CODE = #{companyCode}
+						AND <![CDATA[POLHIER.TERMINATION_DTE = '9999-12-31']]>
+					
+			
+			<if test="policyNumber != null and policyNumber != ''">
+        		AND PCR.POLICY_NUMBER = #{policyNumber}
+    		</if>
+		
+			<if test="servicingProducerId != null and servicingProducerId != ''">
+        		AND PCRS3.SERV_AGENT_ID = #{servicingProducerId}
+    		</if>
+    		
+    		<if test="producerGrpCode != null and producerGrpCode != ''">
+        		AND POLHIER.PRODUCER_GRP_CODE = #{producerGrpCode}
+    		</if>
+    		
+    		 <if test="policyEffectDte != null">
+				AND <![CDATA[POLHIER.HIER_EFFECT_DTE <= #{policyEffectDte}]]>
+			</if>
+
+    		<if test="policyFromDate != null and policyThruDate != null">
+              	AND <![CDATA[PCR.POLICY_EFFECT_DTE >= #{policyFromDate}]]>
+              	AND <![CDATA[PCR.POLICY_EFFECT_DTE <= #{policyThruDate}]]>
+            </if>
+            
+			<if test="servicingProducerProfile != null and servicingProducerProfile != ''">
+        	 	AND PCRS3.SERV_AGENT_PROFILE = #{servicingProducerProfile}
+    		</if>
+		  
+            <if test="issueState != null and issueState != ''">
+		        AND PCR.ISSUE_STATE = #{issueState}
+		    </if>
+			<if test="residentState != null and residentState != ''">
+		        AND PCR.RESIDENT_STATE = #{residentState}
+		    </if>
+			<if test="productCode != null and productCode != ''">
+				AND PCR.PRODUCT_CODE = #{productCode}
+		    </if>
+		    <if test="commOptionCode != null and commOptionCode != ''">
+		        AND PCR.COMM_OPTION_CODE = #{commOptionCode}
+			</if>
+		    <if test="servicingOffice != null and servicingOffice != ''">
+		     	AND PCR.SERVICE_AGY_CODE = #{servicingOffice}
+		    </if>
+			<if test="planCode != null and planCode != ''">
+		        AND PCR.COVERAGE_PLAN_CODE = #{planCode}
+			</if>
+			<if test="policyStatusList != null">
+		        AND ( <foreach item="item" collection="policyStatusList" open="(" separator="OR" close=")"> 
+       				PCR.POLICY_STATUS = #{item} 
+  					  </foreach> )
+		    </if>
+		    <if test="policyList != null">
+		        	 	AND ( <foreach item="item" collection="policyList" open="(" separator="OR" close=")"> 
+       							PCR.POLICY_NUMBER = #{item} 
+  					          </foreach> )
+		    </if>
+		    
+    		   ORDER BY PCR.POLICY_NUMBER,
+								 PCR.POLICY_STATUS,
+								 PCR.POLICY_EFFECT_DTE,
+								 PCR.PRODUCT_CODE,
+								 PCR.COVERAGE_PLAN_CODE,
+								 PCR.ISSUE_STATE,
+								 PCR.RESIDENT_STATE,
+								 PCR.COMM_OPTION_CODE,
+								 PCR.ADVANCE_BAL_AMT,
+								 PCR.SERVICE_AGY_CODE,
+								 PCRS3.SERV_AGENT_ID,
+								 PCRS3.SERV_AGENT_PROFILE 
+						
+	</select>
+</mapper>

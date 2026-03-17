@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199, PPLUS-1941, PPLUS-2238, PPLUS-2505 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBFO">
+	
+	<resultMap id="TOBFOResult" type="TOBFO">
+		<result property="companyCode" column="COMPANY_CODE"/>
+		<result property="stateCode" column="STATE_CODE"  typeHandler="HighValueStringHandler" />
+		<result property="tableSubset" column="TABLE_SUBSET" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="licenseLoa" column="LICENSE_LOA" typeHandler="HighValueStringHandler"/>
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromTOBFO" resultMap="TOBFOResult" parameterType="TOBFO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			RTRIM(TABLE_SUBSET) as TABLE_SUBSET,	
+			EFFECTIVE_DATE,	
+			RTRIM(LICENSE_LOA) as LICENSE_LOA	
+		FROM ${schema}.TOBFO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			STATE_CODE = #{stateCode} AND			
+			TABLE_SUBSET = #{tableSubset} AND			
+			EFFECTIVE_DATE = #{effectiveDate} AND			
+			LICENSE_LOA = #{licenseLoa}
+	</select>
+	
+	<select id="selectListFromTOBFO" resultMap="TOBFOResult" parameterType="TOBFO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			RTRIM(TABLE_SUBSET) as TABLE_SUBSET,	
+			EFFECTIVE_DATE,	
+			RTRIM(LICENSE_LOA) as LICENSE_LOA	
+		FROM ${schema}.TOBFO
+		<where>
+			<foreach item="item" collection="tableSubsetList" open="(" separator="OR" close=")"> 
+       			TABLE_SUBSET = #{item} 
+  			</foreach> 
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="stateCode != null and stateCode != ''">
+				AND (STATE_CODE = #{stateCode,typeHandler=HighValueStringHandler}
+              	OR STATE_CODE = #{wildCard_3,typeHandler=HighValueStringHandler})
+			</if>
+			<if test="effectiveDate != null">
+				AND <![CDATA[EFFECTIVE_DATE <= #{effectiveDate}]]>
+			</if>
+			<if test="licenseLoa != null and licenseLoa != ''">
+				AND (LICENSE_LOA = #{licenseLoa,typeHandler=HighValueStringHandler}
+            	OR LICENSE_LOA = #{wildCard_3,typeHandler=HighValueStringHandler})
+			</if>
+			<if test="tableSubset != null and tableSubset != ''">
+        	 	AND TABLE_SUBSET = #{tableSubset}
+    		</if>
+		</where>
+		ORDER BY STATE_CODE  ASC,          
+         		 TABLE_SUBSET   ASC,          
+         		 EFFECTIVE_DATE DESC,        
+         		 LICENSE_LOA    ASC        
+		
+	</select>
+	
+	<select id="selectDefaultLicLoaValueFromTOBFO" resultMap="TOBFOResult" parameterType="TOBFO">
+		SELECT DISTINCT RTRIM(LICENSE_LOA) as LICENSE_LOA 	
+		FROM ${schema}.TOBFO
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="stateCode != null">
+        	 	AND STATE_CODE = #{stateCode}
+    		</if>
+    	    <if test="tableSubset != null">
+        	 	AND TABLE_SUBSET = #{tableSubset}
+    		</if>
+    	    <if test="effectiveDate != null">
+        	 	AND EFFECTIVE_DATE = #{effectiveDate}
+    		</if>
+    	    <if test="licenseLoa != null">
+        	 	AND LICENSE_LOA = #{licenseLoa}
+    		</if>
+    	  </where>
+	</select>
+</mapper>

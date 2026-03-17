@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Modifications: ENH1273  -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="RTRXTEMP">
+
+	<resultMap id="RTRXTEMP_Result" type="RTRXTEMP">
+		<result property="companyCode" column="COMPANY_CD" />
+		<result property="policyNumber" column="POLICY_NUM" />
+		<result property="agentId" column="HIERARCHY_AGENT_ID" />
+		<result property="agentProfile" column="HIERARCHY_AGENT_PROFILE" />
+		<result property="producerGroup" column="PRODUCER_GROUP" />
+		<result property="level1AgentRoleCode" column="LEVEL1_AGENT_ROLE_CD" />
+		<result property="level1AgentId" column="LEVEL1_AGENT_ID" />
+		<result property="level1AgentProfile" column="LEVEL1_AGENT_PROFILE" />
+		<result property="hierarchyLevel" column="HIERARCHY_LEVEL"/>
+		<result property="stateCode" column="STATE_CODE"/>
+		<result property="validationDate" column="VALIDATION_DATE"/>
+		<result property="licenseLoa" column="LICENSE_LOA"/>
+		<result property="apptLoa" column="APPT_LOA"/>
+		<result property="countyCode" column="COUNTY_CODE"/>
+		<result property="finraSeriesCode" column="FINRA_SERIES_CODE"/>
+		<result property="productTraining" column="PRODUCT_TRAINING"/>
+		<result property="errorCode" column="ERROR_CODE"/>
+		<result property="errorMessage" column="ERROR_MESSAGE"/>
+		<result property="event" column="TRX_CD"/>
+	</resultMap>
+	
+	<select id="selectListFromRtrxTemp" resultMap="RTRXTEMP_Result" parameterType="RTRXTEMP">
+		SELECT DISTINCT
+			RTRXTEMP.COMPANY_CD,	
+			RTRXTEMP.POLICY_NUM,
+			RTRXTEMP.HIERARCHY_AGENT_ID,
+			RTRXTEMP.HIERARCHY_AGENT_PROFILE,
+			RTRXTEMP.TRX_CD,
+			RTRXTEMP.PRODUCER_GROUP,	
+			RTRXTEMP.LEVEL1_AGENT_ROLE_CD,
+			RTRXTEMP.LEVEL1_AGENT_ID,
+			RTRXTEMP.LEVEL1_AGENT_PROFILE,
+			RTRXTEMP.HIERARCHY_LEVEL,
+			RTRXTEMP.STATE_CODE,	
+			RTRXTEMP.VALIDATION_DATE,
+			RTRXTEMP.LICENSE_LOA,
+			RTRXTEMP.APPT_LOA,
+			RTRXTEMP.COUNTY_CODE,
+			RTRXTEMP.FINRA_SERIES_CODE,
+			RTRXTEMP.PRODUCT_TRAINING,
+			RTRXTEMP.ERROR_CODE,
+			TOBRO.ERROR_MESSAGE
+		FROM ${schema}.RTRXTEMP as RTRXTEMP LEFT OUTER JOIN ${schema}.TOBRO as TOBRO
+		ON RTRXTEMP.ERROR_CODE = TOBRO.ERROR_CODE AND RTRXTEMP.COMPANY_CD = TOBRO.COMPANY_CODE
+		
+		<where>
+		    <if test="companyCode != null and companyCode != ''">
+        	 	AND RTRXTEMP.COMPANY_CD = #{companyCode}
+    		</if>
+    	    <if test="policyNumber != null and policyNumber != ''">
+        	 	AND RTRXTEMP.POLICY_NUM = #{policyNumber}
+    		</if>
+    		<if test="agentId != null and agentId != ''">
+        	 	AND RTRXTEMP.HIERARCHY_AGENT_ID = #{agentId}
+    		</if>
+    	    <if test="agentProfile != null and agentProfile != ''">
+        	 	AND RTRXTEMP.HIERARCHY_AGENT_PROFILE = #{agentProfile}
+    		</if>
+    		<if test="event != null and event != ''">
+        	 	AND RTRXTEMP.TRX_CD = #{event}
+    		</if>
+    	    <if test="producerGroup != null and producerGroup != ''">
+        	 	AND RTRXTEMP.PRODUCER_GROUP = #{producerGroup}
+    		</if>
+    	    <if test="level1AgentRoleCode != null and level1AgentRoleCode != ''">
+        	 	AND RTRXTEMP.LEVEL1_AGENT_ROLE_CD = #{level1AgentRoleCode}
+    		</if>
+    	    <if test="level1AgentId != null and level1AgentId != ''">
+        	 	AND RTRXTEMP.LEVEL1_AGENT_ID = #{level1AgentId}
+    		</if>
+    	    <if test="level1AgentProfile != null and level1AgentProfile != ''">
+        	 	AND RTRXTEMP.LEVEL1_AGENT_PROFILE = #{level1AgentProfile}
+    		</if>
+    		 <if test="hierarchyLevel != null and hierarchyLevel != ''">
+        	 	AND RTRXTEMP.HIERARCHY_LEVEL = #{hierarchyLevel}
+    		</if>
+    		<if test="stateCode != null and stateCode != ''">
+        	 	AND RTRXTEMP.STATE_CODE = #{stateCode}
+    		</if>
+    		<if test="validationDate != null ">
+        	 	AND RTRXTEMP.VALIDATION_DATE = #{validationDate}
+    		</if>
+    		<if test="licenseLoa != null and licenseLoa != ''">
+        	 	AND RTRXTEMP.LICENSE_LOA = #{licenseLoa}
+    		</if>
+    		<if test="apptLoa != null and apptLoa != ''">
+        	 	AND RTRXTEMP.APPT_LOA = #{apptLoa}
+    		</if>
+    		<if test="countyCode != null and countyCode != ''">
+        	 	AND RTRXTEMP.COUNTY_CODE = #{countyCode}
+    		</if>
+    		<if test="finraSeriesCode != null and finraSeriesCode != ''">
+        	 	AND RTRXTEMP.FINRA_SERIES_CODE = #{finraSeriesCode}
+    		</if>
+    		<if test="productTraining != null and productTraining != ''">
+        	 	AND RTRXTEMP.PRODUCT_TRAINING = #{productTraining}
+    		</if>
+    		
+    		<if test="errorCode != null and errorCode != ''">
+        	 	AND RTRXTEMP.ERROR_CODE = #{errorCode}
+    		</if>
+    	</where>
+    	
+    	ORDER BY RTRXTEMP.COMPANY_CD,	
+			RTRXTEMP.POLICY_NUM,	
+			RTRXTEMP.TRX_CD,
+			RTRXTEMP.PRODUCER_GROUP,	
+			RTRXTEMP.LEVEL1_AGENT_ROLE_CD,	
+			RTRXTEMP.LEVEL1_AGENT_ID,	
+			RTRXTEMP.LEVEL1_AGENT_PROFILE,
+			RTRXTEMP.HIERARCHY_LEVEL,
+			RTRXTEMP.ERROR_CODE
+	</select>
+	
+	<delete id="deleteRtrxTemp" parameterType="RTRXTEMP">
+		DELETE FROM ${schema}.RTRXTEMP 
+		<where>
+			<if test="companyCode != null and companyCode != ''">
+        	 	AND COMPANY_CD = #{companyCode}
+    		</if>
+    	    <if test="policyNumber != null and policyNumber != ''">
+        	 	AND POLICY_NUM = #{policyNumber}
+    		</if>
+    		<if test="event != null and event != ''">
+        	 	AND TRX_CD = #{event}
+    		</if>
+    		<if test="errorCode != null and errorCode != ''">
+        	 	AND ERROR_CODE = #{errorCode}
+    		</if>
+    	</where>
+    			
+	</delete>
+</mapper>
+			

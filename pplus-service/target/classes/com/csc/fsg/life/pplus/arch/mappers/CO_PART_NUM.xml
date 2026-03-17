@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1319 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CO_PART_NUM">
+
+	<resultMap id="CO_PART_NUM_Result" type="CO_PART_NUM">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="statCompanycode" column="STAT_COMPANY_CODE" />
+		<result property="extractType" column="EXTRACT_TYPE" />
+		<result property="partNumber" column="PART_NUMBER" />
+	</resultMap>
+
+	<insert id="insertPaticipantNumberData" parameterType="CO_PART_NUM">
+		INSERT into ${schema}.CO_PART_NUM (
+			COMPANY_CODE, STAT_COMPANY_CODE, EXTRACT_TYPE, PART_NUMBER
+			)VALUES (
+			#{companyCode}, #{statCompanycode}, #{extractType}, #{partNumber}
+		)
+	</insert>
+
+	<select id="selectPaticipantNumbers" resultMap="CO_PART_NUM_Result" parameterType="CO_PART_NUM">
+		SELECT
+			COMPANY_CODE,
+			STAT_COMPANY_CODE,
+			EXTRACT_TYPE,
+			PART_NUMBER
+			FROM
+			${schema}.CO_PART_NUM WHERE
+
+			<if test="companyCode != null">
+				COMPANY_CODE = #{companyCode}
+			</if>
+			<if test="statCompanycode != null">
+				AND STAT_COMPANY_CODE = #{statCompanycode}
+			</if>
+			<if test="extractType != null">
+				AND EXTRACT_TYPE = #{extractType}
+			</if>
+			<if test="partNumber != null">
+				AND PART_NUMBER = #{partNumber}
+			</if>
+
+	</select>
+
+	<delete id="deletePaticipantNumberData" parameterType="CO_PART_NUM">
+		DELETE FROM ${schema}.CO_PART_NUM
+		WHERE
+		<if test="companyCode != null">
+			COMPANY_CODE = #{companyCode}
+		</if>
+		<if test="statCompanycode != null">
+			AND STAT_COMPANY_CODE = #{statCompanycode}
+		</if>
+		<if test="extractType != null">
+			AND EXTRACT_TYPE = #{extractType}
+		</if>
+	</delete>
+	
+	<update id="updatePaticipantNumberData" parameterType="CO_PART_NUM">
+
+		UPDATE ${schema}.CO_PART_NUM SET
+		PART_NUMBER= #{partNumber}
+		WHERE
+		<if test="companyCode != null">
+			COMPANY_CODE = #{companyCode}
+		</if>
+		<if test="statCompanycode != null">
+			AND STAT_COMPANY_CODE = #{statCompanycode}
+		</if>
+		<if test="extractType != null">
+			AND EXTRACT_TYPE = #{extractType}
+		</if>
+	</update>
+</mapper>	

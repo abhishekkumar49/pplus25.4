@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="aa-web Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<mkdir dir="${aa-ear.target.workspace}" />
+	<property name="aa-web.zip.file" location="${aa-ear.target.workspace}/aa-web-jdbc-config.zip" />
+	<property name="aa-web.path.file" location="${aa-ear.target.workspace}/aa-web-jdbc-config-path.txt" />
+	<available property="aa-web.root" file="${workspace.root.dir}/aa-web" value="${workspace.root.dir}/aa-web" type="dir" />
+
+	<target name="build">
+		<antcall target="get.aa-web.from.dir" />
+		<antcall target="get.aa-web.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${aa-ear.target.workspace}/aa-web" type="dir" />
+				<available file="${aa-web.zip.file}" type="file" />
+				<available file="${aa-web.path.file}" type="file" />
+			</or>
+			<then>
+				<echo level="info" message="[aa-ear] Cleaning staged aa-web jdbc config file..." />
+				<antcall target="delete.aa-ear.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.aa-ear.target.workspace">
+		<delete dir="${aa-ear.target.workspace}/aa-web" failonerror="false" />
+		<delete file="${aa-web.zip.file}" failonerror="false" />
+		<delete file="${aa-web.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.aa-web.from.dir" if="aa-web.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.aa-web.from.zip" unless="aa-web.root">
+		<if>
+			<available file="${aa-web.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${aa-web.path.file}" property="aa-web.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${aa-web.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[aa-ear] Staging aa-web jdbc config file from zip..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="aa-web.location" from="${project.pom.properties.aa-web.groupId}:aa-web:zip:jdbc-config" />
+				<echo level="info" message="${aa-web.location}" file="${aa-web.path.file}" />
+				<var name="aa-web.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${aa-web.path.file}" property="aa-web.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${aa-web.zip.file.from.repos}" />
+			<targetfiles path="${aa-web.zip.file}" />
+			<sequential>
+				<echo level="info" message="[aa-ear] Staging aa-web jdbc config file from zip..." />
+				<copy file="${aa-web.zip.file.from.repos}" tofile="${aa-web.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${aa-ear.target.workspace}/aa-web" failonerror="false" />
+				<unzip src="${aa-web.zip.file}" dest="${aa-ear.target.workspace}/aa-web" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="aa-ear/target/workspace" depth="infinite" />
+	</target>
+</project>

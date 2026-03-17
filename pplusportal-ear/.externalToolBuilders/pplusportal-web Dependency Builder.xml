@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="pplusportal-web Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="pplusportal-ear.target.workspace" location="${pplusportal-ear.root}/target/workspace" />
+	<mkdir dir="${pplusportal-ear.target.workspace}" />
+	<property name="pplusportal-web.zip.file" location="${pplusportal-ear.target.workspace}/pplusportal-web-jdbc-config.zip" />
+	<property name="pplusportal-web.path.file" location="${pplusportal-ear.target.workspace}/pplusportal-web-jdbc-config-path.txt" />
+	<available property="pplusportal-web.root" file="${workspace.root.dir}/pplusportal-web" value="${workspace.root.dir}/pplusportal-web" type="dir" />
+
+	<target name="build">
+		<antcall target="get.pplusportal-web.from.dir" />
+		<antcall target="get.pplusportal-web.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${pplusportal-ear.target.workspace}/pplusportal-web" type="dir" />
+				<available file="${pplusportal-web.zip.file}" type="file" />
+				<available file="${pplusportal-web.path.file}" type="file" />
+			</or>
+			<then>
+				<echo message="[pplusportal-ear] Cleaning staged pplusportal-web jdbc config file..." />
+				<antcall target="delete.pplusportal-ear.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.pplusportal-ear.target.workspace">
+		<delete dir="${pplusportal-ear.target.workspace}/pplusportal-web" failonerror="false" />
+		<delete file="${pplusportal-web.zip.file}" failonerror="false" />
+		<delete file="${pplusportal-web.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo message="" />
+	</target>
+
+	<target name="get.pplusportal-web.from.dir" if="pplusportal-web.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.pplusportal-web.from.zip" unless="pplusportal-web.root">
+		<if>
+			<available file="${pplusportal-web.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${pplusportal-web.path.file}" property="pplusportal-web.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${pplusportal-web.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo message="[pplusportal-ear] Staging pplusportal-web jdbc config file from zip..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="pplusportal-web.location" from="${project.pom.properties.pplusportal-web.groupId}:pplusportal-web:zip:jdbc-config" />
+				<echo message="${pplusportal-web.location}" file="${pplusportal-web.path.file}" />
+				<var name="pplusportal-web.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${pplusportal-web.path.file}" property="pplusportal-web.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${pplusportal-web.zip.file.from.repos}" />
+			<targetfiles path="${pplusportal-web.zip.file}" />
+			<sequential>
+				<echo message="[pplusportal-ear] Staging pplusportal-web jdbc config file from zip..." />
+				<copy file="${pplusportal-web.zip.file.from.repos}" tofile="${pplusportal-web.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${pplusportal-ear.target.workspace}/pplusportal-web" failonerror="false" />
+				<unzip src="${pplusportal-web.zip.file}" dest="${pplusportal-ear.target.workspace}/pplusportal-web" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="pplusportal-ear/target/workspace" depth="infinite" />
+	</target>
+</project>

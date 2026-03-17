@@ -1,0 +1,1436 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerEarnings.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          earningPeriod_Changed(this);
+          businessCodeInd_Changed(this);
+          earningsIndexEarningPeriod_Changed();
+          earningsIndexBusinessCodeInd_Changed(this);
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerEarnings_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerEarnings" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerEarningsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerEarningsBackingBean" value="#{ProducerEarningsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerEarningsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerEarningsBackingBean.scrollOffset}" />
+		<h:inputHidden id="selectedPanelIndex" value="#{ProducerEarningsBackingBean.selectedPanelIndex}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ProducerEarningsBackingBean.operation}" />
+        <h:inputHidden id="agentId" value="#{ProducerEarningsBackingBean.agentId}" />
+        <h:inputHidden id="companyCode" value="#{ProducerEarningsBackingBean.companyCode}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		<tr>
+			<td>
+			<p:accordionPanel id="producerEarningsPanel" activeIndex="#{ProducerEarningsBackingBean.selectedPanelIndex}" >
+				<p:tab title=" #{msg.producerStateEarningsGroup} " id="producerStateEarnings" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupFirstTitle"> #{msg.selectionCriteriaGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="segmentProdIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.segmentProdId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="segmentProdId" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerEarningsBackingBean.earningPeriodChangedOnStateEarningsPanel}"  value="#{ProducerEarningsBackingBean.segmentProdId}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="segmentProdIdSelectItems" value="#{ProducerEarningsBackingBean.segmentProdIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="segmentProdId" id="segmentProdIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="prodPeriodEndDateLabel"
+					  value="#{msg.prodPeriodEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="prodPeriodEndDate" value="#{ProducerEarningsBackingBean.prodPeriodEndDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="prodPeriodEndDate" id="prodPeriodEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="showProdEarning" styleClass="button"  action="#{ProducerEarningsBackingBean.showProducerEarning}" value="#{msg.showProdEarning}" immediate="false"    />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="StateEarningsAgentStateEarnIndexAreaDiv" width="75%">
+		<a name="ProdEarningIndexEarnsTable"/>
+        <a:dataTable id="StateEarningsAgentStateEarnIndexArea" 
+           width="75%"
+           columnClasses="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaTableModel}"
+		   page="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.stateEarningsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerEarningsBackingBean.generateExcelFileToExportStateEarningsAgentStateEarnIndexAreaData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.stateEarningsStateEarningsAgentStateEarnIndexAreaStateCode}" fieldName="stateCode" tableId="StateEarningsAgentStateEarnIndexArea" sorter="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="stateEarningsStateEarningsAgentStateEarnIndexAreaStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.stateEarningsStateEarningsAgentStateEarnIndexAreaStEarningsAmount}" fieldName="stEarningsAmount" tableId="StateEarningsAgentStateEarnIndexArea" sorter="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="stateEarningsStateEarningsAgentStateEarnIndexAreaStEarningsAmount" value="#{row.stEarningsAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.stateEarningsStateEarningsAgentStateEarnIndexAreaBasisAmount}" fieldName="basisAmount" tableId="StateEarningsAgentStateEarnIndexArea" sorter="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="stateEarningsStateEarningsAgentStateEarnIndexAreaBasisAmount" value="#{row.basisAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.stateEarningsStateEarningsAgentStateEarnIndexAreaWithholdingAmount}" fieldName="withholdingAmount" tableId="StateEarningsAgentStateEarnIndexArea" sorter="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="stateEarningsStateEarningsAgentStateEarnIndexAreaWithholdingAmount" value="#{row.withholdingAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="StateEarningsAgentStateEarnIndexAreaScroller"
+								tableId="StateEarningsAgentStateEarnIndexArea"
+								tableComponent="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaTableComponent}"
+								rendered="#{ProducerEarningsBackingBean.stateEarningsAgentStateEarnIndexAreaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.miscellaneousEarningsGroup} " id="miscellaneousEarnings" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupFirstTitle"> #{msg.selectionCriteriaGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="segmentIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.segmentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="segmentId" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerEarningsBackingBean.miscellaneousPeriodChanged}"  value="#{ProducerEarningsBackingBean.segmentId}" 
+onchange="setFieldChange(true);;enableButton();
+;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="segmentIdSelectItems" value="#{ProducerEarningsBackingBean.segmentIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="segmentId" id="segmentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="miscPeriodEndDateLabel"
+					  value="#{msg.miscPeriodEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="miscPeriodEndDate" value="#{ProducerEarningsBackingBean.miscPeriodEndDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="miscPeriodEndDate" id="miscPeriodEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="showEarning" styleClass="button"  action="#{ProducerEarningsBackingBean.showEarning}" value="#{msg.showEarning}" immediate="false"    />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.earningsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nonCommissionEarningsLabel"
+					  value="#{msg.nonCommissionEarnings}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="nonCommissionEarnings" value="#{ProducerEarningsBackingBean.nonCommissionEarnings}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="nonCommissionEarnings" id="nonCommissionEarningsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="salaryEarningsLabel"
+					  value="#{msg.salaryEarnings}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="salaryEarnings" value="#{ProducerEarningsBackingBean.salaryEarnings}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="salaryEarnings" id="salaryEarningsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="expenseReimbursementsLabel"
+					  value="#{msg.expenseReimbursements}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="expenseReimbursements" value="#{ProducerEarningsBackingBean.expenseReimbursements}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="expenseReimbursements" id="expenseReimbursementsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="miscellaneousEarningsAccumEarnOccAdvanceInterestChargesLabel"
+					  value="#{msg.miscellaneousEarningsAccumEarnOccAdvanceInterestCharges}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="miscellaneousEarningsAccumEarnOccAdvanceInterestCharges" value="#{ProducerEarningsBackingBean.miscellaneousEarningsAccumEarnOcc.advanceInterestCharges}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="miscellaneousEarningsAccumEarnOccAdvanceInterestCharges" id="miscellaneousEarningsAccumEarnOccAdvanceInterestChargesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="secondary1InterestChargesLabel"
+					  value="#{msg.secondary1InterestCharges}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="secondary1InterestCharges" value="#{ProducerEarningsBackingBean.secondary1InterestCharges}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="secondary1InterestCharges" id="secondary1InterestChargesMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="secondary2InterestChargesLabel"
+					  value="#{msg.secondary2InterestCharges}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="secondary2InterestCharges" value="#{ProducerEarningsBackingBean.secondary2InterestCharges}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="secondary2InterestCharges" id="secondary2InterestChargesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="interestEarningsLabel"
+					  value="#{msg.interestEarnings}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="interestEarnings" value="#{ProducerEarningsBackingBean.interestEarnings}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="interestEarnings" id="interestEarningsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="unrecognizedInterestLabel"
+					  value="#{msg.unrecognizedInterest}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="unrecognizedInterest" value="#{ProducerEarningsBackingBean.unrecognizedInterest}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="unrecognizedInterest" id="unrecognizedInterestMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="miscNonTaxableEarningsLabel"
+					  value="#{msg.miscNonTaxableEarnings}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="miscNonTaxableEarnings" value="#{ProducerEarningsBackingBean.miscNonTaxableEarnings}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="miscNonTaxableEarnings" id="miscNonTaxableEarningsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="taxablePayeePaidEarningsLabel"
+					  value="#{msg.taxablePayeePaidEarnings}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="taxablePayeePaidEarnings" value="#{ProducerEarningsBackingBean.taxablePayeePaidEarnings}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="taxablePayeePaidEarnings" id="taxablePayeePaidEarningsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nontaxablePayeePaidEarningsLabel"
+					  value="#{msg.nontaxablePayeePaidEarnings}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="nontaxablePayeePaidEarnings" value="#{ProducerEarningsBackingBean.nontaxablePayeePaidEarnings}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="nontaxablePayeePaidEarnings" id="nontaxablePayeePaidEarningsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="totalMiscDeductionsLabel"
+					  value="#{msg.totalMiscDeductions}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="totalMiscDeductions" value="#{ProducerEarningsBackingBean.totalMiscDeductions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="totalMiscDeductions" id="totalMiscDeductionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.producerEarningsGroup} " id="producerEarnings" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="EarningPeriodSelectionCriteria"/>
+		<table  id="earningPeriodSelectionCriteria"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="earningPeriodLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.earningPeriod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="earningPeriod" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerEarningsBackingBean.earningPeriodChanged}"  value="#{ProducerEarningsBackingBean.earningPeriod}" 
+onchange="setFieldChange(true);;earningPeriod_Changed(this);
+;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="earningPeriodSelectItems" value="#{ProducerEarningsBackingBean.earningPeriodOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="earningPeriod" id="earningPeriodMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PeriodEndDates"/>
+		<table  id="periodEndDates"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="earningsEndDateLabel"
+					  value="#{msg.earningsEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="earningsEndDate" value="#{ProducerEarningsBackingBean.earningsEndDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="earningsEndDate" id="earningsEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="BusinessCodeSelectionCriteria"/>
+		<table  id="businessCodeSelectionCriteria"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="businessCodeIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.businessCodeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="businessCodeInd" value="#{ProducerEarningsBackingBean.businessCodeInd}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); businessCodeInd_Changed(this);
+; "
+						>
+						<f:selectItems value="#{ProducerEarningsBackingBean.businessCodeIndOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="businessCodeInd" id="businessCodeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="businessCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.businessCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="businessCode" styleClass="textInput"   value="#{ProducerEarningsBackingBean.businessCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="businessCodeSelectItems" value="#{ProducerEarningsBackingBean.businessCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="businessCode" id="businessCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="showEarnings" styleClass="button"  action="#{ProducerEarningsBackingBean.showEarnings}" value="#{msg.showEarnings}" immediate="false"    />
+						<p:tooltip for="showEarnings" value="#{msg.showEarnings__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="EarningsDiv" width="75%">
+		<a name="EarningsIndex"/>
+        <a:dataTable id="Earnings" 
+           width="75%"
+           columnClasses="#{ProducerEarningsBackingBean.earningsColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerEarningsBackingBean.earningsTableModel}"
+		   page="#{ProducerEarningsBackingBean.earningsDataScrollerPage}"
+		   rows="13"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.earningsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerEarningsBackingBean.generateExcelFileToExportEarningsData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.earningsEarningCat}" fieldName="earningCat" tableId="Earnings" sorter="#{ProducerEarningsBackingBean.earningsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsEarningCat" styleClass="text" value="#{row.earningCat}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.earningsWriting}" fieldName="writing" tableId="Earnings" sorter="#{ProducerEarningsBackingBean.earningsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsWriting" value="#{row.writing}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.earningsOverWriting}" fieldName="overWriting" tableId="Earnings" sorter="#{ProducerEarningsBackingBean.earningsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsOverWriting" value="#{row.overWriting}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="EarningsScroller"
+								tableId="Earnings"
+								tableComponent="#{ProducerEarningsBackingBean.earningsTableComponent}"
+								rendered="#{ProducerEarningsBackingBean.earningsTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.producerEarningsIndexGroup} " id="producerEarningsIndex" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="EarningIndexPeriodSelectionCriteria"/>
+		<table  id="earningIndexPeriodSelectionCriteria"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="earningIndexPeriodIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.earningIndexPeriodInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="earningIndexPeriodInd" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerEarningsBackingBean.earningsIndexEarningPeriodChanged}"  value="#{ProducerEarningsBackingBean.earningIndexPeriodInd}" 
+onchange="setFieldChange(true);;earningsIndexEarningPeriod_Changed();
+;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="earningIndexPeriodIndSelectItems" value="#{ProducerEarningsBackingBean.earningIndexPeriodIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="earningIndexPeriodInd" id="earningIndexPeriodIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="EarningsIndexPeriodEndDates"/>
+		<table  id="earningsIndexPeriodEndDates"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="earningsIndexEndDateLabel"
+					  value="#{msg.earningsIndexEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="earningsIndexEndDate" value="#{ProducerEarningsBackingBean.earningsIndexEndDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="earningsIndexEndDate" id="earningsIndexEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="EarningIndexBusinessCodeSelectionCriteria"/>
+		<table  id="earningIndexBusinessCodeSelectionCriteria"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="earningIndexBusinessCodeIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.earningIndexBusinessCodeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="earningIndexBusinessCodeInd" value="#{ProducerEarningsBackingBean.earningIndexBusinessCodeInd}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); earningsIndexBusinessCodeInd_Changed(this);
+; "
+						>
+						<f:selectItems value="#{ProducerEarningsBackingBean.earningIndexBusinessCodeIndOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="earningIndexBusinessCodeInd" id="earningIndexBusinessCodeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="earningIndexBusinessCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.earningIndexBusinessCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="earningIndexBusinessCode" styleClass="textInput"   value="#{ProducerEarningsBackingBean.earningIndexBusinessCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="earningIndexBusinessCodeSelectItems" value="#{ProducerEarningsBackingBean.earningIndexBusinessCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="earningIndexBusinessCode" id="earningIndexBusinessCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="showEarningsIndex" styleClass="button"  action="#{ProducerEarningsBackingBean.showEarningsIndexEarns}" value="#{msg.showEarningsIndex}" immediate="false"    />
+						<p:tooltip for="showEarningsIndex" value="#{msg.showEarningsIndex__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="EarningsIndexEarnsDiv" width="75%">
+		<a name="EarningsIndexEarnsTable"/>
+        <a:dataTable id="EarningsIndexEarns" 
+           width="75%"
+           columnClasses="#{ProducerEarningsBackingBean.earningsIndexEarnsColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerEarningsBackingBean.earningsIndexEarnsTableModel}"
+		   page="#{ProducerEarningsBackingBean.earningsIndexEarnsDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg._ProducerEarningsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerEarningsBackingBean.generateExcelFileToExportEarningsIndexEarnsData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.earningsIndexEarningsIndexEarnsCompanyCode}" fieldName="companyCode" tableId="EarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.earningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsIndexEarningsIndexEarnsCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.earningsIndexEarningsIndexEarnsAgentId}" fieldName="agentId" tableId="EarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.earningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsIndexEarningsIndexEarnsAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.earningsIndexEarningsIndexEarnsBusinessCodeAlfa}" fieldName="businessCodeAlfa" tableId="EarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.earningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsIndexEarningsIndexEarnsBusinessCodeAlfa" styleClass="text" value="#{row.businessCodeAlfa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.earningsIndexEarningsIndexEarnsLevel1FirstYear}" fieldName="level1FirstYear" tableId="EarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.earningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsIndexEarningsIndexEarnsLevel1FirstYear" value="#{row.level1FirstYear}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.earningsIndexEarningsIndexEarnsLevel1Renewals}" fieldName="level1Renewals" tableId="EarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.earningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsIndexEarningsIndexEarnsLevel1Renewals" value="#{row.level1Renewals}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.earningsIndexEarningsIndexEarnsOverwriteFirstYear}" fieldName="overwriteFirstYear" tableId="EarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.earningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsIndexEarningsIndexEarnsOverwriteFirstYear" value="#{row.overwriteFirstYear}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.earningsIndexEarningsIndexEarnsOverwriteRenewals}" fieldName="overwriteRenewals" tableId="EarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.earningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="earningsIndexEarningsIndexEarnsOverwriteRenewals" value="#{row.overwriteRenewals}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="EarningsIndexEarnsScroller"
+								tableId="EarningsIndexEarns"
+								tableComponent="#{ProducerEarningsBackingBean.earningsIndexEarnsTableComponent}"
+								rendered="#{ProducerEarningsBackingBean.earningsIndexEarnsTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="EarningsTotalGroup"/>
+		<table  id="earningsTotalGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.tOTAL}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="writingFirstYearTotalLabel"
+					  value="#{msg.writingFirstYearTotal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="writingFirstYearTotal" value="#{ProducerEarningsBackingBean.writingFirstYearTotal}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="writingFirstYearTotal" id="writingFirstYearTotalMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="writingRenewalsTotalLabel"
+					  value="#{msg.writingRenewalsTotal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="writingRenewalsTotal" value="#{ProducerEarningsBackingBean.writingRenewalsTotal}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="writingRenewalsTotal" id="writingRenewalsTotalMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="overWritingFirstYearTotalLabel"
+					  value="#{msg.overWritingFirstYearTotal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="overWritingFirstYearTotal" value="#{ProducerEarningsBackingBean.overWritingFirstYearTotal}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="overWritingFirstYearTotal" id="overWritingFirstYearTotalMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="overWritingRenewalsTotalLabel"
+					  value="#{msg.overWritingRenewalsTotal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="overWritingRenewalsTotal" value="#{ProducerEarningsBackingBean.overWritingRenewalsTotal}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="overWritingRenewalsTotal" id="overWritingRenewalsTotalMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.tOTALEARNINGS}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="totalEarningsLabel"
+					  value="#{msg.totalEarnings}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="totalEarnings" value="#{ProducerEarningsBackingBean.totalEarnings}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="totalEarnings" id="totalEarningsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="4" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+				<p:tab title=" #{msg.producerProfileEarningsGroup} " id="producerProfileEarnings" >
+				<table style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ProfileEarningsDetail"/>
+		<table  id="profileEarningsDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="profileSegmentIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.profileSegmentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="profileSegmentId" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerEarningsBackingBean.earningPeriodChangedOnProducerProfile}"  value="#{ProducerEarningsBackingBean.profileSegmentId}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="profileSegmentIdSelectItems" value="#{ProducerEarningsBackingBean.profileSegmentIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="profileSegmentId" id="profileSegmentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="profilePeriodEndDateLabel"
+					  value="#{msg.profilePeriodEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="profilePeriodEndDate" value="#{ProducerEarningsBackingBean.profilePeriodEndDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="profilePeriodEndDate" id="profilePeriodEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="profileLabel"
+					  value="#{msg.profile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="profile" styleClass="textInput"   value="#{ProducerEarningsBackingBean.profile}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="profileSelectItems" value="#{ProducerEarningsBackingBean.profileOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="profile" id="profileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="showProfileEarning" styleClass="button"  action="#{ProducerEarningsBackingBean.showProfileEarning}" value="#{msg.showProfileEarning}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="DtccEarningsIndexEarnsDiv" width="75%">
+		<a name="dtccProfileEarnings"/>
+        <a:dataTable id="DtccEarningsIndexEarns" 
+           width="75%"
+           columnClasses="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsTableModel}"
+		   page="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsDataScrollerPage}"
+		   rows="12"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.profileEarningsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerEarningsBackingBean.generateExcelFileToExportDtccEarningsIndexEarnsData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.dtccEarningsIndexDtccEarningsIndexEarnsAgentProfile}" fieldName="agentProfile" tableId="DtccEarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="dtccEarningsIndexDtccEarningsIndexEarnsAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.dtccEarningsIndexDtccEarningsIndexEarnsLevel1FirstYear}" fieldName="level1FirstYear" tableId="DtccEarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="dtccEarningsIndexDtccEarningsIndexEarnsLevel1FirstYear" value="#{row.level1FirstYear}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.dtccEarningsIndexDtccEarningsIndexEarnsLevel1Renewals}" fieldName="level1Renewals" tableId="DtccEarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="dtccEarningsIndexDtccEarningsIndexEarnsLevel1Renewals" value="#{row.level1Renewals}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.dtccEarningsIndexDtccEarningsIndexEarnsOverwriteFirstYear}" fieldName="overwriteFirstYear" tableId="DtccEarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="dtccEarningsIndexDtccEarningsIndexEarnsOverwriteFirstYear" value="#{row.overwriteFirstYear}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.dtccEarningsIndexDtccEarningsIndexEarnsOverwriteRenewals}" fieldName="overwriteRenewals" tableId="DtccEarningsIndexEarns" sorter="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsSorter}"/>
+					</f:facet>
+					<s:inputText id="dtccEarningsIndexDtccEarningsIndexEarnsOverwriteRenewals" value="#{row.overwriteRenewals}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="DtccEarningsIndexEarnsScroller"
+								tableId="DtccEarningsIndexEarns"
+								tableComponent="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsTableComponent}"
+								rendered="#{ProducerEarningsBackingBean.dtccEarningsIndexEarnsTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+				</table>
+		    	</p:tab>
+			</p:accordionPanel>
+			</td>
+		</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerEarningsBackingBean.submit}" 
+           actionListener="#{ProducerEarningsBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerEarningsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerEarningsBackingBean.processCancel}" 
+           rendered="#{ProducerEarningsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerEarningsBackingBean.delete}" 
+           actionListener="#{ProducerEarningsBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerEarningsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerEarningsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

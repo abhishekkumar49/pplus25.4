@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Modifications: T0180, ENH1243, T0196, T0217 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+       xmlns:context="http://www.springframework.org/schema/context" 
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">	
+<context:component-scan base-package="com.csc.fsg.life.webapp.pplus.navigation,
+										  com.csc.fsg.life.webapp.pplus.general,
+										  com.csc.fsg.life.webapp.pplus.factory"/>
+	<bean class="org.springframework.beans.factory.config.CustomScopeConfigurer">
+		<property name="scopes">
+			<map>
+				<entry key="extendedview">
+					<bean class="com.csc.fsg.life.webapp.scope.ExtendedViewScope" />
+				</entry>
+			</map>
+		</property>
+	</bean>
+	
+	<bean id="booleanProxy" class="com.csc.fsg.life.webapp.util.BooleanProxy" scope="singleton"/>
+	
+	<bean id="SessionData" class="com.csc.fsg.life.webapp.pplus.portal.common.PPlusSessionData" scope="session">
+		<property name="userContext" ref="userContext"/>
+		<property name="navigationHistory" ref="NavigationHistory"/>
+	</bean>
+	
+	<bean id="SummaryBarBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.summarybar.PPlusSummaryBarBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="IconBarBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.iconbar.PPlusIconBarBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="QuickTabBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.sliders.PPlusQuickTabBackingBean" scope="session">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="width" value="500"/>
+	</bean>
+	
+	<bean id="NavigationBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.navigation.PPlusNavigationBackingBean" scope="session">
+		<property name="navigationHandlerMap" >
+			<map>
+				<entry key="PendingEvents" value-ref="PendingEventsNavigationHandler" />
+				<entry key="errorEvents" value-ref="ErrorEventsNavigationHandler" />
+			</map>
+		</property>
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PendingEventsNavigationHandler" class="com.csc.fsg.life.webapp.pplus.portal.navigation.PendingEventsNavigationHandler" scope="session">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ErrorEventsNavigationHandler" class="com.csc.fsg.life.webapp.pplus.portal.navigation.ErrorEventsNavigationHandler" scope="session">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="NavigationHistory" class="com.csc.fsg.life.webapp.pplus.portal.session.NavigationHistory" scope="session">
+		<property name="maxHistoryLength" value="2"/>
+		<property name="pendingEventsPageUrl" value="/pages/producer/PendingEvents.xhtml"/>
+		<property name="errorEventsPageUrl" value="/pages/producer/ErrorEvents.xhtml"/>
+		<property name="producerHistoryPageUrl" value="/pages/producer/ProducerHistory.xhtml"/>
+		<property name="preCalcCompHistoryPageUrl" value="/pages/policy/PreCalcCompensationHistory.xhtml"/>
+		<property name="policyHistoryPageUrl" value="/pages/policy/PolicyHistory.xhtml"/>
+	</bean>
+	
+	<bean id="ErrorDisplay" class="com.csc.fsg.life.webapp.util.ErrorDisplay" scope="extendedview"/>
+	
+	<bean id="RequestTimerData" class="com.csc.fsg.life.webapp.util.RequestTimerData" scope="session"/>
+	
+	<bean id="ToolsBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.common.ToolsBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="pplusConfigBean" ref="AppConfigContext"/>
+		<property name="avmConfigBean" ref="AVMConfigBean"/>
+	</bean>
+	
+	<bean id="LoginBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.login.LoginBackingBean" scope="request">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="highValueCache" ref="HighValueCache"/>
+		<property name="producerList" ref="producerList"/>
+		<property name="companyCode" value="#{userContext.defaultCompanyCode}"/>
+	</bean>
+	
+	<bean id="HighValueCache" class="com.csc.fsg.life.webapp.pplus.portal.login.HighValueCache" scope="application"/>
+	
+	<bean id="LogoutBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.login.LogoutBackingBean" scope="request">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerSummaryBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.general.ProducerSummaryCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerDemographicsBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.general.ProducerDemographicsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerListBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.general.ProducerListCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerCommNumbersBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.general.ProducerCommNumbersCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PendingPayBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.financials.PendingPayCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProducerNotepadBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.general.ProducerNotepadCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PayOnDemandBackingBean" class="com.csc.fsg.life.webapp.pplus.portal.financials.PayOnDemandCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+</beans>

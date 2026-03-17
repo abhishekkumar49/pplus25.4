@@ -1,0 +1,460 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PayOnDemand.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+	  if(getById("PayOnDemandPodArea_SelectedRows")!=null)	
+          onLoadSelect("PayOnDemandPodArea");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/financials/PayOnDemand_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.financials.PayOnDemand" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PayOnDemandBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PayOnDemandBackingBean" value="#{PayOnDemandBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PayOnDemandBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PayOnDemandBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="disableAll" value="#{PayOnDemandBackingBean.disableAll}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PayOnDemandPodAreaDiv" width="75%">
+		<a name="PayOnDemandIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PayOnDemandPodArea_SelectedRows" 
+                        value="#{PayOnDemandBackingBean.payOnDemandPodAreaSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PayOnDemandBackingBean.payOnDemandPodAreaSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PayOnDemandPodArea" 
+           width="75%"
+           columnClasses="#{PayOnDemandBackingBean.payOnDemandPodAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PayOnDemandBackingBean.payOnDemandPodAreaTableModel}"
+		   page="#{PayOnDemandBackingBean.payOnDemandPodAreaDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PayOnDemandPodArea', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.payOnDemandIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PayOnDemandBackingBean.generateExcelFileToExportPayOnDemandPodAreaData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.payOnDemandPayOnDemandPodAreaCompanyCode}" fieldName="companyCode" tableId="PayOnDemandPodArea" sorter="#{PayOnDemandBackingBean.payOnDemandPodAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="payOnDemandPayOnDemandPodAreaCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.payOnDemandPayOnDemandPodAreaAgentId}" fieldName="agentId" tableId="PayOnDemandPodArea" sorter="#{PayOnDemandBackingBean.payOnDemandPodAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="payOnDemandPayOnDemandPodAreaAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.payOnDemandPayOnDemandPodAreaNextPayDate}" fieldName="nextPayDate" tableId="PayOnDemandPodArea" sorter="#{PayOnDemandBackingBean.payOnDemandPodAreaSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.nextPayDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.payOnDemandPayOnDemandPodAreaPendGrossComp}" fieldName="pendGrossComp" tableId="PayOnDemandPodArea" sorter="#{PayOnDemandBackingBean.payOnDemandPodAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="payOnDemandPayOnDemandPodAreaPendGrossComp" value="#{row.pendGrossComp}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PayOnDemandPodAreaScroller"
+								tableId="PayOnDemandPodArea"
+								tableComponent="#{PayOnDemandBackingBean.payOnDemandPodAreaTableComponent}"
+								rendered="#{PayOnDemandBackingBean.payOnDemandPodAreaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PayOnDemandDetail"/>
+		<table  id="payOnDemandDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordCurrentGrossCompLabel"
+					  value="#{msg.payOnDemandRecordCurrentGrossComp}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="payOnDemandRecordCurrentGrossComp" value="#{PayOnDemandBackingBean.payOnDemandRecord.currentGrossComp}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="payOnDemandRecordCurrentGrossComp" id="payOnDemandRecordCurrentGrossCompMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordOutstandingPodAmtLabel"
+					  value="#{msg.payOnDemandRecordOutstandingPodAmt}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="payOnDemandRecordOutstandingPodAmt" value="#{PayOnDemandBackingBean.payOnDemandRecord.outstandingPodAmt}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="payOnDemandRecordOutstandingPodAmt" id="payOnDemandRecordOutstandingPodAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="deductionsLabel"
+					  value="#{msg.deductions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="deductions" value="#{PayOnDemandBackingBean.deductions}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="deductions" id="deductionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordDebtAdjAmtLabel"
+					  value="#{msg.payOnDemandRecordDebtAdjAmt}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="payOnDemandRecordDebtAdjAmt" value="#{PayOnDemandBackingBean.payOnDemandRecord.debtAdjAmt}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="payOnDemandRecordDebtAdjAmt" id="payOnDemandRecordDebtAdjAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="deferredCompensationLabel"
+					  value="#{msg.deferredCompensation}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="deferredCompensation" value="#{PayOnDemandBackingBean.deferredCompensation}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="deferredCompensation" id="deferredCompensationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="deficitAcctTermsLabel"
+					  value="#{msg.deficitAcctTerms}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="deficitAcctTerms" value="#{PayOnDemandBackingBean.deficitAcctTerms}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="deficitAcctTerms" id="deficitAcctTermsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordAssignmentsAmtLabel"
+					  value="#{msg.payOnDemandRecordAssignmentsAmt}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="payOnDemandRecordAssignmentsAmt" value="#{PayOnDemandBackingBean.payOnDemandRecord.assignmentsAmt}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="payOnDemandRecordAssignmentsAmt" id="payOnDemandRecordAssignmentsAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordPendGrossCompLabel"
+					  value="#{msg.payOnDemandRecordPendGrossComp}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="payOnDemandRecordPendGrossComp" value="#{PayOnDemandBackingBean.payOnDemandRecord.pendGrossComp}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="payOnDemandRecordPendGrossComp" id="payOnDemandRecordPendGrossCompMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="podPctAllowedLabel"
+					  value="#{msg.podPctAllowed}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="podPctAllowed" value="#{PayOnDemandBackingBean.podPctAllowed}" disabled="#{booleanProxy.trueValue}"
+					>
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="podPctAllowed" id="podPctAllowedMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordNetPodAvailLabel"
+					  value="#{msg.payOnDemandRecordNetPodAvail}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="payOnDemandRecordNetPodAvail" value="#{PayOnDemandBackingBean.payOnDemandRecord.netPodAvail}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="payOnDemandRecordNetPodAvail" id="payOnDemandRecordNetPodAvailMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PayOnDemandRules"/>
+		<table  id="payOnDemandRules"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordPodPctAllowedLabel"
+					  value="#{msg.payOnDemandRecordPodPctAllowed}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payOnDemandRecordPodPctAllowed" styleClass="textInput numberText" value="#{PayOnDemandBackingBean.payOnDemandRecord.podPctAllowed}" maxlength="7" required="false" 
+					             onblur="blurPercentControl(this,3,2);" onchange="setFieldChange(true); ;;">
+                         <a:percentConverter scale="2" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="payOnDemandRecordPodPctAllowed" id="payOnDemandRecordPodPctAllowedMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordMinimumPodAmtLabel"
+					  value="#{msg.payOnDemandRecordMinimumPodAmt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payOnDemandRecordMinimumPodAmt" styleClass="textInput numberText" value="#{PayOnDemandBackingBean.payOnDemandRecord.minimumPodAmt}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;;">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="payOnDemandRecordMinimumPodAmt" id="payOnDemandRecordMinimumPodAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payOnDemandRecordMaximumPodAmtLabel"
+					  value="#{msg.payOnDemandRecordMaximumPodAmt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payOnDemandRecordMaximumPodAmt" styleClass="textInput numberText" value="#{PayOnDemandBackingBean.payOnDemandRecord.maximumPodAmt}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;;">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="payOnDemandRecordMaximumPodAmt" id="payOnDemandRecordMaximumPodAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="recalculate" styleClass="button"  action="#{PayOnDemandBackingBean.recalculate}" value="#{msg.recalculate}" immediate="false"  onclick="return onCancel()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PayOnDemandBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{PayOnDemandBackingBean.validateSubmitEvent}" 
+           rendered="#{PayOnDemandBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PayOnDemandBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{PayOnDemandBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PayOnDemandBackingBean.processDelete}" 
+           onclick="return onCancel()" 
+           actionListener="#{PayOnDemandBackingBean.validateDeleteEvent}" 
+           rendered="#{PayOnDemandBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PayOnDemandBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

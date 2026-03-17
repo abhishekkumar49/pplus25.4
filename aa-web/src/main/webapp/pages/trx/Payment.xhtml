@@ -1,0 +1,1247 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="payment.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          onEffDateChange(this);
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+	  if(getById("NatrxModel_SelectedRows")!=null)	
+          onLoadSelect("NatrxModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/help/trx/Payment_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.aa.trx.Payment" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PaymentBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PaymentBackingBean" value="#{PaymentBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PaymentBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PaymentBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{PaymentBackingBean.operation}" />
+        <h:inputHidden id="selectRow" value="#{PaymentBackingBean.selectRow}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="NatrxModelDiv" width="90%">
+		<a name="PaymentIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="NatrxModel_SelectedRows" 
+                        value="#{PaymentBackingBean.natrxModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PaymentBackingBean.natrxModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="NatrxModel" 
+           width="90%"
+           columnClasses="#{PaymentBackingBean.natrxModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{PaymentBackingBean.natrxModelTableModel}"
+		   page="#{PaymentBackingBean.natrxModelDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'NatrxModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.paymentIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PaymentBackingBean.generateExcelFileToExportNatrxModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.natrxModelCompanyCode}" fieldName="companyCode" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="natrxModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.natrxModelPolicyNumber}" fieldName="policyNumber" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="natrxModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.natrxModelTrxCode}" fieldName="trxCode" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="natrxModelTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.natrxModelProcessDate}" fieldName="processDate" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.natrxModelEffectiveDate}" fieldName="effectiveDate" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.natrxModelReversalCode}" fieldName="reversalCode" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="natrxModelReversalCode" styleClass="text" value="#{row.reversalCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.natrxModelInitialPayInd}" fieldName="initialPayInd" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="natrxModelInitialPayInd" styleClass="text" value="#{row.initialPayInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.natrxModelTrxAmount}" fieldName="trxAmount" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="natrxModelTrxAmount" value="#{row.trxAmount}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.natrxModelCyclNo}" fieldName="cyclNo" tableId="NatrxModel" sorter="#{PaymentBackingBean.natrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="natrxModelCyclNo" styleClass="text" value="#{row.cyclNo}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="NatrxModelScroller"
+								tableId="NatrxModel"
+								tableComponent="#{PaymentBackingBean.natrxModelTableComponent}"
+								rendered="#{PaymentBackingBean.natrxModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="30%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addRecord" styleClass="button"  action="#{PaymentBackingBean.initiateAddProcess}" value="#{msg.addRecord}" immediate="false"    />
+						<p:tooltip for="addRecord" value="#{msg.addRecord__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="cloneRecord" styleClass="button"  action="#{PaymentBackingBean.initiateCloneProcess}" value="#{msg.cloneRecord}" immediate="false"    />
+						<p:tooltip for="cloneRecord" value="#{msg.cloneRecord__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cyclNoLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.cyclNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="cyclNo" styleClass="textInput"  value="#{PaymentBackingBean.cyclNo}"  required="#{!empty param['mainform:Submit']}"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="cyclNo" id="cyclNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.companyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyCode" styleClass="textInput"  value="#{PaymentBackingBean.companyCode}"  required="#{!empty param['mainform:Submit']}"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="companyCode" id="companyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.policyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber" styleClass="textInput"  value="#{PaymentBackingBean.policyNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber" id="policyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.trxCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="trxCode" styleClass="textInput"   value="#{PaymentBackingBean.trxCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="trxCodeSelectItems" value="#{PaymentBackingBean.trxCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="trxCode" id="trxCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reversalCodeLabel"
+					  value="#{msg.reversalCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="reversalCode" value="#{PaymentBackingBean.reversalCode}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="reversalCode" id="reversalCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="initialPayIndLabel"
+					  value="#{msg.initialPayInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="initialPayInd" value="#{PaymentBackingBean.initialPayInd}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="initialPayInd" id="initialPayIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxAmountLabel"
+					  value="#{msg.trxAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="trxAmount" styleClass="textInput numberText" value="#{PaymentBackingBean.trxAmount}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="trxAmount" id="trxAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="basisAmountLabel"
+					  value="#{msg.basisAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="basisAmount" styleClass="textInput numberText" value="#{PaymentBackingBean.basisAmount}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="basisAmount" id="basisAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contraPremiumIndLabel"
+					  value="#{msg.contraPremiumInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="contraPremiumInd" value="#{PaymentBackingBean.contraPremiumInd}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="contraPremiumInd" id="contraPremiumIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionIndLabel"
+					  value="#{msg.commissionInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="commissionInd" value="#{PaymentBackingBean.commissionInd}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="commissionInd" id="commissionIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{PaymentBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;onEffDateChange(this);">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;onEffDateChange(this);" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.processDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processDate"
+                                style="white-space:nowrap"
+                                widgetVar="processDate_DateWidget"
+                                value="#{PaymentBackingBean.processDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="processDate" id="processDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="origProcessDateLabel"
+					  value="#{msg.origProcessDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="origProcessDate"
+                                style="white-space:nowrap"
+                                widgetVar="origProcessDate_DateWidget"
+                                value="#{PaymentBackingBean.origProcessDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="origProcessDate" id="origProcessDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="paidtoDateLabel"
+					  value="#{msg.paidtoDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="paidtoDate"
+                                style="white-space:nowrap"
+                                widgetVar="paidtoDate_DateWidget"
+                                value="#{PaymentBackingBean.paidtoDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="paidtoDate" id="paidtoDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="priorPaidtoDateLabel"
+					  value="#{msg.priorPaidtoDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="priorPaidtoDate"
+                                style="white-space:nowrap"
+                                widgetVar="priorPaidtoDate_DateWidget"
+                                value="#{PaymentBackingBean.priorPaidtoDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="priorPaidtoDate" id="priorPaidtoDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.productCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productCode" styleClass="textInput"   value="#{PaymentBackingBean.productCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="productCodeSelectItems" value="#{PaymentBackingBean.productCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productCode" id="productCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="coverageQualifierLabel"
+					  value="#{msg.coverageQualifier}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="coverageQualifier" styleClass="textInput"  value="#{PaymentBackingBean.coverageQualifier}"  required="false"  maxlength="40" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="coverageQualifier" id="coverageQualifierMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="insuredLastNameLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.insuredLastName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="insuredLastName" styleClass="textInput"  value="#{PaymentBackingBean.insuredLastName}"  required="#{!empty param['mainform:Submit']}"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="insuredLastName" id="insuredLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyStatus" styleClass="textInput"   value="#{PaymentBackingBean.policyStatus}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="policyStatusSelectItems" value="#{PaymentBackingBean.policyStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyStatus" id="policyStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originatorCodeLabel"
+					  value="#{msg.originatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="originatorCode" styleClass="textInput"  value="#{PaymentBackingBean.originatorCode}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="originatorCode" id="originatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="systemSorceCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.systemSorceCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="systemSorceCode" styleClass="textInput"   value="#{PaymentBackingBean.systemSorceCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="systemSorceCodeSelectItems" value="#{PaymentBackingBean.systemSorceCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="systemSorceCode" id="systemSorceCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="premiumCategoryLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.premiumCategory}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="premiumCategory" styleClass="textInput"   value="#{PaymentBackingBean.premiumCategory}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="premiumCategorySelectItems" value="#{PaymentBackingBean.premiumCategoryOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="premiumCategory" id="premiumCategoryMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ten35IndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.ten35Indicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="ten35Indicator" styleClass="textInput"   value="#{PaymentBackingBean.ten35Indicator}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="ten35IndicatorSelectItems" value="#{PaymentBackingBean.ten35IndicatorOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="ten35Indicator" id="ten35IndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="durationAdjLabel"
+					  value="#{msg.durationAdj}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="durationAdj" styleClass="textInput"  value="#{PaymentBackingBean.durationAdj}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="durationAdj" id="durationAdjMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="durationOverLabel"
+					  value="#{msg.durationOver}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="durationOver" styleClass="textInput"  value="#{PaymentBackingBean.durationOver}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="durationOver" id="durationOverMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="percentOverIndLabel"
+					  value="#{msg.percentOverInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="percentOverInd" value="#{PaymentBackingBean.percentOverInd}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="percentOverInd" id="percentOverIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="percentOverrideLabel"
+					  value="#{msg.percentOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="percentOverride" styleClass="textInput numberText" value="#{PaymentBackingBean.percentOverride}" required="false" maxlength="7" 
+								 onblur="blurUnitControl(this,3,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="percentOverride" id="percentOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fundNumberLabel"
+					  value="#{msg.fundNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="fundNumber" styleClass="textInput"  value="#{PaymentBackingBean.fundNumber}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="fundNumber" id="fundNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmationIdIndLabel"
+					  value="#{msg.confirmationIdInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="confirmationIdInd" value="#{PaymentBackingBean.confirmationIdInd}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="confirmationIdInd" id="confirmationIdIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmationIdLabel"
+					  value="#{msg.confirmationId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="confirmationId" styleClass="textInput"  value="#{PaymentBackingBean.confirmationId}"  required="false"  maxlength="11" size="14" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="confirmationId" id="confirmationIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="premiumClassCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.premiumClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="premiumClassCode" styleClass="textInput"   value="#{PaymentBackingBean.premiumClassCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="premiumClassCodeSelectItems" value="#{PaymentBackingBean.premiumClassCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="premiumClassCode" id="premiumClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupProcessIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.groupProcessInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="groupProcessInd" styleClass="textInput"   value="#{PaymentBackingBean.groupProcessInd}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="groupProcessIndSelectItems" value="#{PaymentBackingBean.groupProcessIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="groupProcessInd" id="groupProcessIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CommissionRateVariationCode"/>
+		<table  id="commissionRateVariationCode"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="20%" >
+		  <tr class="textTitleBar">
+				<td colspan="6"> #{msg.commissionRateVariationCodesGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commRteVarCodeALabel"
+					  value="#{msg.commRteVarCodeA}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commRteVarCodeA" styleClass="textInput"  value="#{PaymentBackingBean.commRteVarCodeA}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="commRteVarCodeA" id="commRteVarCodeAMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commRteVarCodeBLabel"
+					  value="#{msg.commRteVarCodeB}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commRteVarCodeB" styleClass="textInput"  value="#{PaymentBackingBean.commRteVarCodeB}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="commRteVarCodeB" id="commRteVarCodeBMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commRteVarCodeCLabel"
+					  value="#{msg.commRteVarCodeC}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commRteVarCodeC" styleClass="textInput"  value="#{PaymentBackingBean.commRteVarCodeC}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="commRteVarCodeC" id="commRteVarCodeCMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="RetainedCommission"/>
+		<table  id="retainedCommission"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+		  <tr class="textTitleBar">
+				<td colspan="10"> #{msg.retainedCommissionsGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.retainedProducerID}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.profile}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.role}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.retainedComm}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.journal}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retAgentID1Label"
+					  value="#{msg.retAgentID1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retAgentID1" styleClass="textInput"  value="#{PaymentBackingBean.retAgentID1}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="retAgentID1" id="retAgentID1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retAgentPro1Label"
+					  value="#{msg.retAgentPro1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retAgentPro1" styleClass="textInput"  value="#{PaymentBackingBean.retAgentPro1}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="retAgentPro1" id="retAgentPro1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retAgentRole1Label"
+					  value="#{msg.retAgentRole1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retAgentRole1" styleClass="textInput"  value="#{PaymentBackingBean.retAgentRole1}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="retAgentRole1" id="retAgentRole1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retAmount1Label"
+					  value="#{msg.retAmount1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retAmount1" styleClass="textInput numberText" value="#{PaymentBackingBean.retAmount1}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="retAmount1" id="retAmount1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retJournalInd1Label"
+					  value="#{msg.retJournalInd1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retJournalInd1" styleClass="textInput"  value="#{PaymentBackingBean.retJournalInd1}"  required="false"  maxlength="1" size="2" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="retJournalInd1" id="retJournalInd1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retAgentID2Label"
+					  value="#{msg.retAgentID2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retAgentID2" styleClass="textInput"  value="#{PaymentBackingBean.retAgentID2}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="retAgentID2" id="retAgentID2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retAgentPro2Label"
+					  value="#{msg.retAgentPro2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retAgentPro2" styleClass="textInput"  value="#{PaymentBackingBean.retAgentPro2}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="retAgentPro2" id="retAgentPro2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retAgentRole2Label"
+					  value="#{msg.retAgentRole2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retAgentRole2" styleClass="textInput"  value="#{PaymentBackingBean.retAgentRole2}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="retAgentRole2" id="retAgentRole2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retAmount2Label"
+					  value="#{msg.retAmount2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retAmount2" styleClass="textInput numberText" value="#{PaymentBackingBean.retAmount2}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="retAmount2" id="retAmount2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="retJournalInd2Label"
+					  value="#{msg.retJournalInd2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="retJournalInd2" styleClass="textInput"  value="#{PaymentBackingBean.retJournalInd2}"  required="false"  maxlength="1" size="2" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="retJournalInd2" id="retJournalInd2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PaymentBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{PaymentBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PaymentBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{PaymentBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PaymentBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           rendered="#{PaymentBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PaymentBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

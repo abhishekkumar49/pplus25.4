@@ -1,0 +1,612 @@
+<ui:composition template="/popup.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/popupbuttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="SessionHistory.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          logSwitch_changed();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/search/SessionHistory_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function logSwitch_changed()
+    {
+        if (getById("logSwitch") == null)
+            return;
+        var fieldValue = getById("logSwitch").value
+        if (fieldValue == " ")
+        {
+            if (getById("logDestination") != null) {
+                getById("logDestination").value = ' ';
+            }
+        }
+
+        if (fieldValue == "DB")
+        {
+            if (getById("logDestination") != null) {
+                getById("logDestination").value = 'T';
+            }
+        }
+
+        if (fieldValue == " ")
+        {
+            var obj = getById("logDestination");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("logDestination");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == " ")
+        {
+            if (getById("logFormat") != null) {
+                getById("logFormat").value = 'S';
+            }
+        }
+
+        if (fieldValue == " ")
+        {
+            var obj = getById("logFormat");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("logFormat");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == " ")
+        {
+            getById("logDetail").checked = false;
+        }
+
+        if (fieldValue == " ")
+        {
+            var obj = getById("logDetail");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("logDetail");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.search.SessionHistory" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{SessionHistoryBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="SessionHistoryBackingBean" value="#{SessionHistoryBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{SessionHistoryBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{SessionHistoryBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ServiceHistoryItemDiv">
+		<a name="HistoryItemGroup"/>
+        <a:dataTable id="ServiceHistoryItem" 
+           columnClasses="#{SessionHistoryBackingBean.serviceHistoryItemColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{SessionHistoryBackingBean.serviceHistoryItemTableModel}"
+		   page="#{SessionHistoryBackingBean.serviceHistoryItemDataScrollerPage}"
+		   rows="18"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.sessionHistoryGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{SessionHistoryBackingBean.generateExcelFileToExportServiceHistoryItemData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemEventId}" fieldName="eventId" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemEventId" styleClass="text" value="#{row.eventId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemEventName}" fieldName="eventName" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemEventName" styleClass="text" value="#{row.eventName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemTrxCode}" fieldName="trxCode" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemRealtimeInd}" fieldName="realtimeInd" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemRealtimeInd" styleClass="text" value="#{row.realtimeInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemErrorOverrideInd}" fieldName="errorOverrideInd" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemErrorOverrideInd" styleClass="text" value="#{row.errorOverrideInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemMessageKey}" fieldName="messageKey" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemMessageKey" styleClass="text" value="#{row.messageKey}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemStatus}" fieldName="status" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemStatus" styleClass="text" value="#{row.status}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemEventTime}" fieldName="eventTime" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemEventTime" styleClass="text" value="#{row.eventTime}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.serviceHistoryItemErrors}" fieldName="errors" tableId="ServiceHistoryItem" sorter="#{SessionHistoryBackingBean.serviceHistoryItemSorter}"/>
+					</f:facet>
+					<s:inputText id="serviceHistoryItemErrors" styleClass="text" value="#{row.errors}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ServiceHistoryItemScroller"
+								tableId="ServiceHistoryItem"
+								tableComponent="#{SessionHistoryBackingBean.serviceHistoryItemTableComponent}"
+								rendered="#{SessionHistoryBackingBean.serviceHistoryItemTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+					<div class="compositeGroupFirstTitle"> #{msg.repositoryGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.theCleanButtonWillRemoveAllRowsMarkedWithYourUserIDFromTheRepository}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputText value="#{SessionHistoryBackingBean.numberRowsLabel}" styleClass="textLabel"/>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="clean" styleClass="button"  action="#{SessionHistoryBackingBean.clean}" value="#{msg.clean}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{SessionHistoryBackingBean.debugItemRendered}">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment rendered="#{SessionHistoryBackingBean.debugItemRendered}">
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupFirstTitle"> #{msg.commonLoggingFacilityGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logSwitchLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.logSwitch}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="logSwitch" styleClass="textInput"   value="#{SessionHistoryBackingBean.logSwitch}" 
+onchange="setFieldChange(true);logSwitch_changed();;">
+						<f:selectItems id="logSwitchSelectItems" value="#{SessionHistoryBackingBean.logSwitchOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="logSwitch" id="logSwitchMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logFormatLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.logFormat}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="logFormat" styleClass="textInput"   value="#{SessionHistoryBackingBean.logFormat}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="logFormatSelectItems" value="#{SessionHistoryBackingBean.logFormatOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="logFormat" id="logFormatMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logDestinationLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.logDestination}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="logDestination" styleClass="textInput"   value="#{SessionHistoryBackingBean.logDestination}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="logDestinationSelectItems" value="#{SessionHistoryBackingBean.logDestinationOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="logDestination" id="logDestinationMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="logDetail" value="#{SessionHistoryBackingBean.logDetail}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="logDetail" id="logDetailMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="logDetailLabel"
+					  value="#{msg.logDetail}"
+					/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{SessionHistoryBackingBean.distributedLoggingRendered}">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment rendered="#{SessionHistoryBackingBean.distributedLoggingRendered}">
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupFirstTitle"> #{msg.distributedLoggingGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="distWebLevelActiveLabel"
+					  value="#{msg.distWebLevelActive}"
+					/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					<s:selectBooleanCheckbox id="distWebLevelActive" value="#{SessionHistoryBackingBean.distWebLevelActive}" onclick="setFieldChange(true);;;"  disabled="#{SessionHistoryBackingBean.distWebLevelDisabled}" 
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="distWebLevelActive" id="distWebLevelActiveMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="distServiceLevelActiveLabel"
+					  value="#{msg.distServiceLevelActive}"
+					/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					<s:selectBooleanCheckbox id="distServiceLevelActive" value="#{SessionHistoryBackingBean.distServiceLevelActive}" onclick="setFieldChange(true);;;"  disabled="#{SessionHistoryBackingBean.distServiceLevelDisabled}" 
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="distServiceLevelActive" id="distServiceLevelActiveMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="distMinimumElapsedTimeLabel"
+					  value="#{msg.distMinimumElapsedTime}"
+					/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					<s:inputText id="distMinimumElapsedTime" styleClass="textInput numberText" value="#{SessionHistoryBackingBean.distMinimumElapsedTime}" required="false" maxlength="8" 
+ 						
+ 						         disabled="#{SessionHistoryBackingBean.minElapsedTimeDisabled}"
+								 onblur="blurUnitControl(this,3,3);"
+						         onchange="setFieldChange(true);;;">
+						<a:unitConverter scale="3"/>
+					</s:inputText>
+
+					<p:message for="distMinimumElapsedTime" id="distMinimumElapsedTimeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{SessionHistoryBackingBean.debugItemRendered}">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewLog" styleClass="button"  action="#{SessionHistoryBackingBean.viewLog}" value="#{msg.viewLog}" immediate="false"    rendered="#{SessionHistoryBackingBean.debugItemRendered}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewTrxLog" styleClass="button"  action="#{SessionHistoryBackingBean.viewTransactionLog}" value="#{msg.viewTrxLog}" immediate="false"    rendered="#{SessionHistoryBackingBean.debugItemRendered}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewMaintenanceEventLog" styleClass="button"  action="#{SessionHistoryBackingBean.viewMaintenanceEventLog}" value="#{msg.viewMaintenanceEventLog}" immediate="false"    rendered="#{SessionHistoryBackingBean.debugItemRendered}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{SessionHistoryBackingBean.distributedLoggingRendered}">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewDistributedLog" styleClass="button"  action="VIEW_DISTRIBUTED_LOG" value="#{msg.viewDistributedLog}" immediate="false"    rendered="#{SessionHistoryBackingBean.distributedLoggingRendered}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{SessionHistoryBackingBean.process}" 
+           actionListener="#{SessionHistoryBackingBean.validateSubmitEvent}" 
+           rendered="#{SessionHistoryBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{SessionHistoryBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{SessionHistoryBackingBean.delete}" 
+           actionListener="#{SessionHistoryBackingBean.validateDeleteEvent}" 
+           rendered="#{SessionHistoryBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{SessionHistoryBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

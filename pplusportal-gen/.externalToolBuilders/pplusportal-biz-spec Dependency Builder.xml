@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="pplusportal-biz-spec Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="pplusportal-gen.target.workspace" location="${pplusportal-gen.root}/target/workspace" />
+	<mkdir dir="${pplusportal-gen.target.workspace}" />
+	<property name="pplusportal-biz-spec.zip.file" location="${pplusportal-gen.target.workspace}/pplusportal-biz-spec-usecase.zip" />
+	<property name="pplusportal-biz-spec.path.file" location="${pplusportal-gen.target.workspace}/pplusportal-biz-spec-usecase-path.txt" />
+	<available property="pplusportal-biz-spec.root" file="${workspace.root.dir}/pplusportal-biz-spec" value="${workspace.root.dir}/pplusportal-biz-spec" type="dir" />
+
+	<target name="build">
+		<antcall target="get.pplusportal-biz-spec.from.dir" />
+		<antcall target="get.pplusportal-biz-spec.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<if>
+			<or>
+				<available file="${pplusportal-gen.target.workspace}/pplusportal-biz-spec" type="dir" />
+				<available file="${pplusportal-biz-spec.zip.file}" type="file" />
+				<available file="${pplusportal-biz-spec.path.file}" type="file" />
+			</or>
+			<then>
+				<echo message="[pplusportal-gen] Cleaning staged pplusportal-biz-spec use case files..." />
+				<antcall target="delete.pplusportal-gen.target.workspace" />
+				<runtarget target="eclipse.refresh" />
+			</then>
+		</if>
+	</target>
+	<target name="delete.pplusportal-gen.target.workspace">
+		<delete dir="${pplusportal-gen.target.workspace}/pplusportal-biz-spec" failonerror="false" />
+		<delete file="${pplusportal-biz-spec.zip.file}" failonerror="false" />
+		<delete file="${pplusportal-biz-spec.path.file}" failonerror="false" />
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo message="" />
+	</target>
+
+	<target name="get.pplusportal-biz-spec.from.dir" if="pplusportal-biz-spec.root">
+		<antcall target="clean" />
+	</target>
+
+	<target name="get.pplusportal-biz-spec.from.zip" unless="pplusportal-biz-spec.root">
+		<if>
+			<available file="${pplusportal-biz-spec.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${pplusportal-biz-spec.path.file}" property="pplusportal-biz-spec.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${pplusportal-biz-spec.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="pplusportal-biz-spec.location" from="${project.pom.properties.pplusportal-biz-spec.groupId}:pplusportal-biz-spec:zip:usecase" />
+				<echo message="${pplusportal-biz-spec.location}" file="${pplusportal-biz-spec.path.file}" />
+				<var name="pplusportal-biz-spec.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${pplusportal-biz-spec.path.file}" property="pplusportal-biz-spec.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${pplusportal-biz-spec.zip.file.from.repos}" />
+			<targetfiles path="${pplusportal-biz-spec.zip.file}" />
+			<sequential>
+				<echo message="[pplusportal-gen] Staging pplusportal-biz-spec use case files from zip..." />
+				<copy file="${pplusportal-biz-spec.zip.file.from.repos}" tofile="${pplusportal-biz-spec.zip.file}" overwrite="true" preservelastmodified="true" />
+				<delete dir="${pplusportal-gen.target.workspace}/pplusportal-biz-spec" failonerror="false" />
+				<unzip src="${pplusportal-biz-spec.zip.file}" dest="${pplusportal-gen.target.workspace}/pplusportal-biz-spec" />
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="pplusportal-gen/target/workspace" depth="infinite" />
+	</target>
+</project>

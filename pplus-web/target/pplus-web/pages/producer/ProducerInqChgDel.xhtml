@@ -1,0 +1,1926 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerInqChgDel.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          agentPersonalAgentStatus_changed();
+          netCommissionInd_changed();
+          taxIdAgentId_changed(getCheckedRadioByName("taxIdAgentId"));
+          processSsnVerifyIndChange();
+          enableButton();
+	  if(getById("AgentPersonalAgentPlan_SelectedRows")!=null)	
+          onLoadSelect("AgentPersonalAgentPlan");
+
+		  prepareIDChangeTypeGroupModalDialogControls();
+		  hideIDChangeTypeGroupModalDialog();
+          if (isIDChangeTypeGroupModalDialogRendered())
+          	displayIDChangeTypeGroupModalDialog();
+
+		  prepareAgentPlanRecordDetailGroupModalDialogControls();
+		  hideAgentPlanRecordDetailGroupModalDialog();
+          if (isAgentPlanRecordDetailGroupModalDialogRendered())
+          	displayAgentPlanRecordDetailGroupModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerInqChgDel_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function agentPersonalAgentStatus_changed()
+    {
+        if (getById("agentPersonalAgentStatus") == null)
+            return;
+        var fieldValue = getById("agentPersonalAgentStatus").value
+        if (fieldValue == "T")
+        {
+			var obj = getById("agentPersonalTerminationDate");
+            if (obj != null) {
+                enableDate("agentPersonalTerminationDate");
+            }
+        }
+		else {
+            var obj = getById("agentPersonalTerminationDate");
+            if (obj != null) {
+               disableDate("agentPersonalTerminationDate");
+            }
+        } 
+
+        if (fieldValue == "T")
+        {
+			var obj = getById("agentPersonalTerminationReasonCode");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("agentPersonalTerminationReasonCode");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+        if (fieldValue == "T" || 
+             fieldValue == "V" || 
+             fieldValue == " ")
+        {
+            var agentPersonalInactiveBeginDateWidget = window["agentPersonalInactiveBeginDate_DateWidget"];
+            if (typeof(agentPersonalInactiveBeginDateWidget) == 'object') {
+                agentPersonalInactiveBeginDateWidget.input.val("");
+            }
+        }
+
+        if (fieldValue == "T" || 
+             fieldValue == "V" || 
+             fieldValue == " ")
+        {
+            var agentPersonalInactiveEndDateWidget = window["agentPersonalInactiveEndDate_DateWidget"];
+            if (typeof(agentPersonalInactiveEndDateWidget) == 'object') {
+                agentPersonalInactiveEndDateWidget.input.val("");
+            }
+        }
+
+        if (fieldValue == "T" || 
+             fieldValue == "V" || 
+             fieldValue == " ")
+        {
+            if (getById("agentPersonalInactiveReasonCode") != null) {
+                getById("agentPersonalInactiveReasonCode").value = ' ';
+            }
+        }
+
+        if (fieldValue == "I")
+        {
+			var obj = getById("agentPersonalInactiveBeginDate");
+            if (obj != null) {
+                enableDate("agentPersonalInactiveBeginDate");
+            }
+        }
+		else {
+            var obj = getById("agentPersonalInactiveBeginDate");
+            if (obj != null) {
+               disableDate("agentPersonalInactiveBeginDate");
+            }
+        } 
+
+        if (fieldValue == "I")
+        {
+			var obj = getById("agentPersonalInactiveEndDate");
+            if (obj != null) {
+                enableDate("agentPersonalInactiveEndDate");
+            }
+        }
+		else {
+            var obj = getById("agentPersonalInactiveEndDate");
+            if (obj != null) {
+               disableDate("agentPersonalInactiveEndDate");
+            }
+        } 
+
+        if (fieldValue == "I")
+        {
+			var obj = getById("agentPersonalInactiveReasonCode");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("agentPersonalInactiveReasonCode");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+        if (fieldValue == "A" || 
+             fieldValue == "I" || 
+             fieldValue == "V" || 
+             fieldValue == " ")
+        {
+            var agentPersonalTerminationDateWidget = window["agentPersonalTerminationDate_DateWidget"];
+            if (typeof(agentPersonalTerminationDateWidget) == 'object') {
+                agentPersonalTerminationDateWidget.input.val("");
+            }
+        }
+
+        if (fieldValue == "A" || 
+             fieldValue == "I" || 
+             fieldValue == "V" || 
+             fieldValue == " ")
+        {
+            if (getById("agentPersonalTerminationReasonCode") != null) {
+                getById("agentPersonalTerminationReasonCode").value = ' ';
+            }
+        }
+
+    }
+
+    
+    function netCommissionInd_changed()
+    {
+        if (getById("netCommissionInd") == null)
+            return;
+        var fieldValue;
+		if (getById("netCommissionInd").checked)
+		    fieldValue = "Y";
+	    else
+		    fieldValue = "N";
+        if (fieldValue == "Y")
+        {
+			var obj = getById("agentPersonalNetCommEligibilityDate");
+            if (obj != null) {
+                enableDate("agentPersonalNetCommEligibilityDate");
+            }
+        }
+		else {
+            var obj = getById("agentPersonalNetCommEligibilityDate");
+            if (obj != null) {
+               disableDate("agentPersonalNetCommEligibilityDate");
+            }
+        } 
+
+    }
+
+    
+    function taxIdAgentId_changed(obj)
+    {
+        if (getById("taxIdAgentId") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "T")
+        {
+            var obj = getById("idChangeNewAgentId");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("idChangeNewAgentId");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "T")
+        {
+            if (getById("idChangeNewAgentId") != null) {
+                getById("idChangeNewAgentId").value = '';
+            }
+        }
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("idChangeNewTaxIdNumber19");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("idChangeNewTaxIdNumber19");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            if (getById("idChangeNewTaxIdNumber19") != null) {
+                getById("idChangeNewTaxIdNumber19").value = '';
+            }
+        }
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerInqChgDel" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerInqChgDelBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerInqChgDelBackingBean" value="#{ProducerInqChgDelBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerInqChgDelBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerInqChgDelBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ProducerInqChgDelBackingBean.operation}" />
+        <h:inputHidden id="idChangeDisplay" value="#{ProducerInqChgDelBackingBean.idChangeDisplay}" />
+        <h:inputHidden id="commOptionsDisplayMode" value="#{ProducerInqChgDelBackingBean.commOptionsDisplayMode}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup1"/>
+		<table  id="hiddenGroup1"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="90%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.keyInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="keyInfo"/>
+		<table  id="keyInfo"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalTaxNumberLabel"
+					  value="#{msg.agentPersonalTaxNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalTaxNumber" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.taxNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalTaxNumber" id="agentPersonalTaxNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalCorpTaxNumberLabel"
+					  value="#{msg.agentPersonalCorpTaxNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalCorpTaxNumber" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.corpTaxNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalCorpTaxNumber" id="agentPersonalCorpTaxNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ssnVerifyIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.ssnVerifyInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="ssnVerifyInd" value="#{ProducerInqChgDelBackingBean.ssnVerifyInd}" onclick="setFieldChange(true);;processSsnVerifyIndChange();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="ssnVerifyInd" id="ssnVerifyIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalNamePrefixLabel"
+					  value="#{msg.agentPersonalNamePrefix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalNamePrefix" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.namePrefix}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalNamePrefix" id="agentPersonalNamePrefixMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalEffectiveDateLabel"
+					  value="#{msg.agentPersonalEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalEffectiveDate" value="#{ProducerInqChgDelBackingBean.agentPersonal.effectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agentPersonalEffectiveDate" id="agentPersonalEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalFirstNameLabel"
+					  value="#{msg.agentPersonalFirstName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalFirstName" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.firstName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalFirstName" id="agentPersonalFirstNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalAgentStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentPersonalAgentStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalAgentStatus" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.agentStatus}" 
+onchange="setFieldChange(true);agentPersonalAgentStatus_changed();enableButton();
+;">
+						<f:selectItems id="agentPersonalAgentStatusSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalAgentStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalAgentStatus" id="agentPersonalAgentStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalMiddleNameLabel"
+					  value="#{msg.agentPersonalMiddleName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalMiddleName" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.middleName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalMiddleName" id="agentPersonalMiddleNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalBirthDateLabel"
+					  value="#{msg.agentPersonalBirthDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalBirthDate" value="#{ProducerInqChgDelBackingBean.agentPersonal.birthDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agentPersonalBirthDate" id="agentPersonalBirthDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalLastNameLabel"
+					  value="#{msg.agentPersonalLastName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalLastName" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.lastName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalLastName" id="agentPersonalLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalNameSuffixLabel"
+					  value="#{msg.agentPersonalNameSuffix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalNameSuffix" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.nameSuffix}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalNameSuffix" id="agentPersonalNameSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nationalProdNoLabel"
+					  value="#{msg.nationalProdNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="nationalProdNo" styleClass="text" value="#{ProducerInqChgDelBackingBean.nationalProdNo}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="nationalProdNo" id="nationalProdNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalMprNickNameLabel"
+					  value="#{msg.agentPersonalMprNickName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalMprNickName" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.mprNickName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalMprNickName" id="agentPersonalMprNickNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentIdentifyNumLabel"
+					  value="#{msg.agentIdentifyNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentIdentifyNum" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentIdentifyNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentIdentifyNum" id="agentIdentifyNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalLangPrefLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalLangPref}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalLangPref" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.langPref}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalLangPrefSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalLangPrefOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalLangPref" id="agentPersonalLangPrefMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="entityIdLabel"
+					  value="#{msg.entityId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="entityId" styleClass="text" value="#{ProducerInqChgDelBackingBean.entityId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="entityId" id="entityIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalMprSpouseNameLabel"
+					  value="#{msg.agentPersonalMprSpouseName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalMprSpouseName" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.mprSpouseName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalMprSpouseName" id="agentPersonalMprSpouseNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalMprPayNameCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentPersonalMprPayNameCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalMprPayNameCode" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.mprPayNameCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="agentPersonalMprPayNameCode" id="agentPersonalMprPayNameCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalCorporateNameLabel"
+					  value="#{msg.agentPersonalCorporateName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalCorporateName" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.corporateName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalCorporateName" id="agentPersonalCorporateNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="sexCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.sexCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="sexCode" value="#{ProducerInqChgDelBackingBean.sexCode}" styleClass="text" disabled="#{booleanProxy.trueValue}" 
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+
+					<p:message for="sexCode" id="sexCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalAgencyNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.agentPersonalAgencyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalAgencyNumber" styleClass="textInput"  value="#{ProducerInqChgDelBackingBean.agentPersonal.agencyNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentPersonalAgencyNumber" id="agentPersonalAgencyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalRegionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentPersonalRegionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalRegionCode" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.regionCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalRegionCodeSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalRegionCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalRegionCode" id="agentPersonalRegionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalAgentTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agentPersonalAgentType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalAgentType" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.agentType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalAgentTypeSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalAgentTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalAgentType" id="agentPersonalAgentTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalOverCtrNumberLabel"
+					  value="#{msg.agentPersonalOverCtrNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalOverCtrNumber" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.overCtrNumber}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalOverCtrNumber" id="agentPersonalOverCtrNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalCrdNumberLabel"
+					  value="#{msg.agentPersonalCrdNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalCrdNumber" styleClass="textInput"  value="#{ProducerInqChgDelBackingBean.agentPersonal.crdNumber}"  required="false"  maxlength="9" size="11" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentPersonalCrdNumber" id="agentPersonalCrdNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalInactiveBeginDateLabel"
+					  value="#{msg.agentPersonalInactiveBeginDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentPersonalInactiveBeginDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentPersonalInactiveBeginDate_DateWidget"
+                                value="#{ProducerInqChgDelBackingBean.agentPersonal.inactiveBeginDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentPersonalInactiveBeginDate" id="agentPersonalInactiveBeginDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalInactiveEndDateLabel"
+					  value="#{msg.agentPersonalInactiveEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentPersonalInactiveEndDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentPersonalInactiveEndDate_DateWidget"
+                                value="#{ProducerInqChgDelBackingBean.agentPersonal.inactiveEndDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentPersonalInactiveEndDate" id="agentPersonalInactiveEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalInactiveReasonCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalInactiveReasonCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalInactiveReasonCode" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.inactiveReasonCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalInactiveReasonCodeSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalInactiveReasonCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalInactiveReasonCode" id="agentPersonalInactiveReasonCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalTerminationDateLabel"
+					  value="#{msg.agentPersonalTerminationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentPersonalTerminationDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentPersonalTerminationDate_DateWidget"
+                                value="#{ProducerInqChgDelBackingBean.agentPersonal.terminationDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentPersonalTerminationDate" id="agentPersonalTerminationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalTerminationReasonCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalTerminationReasonCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalTerminationReasonCode" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.terminationReasonCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalTerminationReasonCodeSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalTerminationReasonCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalTerminationReasonCode" id="agentPersonalTerminationReasonCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="salesForceIdLabel"
+					  value="#{msg.salesForceId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="salesForceId" styleClass="text" value="#{ProducerInqChgDelBackingBean.salesForceId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="salesForceId" id="salesForceIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="90%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.miscellaneousInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="misc"/>
+		<table  id="misc"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalTemplateIdLabel"
+					  value="#{msg.agentPersonalTemplateId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalTemplateId" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.templateId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalTemplateId" id="agentPersonalTemplateIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="mprPodEligibilityLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.mprPodEligibility}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="mprPodEligibility" value="#{ProducerInqChgDelBackingBean.mprPodEligibility}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="mprPodEligibility" id="mprPodEligibilityMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="podExclusionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.podExclusion}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="podExclusion" value="#{ProducerInqChgDelBackingBean.podExclusion}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="podExclusion" id="podExclusionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalMaximumAdvanceBalanceLabel"
+					  value="#{msg.agentPersonalMaximumAdvanceBalance}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalMaximumAdvanceBalance" styleClass="textInput numberText" value="#{ProducerInqChgDelBackingBean.agentPersonal.maximumAdvanceBalance}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentPersonalMaximumAdvanceBalance" id="agentPersonalMaximumAdvanceBalanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalMaxPolAdvAmtLabel"
+					  value="#{msg.agentPersonalMaxPolAdvAmt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalMaxPolAdvAmt" styleClass="textInput numberText" value="#{ProducerInqChgDelBackingBean.agentPersonal.maxPolAdvAmt}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentPersonalMaxPolAdvAmt" id="agentPersonalMaxPolAdvAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalAdvanceInterestRateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalAdvanceInterestRateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalAdvanceInterestRateCode" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.advanceInterestRateCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalAdvanceInterestRateCodeSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalAdvanceInterestRateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalAdvanceInterestRateCode" id="agentPersonalAdvanceInterestRateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="netCommissionIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.netCommissionInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="netCommissionInd" value="#{ProducerInqChgDelBackingBean.netCommissionInd}" onclick="setFieldChange(true);netCommissionInd_changed();;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="netCommissionInd" id="netCommissionIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalNetCommEligibilityDateLabel"
+					  value="#{msg.agentPersonalNetCommEligibilityDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentPersonalNetCommEligibilityDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentPersonalNetCommEligibilityDate_DateWidget"
+                                value="#{ProducerInqChgDelBackingBean.agentPersonal.netCommEligibilityDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentPersonalNetCommEligibilityDate" id="agentPersonalNetCommEligibilityDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalProtectedCommissionLimitLabel"
+					  value="#{msg.agentPersonalProtectedCommissionLimit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalProtectedCommissionLimit" styleClass="textInput numberText" value="#{ProducerInqChgDelBackingBean.agentPersonal.protectedCommissionLimit}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentPersonalProtectedCommissionLimit" id="agentPersonalProtectedCommissionLimitMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalMinCheckOverrideLabel"
+					  value="#{msg.agentPersonalMinCheckOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalMinCheckOverride" styleClass="textInput numberText" value="#{ProducerInqChgDelBackingBean.agentPersonal.minCheckOverride}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentPersonalMinCheckOverride" id="agentPersonalMinCheckOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalHoldCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalHoldCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalHoldCode" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.holdCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalHoldCodeSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalHoldCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalHoldCode" id="agentPersonalHoldCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalMinEftOverrideLabel"
+					  value="#{msg.agentPersonalMinEftOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalMinEftOverride" styleClass="textInput numberText" value="#{ProducerInqChgDelBackingBean.agentPersonal.minEftOverride}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="agentPersonalMinEftOverride" id="agentPersonalMinEftOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="employeeInd" value="#{ProducerInqChgDelBackingBean.employeeInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="employeeInd" id="employeeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="employeeIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.employeeInd}"
+					/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeIndLabel"
+					  value="#{msg.payeeInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="payeeInd" styleClass="text" value="#{ProducerInqChgDelBackingBean.payeeInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="payeeInd" id="payeeIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalEoPolicyNumberLabel"
+					  value="#{msg.agentPersonalEoPolicyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalEoPolicyNumber" styleClass="textInput"  value="#{ProducerInqChgDelBackingBean.agentPersonal.eoPolicyNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentPersonalEoPolicyNumber" id="agentPersonalEoPolicyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalEoEffectiveDateLabel"
+					  value="#{msg.agentPersonalEoEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentPersonalEoEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentPersonalEoEffectiveDate_DateWidget"
+                                value="#{ProducerInqChgDelBackingBean.agentPersonal.eoEffectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentPersonalEoEffectiveDate" id="agentPersonalEoEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalEoEndDateLabel"
+					  value="#{msg.agentPersonalEoEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="agentPersonalEoEndDate"
+                                style="white-space:nowrap"
+                                widgetVar="agentPersonalEoEndDate_DateWidget"
+                                value="#{ProducerInqChgDelBackingBean.agentPersonal.eoEndDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="agentPersonalEoEndDate" id="agentPersonalEoEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalUserArea1Label"
+					  value="#{msg.agentPersonalUserArea1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalUserArea1" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.userArea1}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalUserArea1" id="agentPersonalUserArea1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalUserArea2Label"
+					  value="#{msg.agentPersonalUserArea2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalUserArea2" styleClass="textInput"  value="#{ProducerInqChgDelBackingBean.agentPersonal.userArea2}"  required="false"  maxlength="60" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentPersonalUserArea2" id="agentPersonalUserArea2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalLastChangeDateLabel"
+					  value="#{msg.agentPersonalLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalLastChangeDate" value="#{ProducerInqChgDelBackingBean.agentPersonal.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agentPersonalLastChangeDate" id="agentPersonalLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalLastStatusChangeDateLabel"
+					  value="#{msg.agentPersonalLastStatusChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentPersonalLastStatusChangeDate" value="#{ProducerInqChgDelBackingBean.agentPersonal.lastStatusChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="agentPersonalLastStatusChangeDate" id="agentPersonalLastStatusChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalLastChangeOperatorLabel"
+					  value="#{msg.agentPersonalLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentPersonalLastChangeOperator" styleClass="text" value="#{ProducerInqChgDelBackingBean.agentPersonal.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentPersonalLastChangeOperator" id="agentPersonalLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalStatementIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalStatementInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalStatementInd" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.statementInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalStatementIndSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalStatementIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalStatementInd" id="agentPersonalStatementIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalOriginalCompCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalOriginalCompCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalOriginalCompCode" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.agentPersonal.originalCompCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="agentPersonalOriginalCompCodeSelectItems" value="#{ProducerInqChgDelBackingBean.agentPersonalOriginalCompCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalOriginalCompCode" id="agentPersonalOriginalCompCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AgentPersonalAgentPlanDiv" width="100%">
+		<a name="agentPlanRecord"/>
+        <h:inputHidden id="AgentPersonalAgentPlan_SelectedRows" 
+                       value="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanSelectedRows}" />
+        <a:dataTable id="AgentPersonalAgentPlan" 
+           width="100%"
+           columnClasses="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanTableModel}"
+		   page="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'AgentPersonalAgentPlan', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.commissionOptionsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalAgentPlanPlanCode}" fieldName="planCode" tableId="AgentPersonalAgentPlan" sorter="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalAgentPlanPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agentPersonalAgentPersonalAgentPlanCommissionOptInd1}" fieldName="commissionOptInd1" tableId="AgentPersonalAgentPlan" sorter="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.commissionOptInd1}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agentPersonalAgentPersonalAgentPlanCommissionOptInd2}" fieldName="commissionOptInd2" tableId="AgentPersonalAgentPlan" sorter="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.commissionOptInd2}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agentPersonalAgentPersonalAgentPlanCommissionOptInd3}" fieldName="commissionOptInd3" tableId="AgentPersonalAgentPlan" sorter="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.commissionOptInd3}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agentPersonalAgentPersonalAgentPlanCommissionOptInd4}" fieldName="commissionOptInd4" tableId="AgentPersonalAgentPlan" sorter="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.commissionOptInd4}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agentPersonalAgentPersonalAgentPlanCommissionOptInd5}" fieldName="commissionOptInd5" tableId="AgentPersonalAgentPlan" sorter="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.commissionOptInd5}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.agentPersonalAgentPersonalAgentPlanCommissionOptInd6}" fieldName="commissionOptInd6" tableId="AgentPersonalAgentPlan" sorter="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.commissionOptInd6}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AgentPersonalAgentPlanScroller"
+								tableId="AgentPersonalAgentPlan"
+								tableComponent="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanTableComponent}"
+								rendered="#{ProducerInqChgDelBackingBean.agentPersonalAgentPlanTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addCommOptions" styleClass="button"  action="#{ProducerInqChgDelBackingBean.addCommOptions}" value="#{msg.addCommOptions}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="updateCommOptions" styleClass="button"  action="#{ProducerInqChgDelBackingBean.updateCommOptions}" value="#{msg.updateCommOptions}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="deleteCommOptions" styleClass="button"  action="#{ProducerInqChgDelBackingBean.deleteCommOptions}" value="#{msg.deleteCommOptions}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="idChange" styleClass="button"  action="#{ProducerInqChgDelBackingBean.linkToIdChange}" value="#{msg.idChange}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerInqChgDelBackingBean.processSubmit}" 
+           actionListener="#{ProducerInqChgDelBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerInqChgDelBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerInqChgDelBackingBean.processCancel}" 
+           rendered="#{ProducerInqChgDelBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerInqChgDelBackingBean.processDelete}" 
+           actionListener="#{ProducerInqChgDelBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerInqChgDelBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerInqChgDelBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{ProducerInqChgDelBackingBean}" dialogId="iDChangeTypeGroupModalDialog" cappedDialogId="IDChangeTypeGroupModalDialog" title="ID Change">
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{ProducerInqChgDelBackingBean.idChangeRendered}">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{ProducerInqChgDelBackingBean.idChangeRendered}">
+
+		<a name="IDChangeTypeGroup"/>
+		<table  id="iDChangeTypeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="changeTypeLabel"
+					  value="#{msg.changeType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="changeType" styleClass="text" value="#{ProducerInqChgDelBackingBean.changeType}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="changeType" id="changeTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{ProducerInqChgDelBackingBean.idChangeRendered}">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{ProducerInqChgDelBackingBean.idChangeRendered}">
+
+		<a name="IDChangeRadioGroup"/>
+		<table  id="iDChangeRadioGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="taxIdAgentIdLabel"
+					  value="#{msg.taxIdAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="taxIdAgentId" value="#{ProducerInqChgDelBackingBean.taxIdAgentId}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); taxIdAgentId_changed(this);; "
+						>
+						<f:selectItems value="#{ProducerInqChgDelBackingBean.taxIdAgentIdOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="taxIdAgentId" id="taxIdAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;" rendered="#{ProducerInqChgDelBackingBean.idChangeRendered}">
+
+		<a name="newProducerChangeGroup"/>
+		<table  id="newProducerChangeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="idChangeOldTaxIdNumber19Label"
+					  value="#{msg.idChangeOldTaxIdNumber19}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="idChangeOldTaxIdNumber19" styleClass="text" value="#{ProducerInqChgDelBackingBean.idChange.oldTaxIdNumber19}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="idChangeOldTaxIdNumber19" id="idChangeOldTaxIdNumber19Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="idChangeNewTaxIdNumber19Label"
+					  value="#{msg.idChangeNewTaxIdNumber19}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="idChangeNewTaxIdNumber19" styleClass="textInput"  value="#{ProducerInqChgDelBackingBean.idChange.newTaxIdNumber19}"  required="false"  maxlength="9" size="11" 
+ onblur=";blurUnitControl(this,9,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="idChangeNewTaxIdNumber19" id="idChangeNewTaxIdNumber19Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="idChangeOldAgentIdLabel"
+					  value="#{msg.idChangeOldAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="idChangeOldAgentId" styleClass="text" value="#{ProducerInqChgDelBackingBean.idChange.oldAgentId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="idChangeOldAgentId" id="idChangeOldAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="idChangeNewAgentIdLabel"
+					  value="#{msg.idChangeNewAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="idChangeNewAgentId" styleClass="textInput"  value="#{ProducerInqChgDelBackingBean.idChange.newAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="idChangeNewAgentId" id="idChangeNewAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{ProducerInqChgDelBackingBean}" dialogId="agentPlanRecordDetailGroupModalDialog" cappedDialogId="AgentPlanRecordDetailGroupModalDialog" title="Commission Option Information">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="agentPlanRecordDetailGroup"/>
+     	<table  id="agentPlanRecordDetailGroup"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="75%">
+		  <tr class="textTitleBar">
+				<td colspan="14"> #{msg.commissionOptionInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.planCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planCode" styleClass="textInput"   value="#{ProducerInqChgDelBackingBean.planCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="planCodeSelectItems" value="#{ProducerInqChgDelBackingBean.planCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planCode" id="planCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionOptInd1Label"
+					  value="#{msg.commissionOptInd1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="commissionOptInd1" value="#{ProducerInqChgDelBackingBean.commissionOptInd1}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="commissionOptInd1" id="commissionOptInd1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionOptInd2Label"
+					  value="#{msg.commissionOptInd2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="commissionOptInd2" value="#{ProducerInqChgDelBackingBean.commissionOptInd2}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="commissionOptInd2" id="commissionOptInd2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionOptInd3Label"
+					  value="#{msg.commissionOptInd3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="commissionOptInd3" value="#{ProducerInqChgDelBackingBean.commissionOptInd3}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="commissionOptInd3" id="commissionOptInd3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionOptInd4Label"
+					  value="#{msg.commissionOptInd4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="commissionOptInd4" value="#{ProducerInqChgDelBackingBean.commissionOptInd4}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="commissionOptInd4" id="commissionOptInd4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionOptInd5Label"
+					  value="#{msg.commissionOptInd5}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="commissionOptInd5" value="#{ProducerInqChgDelBackingBean.commissionOptInd5}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="commissionOptInd5" id="commissionOptInd5Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionOptInd6Label"
+					  value="#{msg.commissionOptInd6}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="commissionOptInd6" value="#{ProducerInqChgDelBackingBean.commissionOptInd6}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="commissionOptInd6" id="commissionOptInd6Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

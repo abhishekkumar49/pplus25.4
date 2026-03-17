@@ -1,0 +1,199 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<!-- Modifications: T0217, T0234 -->
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<artifactId>bw-app</artifactId>
+		<groupId>com.csc.fsg.life</groupId>
+		<version>2.3-SNAPSHOT</version>
+		<relativePath>../bw-app</relativePath>
+	</parent>
+	<artifactId>bw-service</artifactId>
+	<name>bw-service</name>
+	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+				<filtering>true</filtering>
+			</resource>
+			<resource>
+				<directory>src/main/resources-generated</directory>
+			</resource>
+		</resources>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin </artifactId>
+				<executions>
+					<execution>
+						<id>add-source</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>add-source</goal>
+						</goals>
+						<configuration>
+							<sources>
+								<source>src/main/java-generated</source>
+							</sources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+	<profiles>
+		<profile>
+			<id>default</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-dependency-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>get.bw.gen.path</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>build-classpath</goal>
+								</goals>
+								<configuration>
+									<outputFile>${project.build.directory}/workspace/bw-gen-service-path.txt</outputFile>
+									<includeArtifactIds>bw-gen</includeArtifactIds>
+									<includeTypes>zip</includeTypes>
+									<includeClassifiers>service</includeClassifiers>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>bw-service-generate-resources</id>
+								<phase>generate-resources</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<ant
+											antfile="${basedir}/.externalToolBuilders/bw-gen Dependency Builder.xml"
+											target="build" />
+									</target>
+								</configuration>
+							</execution>
+							<execution>
+								<id>bw-service-clean</id>
+								<phase>pre-clean</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<ant
+											antfile="${basedir}/.externalToolBuilders/bw-gen Dependency Builder.xml"
+											target="clean" />
+									</target>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+		<profile>
+			<id>eclipse</id>
+		</profile>
+	</profiles>
+	<dependencies>
+		<!-- <dependency>
+			<groupId>axis</groupId>
+			<artifactId>axis</artifactId>
+		</dependency> -->
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for WAR and JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-frontend-jaxws</artifactId>
+			<version>${cxf.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for WAR and JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-frontend-simple</artifactId>
+			<version>${cxf.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for WAR and JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-ws-addr</artifactId>
+			<version>${cxf.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for WAR and JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-ws-policy</artifactId>
+			<version>${cxf.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-transports-http</artifactId>
+			<version>${cxf.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-bindings-soap</artifactId>
+			<version>${cxf.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-bindings-xml</artifactId>
+			<version>${cxf.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>${life-common.groupId}</groupId>
+			<artifactId>life-common</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>${bw-gen.groupId}</groupId>
+			<artifactId>bw-gen</artifactId>
+			<type>zip</type>
+			<classifier>service</classifier>
+		</dependency>
+		<dependency>
+			<!-- Apache JAX-WS CXF Dependency for WAR and JAX-WS Client -->
+			<groupId>org.apache.cxf</groupId>
+			<artifactId>cxf-rt-frontend-jaxws</artifactId>
+
+			<exclusions>
+				<exclusion>
+					<groupId>org.glassfish.jaxb</groupId>
+					<artifactId>jaxb-runtime</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>jakarta.xml.bind</groupId>
+					<artifactId>jakarta.xml.bind-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<!--<dependency>
+			<groupId>com.nimbusds</groupId>
+			<artifactId>nimbus-jose-jwt</artifactId>
+		</dependency>-->
+		<dependency>
+			<groupId>com.sun.xml.messaging.saaj</groupId>
+			<artifactId>saaj-impl</artifactId>
+		</dependency>
+	</dependencies>
+	<properties>
+		<!-- Version of CXF. Change this to latets version for building against latest CXF distribution -->
+		<!--<cxf.version>4.0.2</cxf.version>-->
+		<jenkins.job.profiles>default,source</jenkins.job.profiles>
+	</properties>
+</project>

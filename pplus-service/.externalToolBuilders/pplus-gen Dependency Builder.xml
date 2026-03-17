@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0234 -->
+<project name="pplus-gen Dependency Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<property name="pplus-service.target.workspace" location="${pplus-service.root}/target/workspace" />
+	<mkdir dir="${pplus-service.target.workspace}" />
+	<property name="pplus-gen.zip.file" location="${pplus-service.target.workspace}/pplus-gen-service.zip" />
+	<property name="pplus-gen.path.file" location="${pplus-service.target.workspace}/pplus-gen-service-path.txt" />
+
+	<condition property="pplus-gen.present">
+		<and>
+			<available file="${workspace.root.dir}/pplus-gen" type="dir" />
+			<available file="${workspace.root.dir}/pplus-web" type="dir" />
+		</and>
+	</condition>
+
+	<target name="build" unless="pplus-gen.present">
+		<antcall target="get.pplus-gen.from.zip" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean" unless="pplus-gen.present">
+		<echo level="info" message="[pplus-service] Cleaning staged pplus-gen service source files..." />
+		<antcall target="delete.pplus-service.target.workspace" />
+		<delete file="${pplus-gen.zip.file}" failonerror="false" />
+		<delete file="${pplus-gen.path.file}" failonerror="false" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+	<target name="delete.pplus-service.target.workspace">
+		<delete includeEmptyDirs="true" failonerror="false">
+			<fileset dir="${pplus-service.root}/src/main/java-generated" includes="*/" />
+			<fileset dir="${pplus-service.root}/src/main/resources-generated" includes="*/" />
+		</delete>
+	</target>
+
+	<target name="autobuild.stub">
+		<!-- Must run "Auto Build" target for "After a Clean" target to run -->
+		<echo level="info" message="" />
+	</target>
+
+	<target name="get.pplus-gen.from.zip" unless="pplus-gen.root">
+		<if>
+			<available file="${pplus-gen.path.file}" type="file" />
+			<then>
+				<loadfile srcfile="${pplus-gen.path.file}" property="pplus-gen.zip.file.from.repos" />
+			</then>
+		</if>
+		<if>
+			<not>
+				<available file="${pplus-gen.zip.file.from.repos}" type="file" />
+			</not>
+			<then>
+				<echo level="info" message="[pplus-service] Getting pplus-gen service dependency..." />
+				<artifact:pom id="project.pom" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+					<profile id="eclipse" />
+				</artifact:pom>
+				<artifact:dependencies pomrefid="project.pom" settingsfile="${eclipse.m2.userSettingsFile}" />
+				<propertycopy name="pplus-gen.location" from="${project.pom.properties.pplus-gen.groupId}:pplus-gen:zip:service" />
+				<echo level="info" message="${pplus-gen.location}" file="${pplus-gen.path.file}" />
+				<var name="pplus-gen.zip.file.from.repos" unset="true" />
+			</then>
+		</if>
+		<loadfile srcfile="${pplus-gen.path.file}" property="pplus-gen.zip.file.from.repos" />
+		<outofdate>
+			<sourcefiles path="${pplus-gen.zip.file.from.repos}" />
+			<targetfiles path="${pplus-gen.zip.file}" />
+			<sequential>
+				<echo level="info" message="[pplus-service] Extracting pplus-gen service source files from zip..." />
+				<copy file="${pplus-gen.zip.file.from.repos}" tofile="${pplus-gen.zip.file}" overwrite="true" preservelastmodified="true" />
+				<antcall target="delete.pplus-service.target.workspace" />
+				<unzip src="${pplus-gen.zip.file}" dest="${pplus-service.root}"/>
+			</sequential>
+		</outofdate>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="pplus-service/target/workspace" depth="infinite" />
+		<eclipse.refreshLocal resource="pplus-service/src/main/java-generated" depth="infinite" />
+		<eclipse.refreshLocal resource="pplus-service/src/main/resources-generated" depth="infinite" />
+	</target>
+</project>

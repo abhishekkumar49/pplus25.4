@@ -1,0 +1,1162 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="CompRuleLookup.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+          disableFields();
+          terminatedChanged();
+          selectOverrideChanged();
+          commRateSelection();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/search/CompRuleLookup_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.search.CompRuleLookup" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CompRuleLookupBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CompRuleLookupBackingBean" value="#{CompRuleLookupBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CompRuleLookupBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CompRuleLookupBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CompRuleLookupGroup"/>
+		<table  id="compRuleLookupGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.compRuleLookupGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupTrxTypeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.rulesLookupTrxType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupTrxType" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.trxType}" 
+onchange="setFieldChange(true);;disableFields();
+;">
+						<f:selectItems id="rulesLookupTrxTypeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupTrxTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupTrxType" id="rulesLookupTrxTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupEffDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.rulesLookupEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="rulesLookupEffDate"
+                                style="white-space:nowrap"
+                                widgetVar="rulesLookupEffDate_DateWidget"
+                                value="#{CompRuleLookupBackingBean.rulesLookup.effDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="rulesLookupEffDate" id="rulesLookupEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupProductCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.rulesLookupProductCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupProductCode" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.productCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupProductCodeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupProductCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupProductCode" id="rulesLookupProductCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<p:autoComplete id="planCode"
+									styleClass="textInput"
+									panelStyle="width=280"
+									value="#{CompRuleLookupBackingBean.planCode}"
+									required="true"
+									maxlength="6"
+									size="8"
+									onchange="setFieldChange(true);"
+									completeMethod="#{CompRuleLookupBackingBean.getPlanCodeSuggestions}"
+									var="result"
+									itemValue="#{result.value}"
+									itemLabel="#{result.value}"
+									converter="SelectItemPlanCodeConverter"
+									onstart="if(document.isWaitingForCompletion){document.isWaitingForCompletion=null;onAjaxComplete();}else{onAjaxSubmit();document.isWaitingForCompletion=true;}" 
+									oncomplete="onAjaxComplete()">
+						<p:column>
+							<h:outputText value="#{result.value}">
+								<f:converter converterId="DisplayConverter" />
+							</h:outputText>
+						</p:column>
+						<p:column>
+							<h:outputText value="#{result.label}">
+								<f:converter converterId="DisplayConverter" />
+							</h:outputText>
+						</p:column>
+					</p:autoComplete>
+
+					<p:message for="planCode" id="planCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+        <ui:fragment>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+					<div class="compositeGroupTitle"> #{msg.selectionCriteriaOptionalGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions"/>
+		<table  id="searchOptions"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupCompanyCodeLabel"
+					  value="#{msg.rulesLookupCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupCompanyCode" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.companyCode}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupCompanyCode" id="rulesLookupCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTypeLabel"
+					  value="#{msg.contractType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<p:autoComplete id="contractType"
+									styleClass="textInput"
+									panelStyle="width=280"
+									value="#{CompRuleLookupBackingBean.contractType}"
+									required="false"
+									maxlength="6"
+									size="8"
+									onchange="setFieldChange(true);"
+									completeMethod="#{CompRuleLookupBackingBean.getContractTypeSuggestions}"
+									var="result"
+									itemValue="#{result.value}"
+									itemLabel="#{result.value}"
+									converter="SelectItemContractTypeConverter"
+									onstart="if(document.isWaitingForCompletion){document.isWaitingForCompletion=null;onAjaxComplete();}else{onAjaxSubmit();document.isWaitingForCompletion=true;}" 
+									oncomplete="onAjaxComplete()">
+						<p:column>
+							<h:outputText value="#{result.value}">
+								<f:converter converterId="DisplayConverter" />
+							</h:outputText>
+						</p:column>
+						<p:column>
+							<h:outputText value="#{result.label}">
+								<f:converter converterId="DisplayConverter" />
+							</h:outputText>
+						</p:column>
+					</p:autoComplete>
+
+					<p:message for="contractType" id="contractTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupIssueStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupIssueState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupIssueState" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.issueState}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupIssueStateSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupIssueStateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupIssueState" id="rulesLookupIssueStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupCommOptionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupCommOption}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupCommOption" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.commOption}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupCommOptionSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupCommOptionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupCommOption" id="rulesLookupCommOptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupRoleLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupRole}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupRole" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.role}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupRoleSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupRoleOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupRole" id="rulesLookupRoleMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupIssueAgeLabel"
+					  value="#{msg.rulesLookupIssueAge}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupIssueAge" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.issueAge}"  required="false"  maxlength="3" size="4" 
+ onblur=";blurUnitControl(this,3,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="rulesLookupIssueAge" id="rulesLookupIssueAgeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupSexCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupSexCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupSexCode" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.sexCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupSexCodeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupSexCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupSexCode" id="rulesLookupSexCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupLevelIndLabel"
+					  value="#{msg.rulesLookupLevelInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupLevelInd" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.levelInd}"  required="false"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="rulesLookupLevelInd" id="rulesLookupLevelIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupCoveragePlanCodeLabel"
+					  value="#{msg.rulesLookupCoveragePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupCoveragePlanCode" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.coveragePlanCode}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupCoveragePlanCode" id="rulesLookupCoveragePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupStatutoryCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupStatutoryCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupStatutoryCompanyCode" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.statutoryCompanyCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupStatutoryCompanyCodeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupStatutoryCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupStatutoryCompanyCode" id="rulesLookupStatutoryCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupPremiumCategoryLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupPremiumCategory}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupPremiumCategory" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.premiumCategory}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupPremiumCategorySelectItems" value="#{CompRuleLookupBackingBean.rulesLookupPremiumCategoryOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupPremiumCategory" id="rulesLookupPremiumCategoryMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupAdvancePlanCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupAdvancePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupAdvancePlanCode" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.advancePlanCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupAdvancePlanCodeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupAdvancePlanCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupAdvancePlanCode" id="rulesLookupAdvancePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupAdvTrxLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupAdvTrx}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupAdvTrx" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.advTrx}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupAdvTrxSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupAdvTrxOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupAdvTrx" id="rulesLookupAdvTrxMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupUserAreaLabel"
+					  value="#{msg.rulesLookupUserArea}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupUserArea" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.userArea}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupUserArea" id="rulesLookupUserAreaMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupDurationLabel"
+					  value="#{msg.rulesLookupDuration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupDuration" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.duration}"  required="false"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="rulesLookupDuration" id="rulesLookupDurationMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupPayCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupPayCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupPayCode" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.payCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupPayCodeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupPayCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupPayCode" id="rulesLookupPayCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupBusinessTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupBusinessType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupBusinessType" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.businessType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupBusinessTypeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupBusinessTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupBusinessType" id="rulesLookupBusinessTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupNumOfLivesLabel"
+					  value="#{msg.rulesLookupNumOfLives}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupNumOfLives" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.numOfLives}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupNumOfLives" id="rulesLookupNumOfLivesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupSpecialClassCodeLabel"
+					  value="#{msg.rulesLookupSpecialClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupSpecialClassCode" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.specialClassCode}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupSpecialClassCode" id="rulesLookupSpecialClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupPremClassCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupPremClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupPremClassCode" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.premClassCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupPremClassCodeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupPremClassCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupPremClassCode" id="rulesLookupPremClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupLookccpaLabel"
+					  value="#{msg.rulesLookupLookccpa}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupLookccpa" styleClass="textInput numberText" value="#{CompRuleLookupBackingBean.rulesLookup.lookccpa}" required="false" maxlength="11" 
+								 onblur="blurUnitControl(this,11,-1);"
+						         onchange="setFieldChange(true);;;">
+						<a:unitConverter scale="-1"/>
+					</s:inputText>
+
+					<p:message for="rulesLookupLookccpa" id="rulesLookupLookccpaMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupFundNumberLabel"
+					  value="#{msg.rulesLookupFundNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupFundNumber" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.fundNumber}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupFundNumber" id="rulesLookupFundNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupTerminatedIndicatorLabel"
+					  value="#{msg.rulesLookupTerminatedIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="rulesLookupTerminatedIndicator" value="#{CompRuleLookupBackingBean.rulesLookup.terminatedIndicator}" onclick="setFieldChange(true);;terminatedChanged();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="rulesLookupTerminatedIndicator" id="rulesLookupTerminatedIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupCommRateVarCodeLabel"
+					  value="#{msg.rulesLookupCommRateVarCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupCommRateVarCode" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.commRateVarCode}"  required="false"  maxlength="7" size="9" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupCommRateVarCode" id="rulesLookupCommRateVarCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupTermReasonLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupTermReason}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupTermReason" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.termReason}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupTermReasonSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupTermReasonOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupTermReason" id="rulesLookupTermReasonMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupIntpremiumIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupIntpremiumIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupIntpremiumIndicator" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.intpremiumIndicator}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupIntpremiumIndicatorSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupIntpremiumIndicatorOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupIntpremiumIndicator" id="rulesLookupIntpremiumIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupDurationOfServiceLabel"
+					  value="#{msg.rulesLookupDurationOfService}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupDurationOfService" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.durationOfService}"  required="false"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="rulesLookupDurationOfService" id="rulesLookupDurationOfServiceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupPaynameTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupPaynameType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupPaynameType" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.paynameType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupPaynameTypeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupPaynameTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupPaynameType" id="rulesLookupPaynameTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupPayTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupPayType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupPayType" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.payType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupPayTypeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupPayTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupPayType" id="rulesLookupPayTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupLobCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupLobCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="rulesLookupLobCode" styleClass="textInput"   value="#{CompRuleLookupBackingBean.rulesLookup.lobCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="rulesLookupLobCodeSelectItems" value="#{CompRuleLookupBackingBean.rulesLookupLobCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="rulesLookupLobCode" id="rulesLookupLobCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupCoverageQualifierLabel"
+					  value="#{msg.rulesLookupCoverageQualifier}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupCoverageQualifier" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.coverageQualifier}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupCoverageQualifier" id="rulesLookupCoverageQualifierMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+					<div class="compositeGroupTitle"> #{msg.advanceSearchGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions1"/>
+		<table  id="searchOptions1"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupSelectOverrideIndicatorLabel"
+					  value="#{msg.rulesLookupSelectOverrideIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="rulesLookupSelectOverrideIndicator" value="#{CompRuleLookupBackingBean.rulesLookup.selectOverrideIndicator}" onclick="setFieldChange(true);;selectOverrideChanged();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="rulesLookupSelectOverrideIndicator" id="rulesLookupSelectOverrideIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions2"/>
+		<table  id="searchOptions2"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupCommRateIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.rulesLookupCommRateIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="rulesLookupCommRateIndicator" value="#{CompRuleLookupBackingBean.rulesLookup.commRateIndicator}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); commRateSelection();
+; "
+						>
+						<f:selectItems value="#{CompRuleLookupBackingBean.rulesLookupCommRateIndicatorOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="rulesLookupCommRateIndicator" id="rulesLookupCommRateIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions3"/>
+		<table  id="searchOptions3"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupCommRateElementLabel"
+					  value="#{msg.rulesLookupCommRateElement}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupCommRateElement" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.commRateElement}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupCommRateElement" id="rulesLookupCommRateElementMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupCommRatePercentLabel"
+					  value="#{msg.rulesLookupCommRatePercent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="rulesLookupCommRatePercent" styleClass="textInput"  value="#{CompRuleLookupBackingBean.rulesLookup.commRatePercent}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="rulesLookupCommRatePercent" id="rulesLookupCommRatePercentMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions4"/>
+		<table  id="searchOptions4"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupExpenseAllownceIndicatorLabel"
+					  value="#{msg.rulesLookupExpenseAllownceIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="rulesLookupExpenseAllownceIndicator" value="#{CompRuleLookupBackingBean.rulesLookup.expenseAllownceIndicator}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="rulesLookupExpenseAllownceIndicator" id="rulesLookupExpenseAllownceIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="rulesLookupReferralfeeIndicatorLabel"
+					  value="#{msg.rulesLookupReferralfeeIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="rulesLookupReferralfeeIndicator" value="#{CompRuleLookupBackingBean.rulesLookup.referralfeeIndicator}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="rulesLookupReferralfeeIndicator" id="rulesLookupReferralfeeIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{CompRuleLookupBackingBean.searchCompRuleData}" value="#{msg.search}" immediate="false"  onclick="return isPlancodeEmpty();"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CompRuleLookupBackingBean.submit}" 
+           actionListener="#{CompRuleLookupBackingBean.validateSubmitEvent}" 
+           rendered="#{CompRuleLookupBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{CompRuleLookupBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CompRuleLookupBackingBean.delete}" 
+           actionListener="#{CompRuleLookupBackingBean.validateDeleteEvent}" 
+           rendered="#{CompRuleLookupBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CompRuleLookupBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

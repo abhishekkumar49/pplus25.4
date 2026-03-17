@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0235, T0243 -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+	<context:annotation-config/>
+	<context:component-scan base-package="com.csc.fsg.life.rest.exception,
+										  com.csc.fsg.life.rest.param,
+										  com.csc.fsg.life.rest.am.security,
+										  com.csc.fsg.life.rest.cognito.security,
+										  com.csc.fsg.life.rest.config,
+										  com.csc.fsg.life.rest.security,
+										  com.csc.fsg.life.rest.context,
+										  com.csc.fsg.life.rest.encryption.aes,
+										  com.csc.fsg.life.rest.pplus.hal.service,
+										  com.csc.fsg.life.rest.pplus.util,
+										  com.csc.fsg.life.rest.pplus.service,
+										  com.csc.fsg.life.pplus.validator"/>
+
+	<bean class="com.csc.fsg.life.rest.config.RuntimeBehaviorConfig">
+		<property name="pplusLoggingEnabled" value="false"/>
+	</bean>
+	<bean class="com.csc.fsg.life.rest.am.config.AmConfig"/>
+	
+	<bean class="com.csc.fsg.life.rest.security.UserProfile" id="anonymousUserProfile" >
+			<property name="username" value="Anonymous-User"/>
+			<property name="roles">
+				<list>
+					<value>Anonymous Role</value>
+				</list>
+			</property>
+	</bean>
+	<!-- The bean responsible for configuration of MyBatis components at run time -->
+	<!-- <bean class="com.csc.fsg.life.common.config.MyBatisDynamicConfigurationBean" id="myBatisRestConfig" parent="myBatisBaseConfig">
+		<property name="typeAliasPackages">
+			<list merge="true">
+				<value>com.csc.fsg.life.rest.wma.ul.bo</value>
+			</list>
+		</property>
+		<property name="mapperLocationPatterns">
+			<list merge="true">
+				<value>classpath*:com/csc/fsg/life/rest/wma/ul/mapper/*.xml</value>
+			</list>
+		</property>
+	</bean> -->
+	<beans profile="openam">
+		<bean class="com.csc.fsg.life.rest.am.security.AmSecurityConfig">
+			<property name="securityEnabled" value="true"/>
+			<property name="pplusAuthTokenHeaderName" value="X-DXC-Authn-Token"/>
+			<property name="defaultCallerRole" value="default"/>
+			<property name="shiroFilterName" value="pplusAuthFilter"/>
+			<property name="anonymousTokenValue" value="Anonymous-Token"/>
+			<property name="anonymousUserProfile" ref="anonymousUserProfile"/>
+		</bean>
+	</beans>
+
+	<beans profile="cognito">
+		<bean class="com.csc.fsg.life.rest.cognito.security.CognitoSecurityConfig">
+			<property name="securityEnabled" value="true"/>
+			<property name="pplusAuthTokenHeaderName" value="authorization"/>
+			<property name="cognitoIdentityPoolUrl" value="https://cognito-idp.us-east-1.amazonaws.com/us-east-1_Hg3Q4ysUR"/>
+			<property name="publicKeyUrl" value="https://cognito-idp.us-east-1.amazonaws.com/us-east-1_Hg3Q4ysUR/.well-known/jwks.json"/>
+			<property name="clientId" value="6b1lukkdcoo9mgtqo1dghmjf3e"/>
+			<property name="defaultCallerRole" value="default"/>
+			<property name="shiroFilterName" value="pplusAuthFilter"/>
+			<property name="anonymousTokenValue" value="Anonymous-Token"/>
+			<property name="anonymousUserProfile" ref="anonymousUserProfile"/>
+		</bean>
+	</beans>
+	<!-- <bean class="com.csc.fsg.life.rest.security.SecurityConfig"
+			 id="cognitoSecurityConfig">
+		<property name="securityEnabled" value="true"/>
+		<property name="pplusAuthTokenHeaderName" value="authorization"/>
+		<property name="callerRoleHeaderName" value="X-DXC-Caller-Role"/>
+		<property name="defaultCallerRole" value="default"/>
+		<property name="shiroFilterName" value="pplusAuthFilter"/>
+		<property name="anonymousTokenValue" value="Anonymous-Token"/>
+		<property name="anonymousUserProfile" ref="anonymousUserProfile"/>
+	</bean>
+
+	<bean class="com.csc.fsg.life.rest.am.config.AmConfig"/>
+	<bean class="com.csc.fsg.life.rest.am.security.AmSecurityConfig"
+			 id="amSecurityConfig" parent="cognitoSecurityConfig">
+		<property name="pplusAuthTokenHeaderName" value="X-DXC-Authn-Token"/>
+	</bean> -->
+</beans>

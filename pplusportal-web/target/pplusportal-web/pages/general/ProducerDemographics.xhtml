@@ -1,0 +1,521 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <h:outputScript library="scripts" name="ProducerDemographics.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          onChangeAction();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+	  if(getById("AddressMainAgentAddress_SelectedRows")!=null)	
+          onLoadSelect("AddressMainAgentAddress");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/portal/general/ProducerDemographics_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.portal.general.ProducerDemographics" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerDemographicsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerDemographicsBackingBean" value="#{ProducerDemographicsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerDemographicsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerDemographicsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operationAddress" value="#{ProducerDemographicsBackingBean.operationAddress}" />
+        <h:inputHidden id="confirm" value="#{ProducerDemographicsBackingBean.confirm}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="AddressMainAgentAddressDiv" width="100%">
+		<a name="address"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AddressMainAgentAddress_SelectedRows" 
+                        value="#{ProducerDemographicsBackingBean.addressMainAgentAddressSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerDemographicsBackingBean.addressMainAgentAddressSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AddressMainAgentAddress" 
+           width="100%"
+           columnClasses="#{ProducerDemographicsBackingBean.addressMainAgentAddressColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{ProducerDemographicsBackingBean.addressMainAgentAddressTableModel}"
+		   page="#{ProducerDemographicsBackingBean.addressMainAgentAddressDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'AddressMainAgentAddress', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.addressesIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerDemographicsBackingBean.addressMainAgentAddressGenerateCSVFile}">
+									<h:graphicImage value="$group.tableExport" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressAddressTypeRHeaderText" value="#{msg.addressMainAddressMainAgentAddressAddressTypeR}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressAddressTypeR" styleClass="text" value="#{row.addressTypeR}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressAddressLine1HeaderText" value="#{msg.addressMainAddressMainAgentAddressAddressLine1}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressAddressLine1" styleClass="text" value="#{row.addressLine1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressCityCodeHeaderText" value="#{msg.addressMainAddressMainAgentAddressCityCode}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressCityCode" styleClass="text" value="#{row.cityCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="addressMainAddressMainAgentAddressStateCodeHeaderText" value="#{msg.addressMainAddressMainAgentAddressStateCode}" />
+					</f:facet>
+					<s:inputText id="addressMainAddressMainAgentAddressStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AddressMainAgentAddressScroller"
+								tableId="AddressMainAgentAddress"
+								tableComponent="#{ProducerDemographicsBackingBean.addressMainAgentAddressTableComponent}"
+								rendered="#{ProducerDemographicsBackingBean.addressMainAgentAddressTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="clientCentricDataDetailGroup"/>
+		<table  id="clientCentricDataDetailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.wouldYouLikeToADDOrCHANGEAnAddressGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="communicationActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.communicationAction}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="communicationAction" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerDemographicsBackingBean.processAction}"  value="#{ProducerDemographicsBackingBean.communicationAction}" 
+onchange="setFieldChange(true);;onChangeAction();this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="communicationActionSelectItems" value="#{ProducerDemographicsBackingBean.communicationActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="communicationAction" id="communicationActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupFirstTitle"> #{msg.addressGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.addressType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="addressType" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.addressType}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="addressTypeSelectItems" value="#{ProducerDemographicsBackingBean.addressTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="addressType" id="addressTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressLine1Label"
+					  value="#{msg.addressLine1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressLine1" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.addressLine1}"  required="false"  maxlength="30" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="addressLine1" id="addressLine1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressLine2Label"
+					  value="#{msg.addressLine2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressLine2" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.addressLine2}"  required="false"  maxlength="30" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="addressLine2" id="addressLine2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressLine3Label"
+					  value="#{msg.addressLine3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressLine3" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.addressLine3}"  required="false"  maxlength="30" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="addressLine3" id="addressLine3Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="addressLine4Label"
+					  value="#{msg.addressLine4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="addressLine4" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.addressLine4}"  required="false"  maxlength="30" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="addressLine4" id="addressLine4Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cityCodeLabel"
+					  value="#{msg.cityCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="cityCode" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.cityCode}"  required="false"  maxlength="30" size="44" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="cityCode" id="cityCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="stateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.stateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="stateCode" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.stateCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="stateCodeSelectItems" value="#{ProducerDemographicsBackingBean.stateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="stateCode" id="stateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="4" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="zipCodeGroup"/>
+		<table  id="zipCodeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="zipPrefixLabel"
+					  value="#{msg.zipPrefix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="zipPrefix" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.zipPrefix}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="zipPrefix" id="zipPrefixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="zipSuffix" styleClass="textInput"  value="#{ProducerDemographicsBackingBean.zipSuffix}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="zipSuffix" id="zipSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="zipSuffixLabel"
+					  value="#{msg.zipSuffix}"
+					/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="countryCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.countryCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="countryCode" styleClass="textInput"   value="#{ProducerDemographicsBackingBean.countryCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="countryCodeSelectItems" value="#{ProducerDemographicsBackingBean.countryCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="countryCode" id="countryCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerDemographicsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{ProducerDemographicsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerDemographicsBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{ProducerDemographicsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerDemographicsBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           rendered="#{ProducerDemographicsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerDemographicsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

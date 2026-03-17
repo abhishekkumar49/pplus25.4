@@ -1,0 +1,149 @@
+package com.csc.fsg.life.webapp.pplus.template;
+
+import java.util.*;
+import java.text.DecimalFormat;
+import jakarta.faces.component.*;
+import jakarta.faces.component.html.*;
+import jakarta.faces.event.*;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.*;
+
+// logging
+import org.apache.commons.logging.Log; 
+import org.apache.commons.logging.LogFactory;
+
+// security
+import com.csc.fsg.life.security.authorization.permissions.*;
+import com.csc.fsg.life.security.authorization.resourceidentity.*;
+import com.csc.fsg.life.webapp.security.authorization.AuthorizationLevel;
+
+// utilities
+import com.csc.fsg.life.webapp.util.SelectHelper;
+import com.csc.fsg.life.webapp.util.SortHelper;
+import com.csc.fsg.life.webapp.util.LifeInitBean;
+import com.csc.fsg.life.webapp.util.FacesUtils;
+import com.csc.fsg.life.webapp.util.CustomHtmlDataTable;
+import com.csc.fsg.life.context.UserContext;
+import com.csc.fsg.life.biz.service.ServiceParam;
+import com.csc.fsg.life.biz.exception.BusinessException;
+import com.csc.fsg.life.avm.AllowableValuesHelper;
+import com.csc.fsg.life.webapp.pplus.common.*;
+
+// business objects
+import com.csc.fsg.life.pplus.producer.bo.AgentTemplate;
+
+
+
+// business services
+import com.csc.fsg.life.pplus.arch.service.ProducerTemplateAddInitService;
+
+/**
+ * Basic backing bean for the ProducerTemplateAddInit event.
+ */
+@SuppressWarnings("unused")
+public class ProducerTemplateAddInitBackingBean 
+    extends PPlusBaseBackingBean 
+    implements LifeInitBean 
+{
+    /** Standard Apache Commons Logger. */
+	protected static Log log = LogFactory.getLog("com.csc.fsg");
+	
+	/** Use Case ID for the page. */
+	public static final String USE_CASE_ID = "ProducerTemplateAddInit";
+	
+	/** Business Event Type. */
+	private static final String BUSINESS_EVENT_TYPE = "INQUIRY";
+	
+	/** AgentTemplate Business Object. */
+	protected AgentTemplate agentTemplate;
+	
+
+	/**
+	 * Lifecycle method used to initialize any beans prior to page load.
+	 * @throws BusinessException If there is an exception during initialization.
+	 */
+	@Override
+	public void init() throws BusinessException
+	{
+		if (isInitialized())
+			return;
+
+		super.init();
+		submitAuthority = checkAuthority();
+		
+		agentTemplate = (AgentTemplate)initObject(agentTemplate, AgentTemplate.class);
+
+		setInitialized(true);	
+	}
+
+	/**
+	 * Gets the ProducerTemplateAddInitService business service.
+	 * @return The service.
+	 */
+	public ProducerTemplateAddInitService getProducerTemplateAddInitService() {
+		return (ProducerTemplateAddInitService)getService("producerTemplateAddInitService");
+	}
+
+	/**
+	 * Returns the AgentTemplate business object.
+	 * @return the AgentTemplate business object.
+	 * @see #setAgentTemplate
+	 */
+	public AgentTemplate getAgentTemplate() {
+		return agentTemplate;
+	}
+	
+	/**
+	 * Sets the AgentTemplate business object.
+	 * @param agentTemplate the new value for the AgentTemplate business object.
+	 * @see #getAgentTemplate
+	 */
+	public void setAgentTemplate(AgentTemplate agentTemplate) {
+		this.agentTemplate = agentTemplate;
+	}
+
+
+	/**
+	 * Build list of choices for agentTemplateCompanyCode.
+	 * @return the list of choices.
+	 */
+	public List<SelectItem> getAgentTemplateCompanyCodeOptions()
+	{
+		return SelectHelper.setUpSelectItem(getUserContext(), getAgentTemplate(), "companyCode", getAgentTemplate().getCompanyCode());
+	}
+
+	/**
+	 * Override in derived class if necessary to programmatically determine when 
+	 * the submit button is rendered.
+	 * @return true unless the page has been successfully submitted.
+	 */
+	public boolean isSubmitRendered() {	return !isSuccessful(); }
+
+	/**
+	 * Override in derived class if necessary to programmatically determine when 
+	 * the delete button is rendered.
+	 * @return true unless the page has been successfully submitted.
+	 */
+	public boolean isDeleteRendered() {	return !isSuccessful(); }
+	
+    
+
+    /**
+	 * Returns Use Case ID used for security for this use case.
+	 * @return Use Case ID used for security for this use case.
+	 */
+	@Override
+	public String getUseCaseId() {
+		return USE_CASE_ID;
+	}
+
+    /**
+	 * Returns the business event type for this event.
+	 * @return the business event type for this event.
+	 */
+	@Override
+	public String getBusinessEventType() {
+		return BUSINESS_EVENT_TYPE;
+	}
+	
+}

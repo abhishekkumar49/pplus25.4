@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CTLTOT_CTLTOTS2">
+	
+	<resultMap id="CTLTOTResult" type="CTLTOT">
+		<result property="processDte" column="PROCESS_DTE" />
+		<result property="processStepId" column="PROCESS_STEP_ID" />
+		<result property="concProcessId" column="CONC_PROCESS_ID" />
+		<result property="processFileId" column="PROCESS_FILE_ID" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+		<result property="processStepName" column="PROCESS_STEP_NAME" />
+		<result property="processFileName" column="PROCESS_FILE_NAME" />
+		<result property="recordCount" column="RECORD_COUNT" />
+		<result property="regularAmount" column="REGULAR_AMOUNT" />
+		<result property="reversalAmount" column="REVERSAL_AMOUNT" />
+		<result property="timeStamp" column="TIME_STAMP" />
+	</resultMap>
+	
+	<select id="selectListFromCtltotCtltots2" resultMap="CTLTOTResult" parameterType="CTLTOT">
+		SELECT 
+			A.PROCESS_DTE,	
+			RTRIM(A.PROCESS_STEP_ID) as PROCESS_STEP_ID,	
+			A.CONC_PROCESS_ID,	
+			RTRIM(A.PROCESS_FILE_ID) as PROCESS_FILE_ID,	
+			RTRIM(A.LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			A.LAST_CHANGE_DTE,	
+			RTRIM(A.PROCESS_STEP_NAME) as PROCESS_STEP_NAME,	
+			RTRIM(A.PROCESS_FILE_NAME) as PROCESS_FILE_NAME,	
+			B.RECORD_COUNT,	
+			B.REGULAR_AMOUNT,	
+			B.REVERSAL_AMOUNT,	
+			A.TIME_STAMP	
+		FROM ${schema}.CTLTOT A, ${schema}.CTLTOTS2 B
+		WHERE A.PROCESS_DTE = B.PROCESS_DTE AND
+	   		  A.PROCESS_STEP_ID = B.PROCESS_STEP_ID AND 
+	   		  A.PROCESS_FILE_ID = B.PROCESS_FILE_ID AND
+	   		  B.CONTROL_TYPE = 'TOTAL' AND
+	   		  A.PROCESS_STEP_ID = '099'
+	</select>
+</mapper>

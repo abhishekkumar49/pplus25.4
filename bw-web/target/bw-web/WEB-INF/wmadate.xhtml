@@ -1,0 +1,40 @@
+<html xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:a4j="http://richfaces.org/a4j"
+      xmlns:rich="http://richfaces.org/rich">
+  
+  <ui:composition>
+    <rich:calendar id="${id}" popup="true"
+                   inputSize="10" inputClass="textInput"
+                   enableManualInput="true"
+                   todayControlMode="scroll"
+                   ignoreDupResponses="true"
+                   value="${businessObject.effectiveDate}"
+                   datePattern="MM/dd/yyyy" required="${required}"
+                   oninputblur="formatDate(this)"
+                   oninputchange="setFieldChange(true);checkBackdateReason(this)"
+                   ondateselect="setFieldChange(true);checkBackdateReason(this)" />
+    <h:panelGroup rendered="${backdate}" styleClass="textLabel">
+	  Backdate Reason: 
+      <h:selectOneMenu id="backdateReason" styleClass="textInput"
+                       value="#{businessObject.backdateCode}" 
+                       onchange="setFieldChange(true);">
+        <f:converter converterId="EmptyStringConverter"/>
+        <f:selectItems value="#{backingBean.backdateReasonOptions}"/>
+      </h:selectOneMenu>
+    </h:panelGroup>
+    <ui:fragment rendered="${backdate}">
+      <script language="javascript">
+      <!-- 
+         var aartDate = convertStringToDate("${backingBean.userContext.aartDateDisplay}");
+         function checkBackdateReasonLocal() {
+           checkBackdateReason(getById("${id}"));
+         }
+         window.attachEvent("onload", checkBackdateReasonLocal);
+        -->
+        </script>
+    </ui:fragment>
+  </ui:composition>
+</html>

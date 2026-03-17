@@ -1,0 +1,1519 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY" menu="rules"
+	menuitem="Cycle Controls" name="Cycle Controls" trx="" functional.area="rules"
+	business.function="company" business.event="cycleConntrols">
+	<revision.history>
+		<modification number="ENH1301" />
+		<modification number="PPLUSDEV-11490" />
+	</revision.history>
+	<dev.details.uc generateBO="N" axPackage="rules"
+		custom.init.code="initCustom()" id="CycleControls" generateService="N"
+		event.condition.handler="CycleControlsEventConditionHandler">
+		<custom.include name="CycleControls.js" type="javascript" />
+		<business.object name="CycleParmModel" package="np" />
+		<business.object name="Cycle1099TaxModel" package="np" /> 
+		<business.object name="CycleYearRollOverModel" package="np" />
+		<business.object name="CycleABCExtractModel" package="np" />
+		<business.object name="CycleCompExAccComLiabilityModel" package="np" />
+		<business.object name="CyclePendPayPurgeModel" package="np" />
+		<business.object name="CycleZeroCommDeleteModel" package="np" /> 
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="HiddenGroup">
+			<field controltype="text" readonly="yes" name="operation" properties="conditional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" readonly="yes" name="rolloverOperation" properties="conditional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" readonly="yes" name="deleteOperation" properties="conditional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" readonly="yes" name="tax1099Operation" properties="conditional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="text" name="abcExtractOperation" picsize="7" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="boolean" name="abcUpdate" picsize="7" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" readonly="no" name="liabilityOperation" properties="optional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<!-- <field controltype="text" datatype="boolean" name="liabilityUpdate" picsize="7" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field> -->
+			<field controltype="text" readonly="no" name="pendingPayOperation" properties="conditional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="text" datatype="boolean" name="pendingPayUpdate" picsize="7" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" readonly="no" name="zeroCommOperation" properties="optional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field> 
+		</group>
+		<group name="parameterInfo" occurrence="99">
+			<field controltype="text" datatype="text" label="Cycle Qualifier"
+				name="CycleParmModel.cycleQualifier" picsize="10" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="CYCLEQUALIFIER"/>
+				<conditions />
+			</field>
+			<field controltype="date" datatype="date" label="Cycle Date"
+				name="CycleParmModel.cycleDate" picsize="4" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+			<field controltype="text" datatype="text" label="Source DB"
+				name="CycleParmModel.sourceDB" picsize="8" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Target DB"
+				name="CycleParmModel.targetDB" picsize="8" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Pay Process"
+				name="CycleParmModel.payInd" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Rollover"
+				name="CycleParmModel.rolloverInd" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="Tax Reporting"
+				name="CycleControls.tax1099Ind" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Asset Based Comm"
+				name="CycleParmModel.assetBasedCommInd" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Pending Pay Purge"
+				name="CycleParmModel.pendingPayPurgeInd" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Accrued Comm /Liability Exp"
+				name="CycleParmModel.accuredCommOrLiabilityExp" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Zero Comm Delete "
+				name="CycleParmModel.zeroCommDelInd" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Active"
+				name="CycleParmModel.activeInd" picsize="1" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		<group name="detailFields">
+			<field controltype="checkbox" datatype="boolean" label="Active"
+				name="activeInd" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values ref=""/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Cycle Qualifier"
+				name="cycleQualifier" picsize="10" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values ref="CYCLEQUALIFIER"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Source DB"
+				name="sourceDB" picsize="8" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Target DB"
+				name="targetDB" picsize="8" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Cycle Date"
+				name="cycleDate" picsize="4" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="cycleDateChange" type="java" action="onchange"/>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Comp Rule Source"
+				name="compRuleSource" picsize="12" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values ref="CompRulesSource"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Almost Admin file"
+				name="almostAdminFile" picsize="20" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Run Pay Process in the Cycle?" name="runPayProcess" picsize="2"
+				properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Run Rollover Process in the Cycle?" name="runRollOverProcess"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Run Tax Reporting in the Cycle?" name="runTaxReportingProcess"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Run ABC Process in the Cycle?" name="runAbcProcess" picsize="2"
+				properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Run Pending Pay Purge in the Cycle?" name="runPendingPayProcess"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Run Accured Commission/Liability Expense in the Cycle?" name="runAccurredLiabilityExpense"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Run Zero Commission Delete in the Cycle?" name="runZeroCommDelete"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+		<!-- <field controltype="checkbox" datatype="boolean"
+				label="Consolidate Continuing Education Course in the cycle?" name="runEducationCourse"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Generate Continuing Education Extract in the cycle? " name="runEducationExtract"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Generate Appointment Extract in the cycle?" name="runAppointmentExtract"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean"
+				label="Generate Background Check Extract in the cycle?" name="runBackgroundExtract"
+				picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>-->
+			<field name="originatorCode" label="Last Changed ID" picsize="8"
+				readonly="yes" properties="optional" datatype="text" controltype="text">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Last Changed Date"
+				name="lastChangeDte" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description>System identifier for the last User to change the
+					record.</description>
+				<allowable.values />
+				<conditions />
+			</field>
+		</group>
+		<group name="rollOverParametersIndex" occurrence="99">
+			<field controltype="text" datatype="text" label="Company Code" name="CycleYearRollOverModel.companyCode" picsize="1" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<error.codes/>
+				<allowable.values ref="CompanyCode"/>
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Run Date" name="CycleYearRollOverModel.rolloverDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+		<group name ="rollOverParameterDetails">
+			<field controltype="dropdown" datatype="text" label="Company Code" name="companyCode" picsize="3" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="CompanyCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Run Date" name="runDate" picsize="8" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="rollOver">
+			<field controltype="text" datatype="boolean" label="" name="isRollOverParametersDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		
+		 <group name="abcExtractParametersIndex" occurrence="99">
+			<field controltype="text" datatype="text" label="Company Code" name="CycleABCExtractModel.abcCompanyCode" picsize="1" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<error.codes/>
+				<allowable.values ref="CompanyCode"/>
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="File Date" name="CycleABCExtractModel.fileDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="date" datatype="date" label="Valuation Begin Date" name="CycleABCExtractModel.valuationBeginDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="date" datatype="date" label="Valuation End Date" name="CycleABCExtractModel.valuationEndDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+		<group name="abcExtract">
+			<field controltype="text" datatype="boolean" label="" name="isAbcParametersDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name ="abcExtractParameterDetails">
+			<field controltype="dropdown" datatype="text" label="Company Code" name="abcCompanyCode" picsize="3" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="CompanyCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="shuttle.listbox" datatype="text" label="Product Code" name="abcProductCode" picsize="30" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond action="onchange" function="enableButton()" type="javascript"/>
+					<custom.cond function="abcProductCodeDisabled" type="java" action="disable">
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Limit File Date Ind" name="limitFileDateInd" picsize="2"
+				properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="onLimitFileChange()" type="javascript"
+						action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="File Date" name="fileDate" picsize="4" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Valuation Begin Date" name="valuationBeginDate" picsize="4" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Valuation End Date" name="valuationEndDate" picsize="4" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>
+		</group>
+		<group name="taxReport">
+			<field controltype="text" datatype="boolean" label=""
+				name="isTaxReportParametersDialogVisible" picsize="8" properties="optional"
+				readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+			<group name="taxReportingIndexData" occurrence="99">
+			<field controltype="text" datatype="text" label="Company Code"
+				name="Cycle1099TaxModel.companyCd" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values ref="1099_COMPANYCODE" />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Tax Report End Date"
+				name="Cycle1099TaxModel.taxReportEndDate" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Products"
+				name="Cycle1099TaxModel.productCodes" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values  ref="1099_PRODUCT"/>
+				<conditions>
+				</conditions>
+			</field>
+			
+			<field controltype="text" datatype="text" label="Report Ind"
+				name="Cycle1099TaxModel.extractReportInd" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Transaction Code"
+				name="Cycle1099TaxModel.transactionCode" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Control Date"
+				name="Cycle1099TaxModel.controlDate" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values ref=" " />
+				<conditions>
+				</conditions>
+			</field>
+		</group>
+		<group name="taxReportingPageData">
+			<field controltype="dropdown" datatype="text" label="Company Code"
+				name="companyCd" picsize="3" properties="required" readonly="no">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values ref="1099_COMPANYCODE" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Tax Report End Date"
+				name="taxReportEndDate" picsize="4" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Products"
+				name="productCodes" picsize="20" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="1099_PRODUCT" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text"
+				label="Extract Report Indicator" name="extractReportInd" picsize="1"
+				properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="ExtractReportInd" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Transaction Code"
+				name="transactionCode" picsize="4" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Control Date"
+				name="controlDate" picsize="4" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="SYC File Code"
+				name="sycFileCode" picsize="5" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Extract W2"
+				name="extractW2" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Extract W2G"
+				name="extractW2G" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Extract 1042S"
+				name="extract1024S" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Print 1099I Forms"
+				name="print1099IForm" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<!-- <custom.cond function="enableButton()" type="javascript"
+						action="onchange" /> -->
+						<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Print 1099I Tape"
+				name="print1099ITape" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Print 1099M Forms"
+				name="print1099MForm" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Print 1099M Tape"
+				name="print1099MTape" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Print 1099R Form"
+				name="print1099RForm" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Print 1099R Tape"
+				name="print1099RTape" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Print 5498 Form"
+				name="print5498Form" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Print 5498 Tape"
+				name="print5498Tape" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Process From Date"
+				name="processFromDate" picsize="4" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Process To Date"
+				name="processToDate" picsize="4" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Tax Year"
+				name="taxYear" picsize="4" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="TAX_YEAR" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Combine Indicator"
+				name="combineInd" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="COMBINE_IND" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Payer Control Number"
+				name="payerCntrlNum" picsize="4" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Service Bureau Ind"
+				name="servBureauInd" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Text Correction Ind"
+				name="testCorrectInd" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="TEST_CORRECTION_IND" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Transaction Ind"
+				name="transactionInd" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="1099_Trans_Ind" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Withholding Date Ind"
+				name="withHoldDateInd" picsize="1" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="Withholding_Date_Ind" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Transmitter Name"
+				name="transmitterName" picsize="50" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Transmitter Employer ID"
+				name="transmitterId" picsize="9" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Transmitter Code"
+				name="transmitterCode" picsize="5" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Tranmitter Address"
+				name="transmitterAddr" picsize="40" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Transmitter City"
+				name="transmitterCity" picsize="25" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Transmitter State"
+				name="transmitterState" picsize="2" properties="optional" readonly="no">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values ref="State_Code" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Transmitter Zip Code"
+				name="transmitterZip" picsize="5" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="File Return Name"
+				name="filerReturnName" picsize="50" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="File Return Address"
+				name="filerReturnAddr" picsize="40" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="File Return City"
+				name="filerReturnCity" picsize="25" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="File Return State"
+				name="filerReturnState" picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values ref="State_Code" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="File Return ZipCode"
+				name="filerReturnZip" picsize="5" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript"
+						action="onchange" >
+					</custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="liability">
+			<field controltype="text" datatype="boolean" label=""
+				name="isEcAcLiabilityParametersDialogVisible" picsize="8" properties="optional"
+				readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="liabilityIndexData" occurrence="99">
+			<field controltype="text" datatype="text" label="Company Code"
+				name="CycleCompExAccComLiabilityModel.companyCD" picsize="3" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values ref="CompanyCode"/>
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Process Date"
+				name="CycleCompExAccComLiabilityModel.processDate" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Request Type"
+				name="CycleCompExAccComLiabilityModel.processReqType" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values ref=" " />
+				<conditions>
+				</conditions>
+			</field>
+		</group>
+		<group name="liabilityPage" >
+			<field controltype="dropdown" datatype="text" label="Company Code"
+				name="companyCD" picsize="3" properties="required" readonly="no" >
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values ref="CompanyCode" />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Process Date"
+				name="processDate" picsize="2" properties="required" readonly="no">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Request Type"
+				name="processReqType" picsize="2" properties="optional" readonly="no">
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values ref="CE_AC_REQUESTTYPE" />
+				<conditions>
+				</conditions>
+			</field>
+		</group>
+		<group name="pendingPayPurgeParametersIndex" occurrence="99">
+			<field controltype="text" datatype="text" label="Company Code" name="CyclePendPayPurgeModel.pendPayCompanyCode" picsize="1" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<error.codes/>
+				<allowable.values ref="CompanyCode"/>
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Purge Date" name="CyclePendPayPurgeModel.purgeDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		</group>
+		<group name ="pendingPayPurgeParameterDetails">
+			<field controltype="dropdown" datatype="text" label="Company Code" name="pendPayCompanyCode" picsize="3" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="CompanyCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Purge Date" name="purgeDate" picsize="8" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="pendingPayPurge">
+			<field controltype="text" datatype="boolean" label="" name="isPendPayParametersDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		
+		 <group name="zeroCommDelete">
+			<field controltype="text" datatype="boolean" label=""
+				name="isZeroCommDeleteParametersDialogVisible" picsize="8" properties="optional"
+				readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="zeroCommDeletePage" >
+			<field controltype="listbox" datatype="text" label="Company Code"
+				name="zeroCommCompanyCodes" picsize="3" properties="required" readonly="no" >
+				<dev.details.f  presentation.only="Y"/>
+				<allowable.values />
+				<conditions >
+				</conditions>
+			</field>
+		</group>  
+	</data>
+	<presentation>
+		<pages>
+			<page title="Cycle Controls" topOfPage="Y" delete="Y"
+				dynamic.title="N" reset="Y" submit="Y">
+
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()"
+						available="Y" />
+					<cancel action="processCancel()" onclick="onCancel()" />
+					<delete action="processDelete()" available="Y" />
+				</standard.buttons>
+				<pgroup layout="1col" name="HiddenGroup">
+					<pfield name="operation" hide="Y"/>
+					<pfield name="rolloverOperation" hide="Y"/>
+					<pfield name="deleteOperation" hide="Y"/>
+					<pfield name="tax1099Operation" hide="Y"/>
+					<pfield name="abcExtractOperation" hide="Y"/>
+					<pfield name="abcUpdate" hide="Y"/>
+					<pfield name="liabilityOperation" hide="Y"/>
+					<!-- <pfield name="liabilityUpdate" hide="Y"/> -->
+					<pfield name="pendingPayOperation" hide="Y" />
+					<pfield name="pendingPayUpdate" hide="Y" />
+					<pfield name="zeroCommOperation" hide="Y" />  
+				</pgroup>
+				<pgroup layout="table" name="parameterInfo" width="75%"
+					table.pageable="Y" table.rows="10" label="Cycle Control Parameters"
+					heading="Y" export="N">
+					<dev.details.pgroup selection="single" sort="Y"
+						use.selection.event="Y" />
+				</pgroup>
+				<pgroup layout="2col" width="40%" align="center">
+					<button type="other" name="addBtn" label="Add Record" align="center"
+						action="processAddRecord()">
+						<description>Used for adding a record</description>
+					</button>
+					<button type="other" name="cloneBtn" label="Clone Record"
+						align="center" action="processCloneRecord()">
+						<description>Used for Viewing the Detail</description>
+					</button>
+				</pgroup>
+				<pgroup name="detailFields" layout="2col" width="84%" align="left">
+					<blank row.col="1.1"/>
+					<pfield name="activeInd" row.col="1.2" />
+					<pfield name="cycleQualifier" row.col="2.1" />
+					<pfield name="cycleDate" row.col="2.2" />
+					<pfield name="sourceDB" row.col="3.1" />
+					<pfield name="targetDB" row.col="3.2" />
+					<pfield name="compRuleSource" row.col="4.1" />
+					<pfield name="almostAdminFile" row.col="4.2" />
+					<pfield name="runPayProcess" row.col="5.1" />
+					<blank row.col="5.2"/>
+					<pfield name="runRollOverProcess" row.col="6.1" />
+					<button type="other" name="rolloverParameterBtn" label="Rollover Parameters"
+						align="left" action="showRollOverParameterModalDialog()" row.col="6.2">
+						<description />
+					</button>
+					<pfield name="runTaxReportingProcess" row.col="7.1" />
+					<button type="other" name="taxReportParameterBtn" label="Tax Report Parameters"
+						align="left" action="showTaxReportParameterModalDailog()" row.col="7.2">
+						<description />
+					</button>
+					<pfield name="runAbcProcess" row.col="8.1" />
+					<button type="other" name="abcParameterBtn" label="ABC Parameters"
+						align="left" action="showABCParameterModalDialog()" row.col="8.2">
+						<description />
+					</button>
+					<pfield name="runPendingPayProcess" row.col="9.1" />
+					<button type="other" name="pendPayPurgeParameterBtn" label="Pend Pay Purge Parameters"
+						align="left" action="showPendPayPurgeModalDialog()" row.col="9.2">
+						<description />
+					</button>
+					<pfield name="runAccurredLiabilityExpense" row.col="10.1" />
+					<button type="other" name="accuredLiabilityParameterBtn"
+						label="AC/LE Parameters" align="left"
+						action="showLiabilityParameterModalDailog()" row.col="10.2">
+						<description />
+					</button>
+					<pfield name="runZeroCommDelete" row.col="11.1" />
+					<button type="other" name="zeroCommDeleteParameterBtn"
+						label="Zero Comm Delete Parameters" align="left"
+						action="showZeroCommDeleteParameterModalDailog()" row.col="11.2">
+						<description />
+					</button>
+				<!-- <pfield name="runEducationCourse" row.col="12.1" />
+					<blank row.col="12.2"/>
+					<pfield name="runEducationExtract" row.col="13.1" />
+					<blank row.col="13.2"/>
+					<pfield name="runAppointmentExtract" row.col="14.1" />
+					<blank row.col="14.2"/>
+					<pfield name="runBackgroundExtract" row.col="15.1" />
+					<blank row.col="15.2"/>
+					<blank row.col="16.1"/>
+					<blank row.col="16.2"/>-->
+					<pfield name="originatorCode" row.col="12.1" />
+					<pfield name="lastChangeDte" row.col="12.2" />
+				</pgroup>
+				<pgroup border="N" heading="N" layout="1col" width="100%" modal.dialog="Y" label="" >
+					<pgroup layout="1col" name="rollOver">
+						<pfield name="isRollOverParametersDialogVisible" hide="Y"/>
+					</pgroup>
+					<pgroup align="center" border="N" heading="Y" height="150" width="75%" label="Rollover Parameters" layout="table" 
+					name="rollOverParametersIndex" table.rows="10"
+						table.pageable="Y" export="N">	
+							<dev.details.pgroup postSelectionCallback="loadComponents" selection="single" use.selection.event="Y"/>
+					</pgroup>
+					<pgroup layout ="1col">
+						<button type="other" name="addRolloverRecordBtn" label="Add Record" align="center" action="addRollOverRecord()">
+						<description/>
+						</button>
+					</pgroup>
+				 	<pgroup layout="2col" name="rollOverParameterDetails">
+						<pfield name="companyCode" row.col="1.1" />
+						<pfield name="runDate" row.col="1.2" />
+						<blank row.col="2.1"/>
+						<blank row.col="2.2"/>
+					</pgroup>
+					<pgroup layout="2col" width="40%" align="center">
+						<button type="other" name="deleteRollOverBtn" label="Delete" align="left" action="deleteRollOverRecord()" onclick="onDeleteRollOver()">
+						<description/>
+						</button>
+						<button type="other" name="updateRollOverBtn" label="Update" align="center" action="updateRollOverRecord()" onclick="onUpdateRollOverRecord()">
+						<description/>
+						</button>
+					</pgroup>
+				</pgroup>
+				<pgroup border="N" heading="N" layout="1col" width="100%" modal.dialog="Y" label="" >
+					<pgroup layout="1col" name="abcExtract">
+						<pfield name="isAbcParametersDialogVisible" hide="Y"/>
+					</pgroup>
+					<pgroup align="center" border="N" heading="Y" height="150" width="75%" label="ABC Extract Parameters" layout="table" name="abcExtractParametersIndex" table.rows="10"
+						table.pageable="Y" export="N">	
+							<dev.details.pgroup postSelectionCallback="loadComponents" selection="single" use.selection.event="Y"/>
+					</pgroup>
+					<pgroup layout ="1col">
+						<button type="cancel.and.navigate" name="addAbcExtractRecordBtn" label="Add" align="center" action="addAbcExtractRecord()">
+						<description/>
+						</button>
+					</pgroup>
+				<pgroup layout="2col" name="abcExtractParameterDetails">
+						<pfield name="abcCompanyCode" row.col="1.1" />
+						<blank row.col="1.2" />
+						<pfield name="abcProductCode" row.col="2.1"/>
+						<blank row.col="2.2" />
+					 	<pfield name="limitFileDateInd" row.col="3.1"/>
+						<pfield name="fileDate" row.col="3.2" />
+						<pfield name="valuationBeginDate" row.col="4.1" />
+						<pfield name="valuationEndDate" row.col="4.2" />
+						<blank row.col="5.1"/>
+						<blank row.col="5.2"/>
+				</pgroup>
+					<pgroup layout="2col" width="40%" align="center">
+						<button type="other" name="deleteAbcExtractBtn" label="Delete" align="left" action="deleteAbcExtractRecord()" onclick="onDeleteABC()">
+						<description/>
+						</button>
+						<button type="other" name="updateAbcExtractBtn" label="Update" align="center" action="updateAbcExtractRecord()" onclick="onUpdateABCRecord()">
+						<description/>
+						</button>
+					</pgroup>
+				</pgroup>
+				<pgroup border="N" heading="N" layout="1col" width="100%"
+					modal.dialog="Y" label="">
+					<pgroup layout="1col" name="taxReport">
+						<pfield name="isTaxReportParametersDialogVisible" hide="Y" />
+					</pgroup>
+					<pgroup layout="table" name="taxReportingIndexData" width="75%"
+					table.pageable="Y" table.rows="10" label="1099 Tax Parameters"
+					heading="Y" export="N">
+						<dev.details.pgroup postSelectionCallback="loadComponents" selection="single"  use.selection.event="Y"/>
+					</pgroup>
+					<pgroup layout ="1col">
+						<button type="other" name="addTaxRecordBtn" label="Add Record" align="center" action="addTaxRecord()">
+						<description/>
+						</button>
+					</pgroup>
+					<pgroup layout="3col" name="taxReportingPageData">
+						<pfield name="companyCd" row.col="1.1"/>
+						<pfield name="taxReportEndDate" row.col="1.2" />
+						<pfield name="productCodes" row.col="1.3" />
+
+						<pfield name="extractReportInd" row.col="2.1" />
+						<pfield name="transactionCode" row.col="2.2" />
+						<pfield name="controlDate" row.col="2.3" />
+
+						<pfield name="sycFileCode" row.col="3.1" />
+						<pfield name="extractW2" row.col="3.2" />
+						<pfield name="extractW2G" row.col="3.3" />
+
+						<pfield name="extract1024S" row.col="4.1" />
+						<pfield name="print1099IForm" row.col="4.2" />
+						<pfield name="print1099ITape" row.col="4.3" />
+
+						<pfield name="print1099MForm" row.col="5.1" />
+						<pfield name="print1099MTape" row.col="5.2" />
+						<pfield name="print1099RForm" row.col="5.3" />
+
+						<pfield name="print1099RTape" row.col="6.1" />
+						<pfield name="print5498Form" row.col="6.2" />
+						<pfield name="print5498Tape" row.col="6.3" />
+
+						<pfield name="processFromDate" row.col="7.1" />
+						<pfield name="processToDate" row.col="7.2" />
+						<pfield name="taxYear" row.col="7.3" />
+
+						<pfield name="combineInd" row.col="8.1" />
+						<pfield name="payerCntrlNum" row.col="8.2" />
+						<pfield name="servBureauInd" row.col="8.3" />
+
+						<pfield name="testCorrectInd" row.col="9.1" />
+						<pfield name="transactionInd" row.col="9.2" />
+						<pfield name="withHoldDateInd" row.col="9.3" />
+
+						<pfield name="transmitterName" row.col="10.1" visible.picsize="20"/>
+						<pfield name="transmitterId" row.col="10.2" />
+						<pfield name="transmitterCode" row.col="10.3" />
+
+						<pfield name="transmitterAddr" row.col="11.1" visible.picsize="20"/>
+						<pfield name="transmitterCity" row.col="11.2" visible.picsize="20"/>
+						<pfield name="transmitterState" row.col="11.3" />
+
+						<pfield name="transmitterZip" row.col="12.1" />
+						<pfield name="filerReturnName" row.col="12.2" visible.picsize="20"/>
+						<pfield name="filerReturnAddr" row.col="12.3" visible.picsize="20"/>
+
+						<pfield name="filerReturnCity" row.col="13.1"  visible.picsize="20"/>
+						<pfield name="filerReturnState" row.col="13.2" />
+						<pfield name="filerReturnZip" row.col="13.3"/>
+					</pgroup>
+					<pgroup layout="2col" width="40%" align="center">
+						<button type="other" name="deleteTaxBtn" label="Delete" align="left" action="deleteTaxRecord()" onclick="onDeleteTaxRecord()">
+						<description/>
+						</button>
+						<button type="other" name="updateTaxBtn" label="Update" align="center" action="updateTaxRecord()" onclick="onUpdateTaxRecord()">
+						<description/>
+						</button>
+					</pgroup>				
+				</pgroup>
+				<pgroup border="N" heading="N" layout="1col" width="100%"
+					modal.dialog="Y" label="">
+					<pgroup layout="1col" name="liability">
+						<pfield name="isEcAcLiabilityParametersDialogVisible" hide="Y" />
+					</pgroup>
+					<pgroup layout="table" name="liabilityIndexData" width="75%"
+					table.pageable="Y" table.rows="10" label="CE/AC Liability Parameters"
+					heading="Y" export="N">
+						<dev.details.pgroup postSelectionCallback="loadComponents" selection="single"  use.selection.event="Y"/>
+					</pgroup>
+					 <pgroup layout ="1col">
+						<button type="other" name="addLiabilityRecordBtn" label="Add Record" align="center" action="addLiabilityRecord()">
+						<description/>
+						</button>
+					</pgroup> 
+					<pgroup layout="2col" name="liabilityPage">
+						<pfield name="companyCD" row.col="1.1"/>
+						<pfield name="processDate" row.col="1.2" />
+						<pfield name="processReqType" row.col="2.1" /> 
+						<blank row.col="2.2"/>
+					</pgroup> 
+					 <pgroup layout="2col" width="40%" align="center">
+						<button type="other" name="deleteLiabilityBtn" label="Delete" align="left" action="deleteLiabilityRecord()" onclick="onDeleteLiabilityRecord()">
+						<description/>
+						</button>
+						<button type="other" name="updateLiabilityBtn" label="Update" align="center" action="updateLiabilityRecord()" onclick="onUpdateLiabilityRecord()">
+						<description/>
+						</button>
+					</pgroup> 
+				</pgroup>
+				<pgroup border="N" heading="N" layout="1col" width="100%" modal.dialog="Y" label="" >
+					<pgroup layout="1col" name="pendingPayPurge">
+						<pfield name="isPendPayParametersDialogVisible" hide="Y"/>
+					</pgroup>
+					<pgroup align="center" border="N" heading="Y" height="150" width="75%" label="Pending Pay Purge Parameters" layout="table" 
+					name="pendingPayPurgeParametersIndex" table.rows="10"
+						table.pageable="Y" export="N">	
+							<dev.details.pgroup postSelectionCallback="loadComponents" selection="single" use.selection.event="Y"/>
+					</pgroup>
+					<pgroup layout ="1col">
+						<button type="other" name="addPendingPayPurgeBtn" label="Add Record" align="center" action="addPendingPayPurgeRecord()">
+						<description/>
+						</button>
+					</pgroup>
+				 	<pgroup layout="2col" name="pendingPayPurgeParameterDetails">
+						<pfield name="pendPayCompanyCode" row.col="1.1" />
+						<pfield name="purgeDate" row.col="1.2" />
+						<blank row.col="2.1"/>
+						<blank row.col="2.2"/>
+					</pgroup>
+					<pgroup layout="2col" width="40%" align="center">
+						<button type="other" name="deletePendingPayPurgeBtn" label="Delete" align="left" action="deletePendingPayPurgeRecord()" onclick="onDeletePendingPayPurgeRecord()">
+						<description/>
+						</button>
+						<button type="other" name="updatePendingPayPurgeBtn" label="Update" align="center" action="updatePendingPayPurgeRecord()" onclick="onUpdatePendingPayPurgeRecord()">
+						<description/>
+						</button>
+					</pgroup>
+				</pgroup>
+				<pgroup border="N" heading="N" layout="1col" width="100%"
+					modal.dialog="Y" label="">
+					<pgroup layout="1col" name="zeroCommDelete">
+						<pfield name="isZeroCommDeleteParametersDialogVisible" hide="Y" />
+					</pgroup>
+					<pgroup layout="1col" name="zeroCommDeletePage" label="Zero Commission Delete Parameter" heading="Y">
+						<pfield name="zeroCommCompanyCodes" row.col="1.1"/>
+					</pgroup>
+				</pgroup> 
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>
+	

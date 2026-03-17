@@ -1,0 +1,1933 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyGeneral.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          netCommissionInd_changed();
+          advanceIndicator_changed();
+          enableButton();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyGeneral_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function netCommissionInd_changed()
+    {
+        if (getById("netCommissionInd") == null)
+            return;
+        var fieldValue;
+		if (getById("netCommissionInd").checked)
+		    fieldValue = "Y";
+	    else
+		    fieldValue = "N";
+        if (fieldValue == "N")
+        {
+            var obj = getById("policyCommissionNetCommEligibilityDate");
+            if (obj != null) {
+               disableDate("policyCommissionNetCommEligibilityDate");
+            }
+        }
+		else {
+			var obj = getById("policyCommissionNetCommEligibilityDate");
+            if (obj != null) {
+                enableDate("policyCommissionNetCommEligibilityDate");
+            }
+        } 
+
+        if (fieldValue == "N")
+        {
+            var policyCommissionNetCommEligibilityDateWidget = window["policyCommissionNetCommEligibilityDate_DateWidget"];
+            if (typeof(policyCommissionNetCommEligibilityDateWidget) == 'object') {
+                policyCommissionNetCommEligibilityDateWidget.input.val("");
+            }
+        }
+
+    }
+
+    
+    function advanceIndicator_changed()
+    {
+        if (getById("advanceIndicator") == null)
+            return;
+        var fieldValue;
+		if (getById("advanceIndicator").checked)
+		    fieldValue = "Y";
+	    else
+		    fieldValue = "N";
+        if (fieldValue == "N")
+        {
+            var obj = getById("policyCommissionMaximumAdvanceAmount");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("policyCommissionMaximumAdvanceAmount");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "N")
+        {
+            if (getById("policyCommissionMaximumAdvanceAmount") != null) {
+                getById("policyCommissionMaximumAdvanceAmount").value = '';
+            }
+        }
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyGeneral" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyGeneralBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyGeneralBackingBean" value="#{PolicyGeneralBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyGeneralBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyGeneralBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="disableInsured" value="#{PolicyGeneralBackingBean.disableInsured}" />
+        <h:inputHidden id="submitClick" value="#{PolicyGeneralBackingBean.submitClick}" />
+        <h:inputHidden id="pageState" value="#{PolicyGeneralBackingBean.pageState}" />
+        <h:inputHidden id="page" value="#{PolicyGeneralBackingBean.page}" />
+        <h:inputHidden id="previousPage" value="#{PolicyGeneralBackingBean.previousPage}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="operation"/>
+		<table  id="operation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupFirstTitle"> #{msg.generalInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productSuffixLabel"
+					  value="#{msg.productSuffix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="productSuffix" styleClass="text" value="#{PolicyGeneralBackingBean.productSuffix}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="productSuffix" id="productSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionIssueStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionIssueState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionIssueState" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.issueState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionIssueState" id="policyCommissionIssueStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionCoveragePlanCodeLabel"
+					  value="#{msg.policyCommissionCoveragePlanCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionCoveragePlanCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.coveragePlanCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionCoveragePlanCode" id="policyCommissionCoveragePlanCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionResidentStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionResidentState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionResidentState" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.residentState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionResidentState" id="policyCommissionResidentStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionLineOfBusinessCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionLineOfBusinessCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionLineOfBusinessCode" styleClass="textInput"   value="#{PolicyGeneralBackingBean.policyCommission.lineOfBusinessCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="policyCommissionLineOfBusinessCodeSelectItems" value="#{PolicyGeneralBackingBean.policyCommissionLineOfBusinessCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionLineOfBusinessCode" id="policyCommissionLineOfBusinessCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPcrApplnStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionPcrApplnState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionPcrApplnState" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.pcrApplnState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionPcrApplnState" id="policyCommissionPcrApplnStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPcrDeliveryStateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionPcrDeliveryState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionPcrDeliveryState" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.pcrDeliveryState}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionPcrDeliveryState" id="policyCommissionPcrDeliveryStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionIssueCountyLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionIssueCounty}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionIssueCounty" styleClass="textInput"   value="#{PolicyGeneralBackingBean.policyCommission.issueCounty}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="policyCommissionIssueCountySelectItems" value="#{PolicyGeneralBackingBean.policyCommissionIssueCountyOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionIssueCounty" id="policyCommissionIssueCountyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPolicyDurationLabel"
+					  value="#{msg.policyCommissionPolicyDuration}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionPolicyDuration" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.policyDuration}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionPolicyDuration" id="policyCommissionPolicyDurationMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionProductGroupingLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionProductGrouping}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionProductGrouping" styleClass="textInput"   value="#{PolicyGeneralBackingBean.policyCommission.productGrouping}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="policyCommissionProductGroupingSelectItems" value="#{PolicyGeneralBackingBean.policyCommissionProductGroupingOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionProductGrouping" id="policyCommissionProductGroupingMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPremiumIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionPremiumIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionPremiumIndicator" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.premiumIndicator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionPremiumIndicator" id="policyCommissionPremiumIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionProductLineLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionProductLine}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionProductLine" styleClass="textInput"   value="#{PolicyGeneralBackingBean.policyCommission.productLine}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="policyCommissionProductLineSelectItems" value="#{PolicyGeneralBackingBean.policyCommissionProductLineOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionProductLine" id="policyCommissionProductLineMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionNumberOfLivesLabel"
+					  value="#{msg.policyCommissionNumberOfLives}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionNumberOfLives" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.numberOfLives}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionNumberOfLives" id="policyCommissionNumberOfLivesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionIssueAgeLabel"
+					  value="#{msg.policyCommissionIssueAge}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionIssueAge" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.issueAge}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionIssueAge" id="policyCommissionIssueAgeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionInsuredSexLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionInsuredSex}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionInsuredSex" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.insuredSex}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionInsuredSex" id="policyCommissionInsuredSexMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionReplacementTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionReplacementType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionReplacementType" styleClass="textInput"   value="#{PolicyGeneralBackingBean.policyCommission.replacementType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="policyCommissionReplacementTypeSelectItems" value="#{PolicyGeneralBackingBean.policyCommissionReplacementTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionReplacementType" id="policyCommissionReplacementTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionClearinghouseNameLabel"
+					  value="#{msg.policyCommissionClearinghouseName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionClearinghouseName" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.clearinghouseName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionClearinghouseName" id="policyCommissionClearinghouseNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionTradePartnerIdNumLabel"
+					  value="#{msg.policyCommissionTradePartnerIdNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionTradePartnerIdNum" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.tradePartnerIdNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionTradePartnerIdNum" id="policyCommissionTradePartnerIdNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+					<p:spacer width="1" height="18" rendered="#{PolicyGeneralBackingBean.teamIdRendered}" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionTeamIdLabel"
+					  value="#{msg.policyCommissionTeamId}"
+					  rendered="#{PolicyGeneralBackingBean.teamIdRendered}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:commandLink
+						rendered="#{PolicyGeneralBackingBean.teamIdRendered}"
+						id="policyCommissionTeamId" value="#{PolicyGeneralBackingBean.policyCommission.teamId}" action="#{PolicyGeneralBackingBean.policyCommissionTeamIdCommandLink.action}" onclick="onCommandLinkClick(false);" styleClass="shortcutBarCommand" immediate="true">
+					</s:commandLink>
+
+					<p:message for="policyCommissionTeamId" id="policyCommissionTeamIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAdminCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionAdminCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionAdminCompanyCode" styleClass="textInput"   value="#{PolicyGeneralBackingBean.policyCommission.adminCompanyCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="policyCommissionAdminCompanyCodeSelectItems" value="#{PolicyGeneralBackingBean.policyCommissionAdminCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionAdminCompanyCode" id="policyCommissionAdminCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.servicingOfficeProducerInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ServProducers"/>
+		<table  id="servProducers"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionServicingAgencyCodeLabel"
+					  value="#{msg.policyCommissionServicingAgencyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionServicingAgencyCode" styleClass="textInput"  value="#{PolicyGeneralBackingBean.policyCommission.servicingAgencyCode}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="policyCommissionServicingAgencyCode" id="policyCommissionServicingAgencyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="servicingProducerOffLabel"
+					  value="#{msg.servicingProducerOff}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="servicingProducerOff" styleClass="text" value="#{PolicyGeneralBackingBean.servicingProducerOff}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="servicingProducerOff" id="servicingProducerOffMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="servicingAgentIdLabel"
+					  value="#{msg.servicingAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="servicingAgentId" styleClass="text" value="#{PolicyGeneralBackingBean.servicingAgentId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="servicingAgentId" id="servicingAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="servicingAgentProfileLabel"
+					  value="#{msg.servicingAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="servicingAgentProfile" styleClass="text" value="#{PolicyGeneralBackingBean.servicingAgentProfile}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="servicingAgentProfile" id="servicingAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="servicingProducerNameLabel"
+					  value="#{msg.servicingProducerName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="servicingProducerName" styleClass="text" value="#{PolicyGeneralBackingBean.servicingProducerName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="servicingProducerName" id="servicingProducerNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="serviceEffectiveDateLabel"
+					  value="#{msg.serviceEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="serviceEffectiveDate" value="#{PolicyGeneralBackingBean.serviceEffectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="serviceEffectiveDate" id="serviceEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="serviceTerminationDateLabel"
+					  value="#{msg.serviceTerminationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="serviceTerminationDate" value="#{PolicyGeneralBackingBean.serviceTerminationDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="serviceTerminationDate" id="serviceTerminationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="verifyOfficeProducer" styleClass="button"  action="#{PolicyGeneralBackingBean.verifyOfficeProducerOnBtnClick}" value="#{msg.verifyOfficeProducer}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.datesAndStatusGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="DatesStatus"/>
+		<table  id="datesStatus"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPolicyEffectiveDateLabel"
+					  value="#{msg.policyCommissionPolicyEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionPolicyEffectiveDate" value="#{PolicyGeneralBackingBean.policyCommission.policyEffectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionPolicyEffectiveDate" id="policyCommissionPolicyEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="insuredDobLabel"
+					  value="#{msg.insuredDob}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="insuredDob" styleClass="textInput"  value="#{PolicyGeneralBackingBean.insuredDob}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="insuredDob" id="insuredDobMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPcrStatusDateLabel"
+					  value="#{msg.policyCommissionPcrStatusDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionPcrStatusDate" value="#{PolicyGeneralBackingBean.policyCommission.pcrStatusDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionPcrStatusDate" id="policyCommissionPcrStatusDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPolicyStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionPolicyStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionPolicyStatus" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.policyStatus}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionPolicyStatus" id="policyCommissionPolicyStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPolicyIssueDateLabel"
+					  value="#{msg.policyCommissionPolicyIssueDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionPolicyIssueDate" value="#{PolicyGeneralBackingBean.policyCommission.policyIssueDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionPolicyIssueDate" id="policyCommissionPolicyIssueDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPcrStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionPcrStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionPcrStatus" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.pcrStatus}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionPcrStatus" id="policyCommissionPcrStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionApplicationSignedDateLabel"
+					  value="#{msg.policyCommissionApplicationSignedDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionApplicationSignedDate" value="#{PolicyGeneralBackingBean.policyCommission.applicationSignedDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionApplicationSignedDate" id="policyCommissionApplicationSignedDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPcrHoRecvdDateLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionPcrHoRecvdDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionPcrHoRecvdDate" value="#{PolicyGeneralBackingBean.policyCommission.pcrHoRecvdDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionPcrHoRecvdDate" id="policyCommissionPcrHoRecvdDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionUnderwritingStatusCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionUnderwritingStatusCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionUnderwritingStatusCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.underwritingStatusCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionUnderwritingStatusCode" id="policyCommissionUnderwritingStatusCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionInitialPremEffDateLabel"
+					  value="#{msg.policyCommissionInitialPremEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionInitialPremEffDate" value="#{PolicyGeneralBackingBean.policyCommission.initialPremEffDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionInitialPremEffDate" id="policyCommissionInitialPremEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionRestrictionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionRestrictionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionRestrictionCode" styleClass="textInput"   immediate="true" valueChangeListener="#{PolicyGeneralBackingBean.onRestrictionCodeChange}"  value="#{PolicyGeneralBackingBean.policyCommission.restrictionCode}" 
+onchange="setFieldChange(true);;enableButton();
+;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="policyCommissionRestrictionCodeSelectItems" value="#{PolicyGeneralBackingBean.policyCommissionRestrictionCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionRestrictionCode" id="policyCommissionRestrictionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionCommissionEndDateLabel"
+					  value="#{msg.policyCommissionCommissionEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionCommissionEndDate" value="#{PolicyGeneralBackingBean.policyCommission.commissionEndDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionCommissionEndDate" id="policyCommissionCommissionEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionRestrictionEffectiveDateLabel"
+					  value="#{msg.policyCommissionRestrictionEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="policyCommissionRestrictionEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="policyCommissionRestrictionEffectiveDate_DateWidget"
+                                value="#{PolicyGeneralBackingBean.policyCommission.restrictionEffectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="policyCommissionRestrictionEffectiveDate" id="policyCommissionRestrictionEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPaidToDateLabel"
+					  value="#{msg.policyCommissionPaidToDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionPaidToDate" value="#{PolicyGeneralBackingBean.policyCommission.paidToDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionPaidToDate" id="policyCommissionPaidToDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionUnderwritingAcceptDateLabel"
+					  value="#{msg.policyCommissionUnderwritingAcceptDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionUnderwritingAcceptDate" value="#{PolicyGeneralBackingBean.policyCommission.underwritingAcceptDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionUnderwritingAcceptDate" id="policyCommissionUnderwritingAcceptDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionArchiveDateLabel"
+					  value="#{msg.policyCommissionArchiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionArchiveDate" value="#{PolicyGeneralBackingBean.policyCommission.archiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionArchiveDate" id="policyCommissionArchiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ActivityDates"/>
+     	<table  id="activityDates"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="80%">
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.activityDatesGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionLastNonFinActivityDateLabel"
+					  value="#{msg.policyCommissionLastNonFinActivityDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionLastNonFinActivityDate" value="#{PolicyGeneralBackingBean.policyCommission.lastNonFinActivityDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionLastNonFinActivityDate" id="policyCommissionLastNonFinActivityDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionLastChangeDateLabel"
+					  value="#{msg.policyCommissionLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionLastChangeDate" value="#{PolicyGeneralBackingBean.policyCommission.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionLastChangeDate" id="policyCommissionLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionLastFinActivityDateLabel"
+					  value="#{msg.policyCommissionLastFinActivityDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionLastFinActivityDate" value="#{PolicyGeneralBackingBean.policyCommission.lastFinActivityDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionLastFinActivityDate" id="policyCommissionLastFinActivityDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionLastChangeOperatorLabel"
+					  value="#{msg.policyCommissionLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionLastChangeOperator" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionLastChangeOperator" id="policyCommissionLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.processingRulesGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAbcValuationMethodLabel"
+					  value="#{msg.policyCommissionAbcValuationMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionAbcValuationMethod" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.abcValuationMethod}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionAbcValuationMethod" id="policyCommissionAbcValuationMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="netCommissionInd" value="#{PolicyGeneralBackingBean.netCommissionInd}" onclick="setFieldChange(true);netCommissionInd_changed();enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="netCommissionInd" id="netCommissionIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="netCommissionIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.netCommissionInd}"
+					/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAbcEffectiveDateLabel"
+					  value="#{msg.policyCommissionAbcEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionAbcEffectiveDate" value="#{PolicyGeneralBackingBean.policyCommission.abcEffectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionAbcEffectiveDate" id="policyCommissionAbcEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionRetainedCommBalanceLabel"
+					  value="#{msg.policyCommissionRetainedCommBalance}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionRetainedCommBalance" value="#{PolicyGeneralBackingBean.policyCommission.retainedCommBalance}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCommissionRetainedCommBalance" id="policyCommissionRetainedCommBalanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionNextAbcValuationDateLabel"
+					  value="#{msg.policyCommissionNextAbcValuationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionNextAbcValuationDate" value="#{PolicyGeneralBackingBean.policyCommission.nextAbcValuationDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionNextAbcValuationDate" id="policyCommissionNextAbcValuationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionNetCommEligibilityDateLabel"
+					  value="#{msg.policyCommissionNetCommEligibilityDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="policyCommissionNetCommEligibilityDate"
+                                style="white-space:nowrap"
+                                widgetVar="policyCommissionNetCommEligibilityDate_DateWidget"
+                                value="#{PolicyGeneralBackingBean.policyCommission.netCommEligibilityDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="policyCommissionNetCommEligibilityDate" id="policyCommissionNetCommEligibilityDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionLastAbcValuationDateLabel"
+					  value="#{msg.policyCommissionLastAbcValuationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionLastAbcValuationDate" value="#{PolicyGeneralBackingBean.policyCommission.lastAbcValuationDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionLastAbcValuationDate" id="policyCommissionLastAbcValuationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="advanceIndicator" value="#{PolicyGeneralBackingBean.advanceIndicator}" onclick="setFieldChange(true);advanceIndicator_changed();enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="advanceIndicator" id="advanceIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="advanceIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.advanceIndicator}"
+					/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionHighWaterPremAmountLabel"
+					  value="#{msg.policyCommissionHighWaterPremAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionHighWaterPremAmount" value="#{PolicyGeneralBackingBean.policyCommission.highWaterPremAmount}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCommissionHighWaterPremAmount" id="policyCommissionHighWaterPremAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionMaximumAdvanceAmountLabel"
+					  value="#{msg.policyCommissionMaximumAdvanceAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionMaximumAdvanceAmount" styleClass="textInput numberText" value="#{PolicyGeneralBackingBean.policyCommission.maximumAdvanceAmount}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();
+;">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionMaximumAdvanceAmount" id="policyCommissionMaximumAdvanceAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAnnualAccumPremLabel"
+					  value="#{msg.policyCommissionAnnualAccumPrem}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionAnnualAccumPrem" value="#{PolicyGeneralBackingBean.policyCommission.annualAccumPrem}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCommissionAnnualAccumPrem" id="policyCommissionAnnualAccumPremMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAdvanceBalanceAmountLabel"
+					  value="#{msg.policyCommissionAdvanceBalanceAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionAdvanceBalanceAmount" value="#{PolicyGeneralBackingBean.policyCommission.advanceBalanceAmount}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCommissionAdvanceBalanceAmount" id="policyCommissionAdvanceBalanceAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionCommissionOptionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionCommissionOptionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionCommissionOptionCode" styleClass="textInput"   value="#{PolicyGeneralBackingBean.policyCommission.commissionOptionCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="policyCommissionCommissionOptionCodeSelectItems" value="#{PolicyGeneralBackingBean.policyCommissionCommissionOptionCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionCommissionOptionCode" id="policyCommissionCommissionOptionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionRiaValMthdLabel"
+					  value="#{msg.policyCommissionRiaValMthd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionRiaValMthd" value="#{PolicyGeneralBackingBean.policyCommission.riaValMthd}" styleClass="text" disabled="#{booleanProxy.trueValue}" 
+						>
+						<f:converter converterId="DisplayConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionRiaValMthd" id="policyCommissionRiaValMthdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionRiaEffectiveDteLabel"
+					  value="#{msg.policyCommissionRiaEffectiveDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionRiaEffectiveDte" value="#{PolicyGeneralBackingBean.policyCommission.riaEffectiveDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionRiaEffectiveDte" id="policyCommissionRiaEffectiveDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionRiaIndLabel"
+					  value="#{msg.policyCommissionRiaInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionRiaInd" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.riaInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionRiaInd" id="policyCommissionRiaIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionNextRiaFeeDteLabel"
+					  value="#{msg.policyCommissionNextRiaFeeDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionNextRiaFeeDte" value="#{PolicyGeneralBackingBean.policyCommission.nextRiaFeeDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionNextRiaFeeDte" id="policyCommissionNextRiaFeeDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionRiaBillFreqLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionRiaBillFreq}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionRiaBillFreq" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.riaBillFreq}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionRiaBillFreq" id="policyCommissionRiaBillFreqMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.billingInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionBillingFrequencyLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionBillingFrequency}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionBillingFrequency" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.billingFrequency}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionBillingFrequency" id="policyCommissionBillingFrequencyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAnticipatedAnnualPremLabel"
+					  value="#{msg.policyCommissionAnticipatedAnnualPrem}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionAnticipatedAnnualPrem" value="#{PolicyGeneralBackingBean.policyCommission.anticipatedAnnualPrem}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCommissionAnticipatedAnnualPrem" id="policyCommissionAnticipatedAnnualPremMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionBillingClientNumberLabel"
+					  value="#{msg.policyCommissionBillingClientNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionBillingClientNumber" styleClass="textInput"  value="#{PolicyGeneralBackingBean.policyCommission.billingClientNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="policyCommissionBillingClientNumber" id="policyCommissionBillingClientNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionBillOptionCodeLabel"
+					  value="#{msg.policyCommissionBillOptionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionBillOptionCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.billOptionCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionBillOptionCode" id="policyCommissionBillOptionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.miscellaneousGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Miscellaneous"/>
+		<table  id="miscellaneous"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionFaceAmountLabel"
+					  value="#{msg.policyCommissionFaceAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionFaceAmount" value="#{PolicyGeneralBackingBean.policyCommission.faceAmount}" disabled="true"
+					>
+                         <a:unitConverter scale="2"/>
+               		</s:inputText>
+
+					<p:message for="policyCommissionFaceAmount" id="policyCommissionFaceAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionNonStandardIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionNonStandardInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionNonStandardInd" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.nonStandardInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionNonStandardInd" id="policyCommissionNonStandardIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionMarketGroupCodeLabel"
+					  value="#{msg.policyCommissionMarketGroupCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionMarketGroupCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.marketGroupCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionMarketGroupCode" id="policyCommissionMarketGroupCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionParticipationCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionParticipationCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionParticipationCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.participationCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionParticipationCode" id="policyCommissionParticipationCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPensionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionPensionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionPensionCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.pensionCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionPensionCode" id="policyCommissionPensionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionTargetIndicatorLabel"
+					  value="#{msg.policyCommissionTargetIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionTargetIndicator" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.targetIndicator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionTargetIndicator" id="policyCommissionTargetIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionQualificationCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionQualificationCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionQualificationCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.qualificationCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionQualificationCode" id="policyCommissionQualificationCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionCusipLabel"
+					  value="#{msg.policyCommissionCusip}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionCusip" styleClass="textInput"  value="#{PolicyGeneralBackingBean.policyCommission.cusip}"  required="false"  maxlength="9" size="11" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="policyCommissionCusip" id="policyCommissionCusipMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionGroupIndCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionGroupIndCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionGroupIndCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.groupIndCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionGroupIndCode" id="policyCommissionGroupIndCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionProductTypeCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionProductTypeCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyCommissionProductTypeCode" styleClass="textInput"   value="#{PolicyGeneralBackingBean.policyCommission.productTypeCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="policyCommissionProductTypeCodeSelectItems" value="#{PolicyGeneralBackingBean.policyCommissionProductTypeCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyCommissionProductTypeCode" id="policyCommissionProductTypeCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="6" >
+		<div style="margin-top:7px;" align="center" id="PolicyCommissionOriginalLevel1InfoDiv" width="80%">
+		<a name="OriginalWritingProducers"/>
+        <a:dataTable id="PolicyCommissionOriginalLevel1Info" 
+           width="80%"
+           columnClasses="#{PolicyGeneralBackingBean.policyCommissionOriginalLevel1InfoColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyGeneralBackingBean.policyCommissionOriginalLevel1InfoTableModel}"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.originalWritingProducersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyCommissionPolicyCommissionOriginalLevel1InfoOriginalLevel1AgentId}" fieldName="originalLevel1AgentId" tableId="PolicyCommissionOriginalLevel1Info" sorter="#{PolicyGeneralBackingBean.policyCommissionOriginalLevel1InfoSorter}"/>
+					</f:facet>
+					<s:inputText id="policyCommissionPolicyCommissionOriginalLevel1InfoOriginalLevel1AgentId" styleClass="text" value="#{row.originalLevel1AgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyCommissionPolicyCommissionOriginalLevel1InfoOriginalLevel1AgentProfile}" fieldName="originalLevel1AgentProfile" tableId="PolicyCommissionOriginalLevel1Info" sorter="#{PolicyGeneralBackingBean.policyCommissionOriginalLevel1InfoSorter}"/>
+					</f:facet>
+					<s:inputText id="policyCommissionPolicyCommissionOriginalLevel1InfoOriginalLevel1AgentProfile" styleClass="text" value="#{row.originalLevel1AgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CaseInformation"/>
+     	<table  id="caseInformation"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="80%">
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.caseInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPlanNameLabel"
+					  value="#{msg.policyCommissionPlanName}"
+					/>
+				</td>
+				<td colspan="5" class="fieldMarker">
+					<s:inputText id="policyCommissionPlanName" styleClass="textInput"  value="#{PolicyGeneralBackingBean.policyCommission.planName}"  required="false"  maxlength="70" size="79" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="policyCommissionPlanName" id="policyCommissionPlanNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPlanIdLabel"
+					  value="#{msg.policyCommissionPlanId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionPlanId" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.planId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionPlanId" id="policyCommissionPlanIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAproductCodeLabel"
+					  value="#{msg.policyCommissionAproductCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionAproductCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.aproductCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionAproductCode" id="policyCommissionAproductCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionPlanEffectiveDateLabel"
+					  value="#{msg.policyCommissionPlanEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionPlanEffectiveDate" value="#{PolicyGeneralBackingBean.policyCommission.planEffectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="policyCommissionPlanEffectiveDate" id="policyCommissionPlanEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAseriesCodeLabel"
+					  value="#{msg.policyCommissionAseriesCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionAseriesCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.aseriesCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionAseriesCode" id="policyCommissionAseriesCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionBillingIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyCommissionBillingIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionBillingIndicator" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.billingIndicator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="policyCommissionBillingIndicator" id="policyCommissionBillingIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionAdmnClassCodeLabel"
+					  value="#{msg.policyCommissionAdmnClassCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionAdmnClassCode" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.admnClassCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionAdmnClassCode" id="policyCommissionAdmnClassCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionGroupFirstPolNumLabel"
+					  value="#{msg.policyCommissionGroupFirstPolNum}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionGroupFirstPolNum" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.groupFirstPolNum}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionGroupFirstPolNum" id="policyCommissionGroupFirstPolNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionOriginalSigningAgentLabel"
+					  value="#{msg.policyCommissionOriginalSigningAgent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyCommissionOriginalSigningAgent" styleClass="text" value="#{PolicyGeneralBackingBean.policyCommission.originalSigningAgent}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyCommissionOriginalSigningAgent" id="policyCommissionOriginalSigningAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="6" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="MemoAreas"/>
+     	<table  id="memoAreas"  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="80%">
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.memoAreasGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionUserArea1Label"
+					  value="#{msg.policyCommissionUserArea1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionUserArea1" styleClass="textInput"  value="#{PolicyGeneralBackingBean.policyCommission.userArea1}"  required="false"  maxlength="60" size="106" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="policyCommissionUserArea1" id="policyCommissionUserArea1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyCommissionUserArea2Label"
+					  value="#{msg.policyCommissionUserArea2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyCommissionUserArea2" styleClass="textInput"  value="#{PolicyGeneralBackingBean.policyCommission.userArea2}"  required="false"  maxlength="60" size="106" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="policyCommissionUserArea2" id="policyCommissionUserArea2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyGeneralBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{PolicyGeneralBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyGeneralBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PolicyGeneralBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{PolicyGeneralBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyGeneralBackingBean.delete}" 
+           onclick="return onSubmit()" 
+           actionListener="#{PolicyGeneralBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyGeneralBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyGeneralBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

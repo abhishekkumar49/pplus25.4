@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase name="Producer Maintenance - On Boarding" business.event.type="INQUIRY.UPDATE" menu="producer" menuitem="On Boarding" trx="N/A"
+	functional.area="producer" business.function="maintenance" business.event="onboarding">
+	<revision.history>
+		<mod.comment reference="ENH1247" author="jchoudhary2" type="add" source="BASE.ENHANCEMENT" change.date="8/25/2015" comment="Added Producer On Boarding Process"/>
+		<mod.comment reference="ENH1247" author="hbhakuni" type="modified" source="BASE.ENHANCEMENT" change.date="09/09/2015" comment="Updated value of 'business.event' element"/>
+		<mod.comment reference="PPLUS-495" author="jchoudhary2" type="modified" source="SPR" change.date="10/06/2015" comment="Moved fields for easier data entry"/>
+		<modification number="ENH1220P"/>
+		<modification number="PPLUSDEV-2607"/>
+	</revision.history>
+	<dev.details.uc axPackage="producer" generateBO="N" generateService="Y" id="ProducerMaintenanceOnBoarding" event.condition.handler="ProducerMaintenanceOnBoardingEventConditionHandler" custom.init.code="init()">
+		<custom.include name="ProducerMaintenanceOnBoarding.js" type="javascript" />
+		<business.object name="ProducerOnBoarding" package="producer"/>
+		<business.object name="ProducerOnBoardingAgentBgchecks" package="producer"/>
+		<business.object name="ProducerOnBoardingRecord" package="producer"/>
+		
+	</dev.details.uc>
+	<specification>
+		<business.process.overview></business.process.overview>
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" updateable="N" />
+			<error.events applicable="N" updateable="N" />
+			<history reversable="N" type="None" />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations></special.technical.considerations>
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="hideGroup">
+			<field controltype="text" datatype="text" name="operation" picsize="10" properties="conditional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+			<field name="confirm" readonly="no" properties="optional" picsize="10" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+		</group>
+		<group name="tableGroup" occurrence="99">
+			<field controltype="text" readonly="yes" label="Request Type" name="ProducerOnBoarding.ProducerOnBoardingAgentBgchecks.requestType" properties="optional" datatype="text"
+					picsize="3">
+					<default.value>
+						<fixed.default.value value="" />
+					</default.value>
+					<dev.details.f />
+					<description />
+					<error.codes />
+					<allowable.values ref="RequestType"/>
+					<conditions/>
+				</field>
+			<field controltype="text" readonly="yes" label="Status" name="ProducerOnBoarding.ProducerOnBoardingAgentBgchecks.requestStatus" properties="optional" datatype="text"
+				picsize="6">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="RequestStatus"/>
+				<conditions/>
+			</field>
+			<field controltype="date" readonly="yes" label="Submit Date" name="ProducerOnBoarding.ProducerOnBoardingAgentBgchecks.requestDate" properties="optional" datatype="date"
+				picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions/>
+			</field>
+			<field controltype="date" readonly="yes" label="Completion Date" name="ProducerOnBoarding.ProducerOnBoardingAgentBgchecks.requestCompltnDate" properties="optional" datatype="date"
+				picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions/>
+			</field>
+			<field controltype="text" readonly="yes" label="Result" name="ProducerOnBoarding.ProducerOnBoardingAgentBgchecks.results" properties="optional" datatype="text"
+				picsize="6">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="Results"/>
+				<conditions/>
+			</field>
+			<field controltype="text" readonly="yes" label="Vendor" name="ProducerOnBoarding.ProducerOnBoardingAgentBgchecks.vendor" properties="optional" datatype="text"
+				picsize="6">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="Vendors"/>
+				<conditions/>
+			</field>
+		</group>
+		<group name="detailGroup">
+			<field controltype="dropdown" readonly="no" label="Request Type" name="ProducerOnBoardingRecord.requestType" properties="required" datatype="text" picsize="3">
+					<default.value>
+						<fixed.default.value value="" />
+					</default.value>
+					<dev.details.f/>
+					<description />
+					<error.codes />
+					<allowable.values ref="RequestType" />
+					<conditions>
+						<custom.cond function="enableButton()" type="javascript" action="onchange"></custom.cond>
+					</conditions>
+			</field>
+			<field controltype="dropdown" readonly="no" label="Status" name="ProducerOnBoardingRecord.requestStatus" properties="optional" datatype="text" picsize="2">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="RequestStatus" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" readonly="no" label="Submit Date" name="ProducerOnBoardingRecord.submitDate" properties="optional" datatype="date" picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Completion Date" name="ProducerOnBoardingRecord.completionDate" picsize="8" properties="optional"
+				readonly="no">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes/>
+				<allowable.values />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange" />
+				</conditions>
+			</field>	
+			<field controltype="dropdown" readonly="no" label="Results" name="ProducerOnBoardingRecord.results" properties="optional" datatype="text"
+				picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f/>
+				<description />
+				<error.codes />
+				<allowable.values ref="Results" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" readonly="no" label="Vendors" name="ProducerOnBoardingRecord.vendor" properties="optional" datatype="text"
+				picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f/>
+				<description />
+				<error.codes />
+				<allowable.values ref="Vendors" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>				
+		</group>	
+		<group name="lastChange">
+			<field controltype="text" readonly="yes" label="Last Changed By" name="ProducerOnBoardingRecord.lastChgOperator" properties="optional" datatype="text"
+				picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions/>
+			</field>
+			<field controltype="date" readonly="yes" label="Last Changed Date" name="ProducerOnBoardingRecord.lastChgDate" properties="optional" datatype="text"
+				picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions/>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page dynamic.title="N" reset="Y" submit="Y" title="Producer Maintenance - On Boarding" topOfPage="Y">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()" />
+					<cancel action="processCancel()" onclick="onCancel()" />
+					<delete action="processDelete()" onclick="onDelete()" />
+				</standard.buttons>
+				<pgroup name="hideGroup" layout="1col">
+					<pfield name="operation" hide="Y"></pfield>
+					<pfield name="confirm" hide="Y"></pfield>
+				</pgroup>
+				<pgroup  name="tableGroup" label="" align="center" layout="table" width="75%" table.pageable="Y" table.rows="10">
+					<dev.details.pgroup use.selection.event="Y" selection="single" postSelectionCallback="loadComponents"/>
+				</pgroup>
+				<pgroup layout="1col" align="center">
+					<button name="add" type="other" label="Add Request" action="processAdd()" onclick="onAdd()">
+						 	<description/>
+					</button>	
+				</pgroup>
+				<pgroup layout="1col" >
+					<blank/>
+				</pgroup>
+				<pgroup  name="detailGroup" align="center" layout="2col" label="Key Information" heading="Y" width="75%">
+						<pfield name="ProducerOnBoardingRecord.requestType"  row.col="1.1"/>
+						<pfield name="ProducerOnBoardingRecord.submitDate" row.col="1.2" />
+						<pfield name="ProducerOnBoardingRecord.vendor"  row.col="2.1" />
+						<pfield name="ProducerOnBoardingRecord.completionDate" row.col="2.2" />
+						<pfield name="ProducerOnBoardingRecord.requestStatus" row.col="3.1" />
+						<blank row.col="3.2"/>
+						<pfield name="ProducerOnBoardingRecord.results"  row.col="4.1"  />
+						<blank row.col="4.2"/>
+						
+				</pgroup>	
+				<pgroup name="lastChange" layout="1col" align="center" >
+					<next.field/>
+					<next.field/>
+				</pgroup>
+				<pgroup layout="1col" align="center">
+					<button name="export" type="other" label="Add to Extract" action="processExport()">
+						 	<description/>
+						 	<custom.cond function="processExport()" type="java" action="onclick">
+						 	</custom.cond>
+					</button>	
+				</pgroup>		
+								
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>
+	

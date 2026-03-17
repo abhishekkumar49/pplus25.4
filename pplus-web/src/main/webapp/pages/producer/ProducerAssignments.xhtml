@@ -1,0 +1,1301 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerAssignments.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          payeePayeeStatus_changed();
+          payeePayCode_changed(this);
+          payeePayeePaymentMethod_changed();
+	  if(getById("PayeeMainPayeeArea_SelectedRows")!=null)	
+          onLoadSelect("PayeeMainPayeeArea");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerAssignments_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerAssignments" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerAssignmentsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerAssignmentsBackingBean" value="#{ProducerAssignmentsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerAssignmentsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerAssignmentsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="taxid" value="#{ProducerAssignmentsBackingBean.taxid}" />
+        <h:inputHidden id="operation" value="#{ProducerAssignmentsBackingBean.operation}" />
+        <h:inputHidden id="flag" value="#{ProducerAssignmentsBackingBean.flag}" />
+    </h:panelGroup>
+		<div style="margin-top:7px;" align="center" id="PayeeMainPayeeAreaDiv" width="80%">
+		<a name="Payee"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PayeeMainPayeeArea_SelectedRows" 
+                        value="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PayeeMainPayeeArea" 
+           width="80%"
+           columnClasses="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaTableModel}"
+		   page="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PayeeMainPayeeArea', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.assignmentIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerAssignmentsBackingBean.generateExcelFileToExportPayeeMainPayeeAreaData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.payeeMainPayeeMainPayeeAreaCorpName}" fieldName="corpName" tableId="PayeeMainPayeeArea" sorter="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="payeeMainPayeeMainPayeeAreaCorpName" styleClass="text" value="#{row.corpName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.payeeMainPayeeMainPayeeAreaAssgPriorityNumber}" fieldName="assgPriorityNumber" tableId="PayeeMainPayeeArea" sorter="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="payeeMainPayeeMainPayeeAreaAssgPriorityNumber" styleClass="text" value="#{row.assgPriorityNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.payeeMainPayeeMainPayeeAreaPayeeStatus}" fieldName="payeeStatus" tableId="PayeeMainPayeeArea" sorter="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="payeeMainPayeeMainPayeeAreaPayeeStatus" styleClass="text" value="#{row.payeeStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.payeeMainPayeeMainPayeeAreaEffectiveDate}" fieldName="effectiveDate" tableId="PayeeMainPayeeArea" sorter="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PayeeMainPayeeAreaScroller"
+								tableId="PayeeMainPayeeArea"
+								tableComponent="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaTableComponent}"
+								rendered="#{ProducerAssignmentsBackingBean.payeeMainPayeeAreaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addAssignment" styleClass="button"  action="#{ProducerAssignmentsBackingBean.processAdd}" value="#{msg.addAssignment}" immediate="false"  onclick="return onAdd()"   />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="payeeEarningsGroup"/>
+		<table  id="payeeEarningsGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.currentYear}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.previousYear}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.taxable}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeTaxableEarnings1Label"
+					  value="#{msg.payeeTaxableEarnings1}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputText id="payeeTaxableEarnings1" value="#{ProducerAssignmentsBackingBean.payee.taxableEarnings1}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="payeeTaxableEarnings1" id="payeeTaxableEarnings1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeTaxableEarnings2Label"
+					  value="#{msg.payeeTaxableEarnings2}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputText id="payeeTaxableEarnings2" value="#{ProducerAssignmentsBackingBean.payee.taxableEarnings2}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="payeeTaxableEarnings2" id="payeeTaxableEarnings2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.nonTaxable}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeNontaxableEarnings1Label"
+					  value="#{msg.payeeNontaxableEarnings1}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputText id="payeeNontaxableEarnings1" value="#{ProducerAssignmentsBackingBean.payee.nontaxableEarnings1}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="payeeNontaxableEarnings1" id="payeeNontaxableEarnings1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeNontaxableEarnings2Label"
+					  value="#{msg.payeeNontaxableEarnings2}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputText id="payeeNontaxableEarnings2" value="#{ProducerAssignmentsBackingBean.payee.nontaxableEarnings2}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="payeeNontaxableEarnings2" id="payeeNontaxableEarnings2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.assigneePendingAmount}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAssgBalanceLabel"
+					  value="#{msg.payeeAssgBalance}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputText id="payeeAssgBalance" value="#{ProducerAssignmentsBackingBean.payee.assgBalance}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="payeeAssgBalance" id="payeeAssgBalanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.remainingLimitAmount}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeRemainingAmtLabel"
+					  value="#{msg.payeeRemainingAmt}"
+					/>
+				</td>
+				<td align="center" class="fieldMarker">
+					<s:inputText id="payeeRemainingAmt" value="#{ProducerAssignmentsBackingBean.payee.remainingAmt}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="payeeRemainingAmt" id="payeeRemainingAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="85%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.keyInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="80%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.status}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="StatusGroup"/>
+		<table  id="statusGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeePayeeStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.payeePayeeStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="payeePayeeStatus" styleClass="textInput"   value="#{ProducerAssignmentsBackingBean.payee.payeeStatus}" 
+onchange="setFieldChange(true);;payeePayeeStatus_changed();
+enableButton();
+;">
+						<f:selectItems id="payeePayeeStatusSelectItems" value="#{ProducerAssignmentsBackingBean.payeePayeeStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="payeePayeeStatus" id="payeePayeeStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AssignGroup"/>
+		<table  id="assignGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="30%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeePayCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.payeePayCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="payeePayCode" styleClass="textInput"   value="#{ProducerAssignmentsBackingBean.payee.payCode}" 
+onchange="setFieldChange(true);;enableButton();
+payeePayCode_changed(this);
+;">
+						<f:selectItems id="payeePayCodeSelectItems" value="#{ProducerAssignmentsBackingBean.payeePayCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="payeePayCode" id="payeePayCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="TaxGroup"/>
+		<table  id="taxGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAssgPriorityNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.payeeAssgPriorityNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeAssgPriorityNumber" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.assgPriorityNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="payeeAssgPriorityNumber" id="payeeAssgPriorityNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeTaxNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.payeeTaxNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeTaxNumber" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.taxNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="9" size="11" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeTaxNumber" id="payeeTaxNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ssnVerifyIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.ssnVerifyInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="ssnVerifyInd" value="#{ProducerAssignmentsBackingBean.ssnVerifyInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="ssnVerifyInd" id="ssnVerifyIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="NameGroup"/>
+		<table  id="nameGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeNamePrefixLabel"
+					  value="#{msg.payeeNamePrefix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeNamePrefix" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.namePrefix}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeNamePrefix" id="payeeNamePrefixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAddressLine1Label"
+                      styleClass="textLabelRequired"
+					  value="#{msg.payeeAddressLine1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeAddressLine1" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.addressLine1}"  required="#{!empty param['mainform:Submit']}"  maxlength="35" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeAddressLine1" id="payeeAddressLine1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeFirstNameLabel"
+					  value="#{msg.payeeFirstName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeFirstName" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.firstName}"  required="false"  maxlength="25" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeFirstName" id="payeeFirstNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAddressLine2Label"
+					  value="#{msg.payeeAddressLine2}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeAddressLine2" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.addressLine2}"  required="false"  maxlength="35" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeAddressLine2" id="payeeAddressLine2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeLastNameLabel"
+					  value="#{msg.payeeLastName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeLastName" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.lastName}"  required="false"  maxlength="35" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeLastName" id="payeeLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAddressLine3Label"
+					  value="#{msg.payeeAddressLine3}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeAddressLine3" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.addressLine3}"  required="false"  maxlength="35" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeAddressLine3" id="payeeAddressLine3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeNameSuffixLabel"
+					  value="#{msg.payeeNameSuffix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeNameSuffix" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.nameSuffix}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeNameSuffix" id="payeeNameSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAddressLine4Label"
+					  value="#{msg.payeeAddressLine4}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeAddressLine4" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.addressLine4}"  required="false"  maxlength="35" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeAddressLine4" id="payeeAddressLine4Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeCorpNameLabel"
+					  value="#{msg.payeeCorpName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeCorpName" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.corpName}"  required="false"  maxlength="80" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeCorpName" id="payeeCorpNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ZipCodeGroup"/>
+		<table  id="zipCodeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="10" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeZipPrefixLabel"
+					  value="#{msg.payeeZipPrefix}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeZipPrefix" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.zipPrefix}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeZipPrefix" id="payeeZipPrefixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="payeeZipSuffix" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.zipSuffix}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeZipSuffix" id="payeeZipSuffixMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeZipSuffixLabel"
+					  value="#{msg.payeeZipSuffix}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeEffectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.payeeEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="payeeEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="payeeEffectiveDate_DateWidget"
+                                value="#{ProducerAssignmentsBackingBean.payee.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="payeeEffectiveDate" id="payeeEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeCityCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.payeeCityCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeCityCode" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.cityCode}"  required="#{!empty param['mainform:Submit']}"  maxlength="30" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeCityCode" id="payeeCityCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeStateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.payeeStateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="payeeStateCode" styleClass="textInput"   value="#{ProducerAssignmentsBackingBean.payee.stateCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="payeeStateCodeSelectItems" value="#{ProducerAssignmentsBackingBean.payeeStateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="payeeStateCode" id="payeeStateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeCountryCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.payeeCountryCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="payeeCountryCode" styleClass="textInput"   value="#{ProducerAssignmentsBackingBean.payee.countryCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="payeeCountryCodeSelectItems" value="#{ProducerAssignmentsBackingBean.payeeCountryCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="payeeCountryCode" id="payeeCountryCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeePayeeDefinitionCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.payeePayeeDefinitionCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="payeePayeeDefinitionCode" value="#{ProducerAssignmentsBackingBean.payee.payeeDefinitionCode}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); enableButton();
+;clearPercentCurrency('payeePayeeDefinitionCode'); "
+						>
+						<f:selectItems value="#{ProducerAssignmentsBackingBean.payeePayeeDefinitionCodeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="payeePayeeDefinitionCode" id="payeePayeeDefinitionCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeePayeeAmountLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.payeePayeeAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeePayeeAmount" styleClass="textInput numberText" value="#{ProducerAssignmentsBackingBean.payee.payeeAmount}" maxlength="13" required="true" 
+					             onblur="blurPercentCurrencyControl(this,'payeePayeeDefinitionCode', 3, 2, 9, 2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:percentcurrencyConverter scale="2"/>
+               		</s:inputText>
+					<h:outputScript>getById("payeePayeeAmount").controller= "payeePayeeDefinitionCode"
+						blurPercentCurrencyControl(getById("payeePayeeAmount"),'payeePayeeDefinitionCode', 3, 2, 9, 2);
+					</h:outputScript>
+
+					<p:message for="payeePayeeAmount" id="payeePayeeAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeFirstYrRenewCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.payeeFirstYrRenewCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="payeeFirstYrRenewCode" value="#{ProducerAssignmentsBackingBean.payee.firstYrRenewCode}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); enableButton();
+; "
+						>
+						<f:selectItems value="#{ProducerAssignmentsBackingBean.payeeFirstYrRenewCodeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="payeeFirstYrRenewCode" id="payeeFirstYrRenewCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="taxableIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.taxableInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="taxableInd" value="#{ProducerAssignmentsBackingBean.taxableInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="taxableInd" id="taxableIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="revocableAssignIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.revocableAssignInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="revocableAssignInd" value="#{ProducerAssignmentsBackingBean.revocableAssignInd}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="revocableAssignInd" id="revocableAssignIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAssignmentLimitLabel"
+					  value="#{msg.payeeAssignmentLimit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeAssignmentLimit" styleClass="textInput numberText" value="#{ProducerAssignmentsBackingBean.payee.assignmentLimit}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="payeeAssignmentLimit" id="payeeAssignmentLimitMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeUserArea1Label"
+					  value="#{msg.payeeUserArea1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeUserArea1" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.userArea1}"  required="false"  maxlength="60" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeeUserArea1" id="payeeUserArea1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="85%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.paymentRulesGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PayementRules"/>
+		<table  id="payementRules"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="80%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAssgPaymentFrequencyLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.payeeAssgPaymentFrequency}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="payeeAssgPaymentFrequency" styleClass="textInput"   value="#{ProducerAssignmentsBackingBean.payee.assgPaymentFrequency}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="payeeAssgPaymentFrequencySelectItems" value="#{ProducerAssignmentsBackingBean.payeeAssgPaymentFrequencyOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="payeeAssgPaymentFrequency" id="payeeAssgPaymentFrequencyMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAssgNextPaymentDateLabel"
+					  value="#{msg.payeeAssgNextPaymentDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="payeeAssgNextPaymentDate"
+                                style="white-space:nowrap"
+                                widgetVar="payeeAssgNextPaymentDate_DateWidget"
+                                value="#{ProducerAssignmentsBackingBean.payee.assgNextPaymentDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="payeeAssgNextPaymentDate" id="payeeAssgNextPaymentDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeAssgMinAmountOverrideLabel"
+					  value="#{msg.payeeAssgMinAmountOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeAssgMinAmountOverride" styleClass="textInput numberText" value="#{ProducerAssignmentsBackingBean.payee.assgMinAmountOverride}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="payeeAssgMinAmountOverride" id="payeeAssgMinAmountOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="assgHoldIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.assgHoldIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="assgHoldIndicator" value="#{ProducerAssignmentsBackingBean.assgHoldIndicator}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="assgHoldIndicator" id="assgHoldIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeePayeePaymentMethodLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.payeePayeePaymentMethod}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="payeePayeePaymentMethod" value="#{ProducerAssignmentsBackingBean.payee.payeePaymentMethod}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); enableButton();
+payeePayeePaymentMethod_changed();
+; "
+						>
+						<f:selectItems value="#{ProducerAssignmentsBackingBean.payeePayeePaymentMethodOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="payeePayeePaymentMethod" id="payeePayeePaymentMethodMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeEftIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.payeeEftInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="payeeEftInd" styleClass="textInput"   value="#{ProducerAssignmentsBackingBean.payee.eftInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="payeeEftIndSelectItems" value="#{ProducerAssignmentsBackingBean.payeeEftIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="payeeEftInd" id="payeeEftIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeePayeeAccountNumberLabel"
+					  value="#{msg.payeePayeeAccountNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeePayeeAccountNumber" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.payeeAccountNumber}"  required="false"  maxlength="68" size="78" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeePayeeAccountNumber" id="payeePayeeAccountNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeePayeeTransitRoutingLabel"
+					  value="#{msg.payeePayeeTransitRouting}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeePayeeTransitRouting" styleClass="textInput"  value="#{ProducerAssignmentsBackingBean.payee.payeeTransitRouting}"  required="false"  maxlength="9" size="11" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="payeePayeeTransitRouting" id="payeePayeeTransitRoutingMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="85%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.miscellaneousInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="UserInfoGroup"/>
+		<table  id="userInfoGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="80%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeLastChangeDateLabel"
+					  value="#{msg.payeeLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeLastChangeDate" value="#{ProducerAssignmentsBackingBean.payee.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="payeeLastChangeDate" id="payeeLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeLastChangeOperatorLabel"
+					  value="#{msg.payeeLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="payeeLastChangeOperator" styleClass="text" value="#{ProducerAssignmentsBackingBean.payee.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="payeeLastChangeOperator" id="payeeLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="payeeLastStatusChangeDateLabel"
+					  value="#{msg.payeeLastStatusChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="payeeLastStatusChangeDate" value="#{ProducerAssignmentsBackingBean.payee.lastStatusChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="payeeLastStatusChangeDate" id="payeeLastStatusChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerAssignmentsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProducerAssignmentsBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerAssignmentsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerAssignmentsBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{ProducerAssignmentsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerAssignmentsBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{ProducerAssignmentsBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerAssignmentsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerAssignmentsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1273, PPLUS-3312, PPLUS-3311, PPLUS-3319 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="RTRXS2_TOBRO">
+
+	<resultMap id="RTRXS2_TOBRO_Result" type="RTRXS2_TOBRO">
+		<result property="companyCode" column="COMPANY_CD" />
+		<result property="policyNumber" column="POLICY_NUM" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="transactionCd" column="TRX_CD" />
+		<result property="effDate" column="EFF_DT_R" />
+		<result property="dateProcessed" column="DT_PROCESSED" />
+		<result property="timeProcessed" column="TIME_PROCESSED" />
+		<result property="groupProcessInd" column="GROUP_PROCESS_IND" />
+		<result property="producerGroup" column="PRODUCER_GROUP" />
+		<result property="level1AgentRoleCode" column="LEVEL1_AGENT_ROLE_CD" />
+		<result property="level1AgentId" column="LEVEL1_AGENT_ID" />
+		<result property="level1AgentProfile" column="LEVEL1_AGENT_PROFILE" />
+		<result property="hierarchyLevel" column="HIERARCHY_LEVEL"/>
+		<result property="hierarchyAgentId" column="HIERARCHY_AGENT_ID"/>
+		<result property="hierarchyAgentProfile" column="HIERARCHY_AGENT_PROFILE"/>
+		<result property="stateCode" column="STATE_CODE"/>
+		<result property="validationDate" column="VALIDATION_DATE"/>
+		<result property="licenseLoa" column="LICENSE_LOA"/>
+		<result property="apptLoa" column="APPT_LOA"/>
+		<result property="countyCode" column="COUNTY_CODE"/>
+		<result property="finraSeriesCode" column="FINRA_SERIES_CODE"/>
+		<result property="productTraining" column="PRODUCT_TRAINING"/>
+		<result property="errorCode" column="ERROR_CODE"/>
+		<result property="errorMessage" column="ERROR_MESSAGE"/>
+	</resultMap>
+	
+	<select id="selectListFromRtrxs2Tobro" resultMap="RTRXS2_TOBRO_Result" parameterType="RTRXS2_TOBRO">
+		SELECT DISTINCT
+			RTRXS2.COMPANY_CD,	
+			RTRXS2.POLICY_NUM,
+			RTRXS2.AGENT_ID,
+			RTRXS2.AGENT_PROFILE,
+			RTRXS2.TRX_CD,
+			RTRXS2.EFF_DT_R,
+			RTRXS2.DT_PROCESSED,
+			RTRXS2.TIME_PROCESSED,
+			RTRXS2.GROUP_PROCESS_IND,
+			RTRXS2.PRODUCER_GROUP,	
+			RTRXS2.LEVEL1_AGENT_ROLE_CD,
+			RTRXS2.LEVEL1_AGENT_ID,
+			RTRXS2.LEVEL1_AGENT_PROFILE,
+			RTRXS2.HIERARCHY_LEVEL,
+			RTRXS2.HIERARCHY_AGENT_ID,
+			RTRXS2.HIERARCHY_AGENT_PROFILE,
+			RTRXS2.STATE_CODE,	
+			RTRXS2.VALIDATION_DATE,
+			RTRXS2.LICENSE_LOA,
+			RTRXS2.APPT_LOA,
+			RTRXS2.COUNTY_CODE,
+			RTRXS2.FINRA_SERIES_CODE,
+			RTRXS2.PRODUCT_TRAINING,
+			RTRXS2.ERROR_CODE,
+			TOBRO.ERROR_MESSAGE
+		FROM ${schema}.RTRXS2 as RTRXS2 LEFT OUTER JOIN ${schema}.TOBRO as TOBRO
+		ON RTRXS2.ERROR_CODE = TOBRO.ERROR_CODE AND RTRXS2.COMPANY_CD = TOBRO.COMPANY_CODE
+		
+		<where>
+		    <if test="companyCode != null and companyCode != ''">
+        	 	AND RTRXS2.COMPANY_CD = #{companyCode}
+    		</if>
+    	    <if test="policyNumber != null and policyNumber != ''">
+        	 	AND RTRXS2.POLICY_NUM = #{policyNumber}
+    		</if>
+    		<if test="agentId != null and agentId != ''">
+        	 	AND RTRXS2.AGENT_ID = #{agentId}
+    		</if>
+    	    <if test="agentProfile != null and agentProfile != ''">
+        	 	AND RTRXS2.AGENT_PROFILE = #{agentProfile}
+    		</if>
+    		<if test="transactionCd != null and transactionCd != ''">
+        	 	AND RTRXS2.TRX_CD = #{transactionCd}
+    		</if>
+    		<if test="effDate != null">
+        	 	AND <![CDATA[RTRXS2.EFF_DT_R = #{effDate}]]>
+    		</if>
+    		<if test="dateProcessed != null and dateProcessed != 0">
+        	 	AND RTRXS2.DT_PROCESSED = #{dateProcessed}
+    		</if>
+    		<if test="timeProcessed != null and timeProcessed != 0">
+        	 	AND RTRXS2.TIME_PROCESSED = #{timeProcessed}
+    		</if>
+    		<if test="groupProcessInd != null and groupProcessInd != ''">
+        	 	AND RTRXS2.GROUP_PROCESS_IND = #{groupProcessInd}
+    		</if>
+    	    <if test="producerGroup != null and producerGroup != ''">
+        	 	AND RTRXS2.PRODUCER_GROUP = #{producerGroup}
+    		</if>
+    	    <if test="level1AgentRoleCode != null and level1AgentRoleCode != ''">
+        	 	AND RTRXS2.LEVEL1_AGENT_ROLE_CD = #{level1AgentRoleCode}
+    		</if>
+    	    <if test="level1AgentId != null and level1AgentId != ''">
+        	 	AND RTRXS2.LEVEL1_AGENT_ID = #{level1AgentId}
+    		</if>
+    	    <if test="level1AgentProfile != null and level1AgentProfile != ''">
+        	 	AND RTRXS2.LEVEL1_AGENT_PROFILE = #{level1AgentProfile}
+    		</if>
+    		 <if test="hierarchyLevel != null and hierarchyLevel != ''">
+        	 	AND RTRXS2.HIERARCHY_LEVEL = #{hierarchyLevel}
+    		</if>
+    		<if test="hierarchyAgentId != null and hierarchyAgentId != ''">
+        	 	AND RTRXS2.HIERARCHY_AGENT_ID = #{hierarchyAgentId}
+    		</if>
+    		<if test="hierarchyAgentProfile != null and hierarchyAgentProfile != ''">
+        	 	AND RTRXS2.HIERARCHY_AGENT_PROFILE = #{hierarchyAgentProfile}
+    		</if>
+    		<if test="stateCode != null and stateCode != ''">
+        	 	AND RTRXS2.STATE_CODE = #{stateCode}
+    		</if>
+    		<if test="validationDate != null">
+        	 	AND <![CDATA[RTRXS2.VALIDATION_DATE = #{validationDate}]]>
+    		</if>
+    		<if test="licenseLoa != null and licenseLoa != ''">
+        	 	AND RTRXS2.LICENSE_LOA = #{licenseLoa}
+    		</if>
+    		<if test="apptLoa != null and apptLoa != ''">
+        	 	AND RTRXS2.APPT_LOA = #{apptLoa}
+    		</if>
+    		<if test="countyCode != null and countyCode != ''">
+        	 	AND RTRXS2.COUNTY_CODE = #{countyCode}
+    		</if>
+    		<if test="finraSeriesCode != null and finraSeriesCode != ''">
+        	 	AND RTRXS2.FINRA_SERIES_CODE = #{finraSeriesCode}
+    		</if>
+    		<if test="productTraining != null and productTraining != ''">
+        	 	AND RTRXS2.PRODUCT_TRAINING = #{productTraining}
+    		</if>
+    		
+    		<if test="errorCode != null and errorCode != ''">
+        	 	AND RTRXS2.ERROR_CODE = #{errorCode}
+    		</if>
+    	</where>
+    	
+    	ORDER BY RTRXS2.COMPANY_CD,	
+			RTRXS2.POLICY_NUM,	
+			RTRXS2.TRX_CD,
+			RTRXS2.PRODUCER_GROUP,	
+			RTRXS2.LEVEL1_AGENT_ROLE_CD,	
+			RTRXS2.LEVEL1_AGENT_ID,	
+			RTRXS2.LEVEL1_AGENT_PROFILE,
+			RTRXS2.HIERARCHY_LEVEL,
+			RTRXS2.HIERARCHY_AGENT_ID,
+			RTRXS2.HIERARCHY_AGENT_PROFILE,
+			RTRXS2.ERROR_CODE
+	</select>
+</mapper>
+			

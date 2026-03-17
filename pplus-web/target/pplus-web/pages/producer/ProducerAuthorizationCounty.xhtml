@@ -1,0 +1,554 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerAuthorizationCounty.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          producerCountyAppointmentSegmentCountyStatus_changed();
+          enableButton();
+	  if(getById("CountyIndex_SelectedRows")!=null)	
+          onLoadSelect("CountyIndex");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerAuthorizationCounty_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function producerCountyAppointmentSegmentCountyStatus_changed()
+    {
+        if (getById("producerCountyAppointmentSegmentCountyStatus") == null)
+            return;
+        var fieldValue = getById("producerCountyAppointmentSegmentCountyStatus").value
+        if (fieldValue == "T")
+        {
+			var obj = getById("producerCountyAppointmentSegmentCountyTermDate");
+            if (obj != null) {
+                enableDate("producerCountyAppointmentSegmentCountyTermDate");
+            }
+        }
+		else {
+            var obj = getById("producerCountyAppointmentSegmentCountyTermDate");
+            if (obj != null) {
+               disableDate("producerCountyAppointmentSegmentCountyTermDate");
+            }
+        } 
+
+        if (fieldValue == "T")
+        {
+			var obj = getById("producerCountyAppointmentSegmentCountyTermReasonCode");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("producerCountyAppointmentSegmentCountyTermReasonCode");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerAuthorizationCounty" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerAuthorizationCountyBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerAuthorizationCountyBackingBean" value="#{ProducerAuthorizationCountyBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerAuthorizationCountyBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerAuthorizationCountyBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ProducerAuthorizationCountyBackingBean.operation}" />
+        <h:inputHidden id="confirm" value="#{ProducerAuthorizationCountyBackingBean.confirm}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="mainGroup"/>
+		<table  id="mainGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ApptIndicator"/>
+		<table  id="apptIndicator"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="apptIndicatorFieldLabel"
+					  value="#{msg.apptIndicatorField}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="apptIndicatorField" styleClass="text" value="#{ProducerAuthorizationCountyBackingBean.apptIndicatorField}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="apptIndicatorField" id="apptIndicatorFieldMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="CountyIndexDiv" width="75%">
+		<a name="tableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="CountyIndex_SelectedRows" 
+                        value="#{ProducerAuthorizationCountyBackingBean.countyIndexSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerAuthorizationCountyBackingBean.countyIndexSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="CountyIndex" 
+           width="75%"
+           columnClasses="#{ProducerAuthorizationCountyBackingBean.countyIndexColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerAuthorizationCountyBackingBean.countyIndexTableModel}"
+		   page="#{ProducerAuthorizationCountyBackingBean.countyIndexDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'CountyIndex', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.countyIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerAuthorizationCountyBackingBean.generateExcelFileToExportCountyIndexData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.countyIndexState}" fieldName="state" tableId="CountyIndex" sorter="#{ProducerAuthorizationCountyBackingBean.countyIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="countyIndexState" styleClass="text" value="#{row.state}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.countyIndexStatCompany}" fieldName="statCompany" tableId="CountyIndex" sorter="#{ProducerAuthorizationCountyBackingBean.countyIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="countyIndexStatCompany" styleClass="text" value="#{row.statCompany}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.countyIndexAppointmentType}" fieldName="appointmentType" tableId="CountyIndex" sorter="#{ProducerAuthorizationCountyBackingBean.countyIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="countyIndexAppointmentType" styleClass="text" value="#{row.appointmentType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.countyIndexCounty}" fieldName="county" tableId="CountyIndex" sorter="#{ProducerAuthorizationCountyBackingBean.countyIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="countyIndexCounty" styleClass="text" value="#{row.county}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.countyIndexEffDate}" fieldName="effDate" tableId="CountyIndex" sorter="#{ProducerAuthorizationCountyBackingBean.countyIndexSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.countyIndexTermDate}" fieldName="termDate" tableId="CountyIndex" sorter="#{ProducerAuthorizationCountyBackingBean.countyIndexSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.termDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CountyIndexScroller"
+								tableId="CountyIndex"
+								tableComponent="#{ProducerAuthorizationCountyBackingBean.countyIndexTableComponent}"
+								rendered="#{ProducerAuthorizationCountyBackingBean.countyIndexTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{ProducerAuthorizationCountyBackingBean.processAdd}" value="#{msg.add}" immediate="false"  onclick="return onAdd()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="caseGroup"/>
+		<table  id="caseGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentStateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerCountyAppointmentSegmentStateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerCountyAppointmentSegmentStateCode" styleClass="textInput"   value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.stateCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="producerCountyAppointmentSegmentStateCodeSelectItems" value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegmentStateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerCountyAppointmentSegmentStateCode" id="producerCountyAppointmentSegmentStateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentStatutoryCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerCountyAppointmentSegmentStatutoryCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerCountyAppointmentSegmentStatutoryCompanyCode" styleClass="textInput"   value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.statutoryCompanyCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="producerCountyAppointmentSegmentStatutoryCompanyCodeSelectItems" value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegmentStatutoryCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerCountyAppointmentSegmentStatutoryCompanyCode" id="producerCountyAppointmentSegmentStatutoryCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentAppointmentTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerCountyAppointmentSegmentAppointmentType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerCountyAppointmentSegmentAppointmentType" styleClass="textInput"   value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.appointmentType}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="producerCountyAppointmentSegmentAppointmentTypeSelectItems" value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegmentAppointmentTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerCountyAppointmentSegmentAppointmentType" id="producerCountyAppointmentSegmentAppointmentTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentCountyStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerCountyAppointmentSegmentCountyStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerCountyAppointmentSegmentCountyStatus" styleClass="textInput"   value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.countyStatus}" 
+onchange="setFieldChange(true);producerCountyAppointmentSegmentCountyStatus_changed();enableButton();
+;">
+						<f:selectItems id="producerCountyAppointmentSegmentCountyStatusSelectItems" value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegmentCountyStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerCountyAppointmentSegmentCountyStatus" id="producerCountyAppointmentSegmentCountyStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentCountyEffDateLabel"
+					  value="#{msg.producerCountyAppointmentSegmentCountyEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerCountyAppointmentSegmentCountyEffDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerCountyAppointmentSegmentCountyEffDate_DateWidget"
+                                value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.countyEffDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="producerCountyAppointmentSegmentCountyEffDate" id="producerCountyAppointmentSegmentCountyEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentCountyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerCountyAppointmentSegmentCountyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerCountyAppointmentSegmentCountyCode" styleClass="textInput"   value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.countyCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="producerCountyAppointmentSegmentCountyCodeSelectItems" value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegmentCountyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerCountyAppointmentSegmentCountyCode" id="producerCountyAppointmentSegmentCountyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentCountyTermDateLabel"
+					  value="#{msg.producerCountyAppointmentSegmentCountyTermDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerCountyAppointmentSegmentCountyTermDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerCountyAppointmentSegmentCountyTermDate_DateWidget"
+                                value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.countyTermDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="producerCountyAppointmentSegmentCountyTermDate" id="producerCountyAppointmentSegmentCountyTermDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentCountyTermReasonCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerCountyAppointmentSegmentCountyTermReasonCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerCountyAppointmentSegmentCountyTermReasonCode" styleClass="textInput"   value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.countyTermReasonCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="producerCountyAppointmentSegmentCountyTermReasonCodeSelectItems" value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegmentCountyTermReasonCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerCountyAppointmentSegmentCountyTermReasonCode" id="producerCountyAppointmentSegmentCountyTermReasonCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="CommentsGroup"/>
+		<table  id="commentsGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentUserAreaLabel"
+					  value="#{msg.producerCountyAppointmentSegmentUserArea}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerCountyAppointmentSegmentUserArea" styleClass="textInput"  value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.userArea}"  required="false"  maxlength="60" size="106" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerCountyAppointmentSegmentUserArea" id="producerCountyAppointmentSegmentUserAreaMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="lastChange"/>
+		<table  id="lastChange"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentLastChangeOperatorLabel"
+					  value="#{msg.producerCountyAppointmentSegmentLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerCountyAppointmentSegmentLastChangeOperator" styleClass="text" value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerCountyAppointmentSegmentLastChangeOperator" id="producerCountyAppointmentSegmentLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerCountyAppointmentSegmentLastChangeDateLabel"
+					  value="#{msg.producerCountyAppointmentSegmentLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerCountyAppointmentSegmentLastChangeDate" value="#{ProducerAuthorizationCountyBackingBean.producerCountyAppointmentSegment.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="producerCountyAppointmentSegmentLastChangeDate" id="producerCountyAppointmentSegmentLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerAuthorizationCountyBackingBean.processSubmit}" 
+           actionListener="#{ProducerAuthorizationCountyBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerAuthorizationCountyBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerAuthorizationCountyBackingBean.processCancel}" 
+           rendered="#{ProducerAuthorizationCountyBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerAuthorizationCountyBackingBean.processDelete}" 
+           actionListener="#{ProducerAuthorizationCountyBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerAuthorizationCountyBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerAuthorizationCountyBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,334 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ExtractTiming.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/planextractmanagement/ExtractTiming_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.planextractmanagement.ExtractTiming" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ExtractTimingBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ExtractTimingBackingBean" value="#{ExtractTimingBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ExtractTimingBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ExtractTimingBackingBean.scrollOffset}" />
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupIdLabel"
+					  value="#{msg.groupId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="groupId" styleClass="text" value="#{ExtractTimingBackingBean.groupId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="groupId" id="groupIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="effectiveDate" styleClass="text" value="#{ExtractTimingBackingBean.effectiveDate}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.batchScheduleGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planExtractTimingPeriodTypeValueLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planExtractTimingPeriodTypeValue}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planExtractTimingPeriodTypeValue" styleClass="textInput"   value="#{ExtractTimingBackingBean.planExtractTiming.periodTypeValue}" 
+onchange="setFieldChange(true);;enableButtons();">
+						<f:selectItems id="planExtractTimingPeriodTypeValueSelectItems" value="#{ExtractTimingBackingBean.planExtractTimingPeriodTypeValueOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planExtractTimingPeriodTypeValue" id="planExtractTimingPeriodTypeValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planExtractTimingFrequencyValueLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planExtractTimingFrequencyValue}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planExtractTimingFrequencyValue" styleClass="textInput"   value="#{ExtractTimingBackingBean.planExtractTiming.frequencyValue}" 
+onchange="setFieldChange(true);;enableButtons();">
+						<f:selectItems id="planExtractTimingFrequencyValueSelectItems" value="#{ExtractTimingBackingBean.planExtractTimingFrequencyValueOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planExtractTimingFrequencyValue" id="planExtractTimingFrequencyValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planExtractTimingStartDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planExtractTimingStartDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="planExtractTimingStartDate"
+                                style="white-space:nowrap"
+                                widgetVar="planExtractTimingStartDate_DateWidget"
+                                value="#{ExtractTimingBackingBean.planExtractTiming.startDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButtons();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButtons();" />
+                    </s:calendar>
+
+					<p:message for="planExtractTimingStartDate" id="planExtractTimingStartDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nextEffDateLabel"
+					  value="#{msg.nextEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="nextEffDate" value="#{ExtractTimingBackingBean.nextEffDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="nextEffDate" id="nextEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planExtractTimingFrequencyFactorLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planExtractTimingFrequencyFactor}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planExtractTimingFrequencyFactor" styleClass="textInput"  value="#{ExtractTimingBackingBean.planExtractTiming.frequencyFactor}"  required="#{!empty param['mainform:Submit']}"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="planExtractTimingFrequencyFactor" id="planExtractTimingFrequencyFactorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="calcNextDate" styleClass="button"  action="#{ExtractTimingBackingBean.calcNextDate}" value="#{msg.calcNextDate}" immediate="false"  />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planExtractTimingBatchIndLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planExtractTimingBatchInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="planExtractTimingBatchInd" value="#{ExtractTimingBackingBean.planExtractTiming.batchInd}" styleClass="radioLabel"
+						onclick="setFieldChange(true); enableButtons(); "
+						>
+						<f:selectItems value="#{ExtractTimingBackingBean.planExtractTimingBatchIndOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="planExtractTimingBatchInd" id="planExtractTimingBatchIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ExtractTimingBackingBean.processSubmit}" 
+           rendered="#{ExtractTimingBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ExtractTimingBackingBean.processCancel}" 
+           rendered="#{ExtractTimingBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           rendered="#{ExtractTimingBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ExtractTimingBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="PRHIS1">
+	
+	<resultMap id="PRHIS1Result" type="PRHIS1">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="productOrGroup" column="PRODUCT_OR_GROUP" />
+		<result property="planCode" column="PLAN_CODE" />
+		<result property="groupPriority" column="GROUP_PRIORITY" />
+		<result property="prodGroup" column="PROD_GROUP" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHANGE_DTE" />
+		<result property="timeStamp" column="TIME_STAMP" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromPRHIS1" resultMap="PRHIS1Result" parameterType="PRHIS1">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_OR_GROUP) as PRODUCT_OR_GROUP,	
+			RTRIM(PLAN_CODE) as PLAN_CODE,	
+			GROUP_PRIORITY,	
+			RTRIM(PROD_GROUP) as PROD_GROUP,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			TIME_STAMP	
+		FROM ${schema}.PRHIS1 WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup} AND			
+			PLAN_CODE = #{planCode} AND			
+			PROD_GROUP = #{prodGroup}
+	</select>
+	
+	<select id="selectListFromPRHIS1" resultMap="PRHIS1Result" parameterType="PRHIS1">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(PRODUCT_OR_GROUP) as PRODUCT_OR_GROUP,	
+			RTRIM(PLAN_CODE) as PLAN_CODE,	
+			GROUP_PRIORITY,	
+			RTRIM(PROD_GROUP) as PROD_GROUP,	
+			RTRIM(LAST_CHG_OPERATOR) as LAST_CHG_OPERATOR,	
+			LAST_CHANGE_DTE,	
+			TIME_STAMP	
+		FROM ${schema}.PRHIS1
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="productOrGroup != null">
+        	 	AND PRODUCT_OR_GROUP = #{productOrGroup}
+    		</if>
+    	    <if test="planCode != null">
+        	 	AND PLAN_CODE = #{planCode}
+    		</if>
+    	    <if test="groupPriority != null">
+        	 	AND GROUP_PRIORITY = #{groupPriority}
+    		</if>
+    	    <if test="prodGroup != null">
+        	 	AND PROD_GROUP = #{prodGroup}
+    		</if>
+    	    <if test="lastChgOperator != null">
+        	 	AND LAST_CHG_OPERATOR = #{lastChgOperator}
+    		</if>
+    	    <if test="lastChangeDte != null">
+        	 	AND LAST_CHANGE_DTE = #{lastChangeDte}
+    		</if>
+    	    <if test="timeStamp != null">
+        	 	AND TIME_STAMP = #{timeStamp}
+    		</if>
+    	  </where>
+	</select>	
+	
+	<update id="updatePRHIS1" parameterType="PRHIS1">
+		UPDATE ${schema}.PRHIS1 SET 			
+			GROUP_PRIORITY = #{groupPriority},			
+			LAST_CHG_OPERATOR = #{lastChgOperator},
+			LAST_CHANGE_DTE = #{lastChangeDte}
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup} AND			
+			PLAN_CODE = #{planCode} AND
+			PROD_GROUP = #{prodGroup}
+	</update>
+	
+	<insert id="insertPRHIS1" parameterType="PRHIS1">
+		INSERT into ${schema}.PRHIS1(
+			COMPANY_CODE,	
+			PRODUCT_OR_GROUP,	
+			PLAN_CODE,	
+			GROUP_PRIORITY,
+			PROD_GROUP,
+			LAST_CHG_OPERATOR,
+			LAST_CHANGE_DTE				
+			) VALUES (
+			 #{companyCode} ,			
+			 #{productOrGroup}, 			
+			 #{planCode},
+			 #{groupPriority},
+			 #{prodGroup},
+			 #{lastChgOperator},	
+			 #{lastChangeDte}
+			)
+	</insert>
+	
+	<delete id="deletePRHIS1" parameterType="PRHIS1">
+		DELETE FROM ${schema}.PRHIS1
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			PRODUCT_OR_GROUP = #{productOrGroup} AND			
+			PLAN_CODE = #{planCode} 
+			<if test="prodGroup != null">
+        	 		AND PROD_GROUP = #{prodGroup}
+    		</if>
+	</delete>
+</mapper>

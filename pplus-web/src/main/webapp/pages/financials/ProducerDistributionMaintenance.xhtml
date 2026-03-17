@@ -1,0 +1,500 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerDistributionTableIndex.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+
+		  prepareRealTimeValidationWarningMessageModalDialogControls();
+		  hideRealTimeValidationWarningMessageModalDialog();
+          if (isRealTimeValidationWarningMessageModalDialogRendered())
+          	displayRealTimeValidationWarningMessageModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/financials/ProducerDistributionMaintenance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.financials.ProducerDistributionMaintenance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerDistributionTableIndexBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerDistributionTableIndexBackingBean" value="#{ProducerDistributionTableIndexBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerDistributionTableIndexBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerDistributionTableIndexBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="validationErrorsProcessAction" value="#{ProducerDistributionTableIndexBackingBean.validationErrorsProcessAction}" />
+        <h:inputHidden id="page" value="#{ProducerDistributionTableIndexBackingBean.page}" />
+        <h:inputHidden id="operation" value="#{ProducerDistributionTableIndexBackingBean.operation}" />
+        <h:inputHidden id="templateInd" value="#{ProducerDistributionTableIndexBackingBean.templateInd}" />
+        <h:inputHidden id="indexSerialKeyNo" value="#{ProducerDistributionTableIndexBackingBean.indexSerialKeyNo}" />
+        <h:inputHidden id="indMainDetailMode" value="#{ProducerDistributionTableIndexBackingBean.indMainDetailMode}" />
+        <h:inputHidden id="mainDetailMode" value="#{ProducerDistributionTableIndexBackingBean.mainDetailMode}" />
+        <h:inputHidden id="isRealtimeValidationWarningMessageDialogVisible" value="#{ProducerDistributionTableIndexBackingBean.isRealtimeValidationWarningMessageDialogVisible}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageNavigation"/>
+		<table  id="pageNavigation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageFields"/>
+		<table  id="pageFields"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="10">
+					<div class="compositeGroupTitle"> #{msg.tableInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="distTableIdLabel"
+					  value="#{msg.distTableId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="distTableId" styleClass="text" value="#{ProducerDistributionTableIndexBackingBean.distTableId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="distTableId" id="distTableIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="terminationDteLabel"
+					  value="#{msg.terminationDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="terminationDte" value="#{ProducerDistributionTableIndexBackingBean.terminationDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="terminationDte" id="terminationDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="10">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="compElemntOrGrpLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.compElemntOrGrp}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="compElemntOrGrp" styleClass="textInput"   value="#{ProducerDistributionTableIndexBackingBean.compElemntOrGrp}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="compElemntOrGrpSelectItems" value="#{ProducerDistributionTableIndexBackingBean.compElemntOrGrpOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="compElemntOrGrp" id="compElemntOrGrpMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productOrGroupLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.productOrGroup}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productOrGroup" styleClass="textInput"   value="#{ProducerDistributionTableIndexBackingBean.productOrGroup}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="productOrGroupSelectItems" value="#{ProducerDistributionTableIndexBackingBean.productOrGroupOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productOrGroup" id="productOrGroupMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dists1TemplateIdLabel"
+					  value="#{msg.dists1TemplateId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="dists1TemplateId" styleClass="text" value="#{ProducerDistributionTableIndexBackingBean.dists1TemplateId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="dists1TemplateId" id="dists1TemplateIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="10">
+					<div class="compositeGroupTitle"> #{msg.commissionSplitDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="percentSplitLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.percentSplit}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="percentSplit" styleClass="textInput numberText" value="#{ProducerDistributionTableIndexBackingBean.percentSplit}" maxlength="5" required="false" 
+					             onblur="blurPercentControl(this,3,0);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:percentConverter scale="0" displayZeroes="false"/>
+               		</s:inputText>
+
+					<p:message for="percentSplit" id="percentSplitMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="compStartDteLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.compStartDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="compStartDte"
+                                style="white-space:nowrap"
+                                widgetVar="compStartDte_DateWidget"
+                                value="#{ProducerDistributionTableIndexBackingBean.compStartDte}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="compStartDte" id="compStartDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="compEndDteLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.compEndDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="compEndDte"
+                                style="white-space:nowrap"
+                                widgetVar="compEndDte_DateWidget"
+                                value="#{ProducerDistributionTableIndexBackingBean.compEndDte}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="compEndDte" id="compEndDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="credtPyeeAgtIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.credtPyeeAgtId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="credtPyeeAgtId" styleClass="textInput" immediate="true" valueChangeListener="#{ProducerDistributionTableIndexBackingBean.distAccountIdChanged}" value="#{ProducerDistributionTableIndexBackingBean.credtPyeeAgtId}"  required="#{!empty param['mainform:Submit']}"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;this.form.onsubmit();this.form.submit();">
+ 
+					</s:inputText>
+
+					<p:message for="credtPyeeAgtId" id="credtPyeeAgtIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="credtAgtAcctIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.credtAgtAcctId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="credtAgtAcctId" styleClass="textInput"   value="#{ProducerDistributionTableIndexBackingBean.credtAgtAcctId}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="credtAgtAcctIdSelectItems" value="#{ProducerDistributionTableIndexBackingBean.credtAgtAcctIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="credtAgtAcctId" id="credtAgtAcctIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="10">
+					<div class="compositeGroupTitle"> #{msg.lastChangedDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChgOperatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.lastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="lastChgOperator" styleClass="text" value="#{ProducerDistributionTableIndexBackingBean.lastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChgOperator" id="lastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangeDteLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.lastChangeDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="lastChangeDte" value="#{ProducerDistributionTableIndexBackingBean.lastChangeDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastChangeDte" id="lastChangeDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="4" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="10">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="mainBackToIndex" styleClass="button"  action="#{ProducerDistributionTableIndexBackingBean.processBackToIndex}" value="#{msg.mainBackToIndex}" immediate="false"  onclick="return onCancel()"   />
+						<p:tooltip for="mainBackToIndex" value="#{msg.mainBackToIndex__tooltip}" />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerDistributionTableIndexBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ProducerDistributionTableIndexBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerDistributionTableIndexBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerDistributionTableIndexBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{ProducerDistributionTableIndexBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerDistributionTableIndexBackingBean.processDelete}" 
+           onclick="return onCancel()" 
+           actionListener="#{ProducerDistributionTableIndexBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerDistributionTableIndexBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerDistributionTableIndexBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{ProducerDistributionTableIndexBackingBean}" dialogId="realTimeValidationWarningMessageModalDialog" cappedDialogId="RealTimeValidationWarningMessageModalDialog" title="Message from Webpage">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="RealTimeValidationWarningMessage"/>
+		<table  id="realTimeValidationWarningMessage"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="realTimeErrwarningMsgLabel"
+					  value="#{msg.realTimeErrwarningMsg}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="realTimeErrwarningMsg" styleClass="text" value="#{ProducerDistributionTableIndexBackingBean.realTimeErrwarningMsg}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="realTimeErrwarningMsg" id="realTimeErrwarningMsgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

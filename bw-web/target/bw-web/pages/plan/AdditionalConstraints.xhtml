@@ -1,0 +1,324 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="AdditionalConstraints.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          onDatabaseTableChange(this);
+          enableButtons();
+          enableButtons();
+          enableButtons();
+	  if(getById("OtherConstraint_SelectedRows")!=null)	
+          onLoadSelect("OtherConstraint");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/plan/AdditionalConstraints_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.plan.AdditionalConstraints" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{AdditionalConstraintsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="AdditionalConstraintsBackingBean" value="#{AdditionalConstraintsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{AdditionalConstraintsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{AdditionalConstraintsBackingBean.scrollOffset}" />
+
+        <h:inputHidden id="fromPlanProd" value="#{AdditionalConstraintsBackingBean.fromPlanProd}" />
+        <h:inputHidden id="operation" value="#{AdditionalConstraintsBackingBean.operation}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="OtherConstraintDiv" width="70%">
+		<a name="otherTableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="OtherConstraint_SelectedRows" 
+                        value="#{AdditionalConstraintsBackingBean.otherConstraintSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{AdditionalConstraintsBackingBean.otherConstraintSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="OtherConstraint" 
+           width="70%"
+           columnClasses="#{AdditionalConstraintsBackingBean.otherConstraintColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{AdditionalConstraintsBackingBean.otherConstraintTableModel}"
+		   page="#{AdditionalConstraintsBackingBean.otherConstraintDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'OtherConstraint', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.additionalConstraintsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="otherOtherConstraintOtherConstraintsClassHeaderText" value="#{msg.otherOtherConstraintOtherConstraintsClass}" />
+					</f:facet>
+					<s:inputText id="otherOtherConstraintOtherConstraintsClass" styleClass="text" value="#{row.otherConstraintsClass}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="otherOtherConstraintOtherConstraintsDisplayHeaderText" value="#{msg.otherOtherConstraintOtherConstraintsDisplay}" />
+					</f:facet>
+					<s:inputText id="otherOtherConstraintOtherConstraintsDisplay" styleClass="text" value="#{row.otherConstraintsDisplay}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="otherOtherConstraintOtherConstraintsOperHeaderText" value="#{msg.otherOtherConstraintOtherConstraintsOper}" />
+					</f:facet>
+					<s:inputText id="otherOtherConstraintOtherConstraintsOper" styleClass="text" value="#{row.otherConstraintsOper}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="otherOtherConstraintOtherConstraintsDataHeaderText" value="#{msg.otherOtherConstraintOtherConstraintsData}" />
+					</f:facet>
+					<s:inputText id="otherOtherConstraintOtherConstraintsData" styleClass="text" value="#{row.otherConstraintsData}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="OtherConstraintScroller"
+								tableId="OtherConstraint"
+								tableComponent="#{AdditionalConstraintsBackingBean.otherConstraintTableComponent}"
+								rendered="#{AdditionalConstraintsBackingBean.otherConstraintTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addConstraints" styleClass="button"  action="#{AdditionalConstraintsBackingBean.processAdd}" value="#{msg.addConstraints}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+					<div class="compositeGroupTitle"> #{msg.additionalConstraintsDetailGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="otherConstraintsClassLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.otherConstraintsClass}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="otherConstraintsClass" styleClass="textInput"   immediate="true" valueChangeListener="#{AdditionalConstraintsBackingBean.onDatabaseTableChange}"  value="#{AdditionalConstraintsBackingBean.otherConstraintsClass}" 
+onchange="setFieldChange(true);;onDatabaseTableChange(this);this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="otherConstraintsClassSelectItems" value="#{AdditionalConstraintsBackingBean.otherConstraintsClassOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="otherConstraintsClass" id="otherConstraintsClassMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="otherConstraintsDisplayLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.otherConstraintsDisplay}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="otherConstraintsDisplay" styleClass="textInput"   value="#{AdditionalConstraintsBackingBean.otherConstraintsDisplay}" 
+onchange="setFieldChange(true);;enableButtons();">
+						<f:selectItems id="otherConstraintsDisplaySelectItems" value="#{AdditionalConstraintsBackingBean.otherConstraintsDisplayOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="otherConstraintsDisplay" id="otherConstraintsDisplayMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="otherConstraintsOperLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.otherConstraintsOper}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="otherConstraintsOper" styleClass="textInput"   value="#{AdditionalConstraintsBackingBean.otherConstraintsOper}" 
+onchange="setFieldChange(true);;enableButtons();">
+						<f:selectItems id="otherConstraintsOperSelectItems" value="#{AdditionalConstraintsBackingBean.otherConstraintsOperOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="otherConstraintsOper" id="otherConstraintsOperMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="otherConstraintsDataLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.otherConstraintsData}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="otherConstraintsData" styleClass="textInput"  value="#{AdditionalConstraintsBackingBean.otherConstraintsData}"  required="#{!empty param['mainform:Submit']}"  maxlength="30" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="otherConstraintsData" id="otherConstraintsDataMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{AdditionalConstraintsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{AdditionalConstraintsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{AdditionalConstraintsBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{AdditionalConstraintsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{AdditionalConstraintsBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           rendered="#{AdditionalConstraintsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{AdditionalConstraintsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

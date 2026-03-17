@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+
+<project name="xgws-web Web Library Builder" default="build" basedir="..">
+	<import file="${basedir}/build-path.xml" optional="true" />
+
+	<target name="build">
+		<if>
+			<available file="${workspace.root.dir}/xgws-web" type="dir" />
+			<then>
+				<mkdir dir="${pplusxg-service.root}/target/classes" />
+				<mkdir dir="${workspace.root.dir}/xgws-web/src/main/webapp/WEB-INF/lib" />
+				<outofdate>
+					<sourcefiles>
+						<fileset dir="${pplusxg-service.root}/target/classes" />
+					</sourcefiles>
+					<targetfiles path="${workspace.root.dir}/xgws-web/src/main/webapp/WEB-INF/lib/pplusxg-service.jar" />
+					<sequential>
+						<echo message="[pplusxg-service] Building xgws-web pplusxg-service web library from workspace..." />
+						<jar jarfile="${workspace.root.dir}/xgws-web/src/main/webapp/WEB-INF/lib/pplusxg-service.jar">
+							<fileset dir="${pplusxg-service.root}/target/classes" />
+						</jar>
+						<if>
+							<isset property="eclipse.running" />
+							<then>
+								<eclipse.refreshLocal resource="xgws-web/src/main/webapp/WEB-INF/lib" depth="infinite" />
+							</then>
+						</if>
+					</sequential>
+				</outofdate>
+			</then>
+		</if>
+	</target>
+
+	<target name="clean">
+		<if>
+			<available file="${workspace.root.dir}/xgws-web" type="dir" />
+			<then>
+				<echo message="[pplusxg-service] Cleaning xgws-web pplusxg-service web library..." />
+				<delete file="${workspace.root.dir}/xgws-web/src/main/webapp/WEB-INF/lib/pplusxg-service.jar" failonerror="false" />
+				<if>
+					<isset property="eclipse.running" />
+					<then>
+						<eclipse.refreshLocal resource="xgws-web/src/main/webapp/WEB-INF/lib" depth="infinite" />
+					</then>
+				</if>
+			</then>
+		</if>
+	</target>
+</project>

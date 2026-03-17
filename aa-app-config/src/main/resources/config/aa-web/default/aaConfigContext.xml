@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: PPLUS-61 -->
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+       xmlns:util="http://www.springframework.org/schema/util"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:task="http://www.springframework.org/schema/task"
+       xmlns:config="http://www.csc.com/schema/config"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd 
+                           http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd 
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+                           http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd
+                           http://www.csc.com/schema/config http://www.csc.com/schema/config/config.xsd">
+
+  
+    <bean id="avm" class="org.springframework.jndi.JndiObjectFactoryBean">
+		<property name="jndiName">
+			<value>java:comp/env/jdbc/avmDataSource</value>			 
+		</property>
+	</bean>
+	
+    <bean id="AVMConfigBean" 
+		class="com.csc.fsg.life.avm.environments.AVMConfigBean">
+		<property name="applicationId">	<value>PPLUS</value> </property>
+		<property name="environmentId">	<value>BASE</value> </property>
+		<property name="status"> <value>ON</value> </property>
+		<property name="avmServerlink">
+			<value>http://cscehpplnor001:9081/avm/login.jsf</value>
+		</property>
+		<property name="dataSource"> <ref bean="avm" /> </property>
+		<property name="accessCacheStatus"> <value>OFF</value></property>
+		<property name="schema"> <value>AVM</value> </property>
+	</bean>
+	
+ 	<context:component-scan base-package="com.csc.fsg.life.avm.api" />
+
+	<task:scheduled-tasks>
+		<task:scheduled ref="avmCacheHandler" method="refresh"
+			initial-delay="30000" fixed-delay="30000" />
+	</task:scheduled-tasks>
+	   
+  	<bean id="AA" class="com.csc.fsg.life.common.config.MyBatisApplicationEnvironmentBean">
+	    <property name="name" value="AA"/>
+	    <property name="displayName" value="AA"/>
+	    <property name="jndiDataSource" ref="aa"/>
+	    <property name="dataBaseId" value="AADB"/>
+	    <property name="envDbInfo">
+	      <map>
+	        <entry key="dataA" value-ref="AAdataA" />
+	      </map>
+	    </property>
+  </bean>
+  
+  	<bean id="AAdataA" class="com.csc.fsg.life.common.config.EnvDbInfoBean">
+    <!--  TableType either data or rule  -->
+	    <property name="tableType" value="data"/>
+	    <property name="name" value="A"/>
+	    <property name="displayName" value="A"/>
+	    <property name="schema" value="AA"/>
+	    <property name="defaultDb">
+	      <value type="boolean">true</value>
+	    </property>
+  	</bean>
+  
+  <!-- Master bean containing a map of all environments. -->
+  <bean id="AppConfigContext" class="com.csc.fsg.life.common.config.CommonApplicationConfigBean">
+    <property name="environments">
+      <map>
+        <entry key="AA" value-ref="AA"/>
+      </map>
+    </property>
+  </bean>
+</beans>

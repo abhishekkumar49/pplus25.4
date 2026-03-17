@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBVR">
+
+	<resultMap id="TOBVRResult" type="TOBVR">
+        <result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+        <result property="statutoryCompany" column="STATUTORY_COMPANY" typeHandler="HighValueStringHandler" />
+        <result property="variationCode1" column="VARIATION_CODE_1" typeHandler="HighValueStringHandler" />
+        <result property="variationCode2" column="VARIATION_CODE_2" typeHandler="HighValueStringHandler" />
+        <result property="lob" column="LOB" typeHandler="HighValueStringHandler" />
+        <result property="planCode" column="PLAN_CODE" typeHandler="HighValueStringHandler" />
+        <result property="contractType" column="CONTRACT_TYPE" typeHandler="HighValueStringHandler" />
+        <result property="level" column="LEVEL" />
+        <result property="role" column="ROLE" typeHandler="HighValueStringHandler" />
+        <result property="payType" column="PAY_TYPE" typeHandler="HighValueStringHandler" />
+        <result property="termReason" column="TERM_REASON" typeHandler="HighValueStringHandler" />
+        <result property="durOfService" column="DUR_OF_SERVICE" />
+        <result property="effectiveDate" column="EFFECTIVE_DATE" />
+        <result property="userArea" column="USER_AREA" typeHandler="StringUpperCaseHandler" />
+        <result property="vestDurType" column="VEST_DUR_TYPE" typeHandler="StringUpperCaseHandler" />
+        <result property="vestDur" column="VEST_DUR" />
+        <result property="vestPct" column="VEST_PCT" />
+        <result property="reverDateRule" column="REVER_DATE_RULE" typeHandler="StringUpperCaseHandler" />
+    </resultMap>
+
+    <select id="selectWildcardListFromTOBVR" parameterType="TOBVR" resultMap="TOBVRResult">
+        SELECT TOBVR.COMPANY_CODE,
+               TOBVR.STATUTORY_COMPANY,
+               TOBVR.VARIATION_CODE_1,
+               TOBVR.VARIATION_CODE_2,
+               TOBVR.LOB,
+               TOBVR.PLAN_CODE,
+               TOBVR.CONTRACT_TYPE,
+               TOBVR.LEVEL,
+               TOBVR.ROLE,
+               TOBVR.PAY_TYPE,
+               TOBVR.TERM_REASON,
+               TOBVR.DUR_OF_SERVICE,
+               TOBVR.EFFECTIVE_DATE,
+               TOBVR.USER_AREA,
+               TOBVR.VEST_DUR_TYPE,
+               TOBVR.VEST_DUR,
+               TOBVR.VEST_PCT,
+               TOBVR.REVER_DATE_RULE
+               
+         FROM ${schema}.TOBVR TOBVR
+          
+        <where>
+            <if test="companyCode != null">
+               	AND TOBVR.COMPANY_CODE = #{companyCode}
+            </if>
+            
+            <if test="statutoryCompany != null">
+                AND (TOBVR.STATUTORY_COMPANY = #{statutoryCompany,typeHandler=HighValueStringHandler}
+              	OR TOBVR.STATUTORY_COMPANY = #{wildCard_3,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="productCode != null and productCode != ''">
+               	AND ((TOBVR.VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  TOBVR.VARIATION_CODE_2 = #{variationCode2,typeHandler=HighValueStringHandler})
+              	OR (TOBVR.VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  TOBVR.VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler})
+              	OR (TOBVR.VARIATION_CODE_1 = #{wildCard_1,typeHandler=HighValueStringHandler}      AND  TOBVR.VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler}))
+            </if>
+            
+            <if test="lob != null">
+              	AND (TOBVR.LOB = #{lob,typeHandler=HighValueStringHandler}
+              	OR TOBVR.LOB = #{wildCard_3,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="planCode != null">
+              	AND (TOBVR.PLAN_CODE = #{planCode,typeHandler=HighValueStringHandler}
+              	OR TOBVR.PLAN_CODE = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="contractType != null">
+              	AND (TOBVR.CONTRACT_TYPE = #{contractType,typeHandler=HighValueStringHandler}
+              	OR TOBVR.CONTRACT_TYPE = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="level != null">
+              	AND (TOBVR.LEVEL = #{level}
+              	OR TOBVR.LEVEL = '99')
+            </if>
+            
+            <if test="role != null">
+                AND (TOBVR.ROLE = #{role,typeHandler=HighValueStringHandler}
+              	OR TOBVR.ROLE = #{wildCard_2,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="payType != null">
+              	AND (TOBVR.PAY_TYPE = #{payType,typeHandler=HighValueStringHandler}
+              	OR TOBVR.PAY_TYPE = #{wildCard_4,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="termReason != null">
+              	AND (TOBVR.TERM_REASON = #{termReason,typeHandler=HighValueStringHandler}
+              	OR TOBVR.TERM_REASON = #{wildCard_2,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="durOfService">
+              	AND <![CDATA[TOBVR.DUR_OF_SERVICE >= #{durOfService}]]>
+            </if>
+            
+            <if test="effectiveDate != null">
+              AND <![CDATA[TOBVR.EFFECTIVE_DATE <= #{effectiveDate}]]>
+            </if>
+            
+            <if test="userArea != null">
+              	AND TOBVR.USER_AREA = #{userArea}
+            </if>
+        </where>
+
+         ORDER BY TOBVR.STATUTORY_COMPANY ASC,
+                  TOBVR.VARIATION_CODE_1  ASC,
+                  TOBVR.VARIATION_CODE_2  ASC,
+                  TOBVR.LOB               ASC,
+                  TOBVR.PLAN_CODE         ASC,
+                  TOBVR.CONTRACT_TYPE     ASC,
+                  TOBVR.LEVEL             ASC,
+                  TOBVR.ROLE              ASC,
+                  TOBVR.PAY_TYPE          ASC,
+                  TOBVR.TERM_REASON       ASC,
+                  TOBVR.DUR_OF_SERVICE    ASC,
+                  TOBVR.EFFECTIVE_DATE    DESC,
+                  TOBVR.USER_AREA         ASC
+    </select>
+</mapper>

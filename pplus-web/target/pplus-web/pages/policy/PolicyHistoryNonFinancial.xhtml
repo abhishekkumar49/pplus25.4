@@ -1,0 +1,597 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyHistoryNonFinancial.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchType_changed(getCheckedRadioByName("searchType"));
+          searchOptionChanged();
+	  if(getById("NonFinancialRecordList_SelectedRows")!=null)	
+          onLoadSelect("NonFinancialRecordList");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyHistoryNonFinancial_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function searchType_changed(obj)
+    {
+        if (getById("searchType") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "A")
+        {
+            var obj = getById("userId");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("userId");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("startDate");
+            if (obj != null) {
+               disableDate("startDate");
+            }
+        }
+		else {
+			var obj = getById("startDate");
+            if (obj != null) {
+                enableDate("startDate");
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("endDate");
+            if (obj != null) {
+               disableDate("endDate");
+            }
+        }
+		else {
+			var obj = getById("endDate");
+            if (obj != null) {
+                enableDate("endDate");
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("histRecType");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("histRecType");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("fieldId");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("fieldId");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyHistoryNonFinancial" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyHistoryNonFinancialBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyHistoryNonFinancialBackingBean" value="#{PolicyHistoryNonFinancialBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyHistoryNonFinancialBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyHistoryNonFinancialBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="searchGroup"/>
+		<table  id="searchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="6"> #{msg.searchCriteriaGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{PolicyHistoryNonFinancialBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); searchType_changed(this);searchOptionChanged();
+; "
+						>
+						<f:selectItems value="#{PolicyHistoryNonFinancialBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="userIdLabel"
+					  value="#{msg.userId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="userId" styleClass="textInput"  value="#{PolicyHistoryNonFinancialBackingBean.userId}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="userId" id="userIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="startDateLabel"
+					  value="#{msg.startDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="startDate"
+                                style="white-space:nowrap"
+                                widgetVar="startDate_DateWidget"
+                                value="#{PolicyHistoryNonFinancialBackingBean.startDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="startDate" id="startDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="endDateLabel"
+					  value="#{msg.endDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="endDate"
+                                style="white-space:nowrap"
+                                widgetVar="endDate_DateWidget"
+                                value="#{PolicyHistoryNonFinancialBackingBean.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="endDate" id="endDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="histRecTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.histRecType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="histRecType" styleClass="textInput"   immediate="true" valueChangeListener="#{PolicyHistoryNonFinancialBackingBean.onFieldChange}"  value="#{PolicyHistoryNonFinancialBackingBean.histRecType}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="histRecTypeSelectItems" value="#{PolicyHistoryNonFinancialBackingBean.histRecTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="histRecType" id="histRecTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="fieldIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.fieldId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="fieldId" styleClass="textInput"   value="#{PolicyHistoryNonFinancialBackingBean.fieldId}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="fieldIdSelectItems" value="#{PolicyHistoryNonFinancialBackingBean.fieldIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="fieldId" id="fieldIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{PolicyHistoryNonFinancialBackingBean.toSearch}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="NonFinancialRecordListDiv" width="75%">
+		<a name="historyIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="NonFinancialRecordList_SelectedRows" 
+                        value="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="NonFinancialRecordList" 
+           width="75%"
+           columnClasses="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListTableModel}"
+		   page="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'NonFinancialRecordList', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.historyRecordGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyHistoryNonFinancialBackingBean.generateExcelFileToExportNonFinancialRecordListData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListHistRecType}" fieldName="histRecType" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListHistRecType" styleClass="text" value="#{row.histRecType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey1}" fieldName="key1" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey1" styleClass="text" value="#{row.key1}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey2}" fieldName="key2" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey2" styleClass="text" value="#{row.key2}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey3}" fieldName="key3" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey3" styleClass="text" value="#{row.key3}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey4}" fieldName="key4" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey4" styleClass="text" value="#{row.key4}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListKey5}" fieldName="key5" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListKey5" styleClass="text" value="#{row.key5}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListFieldLabel}" fieldName="fieldLabel" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListFieldLabel" styleClass="text" value="#{row.fieldLabel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListProcessedDte}" fieldName="processedDte" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processedDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.nonFinancialHistoryRecordNonFinancialRecordListAgentId}" fieldName="agentId" tableId="NonFinancialRecordList" sorter="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListSorter}"/>
+					</f:facet>
+					<s:inputText id="nonFinancialHistoryRecordNonFinancialRecordListAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="NonFinancialRecordListScroller"
+								tableId="NonFinancialRecordList"
+								tableComponent="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListTableComponent}"
+								rendered="#{PolicyHistoryNonFinancialBackingBean.nonFinancialRecordListTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyHistoryNonFinancialBackingBean.processSubmit}" 
+           actionListener="#{PolicyHistoryNonFinancialBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyHistoryNonFinancialBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PolicyHistoryNonFinancialBackingBean.processCancel}" 
+           rendered="#{PolicyHistoryNonFinancialBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyHistoryNonFinancialBackingBean.processDelete}" 
+           actionListener="#{PolicyHistoryNonFinancialBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyHistoryNonFinancialBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyHistoryNonFinancialBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

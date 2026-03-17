@@ -1,0 +1,135 @@
+## Modifications: ENH855, ENH868, ENH1050, WMA-725, ENH1132, ENH1132B, T0180, ENH1220
+##
+#set($customCond = $field.CustomOnChangeJavaCondition)
+#set($isConditionalSubmit = $field.hasCustomConditionsWithConditionalSubmit())
+#set($hasCustomDisableCond = ${generator.hasCustomDisableCondition(${field})})
+#set($customHideCond = $field.CustomHideJavaCondition)
+#set($hasDisableAndSetValueCond = $field.hasDisableAndSetValueConditions())
+#set($isSecured = ${field.secured})
+#if($field.DynamicLabel) 
+#set($labelValue="#{${backingBean}.${id}Label}")
+#else 
+#set($labelValue="#{msg.$id}")
+#end
+#if($field.InTable)
+#set($tableName = $generator.lowerCaseFirstChar($group.tableName))
+				<h:column 
+#if($field.ConditionallyHidden) 
+						rendered="#{${backingBean}.${id}Rendered#if($isSecured) and ${backingBean}.${id}Allowed#end}"
+#elseif($isSecured)
+						rendered="#{${backingBean}.${id}Allowed}"
+#end
+						>
+					<f:facet name="header">
+#if($group.TableSort)
+						<a:sortHeader label="$labelValue" fieldName="$fieldLeaf" tableId="$group.tableName" sorter="#{${backingBean}.${tableName}Sorter}"/>
+#else
+						<h:outputText id="${id}HeaderText" value="$labelValue" />
+#end
+					</f:facet>
+#if($field.ReadOnly)
+					<s:inputText value="#{row.$fieldLeaf}" inTable="true" disabled="#{booleanProxy.trueValue}"
+#if($isSecured)
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+#else
+                    <s:calendar id="$id"
+                                style="white-space:nowrap"
+                                widgetVar="${id}_#{rowIndex}_DateWidget"
+                                inTable="true"
+                                value="#{row.$fieldLeaf}"
+                                required="${field.isRequired()}"
+                                converter="DateConverter" 
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                onchange="setFieldChange(true);$generator.renderCustomConditionCall($field);"
+#if($hasCustomDisableCond)
+                                readonly="#{${generator.buildCustomDisableFunction(${backingBean}, "row", ${field})}}"
+#end
+#if($isSecured)
+                                auth="#{${backingBean}.${id}Auth}" 
+#end
+                    >
+                        <p:ajax event="dateSelect" oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();$generator.renderCustomConditionCall($field);" />
+                    </s:calendar>
+#end
+				</h:column>
+#else
+#if($field.ReadOnly)
+					<s:inputText id="$id" value="#{${backingBean}.$value}" styleClass="text" disabled="#{booleanProxy.trueValue}" #if($customHideCond) rendered="#{${backingBean}.${customHideCond.function}}"#end 
+#if($isSecured)
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+#else
+
+                    <s:calendar id="$id"
+                                style="white-space:nowrap"
+                                widgetVar="${id}_DateWidget"
+                                value="#{${backingBean}.$value}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+#if($field.isRequired())
+                                required="#{!empty param['mainform:Submit']}" 
+#else
+								required="false"
+#end
+#if($hasDisableAndSetValueCond)
+                                valueChangeListener="#{$backingBean.${field.valueChangeListenerName}}"
+#end
+#if($customCond)
+                                immediate="true"
+                                valueChangeListener="#{$backingBean.${customCond.function}}"
+#end
+#if($field.hasHideObjectConditions())
+                                rendered="#{${backingBean}.${id}Rendered}"
+#end
+#if($customHideCond) 
+                                rendered="#{${backingBean}.${customHideCond.function}}"
+#end
+#if($field.hasDisableObjectConditions())
+                                disabled="#{${backingBean}.${id}Disabled}"
+#end
+#if($isSecured)
+                                auth="#{${backingBean}.${id}Auth}" 
+#end
+#if($hasCustomDisableCond)
+                                readonly="#{${generator.buildCustomDisableFunction(${backingBean}, ${field})}}"
+#end
+#if(${customCond.rerender})
+                    >
+#end
+#if(${customCond.rerender})
+                                    <p:ajax id="${id}AjaxSupport1" event="change" #if(${customCond.rerender.ajaxSingle})process="@this"#else process="@form"#end#if(${customCond.rerender.rerender}) update="${customCond.rerender.rerender}"#end onstart="onAjaxSubmit()" oncomplete="#if(${customCond.rerender.onRerenderComplete})${customCond.rerender.onRerenderComplete};#end setFieldChange(true);onAjaxComplete()" />
+                                    <p:ajax id="${id}AjaxSupport2" event="dateSelect" #if(${customCond.rerender.ajaxSingle})process="@this"#else process="@form"#end#if(${customCond.rerender.rerender}) update="${customCond.rerender.rerender}"#end onstart="onAjaxSubmit()" oncomplete="#if(${customCond.rerender.onRerenderComplete})${customCond.rerender.onRerenderComplete};#end setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();onAjaxComplete()" />
+                    </s:calendar>
+#end       
+#if(!${customCond.rerender})
+                                onchange="setFieldChange(true);$generator.renderAbstractFieldConditionCall($field);$generator.renderCustomConditionCall($field);#if($isConditionalSubmit)if($field.getFirstConditionalSubmitExpression()){#end#if($customCond)this.form.onsubmit();this.form.submit();#if($isConditionalSubmit)}#end#end">
+                                    <p:ajax event="dateSelect" #if($customCond)onstart="#if($isConditionalSubmit)if($field.getFirstConditionalSubmitExpression()){#end onAjaxSubmit()#if($isConditionalSubmit)}#end;"#end oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();$generator.renderAbstractFieldConditionCall($field);$generator.renderCustomConditionCall($field);#if($isConditionalSubmit)if($field.getFirstConditionalSubmitExpression()){#end#if($customCond)onAjaxComplete();var thisForm=getById(this.source).form;thisForm.onsubmit();thisForm.submit();#if($isConditionalSubmit)}#end#end" />
+                    </s:calendar>
+#end
+#end
+#end

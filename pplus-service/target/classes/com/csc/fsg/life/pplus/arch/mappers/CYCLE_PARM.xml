@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1301 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CYCLE_PARM">	
+
+<resultMap id="CYCLE_PARM_Result" type="CYCLE_PARM">
+		<result property="masterCompanyCode" column="MASTER_COMPANY_CODE" />
+		<result property="cycleQualifier" column="CYCLE_QUALIFIER" />
+		<result property="activeInd" column="ACTIVE_IND" />
+		<result property="sourceDB" column="SOURCE_DB" />
+		<result property="targetDB" column="TARGET_DB" />
+		<result property="cycleDate" column="CYCLE_DATE" />
+		<result property="almostAdminFile" column="AA_FILE" />
+		<result property="payInd" column="PAY_IND" />
+		<result property="rolloverInd" column="ROLLOVER_IND" />
+		<result property="tax1099Ind" column="TAX_1099_IND" />
+		<result property="assetBasedCommInd" column="ABC_EXTRACT_IND" />
+		<result property="pendingPayPurgeInd" column="PEND_PAY_PURGE_IND" />
+		<result property="accuredCommOrLiabilityExp" column="COMP_EXP_ACC_COMM_IND" />
+		<result property="zeroCommDelInd" column="ZERO_COMM_DEL_IND" />
+		<result property="contEdConsolidInd" column="CONT_ED_CONSOLID_IND" />
+		<result property="contEdExtInd" column="CONT_ED_EXT_IND" />
+		<result property="apptExtractInd" column="APPT_EXTRACT_IND" />
+		<result property="bgCheckInd" column="BG_CHECK_IND" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChangeDte" column="LAST_CHG_DATE" />
+		<result property="compRuleSource" column="COMP_RULE_SOURCE" />
+	</resultMap>
+	
+	<select id="selectListFromCycleParm" resultMap="CYCLE_PARM_Result" parameterType="CYCLE_PARM">
+		SELECT 
+			MASTER_COMPANY_CODE,
+			CYCLE_QUALIFIER,	
+			ACTIVE_IND,	
+			SOURCE_DB,	
+			TARGET_DB,	
+			CYCLE_DATE,	
+			AA_FILE,	
+			PAY_IND,	
+			ROLLOVER_IND,	
+			TAX_1099_IND,	
+			ABC_EXTRACT_IND,	
+			PEND_PAY_PURGE_IND,
+			COMP_EXP_ACC_COMM_IND,
+			ZERO_COMM_DEL_IND,
+			CONT_ED_CONSOLID_IND,
+			CONT_ED_EXT_IND,
+			APPT_EXTRACT_IND,
+			BG_CHECK_IND,
+			LAST_CHG_OPERATOR,
+			LAST_CHG_DATE,
+			COMP_RULE_SOURCE
+		FROM ${schema}.CYCLE_PARM
+		<where>
+		<if test="masterCompanyCode != null">
+        	 	AND MASTER_COMPANY_CODE = #{masterCompanyCode}
+    		</if>
+		</where>
+		ORDER BY CYCLE_QUALIFIER,CYCLE_DATE,SOURCE_DB,TARGET_DB
+	</select>
+	
+	<insert id="insert" parameterType="CYCLE_PARM">
+		INSERT into ${schema}.CYCLE_PARM(
+					MASTER_COMPANY_CODE,
+					CYCLE_QUALIFIER,
+					ACTIVE_IND,	
+					SOURCE_DB,	
+					TARGET_DB,	
+					CYCLE_DATE,	
+					AA_FILE,	
+					PAY_IND,	
+					ROLLOVER_IND,	
+					TAX_1099_IND,	
+					ABC_EXTRACT_IND,	
+					PEND_PAY_PURGE_IND,
+					COMP_EXP_ACC_COMM_IND,
+					ZERO_COMM_DEL_IND,
+					LAST_CHG_OPERATOR,
+					LAST_CHG_DATE,
+					COMP_RULE_SOURCE
+			) VALUES(
+				#{masterCompanyCode},
+				#{cycleQualifier},
+				#{activeInd},	
+				#{sourceDB},	
+				#{targetDB},	
+				#{cycleDate},	
+				#{almostAdminFile},	
+				#{payInd},	
+				#{rolloverInd},	
+				#{tax1099Ind},	
+				#{assetBasedCommInd},	
+				#{pendingPayPurgeInd},	
+				#{accuredCommOrLiabilityExp},	
+				#{zeroCommDelInd},
+				#{lastChgOperator},
+				#{lastChangeDte},
+				#{compRuleSource}
+			)
+	</insert>
+	
+	<update id="updateActiveInd" parameterType="CYCLE_PARM">
+		UPDATE ${schema}.CYCLE_PARM SET 
+			ACTIVE_IND = #{activeInd}
+		WHERE 
+			CYCLE_QUALIFIER = #{cycleQualifier}
+			AND MASTER_COMPANY_CODE = #{masterCompanyCode}
+	</update>
+	
+	<update id="update" parameterType="CYCLE_PARM">
+		UPDATE ${schema}.CYCLE_PARM SET 
+			SOURCE_DB = #{sourceDB},
+			TARGET_DB = #{targetDB},
+			CYCLE_DATE = #{cycleDate},
+			COMP_RULE_SOURCE = #{compRuleSource},
+			PAY_IND = #{payInd},
+			ROLLOVER_IND = #{rolloverInd},
+			TAX_1099_IND = #{tax1099Ind},
+			ABC_EXTRACT_IND = #{assetBasedCommInd},
+			PEND_PAY_PURGE_IND = #{pendingPayPurgeInd},
+			COMP_EXP_ACC_COMM_IND = #{accuredCommOrLiabilityExp},
+			ZERO_COMM_DEL_IND = #{zeroCommDelInd},
+			AA_FILE = #{almostAdminFile},
+			ACTIVE_IND = #{activeInd},
+			LAST_CHG_DATE = #{lastChangeDte},
+			LAST_CHG_OPERATOR = #{lastChgOperator}
+		WHERE 
+			CYCLE_QUALIFIER = #{cycleQualifier}	
+			AND MASTER_COMPANY_CODE = #{masterCompanyCode}		
+	</update> 
+ 
+	<delete id="delete" parameterType="CYCLE_PARM">
+		DELETE FROM ${schema}.CYCLE_PARM WHERE CYCLE_QUALIFIER = #{cycleQualifier}
+	</delete>
+	
+</mapper>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Modifications : ENH1331 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ACRPAY">
+
+	<resultMap id="ACRPAYResult" type="ACRPAY">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="payAtAcrLevel" column="PAY_AT_ACR_LEVEL" />
+		<result property="paymentMethod" column="PAYMENT_METHOD" />
+	</resultMap>
+	
+	<select id="selectPayMethodFromACRPAY" resultMap="ACRPAYResult" parameterType="ACRPAY">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(AGENT_ID) as AGENT_ID,	
+			RTRIM(AGENT_PROFILE) as AGENT_PROFILE,	
+			PAY_AT_ACR_LEVEL,
+			PAYMENT_METHOD
+		FROM ${schema}.ACRPAY
+		<where>
+			<if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="agentId != null">
+        	 	AND AGENT_ID = #{agentId}
+    		</if>
+    	</where>
+    </select>
+    
+ </mapper>

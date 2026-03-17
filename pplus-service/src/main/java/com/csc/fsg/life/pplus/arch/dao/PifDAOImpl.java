@@ -1,0 +1,76 @@
+package com.csc.fsg.life.pplus.arch.dao;
+
+import java.util.List;
+
+import org.springframework.dao.DataAccessException;
+import org.springframework.util.StringUtils;
+
+import com.csc.fsg.life.biz.dao.BaseSqlSessionSupport;
+import com.csc.fsg.life.context.UserContext;
+import com.csc.fsg.life.dao.dataaccessor.DAOUtils;
+import com.csc.fsg.life.pplus.arch.bo.PifModel;
+
+/* Modifications: T0190, T0199 */
+
+/**
+	Data access class for table PIF.
+**/
+public class PifDAOImpl 
+	extends BaseSqlSessionSupport
+	implements PifDAO
+{
+	
+	/**
+	   Creates a new PifDAOImpl for the specified user context.
+	   @param context The user context.
+	 **/
+    public PifDAOImpl(UserContext context)
+    {
+        super(context);
+    }
+    
+	/**
+	 * Fixes select columns. Handles performing upper-case, right justification,
+	 * etc.
+	 * 
+	 * @param model
+	 *        The object to fixup values in.
+	 */
+	private void fixupSelectColumns(PifModel model)
+	{
+		String companyCode = model.getCompanyCode();
+		if (StringUtils.hasText(companyCode))
+			model.setCompanyCode(companyCode.trim().toUpperCase());
+
+		String planId = model.getPlanId();
+		if (StringUtils.hasText(planId))
+			model.setPlanId(DAOUtils.getJustifiedString(planId.trim(), 15).toUpperCase());
+	}
+
+	/**
+	 *	Query PIF by using the primary keys in the given model.
+     *    companyCode
+     *    planId
+     *    terminationDte
+	 *  @param model The object containing primary key values to query on.
+	 *  @return the row object that matched the query.
+	 */
+	public PifModel selectByPrimaryKey(PifModel model)throws DataAccessException
+	{
+		fixupSelectColumns(model);
+		return (PifModel)getSqlSession().selectOne("selectByPrimaryKeyFromPIF", model);
+	}
+	
+	/**
+	 *	Query PIF for 1 or many records.  The query will be
+	 *	dynamically created based upon the populated attributes in the
+	 *	given model.
+	 *  @param model The object containing values to query on.
+	 *  @return the list of rows that matched the query.
+	 */
+	public List<PifModel> selectListFromPIF(PifModel model)throws DataAccessException
+	{
+		fixupSelectColumns(model);
+		return getSqlSession().selectList("selectListFromPIF", model);
+	}
+}

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1524 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ABCTRX">
+
+	<resultMap id="ABCTRXResult" type="ABCTRX">
+		<result property="seqNum" column="SEQUENCE_NUM" />
+		<result property="cyclNo" column="CYCLE_NUMBER" />
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="trxCode" column="TRX_CODE" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="groupProcessInd" column="GROUP_PROCESS_IND" />
+		<result property="originatorCode" column="ORIGINATOR_CODE" />
+		<result property="processDate" column="PROCESS_DATE" />
+		<result property="systemSorceCode" column="SYSTEM_SORCE_CODE" />
+		<result property="reversalCode" column="REVERSAL_CODE" />
+		<result property="trxAmount" column="TRX_AMOUNT" />
+		<result property="adminSequenceNo" column="ADMIN_SEQUENCE_NO" />
+		<result property="coverageSeqNo" column="COVERAGE_SEQ_NO" />
+		<result property="productCode1" column="PRODUCT_CODE1" />
+		<result property="fundNumber" column="FUND_NUMBER" />
+		<result property="priorAccountValue" column="PRIOR_ACCOUNT_VALUE" />
+		<result property="currentAccountValue" column="CURRENT_ACCOUNT_VALUE" />
+		<result property="statutoryCompanyCode" column="STATUTORY_COMPANY_CODE" />
+		<result property="planCode" column="PLAN_CODE" />
+		<result property="lineOfBusiness" column="LINE_OF_BUSINESS" />
+		<result property="abcValuationMethod" column="ABC_VALUATION_METHOD" />
+		<result property="abcValuationFrequency" column="ABC_VALUATION_FREQUENCY" />
+		<result property="lastValuationDate" column="LAST_VALUATION_DATE" />
+		<result property="nextValuationDate" column="NEXT_VALUATION_DATE" />
+		<result property="waitingPeriod" column="WAITING_PERIOD" />
+		<result property="minimumAssetValue" column="MINIMUM_ASSET_VALUE" />
+		<result property="commissionIndicator" column="COMMISSION_INDICATOR" />
+		<result property="confirmationIdind" column="CONFIRMATION_ID_IND" />
+		<result property="confirmationIdName" column="CONFIRMATION_ID" />
+		<result property="origProcessDate" column="ORIG_PROCESS_DT_R" />
+	</resultMap>
+
+	<select id="selectListFromABCTRX" resultMap="ABCTRXResult"
+		parameterType="ABCTRX">
+		SELECT
+		SEQUENCE_NUM,
+		CYCLE_NUMBER,
+		COMPANY_CODE,
+		POLICY_NUMBER,
+		TRX_CODE,
+		EFFECTIVE_DATE,
+		GROUP_PROCESS_IND,
+		ORIGINATOR_CODE,
+		PROCESS_DATE,
+		SYSTEM_SORCE_CODE,
+		REVERSAL_CODE,
+		TRX_AMOUNT,
+		ADMIN_SEQUENCE_NO,
+		COVERAGE_SEQ_NO,
+		PRODUCT_CODE1,
+		FUND_NUMBER,
+		PRIOR_ACCOUNT_VALUE,
+		CURRENT_ACCOUNT_VALUE,
+		STATUTORY_COMPANY_CODE,
+		PLAN_CODE,
+		LINE_OF_BUSINESS,
+		ABC_VALUATION_METHOD,
+		ABC_VALUATION_FREQUENCY,
+		LAST_VALUATION_DATE,
+		NEXT_VALUATION_DATE,
+		WAITING_PERIOD,
+		MINIMUM_ASSET_VALUE,
+		COMMISSION_INDICATOR,
+		CONFIRMATION_ID_IND,
+		CONFIRMATION_ID,
+		ORIG_PROCESS_DT_R
+		FROM ${schema}.ABCTRX
+		<where>
+			<if test="searchInd != 'Q'.toString() and searchInd != 'V'.toString() and policyNumber != null and policyNumber != ''">
+				AND (POLICY_NUMBER) like CONCAT('%', CONCAT(#{policyNumber}, '%'))
+			</if>
+			<if test="cyclNo != null and cyclNo != ''">
+				AND (CYCLE_NUMBER) like CONCAT('%', CONCAT(#{cyclNo}, '%'))
+			</if>
+			<if test="planCode != null and planCode != ''">
+				AND (PLAN_CODE) like CONCAT('%', CONCAT(#{planCode}, '%'))
+			</if>
+			<if test="searchInd == 'V'.toString()">
+				AND POLICY_NUMBER = #{policyNumber}
+    		</if>
+		</where>
+		<if test="searchInd != 'A'.toString()">
+			ORDER BY COMPANY_CODE, POLICY_NUMBER
+			FETCH FIRST 201 ROWS ONLY
+		</if>	
+	</select>
+	
+	<select id="selectABCTRXByPrimaryKey" resultMap="ABCTRXResult"
+		parameterType="java.lang.Long">
+		SELECT
+		SEQUENCE_NUM,
+		CYCLE_NUMBER,
+		COMPANY_CODE,
+		POLICY_NUMBER,
+		TRX_CODE,
+		EFFECTIVE_DATE,
+		GROUP_PROCESS_IND,
+		ORIGINATOR_CODE,
+		PROCESS_DATE,
+		SYSTEM_SORCE_CODE,
+		REVERSAL_CODE,
+		TRX_AMOUNT,
+		ADMIN_SEQUENCE_NO,
+		COVERAGE_SEQ_NO,
+		PRODUCT_CODE1,
+		FUND_NUMBER,
+		PRIOR_ACCOUNT_VALUE,
+		CURRENT_ACCOUNT_VALUE,
+		STATUTORY_COMPANY_CODE,
+		PLAN_CODE,
+		LINE_OF_BUSINESS,
+		ABC_VALUATION_METHOD,
+		ABC_VALUATION_FREQUENCY,
+		LAST_VALUATION_DATE,
+		NEXT_VALUATION_DATE,
+		WAITING_PERIOD,
+		MINIMUM_ASSET_VALUE,
+		COMMISSION_INDICATOR,
+		CONFIRMATION_ID_IND,
+		CONFIRMATION_ID,
+		ORIG_PROCESS_DT_R
+		FROM ${schema}.ABCTRX
+		WHERE SEQUENCE_NUM = #{seqNum}
+		ORDER BY COMPANY_CODE, POLICY_NUMBER
+	</select>
+	
+	<insert id="insertABCTRX"  parameterType="ABCTRX">
+
+		INSERT into
+		${schema}.ABCTRX(
+		CYCLE_NUMBER,
+		COMPANY_CODE,
+		POLICY_NUMBER,
+		TRX_CODE,
+		EFFECTIVE_DATE,
+		GROUP_PROCESS_IND,
+		ORIGINATOR_CODE,
+		PROCESS_DATE,
+		SYSTEM_SORCE_CODE,
+		REVERSAL_CODE,
+		TRX_AMOUNT,
+		PRODUCT_CODE1,
+		PRIOR_ACCOUNT_VALUE,
+		CURRENT_ACCOUNT_VALUE,
+		STATUTORY_COMPANY_CODE,
+		PLAN_CODE,
+		LINE_OF_BUSINESS,
+		ABC_VALUATION_METHOD,
+		ABC_VALUATION_FREQUENCY,
+		LAST_VALUATION_DATE,
+		NEXT_VALUATION_DATE,
+		WAITING_PERIOD,
+		MINIMUM_ASSET_VALUE,
+		CONFIRMATION_ID_IND,
+		CONFIRMATION_ID,
+		ORIG_PROCESS_DT_R
+		) VALUES
+		( #{cyclNo},
+		#{companyCode},
+		#{policyNumber},
+		#{trxCode},
+		#{effectiveDate},
+		#{groupProcessInd},
+		#{originatorCode},
+		#{processDate},
+		#{systemSorceCode},
+		#{reversalCode},
+		#{trxAmount},
+		#{productCode1},
+		#{priorAccountValue},
+		#{currentAccountValue},
+		#{statutoryCompanyCode},
+		#{planCode},
+		#{lineOfBusiness},
+		#{abcValuationMethod},
+		#{abcValuationFrequency},
+		#{lastValuationDate},
+		#{nextValuationDate},
+		#{waitingPeriod},
+		#{minimumAssetValue},
+		#{confirmationIdind},
+		#{confirmationIdName},
+		#{origProcessDate}
+		)
+	</insert>
+	
+	<select id="selectMaxSequenceNumFromABCTRX" resultType="java.lang.Long">
+		SELECT MAX(SEQUENCE_NUM)FROM ${schema}.ABCTRX
+	</select>
+	
+	<update id="updateABCTRX" parameterType="ABCTRX">
+		UPDATE ${schema}.ABCTRX SET
+			CYCLE_NUMBER = #{cyclNo},
+			COMPANY_CODE  = #{companyCode},
+			POLICY_NUMBER = #{policyNumber},
+			EFFECTIVE_DATE = #{effectiveDate},
+			GROUP_PROCESS_IND = #{groupProcessInd},
+			ORIGINATOR_CODE = #{originatorCode},
+			PROCESS_DATE = #{processDate},
+			REVERSAL_CODE = #{reversalCode},
+			SYSTEM_SORCE_CODE = #{systemSorceCode},
+			TRX_AMOUNT = #{trxAmount},
+			PRODUCT_CODE1 = #{productCode1},
+			PRIOR_ACCOUNT_VALUE = #{priorAccountValue},
+			CURRENT_ACCOUNT_VALUE = #{currentAccountValue},
+			STATUTORY_COMPANY_CODE = #{statutoryCompanyCode},
+			PLAN_CODE = #{planCode},
+			LINE_OF_BUSINESS = #{lineOfBusiness},
+			ABC_VALUATION_METHOD = #{abcValuationMethod},
+			ABC_VALUATION_FREQUENCY = #{abcValuationFrequency},
+			LAST_VALUATION_DATE = #{lastValuationDate},
+			NEXT_VALUATION_DATE = #{nextValuationDate},
+			WAITING_PERIOD = #{waitingPeriod},
+			MINIMUM_ASSET_VALUE = #{minimumAssetValue},
+			CONFIRMATION_ID_IND = #{confirmationIdind},
+			CONFIRMATION_ID	= #{confirmationIdName},
+			ORIG_PROCESS_DT_R = #{origProcessDate}
+			WHERE
+			SEQUENCE_NUM = #{seqNum}		
+	</update>
+	
+	<delete id="deleteABCTRX" parameterType="java.lang.Long">
+		DELETE FROM ${schema}.ABCTRX WHERE SEQUENCE_NUM = #{seqNumber}
+	</delete>
+</mapper>

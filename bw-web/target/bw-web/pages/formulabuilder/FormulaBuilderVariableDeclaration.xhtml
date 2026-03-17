@@ -1,0 +1,776 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="FormulaBuilderVariableDeclaration.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          formulaVariableDataType_changed();
+          enableButtons();
+          onTypechange();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/formulabuilder/FormulaBuilderVariableDeclaration_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function formulaVariableDataType_changed()
+    {
+        if (getById("formulaVariableDataType") == null)
+            return;
+        var fieldValue = getById("formulaVariableDataType").value
+        if (fieldValue == "real")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = 'number';
+            }
+        }
+
+        if (fieldValue == "integer")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = 'number';
+            }
+        }
+
+        if (fieldValue == "s_real")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = 'number';
+            }
+        }
+
+        if (fieldValue == "s_integer")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = 'number';
+            }
+        }
+
+        if (fieldValue == "string")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = 'string';
+            }
+        }
+
+        if (fieldValue == "term")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = 'term';
+            }
+        }
+
+        if (fieldValue == "date")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = 'date';
+            }
+        }
+
+        if (fieldValue == "unknown")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = ' ';
+            }
+        }
+
+        if (fieldValue == "ident")
+        {
+            if (getById("formulaVariableDataGenericType") != null) {
+                getById("formulaVariableDataGenericType").value = ' ';
+            }
+        }
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderVariableDeclaration" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{FormulaBuilderVariableDeclarationBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="FormulaBuilderVariableDeclarationBackingBean" value="#{FormulaBuilderVariableDeclarationBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{FormulaBuilderVariableDeclarationBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{FormulaBuilderVariableDeclarationBackingBean.scrollOffset}" />
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="visibilityLabel"
+					  value="#{msg.visibility}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="visibility" styleClass="textInput"   immediate="true" valueChangeListener="#{FormulaBuilderVariableDeclarationBackingBean.onVisibilityChange}"  value="#{FormulaBuilderVariableDeclarationBackingBean.visibility}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="visibilitySelectItems" value="#{FormulaBuilderVariableDeclarationBackingBean.visibilityOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="visibility" id="visibilityMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="variableLabel"
+					  value="#{msg.variable}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="variable" styleClass="textInput"   immediate="true" valueChangeListener="#{FormulaBuilderVariableDeclarationBackingBean.onVariableChange}"  value="#{FormulaBuilderVariableDeclarationBackingBean.variable}" 
+onchange="setFieldChange(true);;;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="variableSelectItems" value="#{FormulaBuilderVariableDeclarationBackingBean.variableOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="variable" id="variableMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="descriptionLabel"
+					  value="#{msg.description}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="description" styleClass="text" value="#{FormulaBuilderVariableDeclarationBackingBean.description}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="description" id="descriptionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+					<div class="compositeGroupFirstTitle"> #{msg.declarationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="VariableInformationGroup"/>
+		<table  id="variableInformationGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="35%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.variableInformation}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="varLabelLabel"
+					  value="#{msg.varLabel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="varLabel" styleClass="textInput"  value="#{FormulaBuilderVariableDeclarationBackingBean.varLabel}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="varLabel" id="varLabelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="formulaVariableDataTypeLabel"
+					  value="#{msg.formulaVariableDataType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="formulaVariableDataType" styleClass="textInput"   value="#{FormulaBuilderVariableDeclarationBackingBean.formulaVariableData.type}" 
+onchange="setFieldChange(true);formulaVariableDataType_changed();onTypechange();">
+						<f:selectItems id="formulaVariableDataTypeSelectItems" value="#{FormulaBuilderVariableDeclarationBackingBean.formulaVariableDataTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="formulaVariableDataType" id="formulaVariableDataTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="formulaVariableDataGenericTypeLabel"
+					  value="#{msg.formulaVariableDataGenericType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="formulaVariableDataGenericType" styleClass="textInput"   value="#{FormulaBuilderVariableDeclarationBackingBean.formulaVariableData.genericType}" 
+onchange="setFieldChange(true);;enableButtons();">
+						<f:selectItems id="formulaVariableDataGenericTypeSelectItems" value="#{FormulaBuilderVariableDeclarationBackingBean.formulaVariableDataGenericTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="formulaVariableDataGenericType" id="formulaVariableDataGenericTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="OutputPropertiesGroup"/>
+		<table  id="outputPropertiesGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="70%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.outputProperties}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="output_formatLabel"
+					  value="#{msg.output_format}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="output_format" styleClass="text" value="#{FormulaBuilderVariableDeclarationBackingBean.output_format}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="output_format" id="output_formatMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="enumeratorLabel"
+					  value="#{msg.enumerator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="enumerator" value="#{FormulaBuilderVariableDeclarationBackingBean.enumerator}" styleClass="radioLabel"
+						onclick="setFieldChange(true); enableButtons(); "
+						>
+						<f:selectItems value="#{FormulaBuilderVariableDeclarationBackingBean.enumeratorOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="enumerator" id="enumeratorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="separatorRadioLabel"
+					  value="#{msg.separatorRadio}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="separatorRadio" value="#{FormulaBuilderVariableDeclarationBackingBean.separatorRadio}" styleClass="radioLabel"
+immediate="true" valueChangeListener="#{FormulaBuilderVariableDeclarationBackingBean.onListOfOutputChange}"						onclick="setFieldChange(true); enableButtons();this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{FormulaBuilderVariableDeclarationBackingBean.separatorRadioOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="separatorRadio" id="separatorRadioMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="columnNumbersLabel"
+					  value="#{msg.columnNumbers}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="columnNumbers" styleClass="textInput"  value="#{FormulaBuilderVariableDeclarationBackingBean.columnNumbers}"  required="false"  maxlength="2" size="3" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="columnNumbers" id="columnNumbersMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="EvaluationSecurityGroup"/>
+		<table  id="evaluationSecurityGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="20%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.evaluationSecurity}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="dflt_valuesLabel"
+					  value="#{msg.dflt_values}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="dflt_values" styleClass="textInput"  value="#{FormulaBuilderVariableDeclarationBackingBean.dflt_values}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="dflt_values" id="dflt_valuesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="authorizedValuesLabel"
+					  value="#{msg.authorizedValues}"
+					/>
+				</td>
+				<td class="fieldMarker">
+				<s:selectManyListbox id="authorizedValues" styleClass="textInput" value="#{FormulaBuilderVariableDeclarationBackingBean.authorizedValues}" size="5"   onchange="setFieldChange(true);enableButtons();">
+					<f:selectItems value="#{FormulaBuilderVariableDeclarationBackingBean.authorizedValuesOptions}"/>
+				</s:selectManyListbox>	
+
+					<p:message for="authorizedValues" id="authorizedValuesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="formulaVariableDataFlow_typeLabel"
+					  value="#{msg.formulaVariableDataFlow_type}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="formulaVariableDataFlow_type" styleClass="textInput"   value="#{FormulaBuilderVariableDeclarationBackingBean.formulaVariableData.flow_type}" 
+onchange="setFieldChange(true);;enableButtons();">
+						<f:selectItems id="formulaVariableDataFlow_typeSelectItems" value="#{FormulaBuilderVariableDeclarationBackingBean.formulaVariableDataFlow_typeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="formulaVariableDataFlow_type" id="formulaVariableDataFlow_typeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="VariableLimitsGroup"/>
+		<table  id="variableLimitsGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="30%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.variableLimits}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="minValueLabel"
+					  value="#{msg.minValue}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="minValue" styleClass="textInput"  value="#{FormulaBuilderVariableDeclarationBackingBean.minValue}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="minValue" id="minValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="maxValueLabel"
+					  value="#{msg.maxValue}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="maxValue" styleClass="textInput"  value="#{FormulaBuilderVariableDeclarationBackingBean.maxValue}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="maxValue" id="maxValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="save" styleClass="button"  action="#{FormulaBuilderVariableDeclarationBackingBean.processSave}" value="#{msg.save}" immediate="false"  />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="revert" styleClass="button"  action="#{FormulaBuilderVariableDeclarationBackingBean.processCancel}" value="#{msg.revert}" immediate="true"  onclick="return confirmCancel()" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{FormulaBuilderVariableDeclarationBackingBean.submit}" 
+           rendered="#{FormulaBuilderVariableDeclarationBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{FormulaBuilderVariableDeclarationBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{FormulaBuilderVariableDeclarationBackingBean.delete}" 
+           rendered="#{FormulaBuilderVariableDeclarationBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{FormulaBuilderVariableDeclarationBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

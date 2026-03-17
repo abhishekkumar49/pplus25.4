@@ -1,0 +1,62 @@
+000100*& DOS 01
+000200*01  ACR-TEMPL-ADD-RECORD-AREA.
+000300*================================================================*
+000400*                  COPYBOOK MODIFICATIONS
+000500*================================================================*
+000600*  ENH #     ID     YEAR            ENHANCEMENT DESCRIPTION      *
+000600*  ENH1290  Z002620 2019            CONTRACT TEMPLATE CASCADING  *
+000700*================================================================*
+000800    02 ACRTEMPL-TEMPL-RECORD-AREA.         COPY CXGDOACX.
+000900     05 CASCADE-IND                        PIC X(01).
+001000       88  DO-NOT-CASCADE                  VALUE 'D'.
+001100       88  CASCADE-ALL                     VALUE 'A'.
+001200       88  CASCADE-SELECTED                VALUE 'S'.
+001300     05 PIT-EFFECTIVE-DT                   PIC 9(08).
+001400     05 CHANGE-RECORD-INFO.
+001500       10  CONTRACT-TYPE-CODE-IND          PIC X(01) VALUE 'N'.
+001600           88 CONTRACT-TYPE-CODE-IND-CHG   VALUE 'Y'.
+001700       10  ADVANCE-PLAN-CODE-IND           PIC X(01) VALUE 'N'.
+001800           88 ADVANCE-PLAN-CODE-IND-CHG    VALUE 'Y'.
+001900       10  TEMPLATE-SUP-ID-IND             PIC X(01) VALUE 'N'.
+002000           88 TEMPLATE-SUP-ID-IND-CHG      VALUE 'Y'.
+002100       10  TEMPLATE-SUP-PRO-IND            PIC X(01) VALUE 'N'.
+002200           88 TEMPLATE-SUP-PRO-IND-CHG     VALUE 'Y'.
+002300       10  SKIP-CALC-CASC-IND              PIC X(01) VALUE 'N'.
+002400           88 SKIP-CALC-IND-CHG            VALUE 'Y'.
+002500       10  REFERRAL-FEE-CASC-IND           PIC X(01) VALUE 'N'.
+002600           88 REFERRAL-FEE-IND-CHG         VALUE 'Y'.
+002700       10  EXPENSE-ALLOW-CASC-IND          PIC X(01) VALUE 'N'.
+002800           88 EXPENSE-ALLOW-IND-CHG        VALUE 'Y'.
+002900       10  SERVICE-FEE-CASC-IND            PIC X(01) VALUE 'N'.
+003000           88 SERVICE-FEE-IND-CHG          VALUE 'Y'.
+003100       10  NET-COMMISSION-CASC-IND         PIC X(01) VALUE 'N'.
+003200           88 NET-COMMISSION-IND-CHG       VALUE 'Y'.
+003300       10  NET-COMM-ELIG-DTE-IND           PIC X(01) VALUE 'N'.
+003400           88 NET-COMM-ELIG-DTE-IND-CHG    VALUE 'Y'.
+003500       10  WACC-IND                        PIC X(01) VALUE 'N'.
+001600           88 WACC-IND-CHG                 VALUE 'Y'.
+001700       10  SERVICE-DATE-IND                PIC X(01) VALUE 'N'.
+001800           88 SERVICE-DATE-IND-CHG         VALUE 'Y'.
+001900       10  DART-EFFECTIVE-DTE-IND          PIC X(01) VALUE 'N'.
+002000           88 DART-EFFECTIVE-DTE-IND-CHG   VALUE 'Y'.
+002100       10  DART-TERMIN-DTE-IND             PIC X(01) VALUE 'N'.
+002200           88 DART-TERMIN-DTE-IND-CHG      VALUE 'Y'.
+002300       10  REVERSION-CODE-IND              PIC X(01) VALUE 'N'.
+002400           88 REVERSION-CODE-IND-CHG       VALUE 'Y'.
+002500       10  REVERT-LEVEL-IND                PIC X(01) VALUE 'N'.
+002600           88 REVERT-LEVEL-IND-CHG         VALUE 'Y'.
+002700       10  REVERT-AGENT-ID-IND             PIC X(01) VALUE 'N'.
+002800           88 REVERT-AGENT-ID-IND-CHG      VALUE 'Y'.
+002900       10  REVERT-AGENT-PRO-IND            PIC X(01) VALUE 'N'.
+003000           88 REVERT-AGENT-PRO-IND-CHG     VALUE 'Y'.
+003100       10  POSITION-TYPE-CASC-IND          PIC X(01) VALUE 'N'.
+003200           88 POSITION-TYPE-IND-CHG        VALUE 'Y'.
+003300       10  USER-AREA-1-IND                 PIC X(01) VALUE 'N'.
+003400           88 USER-AREA-1-IND-CHG          VALUE 'Y'.
+003500       10  USER-AREA-2-IND                 PIC X(01) VALUE 'N'.
+003600           88 USER-AREA-2-IND-CHG          VALUE 'Y'.
+003700       10  FLEX-COMP-IND                   PIC X(01) VALUE 'N'.
+003800           88 FLEX-COMP-IND-CHG            VALUE 'Y'.
+003900     02 SELECTED-AGENTS-INFO.
+004000       05 AGENT-DATA        OCCURS 1000 TIMES.
+003900           10 SELC-AGENT-ID      PIC X(10).

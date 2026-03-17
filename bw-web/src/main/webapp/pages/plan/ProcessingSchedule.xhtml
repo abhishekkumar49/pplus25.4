@@ -1,0 +1,305 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProcessingSchedule.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          enableButtons();
+          disable();
+          disableCalcNextDate();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/plan/ProcessingSchedule_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.plan.ProcessingSchedule" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProcessingScheduleBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProcessingScheduleBackingBean" value="#{ProcessingScheduleBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProcessingScheduleBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProcessingScheduleBackingBean.scrollOffset}" />
+
+        <h:inputHidden id="fromPlanProd" value="#{ProcessingScheduleBackingBean.fromPlanProd}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.batchScheduleGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsTimingPeriodTypeValueLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planResultsTimingPeriodTypeValue}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planResultsTimingPeriodTypeValue" styleClass="textInput"   value="#{ProcessingScheduleBackingBean.planResultsTiming.periodTypeValue}" 
+onchange="setFieldChange(true);;enableButtons();">
+						<f:selectItems id="planResultsTimingPeriodTypeValueSelectItems" value="#{ProcessingScheduleBackingBean.planResultsTimingPeriodTypeValueOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planResultsTimingPeriodTypeValue" id="planResultsTimingPeriodTypeValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsTimingFrequencyValueLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planResultsTimingFrequencyValue}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planResultsTimingFrequencyValue" styleClass="textInput"   value="#{ProcessingScheduleBackingBean.planResultsTiming.frequencyValue}" 
+onchange="setFieldChange(true);;enableButtons();">
+						<f:selectItems id="planResultsTimingFrequencyValueSelectItems" value="#{ProcessingScheduleBackingBean.planResultsTimingFrequencyValueOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planResultsTimingFrequencyValue" id="planResultsTimingFrequencyValueMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsTimingPlanStartDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.planResultsTimingPlanStartDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="planResultsTimingPlanStartDate"
+                                style="white-space:nowrap"
+                                widgetVar="planResultsTimingPlanStartDate_DateWidget"
+                                value="#{ProcessingScheduleBackingBean.planResultsTiming.planStartDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButtons();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButtons();" />
+                    </s:calendar>
+
+					<p:message for="planResultsTimingPlanStartDate" id="planResultsTimingPlanStartDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsTimingTerminationDateLabel"
+					  value="#{msg.planResultsTimingTerminationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planResultsTimingTerminationDate" styleClass="textInput"  value="#{ProcessingScheduleBackingBean.planResultsTiming.terminationDate}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					</s:inputText>
+
+					<p:message for="planResultsTimingTerminationDate" id="planResultsTimingTerminationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsTimingFrequencyFactorLabel"
+					  value="#{msg.planResultsTimingFrequencyFactor}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planResultsTimingFrequencyFactor" styleClass="textInput"  value="#{ProcessingScheduleBackingBean.planResultsTiming.frequencyFactor}"  required="false"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);enableButtons();">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="planResultsTimingFrequencyFactor" id="planResultsTimingFrequencyFactorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="calcNextDate" styleClass="button"  action="#{ProcessingScheduleBackingBean.calcNextDate}" value="#{msg.calcNextDate}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.outputTransactionInformationGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsOutputTrxLabel"
+					  value="#{msg.planResultsOutputTrx}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="planResultsOutputTrx" styleClass="textInput"   value="#{ProcessingScheduleBackingBean.planResults.outputTrx}" 
+onchange="setFieldChange(true);;disable();">
+						<f:selectItems id="planResultsOutputTrxSelectItems" value="#{ProcessingScheduleBackingBean.planResultsOutputTrxOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="planResultsOutputTrx" id="planResultsOutputTrxMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planResultsAccountNumberLabel"
+					  value="#{msg.planResultsAccountNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planResultsAccountNumber" styleClass="textInput"  value="#{ProcessingScheduleBackingBean.planResults.accountNumber}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);disableCalcNextDate();">
+ 
+					</s:inputText>
+
+					<p:message for="planResultsAccountNumber" id="planResultsAccountNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProcessingScheduleBackingBean.processSubmit}" 
+           rendered="#{ProcessingScheduleBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProcessingScheduleBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{ProcessingScheduleBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return onCancel()" 
+           rendered="#{ProcessingScheduleBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProcessingScheduleBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

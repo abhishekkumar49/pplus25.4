@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<project name="Build Properties Builder" default="build" basedir="..">
+	<import file="${basedir}/build-path.xml" optional="true" />
+	<property name="build-properties.jar.file" location="${aa-ear.root}/target/aa-ear/lib/build-properties.jar" />
+
+	<target name="build">
+		<echo level="info" message="[aa-ear] Building build-properties web library..." />
+		<if>
+			<equals arg1="${project.properties.build.timestamp}" arg2="${maven.build.timestamp}" />
+			<then>
+				<tstamp>
+					<format property="build.timestamp" pattern="${project.properties.maven.build.timestamp.format}" />
+				</tstamp>
+			</then>
+			<else>
+				<property name="build.timestamp" value="${project.properties.build.timestamp}" />
+			</else>
+		</if>
+		<mkdir dir="${aa-ear.target.workspace}/build-properties/com/csc/fsg/life/build" />
+		<propertyfile file="${aa-ear.target.workspace}/build-properties/com/csc/fsg/life/build/build.properties">
+			<entry key="app.designator" value="${project.properties.aa.designator}" />
+			<entry key="app.version" value="${project.properties.aa.version}" />
+			<entry key="build.timestamp" value="${build.timestamp}" />
+		</propertyfile>
+
+		<mkdir dir="${aa-ear.root}/target/aa-ear" />
+		<jar jarfile="${build-properties.jar.file}">
+			<fileset dir="${aa-ear.target.workspace}/build-properties" />
+		</jar>
+		<delete dir="${aa-ear.target.workspace}/build-properties" failonerror="false" />
+	</target>
+</project>

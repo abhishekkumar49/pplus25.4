@@ -1,0 +1,192 @@
+<ui:composition template="/quickview.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="QuickTab.js" />
+    <h:outputScript library="scripts" name="hm.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+	  if(getById("AdvancesDetail_SelectedRows")!=null)	
+          onLoadSelect("AdvancesDetail");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyAdvancesQT_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyAdvancesQT" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyAdvancesQTBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyAdvancesQTBackingBean" value="#{PolicyAdvancesQTBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyAdvancesQTBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyAdvancesQTBackingBean.scrollOffset}" />
+		<h:inputHidden id="quickview" value="true" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+		<div style="margin-top:7px;" align="center" id="AdvancesDetailDiv" width="100%">
+		<a name="PolAdvGrp"/>
+        <h:inputHidden id="AdvancesDetail_SelectedRows" 
+                       value="#{PolicyAdvancesQTBackingBean.advancesDetailSelectedRows}" />
+        <a:dataTable id="AdvancesDetail" 
+           width="100%"
+           columnClasses="#{PolicyAdvancesQTBackingBean.advancesDetailColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyAdvancesQTBackingBean.advancesDetailTableModel}"
+		   page="#{PolicyAdvancesQTBackingBean.advancesDetailDataScrollerPage}"
+		   rows="5"
+
+		   rowOnClick="selectRow(this, 'AdvancesDetail', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.outstandingAdvancesGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyAdvancesQTBackingBean.generateExcelFileToExportAdvancesDetailData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyAdvancesOverviewAdvancesDetailProdID}" fieldName="prodID" tableId="AdvancesDetail" sorter="#{PolicyAdvancesQTBackingBean.advancesDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="policyAdvancesOverviewAdvancesDetailProdID" styleClass="text" value="#{row.prodID}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyAdvancesOverviewAdvancesDetailProfile}" fieldName="profile" tableId="AdvancesDetail" sorter="#{PolicyAdvancesQTBackingBean.advancesDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="policyAdvancesOverviewAdvancesDetailProfile" styleClass="text" value="#{row.profile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.policyAdvancesOverviewAdvancesDetailAdvanceAmt}" fieldName="advanceAmt" tableId="AdvancesDetail" sorter="#{PolicyAdvancesQTBackingBean.advancesDetailSorter}"/>
+					</f:facet>
+					<s:inputText id="policyAdvancesOverviewAdvancesDetailAdvanceAmt" value="#{row.advanceAmt}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AdvancesDetailScroller"
+								tableId="AdvancesDetail"
+								tableComponent="#{PolicyAdvancesQTBackingBean.advancesDetailTableComponent}"
+								rendered="#{PolicyAdvancesQTBackingBean.advancesDetailTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyAdvancesQTBackingBean.submit}" 
+           actionListener="#{PolicyAdvancesQTBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyAdvancesQTBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PolicyAdvancesQTBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyAdvancesQTBackingBean.delete}" 
+           actionListener="#{PolicyAdvancesQTBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyAdvancesQTBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyAdvancesQTBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

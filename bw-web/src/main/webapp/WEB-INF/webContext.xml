@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0180, ENH1281 -->
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+       xmlns:context="http://www.springframework.org/schema/context" 
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">
+	
+<context:component-scan base-package="com.csc.fsg.life.webapp.pplus.navigation,
+										  com.csc.fsg.life.webapp.pplus.general,
+										  com.csc.fsg.life.webapp.pplus.factory"/>
+	<bean class="org.springframework.beans.factory.config.CustomScopeConfigurer">
+		<property name="scopes">
+			<map>
+				<entry key="extendedview">
+					<bean class="com.csc.fsg.life.webapp.scope.ExtendedViewScope" />
+				</entry>
+			</map>
+		</property>
+	</bean>
+	
+	<bean id="booleanProxy" class="com.csc.fsg.life.webapp.util.BooleanProxy" scope="singleton"/>
+	
+	<bean id="SessionData" class="com.csc.fsg.life.webapp.bw.common.BWSessionData" scope="session">
+		<property name="userContext" ref="userContext"/>
+		<property name="navigationHistory" ref="NavigationHistory"/>
+	</bean>
+	
+	<bean id="SummaryBarBackingBean" class="com.csc.fsg.life.webapp.bw.summarybar.BWSummaryBarBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="IconBarBackingBean" class="com.csc.fsg.life.webapp.bw.iconbar.BWIconBarBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+
+	<bean id="QuickTabBackingBean" class="com.csc.fsg.life.webapp.bw.sliders.BWQuickTabBackingBean" scope="session">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="width" value="500"/>
+	</bean>
+	
+	<bean id="NavigationBackingBean" class="com.csc.fsg.life.webapp.bw.navigation.BWNavigationBackingBean" scope="session">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="NavigationHistory" class="com.csc.fsg.life.webapp.bw.session.BWNavigationHistory" scope="session">
+		<property name="maxHistoryLength" value="2"/>
+	</bean>
+	
+	<bean id="ErrorDisplay" class="com.csc.fsg.life.webapp.util.ErrorDisplay" scope="extendedview"/>
+	
+	<bean id="RequestTimerData" class="com.csc.fsg.life.webapp.util.RequestTimerData" scope="session"/>
+	
+	<bean id="ToolsBackingBean" class="com.csc.fsg.life.webapp.bw.common.ToolsBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="bwConfigBean" ref="AppConfigContext"/>
+		<property name="avmConfigBean" ref="AVMConfigBean"/>
+	</bean>
+	
+	<bean id="LoginBackingBean" class="com.csc.fsg.life.webapp.bw.login.LoginBackingBean" scope="request">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="LogoutBackingBean" class="com.csc.fsg.life.webapp.bw.login.LogoutBackingBean" scope="request">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="BonusResultsBackingBean" class="com.csc.fsg.life.webapp.bw.plan.BonusResultsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="planResults" ref="planResults"/>
+		<property name="planInfo" value="#{PlanSearchBackingBean.planInfo}"/>
+	</bean>
+	
+	<bean id="PlanSearchBackingBean" class="com.csc.fsg.life.webapp.bw.plan.PlanSearchCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="planInfo" ref="planInfo"/>
+	</bean>
+	
+	<bean id="PlanNoteBackingBean" class="com.csc.fsg.life.webapp.bw.plan.PlanNoteCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MainConstraintsBackingBean" class="com.csc.fsg.life.webapp.bw.plan.MainConstraintsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="AgentAggregationConstraintsBackingBean" class="com.csc.fsg.life.webapp.bw.plan.AgentAggregationConstraintsBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="LineOfBusinessConstraintsBackingBean" class="com.csc.fsg.life.webapp.bw.plan.LineOfBusinessConstraintsBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="AdditionalConstraintsBackingBean" class="com.csc.fsg.life.webapp.bw.plan.AdditionalConstraintsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MiscellaneousConstraintsBackingBean" class="com.csc.fsg.life.webapp.bw.plan.MiscellaneousConstraintsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PlanConstructionAddBackingBean" class="com.csc.fsg.life.webapp.bw.plan.PlanConstructionAddCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PlanConstructionMaintenanceBackingBean" class="com.csc.fsg.life.webapp.bw.plan.PlanConstructionMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ProcessingScheduleBackingBean" class="com.csc.fsg.life.webapp.bw.plan.ProcessingScheduleCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PhysicalHierarchySummaryBackingBean" class="com.csc.fsg.life.webapp.bw.hierarchy.PhysicalHierarchySummaryBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PhysicalHierarchyAssignAgenciesBackingBean" class="com.csc.fsg.life.webapp.bw.hierarchy.PhysicalHierarchyAssignAgenciesCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="physicalHierarchySourceInfo" value="#{PhysicalHierarchySummaryBackingBean.physicalHierarchySourceInfo}"/>
+		<property name="companyHierList" value="#{PhysicalHierarchySummaryBackingBean.companyHierList}"/>
+		<property name="effDate" value="#{PhysicalHierarchySummaryBackingBean.effectiveDate}"/>
+		<property name="company" value="#{PhysicalHierarchySummaryBackingBean.company}"/>
+	</bean>
+	
+	<bean id="VirtualHierarchyManagementBackingBean" class="com.csc.fsg.life.webapp.bw.hierarchy.VirtualHierarchyManagementBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="VirtualHierarchyAssignAgreementsBackingBean" class="com.csc.fsg.life.webapp.bw.hierarchy.VirtualHierarchyAssignAgreementsCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="virtualHierarchySourceInfo" value="#{VirtualHierarchyManagementBackingBean.virtualHierarchySourceInfo}"/>
+		<property name="companyHierList" value="#{VirtualHierarchyManagementBackingBean.companyHierList}"/>
+		<property name="effectiveDate" value="#{VirtualHierarchyManagementBackingBean.effectiveDate}"/>
+	</bean>
+	
+	<bean id="LOBHierarchyManagementBackingBean" class="com.csc.fsg.life.webapp.bw.hierarchy.LOBHierarchyManagementBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="GroupPlanHierarchyManagementBackingBean" class="com.csc.fsg.life.webapp.bw.hierarchy.GroupPlanHierarchyManagementBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MultiCriterionAddBackingBean" class="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionAddCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MultiCriterionSearchBackingBean" class="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionSearchCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MultiCriterionMaintenanceBackingBean" class="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionMaintenanceCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MultiCriterionTableBackingBean" class="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionTableBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="MultiCriterionTableErrorReportBackingBean" class="com.csc.fsg.life.webapp.bw.tablemanagement.MultiCriterionTableErrorReportBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="FormulaBuilderGeneralBackingBean" class="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderGeneralCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="FormulaBuilderSearchBackingBean" class="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderSearchCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="FormulaBuilderVariableDefinitionBackingBean" class="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderVariableDefinitionCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="FormulaBuilderVariableDeclarationBackingBean" class="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderVariableDeclarationCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="FormulaBuilderNotesBackingBean" class="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderNotesCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="FormulaBuilderAssignTableBackingBean" class="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderAssignTableCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ImportExportBackingBean" class="com.csc.fsg.life.webapp.bw.search.ImportExportBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PlanExtractBackingBean" class="com.csc.fsg.life.webapp.bw.planextractmanagement.PlanExtractCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="PlanInclusionBackingBean" class="com.csc.fsg.life.webapp.bw.planextractmanagement.PlanInclusionBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ExtractLayoutBackingBean" class="com.csc.fsg.life.webapp.bw.planextractmanagement.ExtractLayoutBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ExtractResultsBackingBean" class="com.csc.fsg.life.webapp.bw.planextractmanagement.ExtractResultsBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="ExtractTimingBackingBean" class="com.csc.fsg.life.webapp.bw.planextractmanagement.ExtractTimingCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+	</bean>
+	
+	<bean id="SimpleSearchBackingBean" class="com.csc.fsg.life.webapp.bw.search.SimpleSearchCustomBackingBean" scope="extendedview">
+		<property name="sessionData" ref="SessionData"/>
+		<property name="quickTabBackingBean" ref="QuickTabBackingBean"/>
+		<property name="planInfo" ref="planInfo"/>
+	</bean>
+	
+</beans>

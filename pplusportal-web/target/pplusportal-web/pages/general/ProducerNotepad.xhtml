@@ -1,0 +1,344 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <h:outputScript library="scripts" name="ProducerNotepad.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+	  if(getById("NotepadMainNotepadArea_SelectedRows")!=null)	
+          onLoadSelect("NotepadMainNotepadArea");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/portal/general/ProducerNotepad_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.portal.general.ProducerNotepad" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerNotepadBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerNotepadBackingBean" value="#{ProducerNotepadBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerNotepadBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerNotepadBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ProducerNotepadBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="NotepadMainNotepadAreaDiv" width="75%">
+		<a name="tableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="NotepadMainNotepadArea_SelectedRows" 
+                        value="#{ProducerNotepadBackingBean.notepadMainNotepadAreaSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerNotepadBackingBean.notepadMainNotepadAreaSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="NotepadMainNotepadArea" 
+           width="75%"
+           columnClasses="#{ProducerNotepadBackingBean.notepadMainNotepadAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{ProducerNotepadBackingBean.notepadMainNotepadAreaTableModel}"
+		   rowOnClick="selectRow(this, 'NotepadMainNotepadArea', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.notepadMainNotepadMainNotepadAreaNoteSeverity}" fieldName="noteSeverity" tableId="NotepadMainNotepadArea" sorter="#{ProducerNotepadBackingBean.notepadMainNotepadAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="notepadMainNotepadMainNotepadAreaNoteSeverity" styleClass="text" value="#{row.noteSeverity}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.notepadMainNotepadMainNotepadAreaNoteType}" fieldName="noteType" tableId="NotepadMainNotepadArea" sorter="#{ProducerNotepadBackingBean.notepadMainNotepadAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="notepadMainNotepadMainNotepadAreaNoteType" styleClass="text" value="#{row.noteType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.notepadMainNotepadMainNotepadAreaBeginDate}" fieldName="beginDate" tableId="NotepadMainNotepadArea" sorter="#{ProducerNotepadBackingBean.notepadMainNotepadAreaSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.beginDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.notepadMainNotepadMainNotepadAreaEndDate}" fieldName="endDate" tableId="NotepadMainNotepadArea" sorter="#{ProducerNotepadBackingBean.notepadMainNotepadAreaSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.endDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="addNoteB" styleClass="button"  action="#{ProducerNotepadBackingBean.processAdd}" value="#{msg.addNoteB}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="notepadNoteTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.notepadNoteType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="notepadNoteType" styleClass="textInput"   value="#{ProducerNotepadBackingBean.notepad.noteType}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="notepadNoteTypeSelectItems" value="#{ProducerNotepadBackingBean.notepadNoteTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="notepadNoteType" id="notepadNoteTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="notepadNoteSeverityLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.notepadNoteSeverity}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="notepadNoteSeverity" styleClass="textInput"   value="#{ProducerNotepadBackingBean.notepad.noteSeverity}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="notepadNoteSeveritySelectItems" value="#{ProducerNotepadBackingBean.notepadNoteSeverityOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="notepadNoteSeverity" id="notepadNoteSeverityMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="notepadBeginDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.notepadBeginDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="notepadBeginDate"
+                                style="white-space:nowrap"
+                                widgetVar="notepadBeginDate_DateWidget"
+                                value="#{ProducerNotepadBackingBean.notepad.beginDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="notepadBeginDate" id="notepadBeginDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="notepadEndDateLabel"
+					  value="#{msg.notepadEndDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="notepadEndDate"
+                                style="white-space:nowrap"
+                                widgetVar="notepadEndDate_DateWidget"
+                                value="#{ProducerNotepadBackingBean.notepad.endDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="notepadEndDate" id="notepadEndDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="notepadTextAreaLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.notepadTextArea}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputTextarea id="notepadTextArea" rows="10" cols="78" value="#{ProducerNotepadBackingBean.notepad.textArea}" required="true" styleClass="textInput" onchange="setFieldChange(true);;enableButton();"
+					/>
+
+					<p:message for="notepadTextArea" id="notepadTextAreaMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="notepadNoteResolutionLabel"
+					  value="#{msg.notepadNoteResolution}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="notepadNoteResolution" styleClass="textInput"  value="#{ProducerNotepadBackingBean.notepad.noteResolution}"  required="false"  maxlength="50" size="88" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="notepadNoteResolution" id="notepadNoteResolutionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerNotepadBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{ProducerNotepadBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerNotepadBackingBean.processCancel}" 
+           rendered="#{ProducerNotepadBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerNotepadBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           rendered="#{ProducerNotepadBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerNotepadBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

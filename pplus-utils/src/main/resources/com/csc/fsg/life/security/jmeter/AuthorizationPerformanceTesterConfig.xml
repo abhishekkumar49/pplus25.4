@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1220, T0199, T0196, T0217, T0260 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+
+	<context:component-scan base-package="com.csc.fsg.life.security,
+										  com.csc.fsg.life.security.jmeter"/>
+
+	<bean id ="applicationContextUtils" class="com.csc.fsg.life.common.util.ApplicationContextUtils"/>
+	<import resource="classpath:config/securityContext.xml"/>
+
+	<bean id="securityDataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+		<property name="driverClassName" value="com.ibm.db2.jcc.DB2Driver"/>
+		<property name="url" value="jdbc:db2://cscehdbbnor001:50004/USIPRDA:currentSchema=USI;"/>
+		<property name="validationQuery" value="${wma.validationQuery}"/>
+		<property name="username" value="db2admin"/>
+		<property name="password" value="DB2@min5"/>
+		<property name="removeAbandonedOnBorrow" value="true"/>
+		<property name="removeAbandonedOnMaintenance" value="true"/>
+		<property name="initialSize" value="1"/>
+		<property name="maxTotal" value="1"/>
+	</bean>
+
+	<!-- Factory class responsible for instantiation of ACL Identities applicable to this application -->
+	<bean class="com.csc.fsg.life.security.authorization.resourceidentity.AclIdentityFactory"/>
+
+	<bean class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
+		<property name="properties">
+			<value>
+				applicationId=PPLUS
+				isLdapOff=false
+				securityCacheRefreshInterval=999999999
+				customPermissionClass=com.csc.fsg.life.security.authorization.permissions.AccessPermission
+				additionalCustomPermissionClass=
+			</value>
+		</property>
+		<property name="ignoreUnresolvablePlaceholders" value="true"/>
+	</bean>
+
+	<bean class="com.csc.fsg.life.common.config.CommonApplicationConfigBean">
+		<property name="useEnvIdAsAttrInSecurity" value="false"/>
+		<property name="useCompanyCodeAsAttrInSecurity" value="false"/>
+	</bean>
+
+	<bean class="com.csc.fsg.life.security.SecurityManager" depends-on="authenticationProvider">
+		<constructor-arg value="${applicationId}"/>
+		<property name="authorityCache" ref="authorityCache"/>
+		<property name="aclService" ref="aclServiceComponent"/>
+	</bean>
+
+	<bean class="com.csc.fsg.life.security.authorization.permissions.ImplicitPermissions"/>
+</beans>

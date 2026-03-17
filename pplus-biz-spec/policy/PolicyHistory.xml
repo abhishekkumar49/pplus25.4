@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY" menu="account" menuitem="History" name="Policy History" trx=" "
+	functional.area="policy" business.function="maintenance" business.event="policyhistory">
+	<revision.history>
+		<mod.comment source="SPR" reference="PPREL14-686" type="modified" author="hbhakuni" change.date="03/27/2014" comment="Set read-only attribute value to no of Show Reversals field."/>
+		<modification number="PPLUS1817"/>
+		<modification number="ENH1267"/>
+		<modification number="ENH1273"/>
+		<modification number="PPLUS-3266"/>
+		<modification number="PPLUS-3303"/>
+		<modification number="PPLUS-3307"/>
+		<modification number="PPLUS-3318"/>
+		<modification number="PPLUSDEV-5643"/>
+		<modification number="PPLUSDEV-6020"/>
+		<modification number="PPLUSDEV-6976"/>
+	</revision.history>
+	<dev.details.uc addeventtype="N" axPackage="policy" custom.init.code="initCustom()" generateBO="N" id="PolicyHistory" event.condition.handler="PolicyHistoryEventConditionHandler">
+		<custom.include name="PolicyHistory.js" type="javascript"/>		
+			<!-- <business.object name="PolhistModel" package="np"/> -->
+	    <business.object name="PolHistPremiumModel" package="np"/> 
+		<business.object name="AgthistModel" package="np"/>	
+		<business.object name="PolhistValidationModel" package="np"/>
+		<business.object name="Polhist_AdvanceModelImpl" package="np"/>	
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N"/>
+			<error.events applicable="N"/>
+			<history/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="hiddenGroup">
+			<field controltype="text" datatype="date" name="archiveDate" picsize="8" properties="conditional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="boolean" name="hasValidationErrors" picsize="8" properties="conditional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="SearchOptions">
+			<field controltype="radio" datatype="text" label="" name="searchType" picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="ProducerHistorySearchOptions"/>
+				<conditions>
+					<cond action="disable" field="coverageSeqCode" value="A"/>
+					<cond action="disable" field="dateSearchType" value="A"/>
+					<cond action="disable" field="events" value="A"/>
+					<cond action="disable" field="startDate" value="A"/>
+					<cond action="disable" field="endDate" value="A"/>
+					<cond action="disable" field="search" value="A"/>
+					<custom.cond action="onclick" function="searchOptionChanged" type="java"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Coverage/Sequence" name="coverageSeqCode" picsize="12" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="radio" datatype="text" label="" name="dateSearchType" picsize="1" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="PendingPaySearchDateOptions"/>
+				<conditions>
+					<custom.cond action="onclick" function="checkRadio()" type="javascript"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Event" name="events" picsize="20" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<allowable.values ref="TrxCode"/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Start Date" name="startDate" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="End Date" name="endDate" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" name="scrollInstruction" picsize="25" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="setFieldChange(false)" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="AccountHistory">
+			<field controltype="checkbox" datatype="boolean" label="Show Reversals" name="showReversals" picsize="2" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond type="javascript" action="onchange" function="onShowReversalsChange()"/>
+					<custom.cond type="java" action="onchange" function="showReversalIndChanged"/>
+				</conditions>
+			</field>
+		</group>
+		<group name="AccountHistoryIndex" occurrence="99">
+			<dev.details.g existingJbo="PolHistPremiumModel" />
+			<field controltype="date" datatype="date" label="Process Date" name="PolHistPremiumModel.processDate" picsize="8" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="PolHistPremiumModel.effectiveDate" picsize="8" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Event" name="PolHistPremiumModel.trxCode" picsize="4" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Rev" name="PolHistPremiumModel.reversalCode" picsize="1" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Cv/Sq" name="PolHistPremiumModel.coverageSequenceNo" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Contra" name="PolHistPremiumModel.contraPremiumInd" picsize="1" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="currency" label="Amount" name="PolHistPremiumModel.trxAmount" picsize="9.2" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="number" label="File Code" name="PolHistPremiumModel.fileCode" picsize="5" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="number" label="Rev. Code" name="PolHistPremiumModel.reversalFileCode" picsize="5" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+		</group>
+		<group name="ProducerHistoryIndex" occurrence="99">
+		    <dev.details.g existingJbo="AgthistModel"/>
+			<field controltype="text" datatype="text" label="Producer ID" name="AgthistModel.agentId" picsize="10" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="AgthistModel.paidAgentProfile" picsize="3" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref=""/>
+			</field>
+			<field controltype="text" datatype="number" label="Level" name="AgthistModel.paidAgentLevel" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="text" label="Role" name="AgthistModel.paidAgtRoleCd" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f/>
+				<allowable.values ref="RoleCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="Pay Type" name="AgthistModel.transId" picsize="4" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+			<field controltype="text" datatype="currency" label="Amount" name="AgthistModel.amountPaid" picsize="9.2" properties="optional" readonly="yes">
+				<dev.details.f/>
+			</field>
+		</group>
+		<group name="AccountHistoryDetail">
+			<field controltype="date" datatype="date" label="Process Date" name="processDate" picsize="8" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Issue State" name="issueState" picsize="3" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="date" datatype="date" label="Effective Date" name="effectiveDate" picsize="8" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Coverage/Sequence" name="coverageSequenceNo" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Event" name="trxCode" picsize="4" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Coverage Plan" name="planCode" picsize="6" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="currency" label="Amount" name="trxAmount" picsize="9.2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="boolean" label="Reversal" name="booleanReversalCode" picsize="1" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="currency" label="Basis" name="basisAmount" picsize="9.2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="File Code" name="fileCode" picsize="5" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Post #" name="admnPostNumber" picsize="12" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="number" label="Reversal File Code" name="reversalFileCode" picsize="5" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Fund" name="fundNumber" picsize="3" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Comm Var" name="ten35Ind" picsize="1" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="currency" label="Anticipated Annual Premium" name="advanceBasics" picsize="3" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>  
+			
+			<field controltype="text" datatype="text" label="Addnl Comm Var" name="addInCommVar" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="currency" label="Target Premium" name="targetBasicForAdvance" picsize="3" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Number Of Lives" name="numberOfLives" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="currency" label="Initial Premium" name="premiumBasicsForAdvance" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Contra Premium Ind" name="contraPremiumInd" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="currency" label="Minimum Premium " name="mipBasicsForAdvance" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Insured New Last Name" name="insuredLastName" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="ValidationErrorInfo">
+			<field controltype="text" datatype="boolean" label="" name="isValidationErrorInfoDialogVisible" picsize="8" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="ValidationErrorInfoIndex" occurrence="99">
+			<field controltype="text" datatype="text" label="Producer Group" name="PolhistValidationModel.producerGroup" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values />
+			</field>
+			<field controltype="text" datatype="text" label="Level 1 Role" name="PolhistValidationModel.level1AgentRoleCode" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="RoleCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="Level 1 Producer" name="PolhistValidationModel.level1AgentId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Level 1 Profile" name="PolhistValidationModel.level1AgentProfile" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID" name="PolhistValidationModel.hierarchyAgentId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Profile" name="PolhistValidationModel.hierarchyAgentProfile" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Level" name="PolhistValidationModel.hierarchyLevel" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Error Code" name="PolhistValidationModel.errorCode" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Error Message" name="PolhistValidationModel.errorMessage" picsize="32" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="State" name="PolhistValidationModel.stateCode" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="LicenseStateCode"/>
+			</field>
+			<field controltype="date" datatype="date" label="Validation Date" name="PolhistValidationModel.validationDate" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Lic LOA" name="PolhistValidationModel.licenseLoa" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="LobCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="Appt LOA" name="PolhistValidationModel.apptLoa" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="LobCode"/>
+			</field>
+			<field controltype="text" datatype="text" label="County Code" name="PolhistValidationModel.countyCode" picsize="6" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="IssueCounty"/>
+			</field>
+			<field controltype="text" datatype="text" label="Finra Series Code" name="PolhistValidationModel.finraSeriesCode" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="FINRASeriesCode" />
+			</field>
+			<field controltype="text" datatype="text" label="Product Training" name="PolhistValidationModel.productTraining" picsize="6" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values ref="ProductTraining"/>
+			</field>
+			<field controltype="text" datatype="text" label="Company Code" name="PolhistValidationModel.companyCode" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+			</field>
+			<field controltype="text" datatype="text" label="Policy Number" name="PolhistValidationModel.policyNumber" picsize="15" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+			<field controltype="text" datatype="text" label="Event" name="PolhistValidationModel.transactionCd" picsize="3" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<allowable.values/>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page delete="Y" dynamic.title="N" reset="Y" submit="Y" title="Policy Details - History" topOfPage="Y">
+				<pgroup layout="1col" width="100%">
+					<pgroup layout="1col" name="hiddenGroup">
+						<pfield hide="Y" name="archiveDate"/>
+						<pfield hide="Y" name="hasValidationErrors"/>
+					</pgroup>
+					<pgroup label="" layout="2col" name="SearchOptions" width="75%">
+						<pfield align="left" name="searchType" row.col="1.1" vertical="Y"/>
+						<blank row.col="1.2"/>
+						<pfield name="coverageSeqCode" row.col="2.1"/>
+						<blank row.col="2.1"/>
+						<pfield align="left" name="dateSearchType" row.col="2.2" vertical="Y"/>
+						<pfield name="events" row.col="3.1"/>
+						<pfield name="startDate" row.col="3.2"/>
+						<blank row.col="4.1"/>
+						<pfield name="endDate" row.col="4.2"/>
+						<pfield name="scrollInstruction" hide="Y"/>
+					</pgroup>
+					<pgroup layout="2col" align="center"  width="100%">
+						<button action="processSearch()" label="Search" name="search" row.col="1.1" type="other" align="right" colspan="1">
+							<description/>
+						</button>
+						<button action="processNonFinancial()" label="Non-Financial" name="nonFinancial" align="left" type="other" row.col="1.2" colspan="1">
+							<description/>
+						</button>
+					</pgroup>
+				</pgroup>
+				<pgroup layout="1col" width="75%">
+					<pgroup align="left" layout="1col" name="AccountHistory">
+						<pfield align="left" name="showReversals"/>
+					</pgroup>
+				</pgroup>
+				<pgroup layout="1col">
+					<button action="restoreHistoryRecords()" label="Restore" name="restoreHistory" type="other" align="left">
+						<description/>
+					</button>
+				</pgroup>
+				<pgroup heading="Y" label="Policy History Index" layout="table" name="AccountHistoryIndex" table.pageable="Y" table.rows="10" width="75%">
+					<pfield align="right" name="PolHistPremiumModel.trxAmount"/>
+					<dev.details.pgroup postSelectionCallback="loadComponents" selection="single" sort="Y" use.selection.event="Y" />
+				</pgroup>
+				<pgroup layout="2col" align="center"  width="100%">
+					<button action="processReverseEvent()" label="Inquire/Reverse Event" name="reverseEvents" type="other" align="right" row.col="1.1" colspan="1">
+						<description/>
+					</button>
+					<blank/>
+					<button action="showValidationErrors()" label="Validation Error Info" name="validationError" type="other" row.col="1.2" align="left" colspan="1">
+						<description/>
+					</button>
+				</pgroup>
+				<pgroup layout="3col" width="75%">
+					<bookmark label="Policy History Index" name="accHisIndex" row.col="1.1" target="AccountHistoryIndex"/>
+					<bookmark label="Producer History Index" name="prodHisIndex" row.col="1.2" target="ProducerHistoryIndex"/>
+					<bookmark label="Policy History Detail" name="accHisDetail" row.col="1.3" target="AccountHistoryDetail"/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+				</pgroup>
+				<pgroup heading="Y" label="Producer History Index" layout="table" name="ProducerHistoryIndex" table.pageable="Y" table.rows="10" width="75%">
+					<dev.details.pgroup selection="single" sort="Y" use.selection.event="Y" />
+				</pgroup>
+				<pgroup layout="1col" width="5%" align="center">
+					<button name="producerHistoryDetail" type="other" label="History Detail" action="showProducerHistoryDetail()">
+						<description/>
+						<custom.cond type="java" function="producerHistoryDetailButtonVisible" action="hide"/>
+					</button>
+				</pgroup>
+				<pgroup layout="3col" width="75%">
+					<bookmark label="Policy History Index" name="accHisIndex_1" row.col="1.1" target="AccountHistoryIndex"/>
+					<bookmark label="Producer History Index" name="prodHisIndex_1" row.col="1.2" target="ProducerHistoryIndex"/>
+					<bookmark label="Policy History Detail" name="accHisDetail_1" row.col="1.3" target="AccountHistoryDetail"/>
+					<blank/>
+					<blank/>
+					<blank/>
+					<blank/>
+				</pgroup>
+				<pgroup heading="Y" label="Policy History Detail" layout="2col" name="AccountHistoryDetail" width="75%">
+					<!-- <blank row.col="8.1"/>
+					<blank row.col="9.1"/>
+					<blank row.col="10.1"/>
+					<blank row.col="11.1"/> -->
+				</pgroup>
+				<pgroup layout="3col" width="75%">
+					<bookmark label="Policy History Index" name="accHisIndex_2" row.col="1.1" target="AccountHistoryIndex"/>
+					<bookmark label="Producer History Index" name="prodHisIndex_2" row.col="1.2" target="ProducerHistoryIndex"/>
+					<bookmark label="Policy History Detail" name="accHisDetail_2" row.col="1.3" target="AccountHistoryDetail"/>
+				</pgroup>
+				 <pgroup border="N" heading="N" layout="1col" width="100%" modal.dialog="Y" label="Policy Details - History/Validation Error Info" >
+					<pgroup layout="1col" name="ValidationErrorInfo">
+							<pfield name="isValidationErrorInfoDialogVisible" hide="Y" />
+					</pgroup>
+					<pgroup align="center" border="N" heading="Y" height="150" width="100%" label="Validation Error Info" layout="table" name="ValidationErrorInfoIndex" table.rows="10"
+						table.pageable="Y">	
+							<dev.details.pgroup />
+					</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199, ENH1267 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="PRODFA_COMPFA">
+
+	<resultMap id="ProdfacompfaResult" type="Prodfacompfa">
+		<result property="agentAccountId" column="AGT_ACCT_ID" />
+		<result property="accountDescription" column="ACCT_DESCRIP"/>
+		<result property="accountAbbrDescription" column="ACCT_ABREV_DESCRIP" />
+		<result property="statusCode" column="STATUS_CD" />
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="producerID" column="PRODUCER_ID" />
+	</resultMap>
+	
+	<resultMap id="ProdfacompfaResultSet" type="Prodfacompfa">
+		<result property="agentAccountId" column="AGT_ACCT_ID" />
+		<result property="accountAbbrDescription" column="ACCT_ABREV_DESCRIP" />
+		<result property="statusCode" column="STATUS_CD" />
+		<result property="templateIndicator" column="TEMPLATE_IND" />
+		<result property="previousAccountBalance" column="ACCT_BAL_PREV" />
+		<result property="pendingAccountBalance" column="ACCT_BAL_PEND" />
+		<result property="currentAccountBalance" column="ACCT_BAL_CURR" />
+		<result property="accountDescription" column="ACCT_DESCRIP"/>
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="producerID" column="PRODUCER_ID" />
+		<result property="processFreqCode" column="PROCESS_FREQ_CODE" />
+		<result property="lastProcessDate" column="LAST_PROCESS_DATE" />
+		<result property="nextProcessDate" column="NEXT_PROCESS_DATE" />
+		
+	</resultMap>
+
+   <select id="selectListFromProdfacompfa" resultMap="ProdfacompfaResult" parameterType="Prodfacompfa">
+      Select distinct
+         P.AGT_ACCT_ID, C.ACCT_ABREV_DESCRIP, C.ACCT_DESCRIP, P.STATUS_CD, P.COMPANY_CODE, P.PRODUCER_ID
+      FROM
+         ${schema}.PRODFA as P,
+         ${schema}.COMPFA as C
+      where
+         P.COMPANY_CODE = C.COMPANY_CODE and
+         P.COMPANY_CODE = #{companyCode} and
+         P.PRODUCER_ID = #{producerID} and
+         P.AGT_ACCT_ID = C.AGT_ACCT_ID and
+         P.TEMPLATE_IND = 'Y' and
+         P.PROCESS_FREQ_CODE = #{processFreqCode} and
+         P.LAST_PROCESS_DATE = #{lastProcessDate} and
+         P.NEXT_PROCESS_DATE = #{nextProcessDate
+   </select>
+   
+   <select id="selectProdFinancialAccAddIndexValues" resultMap="ProdfacompfaResultSet" parameterType="Prodfacompfa">
+      Select P.AGT_ACCT_ID, C.ACCT_ABREV_DESCRIP, 
+      		 P.TEMPLATE_IND, P.STATUS_CD, P.ACCT_BAL_PREV, 
+      		 P.ACCT_BAL_PEND, P.ACCT_BAL_CURR,
+      		 C.ACCT_DESCRIP,  P.COMPANY_CODE, P.PRODUCER_ID,
+      		  P.PROCESS_FREQ_CODE, P.LAST_PROCESS_DATE, P.NEXT_PROCESS_DATE
+      FROM 
+      	${schema}.PRODFA AS P,
+        ${schema}.COMPFA AS C 
+      where
+      	P.AGT_ACCT_ID = C.AGT_ACCT_ID and 
+      	P.COMPANY_CODE = C.COMPANY_CODE and 
+      	P.COMPANY_CODE = #{companyCode} and 
+      	P.PRODUCER_ID = #{producerID}
+   </select>
+</mapper>

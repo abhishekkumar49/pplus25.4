@@ -1,0 +1,182 @@
+<!-- Modifications: T0180, T0190, PPLUS-2438, PPLUS-2476, T0235, T0271 -->
+<ui:composition template="/quickview.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html"
+                xmlns:a="http://www.csc-fsg.com/accelerator">  
+  
+<ui:define name="buttonbar"/>
+
+<ui:define name="includes">
+ <h:outputStylesheet library="css" name="cscStyle.css" />
+  <h:outputScript>
+		//<![CDATA[
+    /**
+     *  This function is called automatically after the page body
+     *  has completed loading.
+     */
+    function onLoadMain()
+    {
+    }    
+    
+    /**
+       Displays a dialog used to display session history
+    **/
+    function showSessionHistory()
+    {
+    	var query = context  + "/pages/search/SessionHistory.jsf";   
+    	window.open(query, "PPlusSessionHistory","LEFT=50,TOP=10,WIDTH=950,HEIGHT=675,STATUS,resizable,scrollbars");
+    	top.hideToolsFloat();
+    
+        return false;
+    }
+    
+    	/**
+		 * Add the SSO token then open the tool URL
+		 */
+		function openToolWithSSO(url, ssoCookie, target, queryParam)
+		{
+			if ( !setCookie(url, ssoCookie) ) {
+				// cookie failed, use query param
+				var cookieTokens = ssoCookie.split("=");
+				var valueTokens = cookieTokens[1].split(";");
+				url += '&' + queryParam + '=' + valueTokens[0].trim();
+			}
+			window.open(url, target);
+			top.hideToolsFloat();
+			return false;
+		}
+		
+		function tryCookie(partialCookie, path) {
+			var ret = false;
+			
+			var expires = '; expires=Thu, 01 Jan 1970 00:00:00 UTC';
+			var pathTokens = document.location.pathname.split('/');
+			var testPath = '; Path=/' + pathTokens[0];
+			var cookieTokens = partialCookie.split("=");
+			var cookieName = cookieTokens[0];
+			try {
+				// Try test cookie
+				var testCookie = partialCookie + testPath;
+				document.cookie = testCookie;
+				if ( document.cookie.indexOf(cookieName) >= 0 ) {
+					// add cookie with the real path
+					document.cookie = partialCookie + path;
+					ret = true;
+				}
+				
+				// remove test cookie
+				if ( path !== testPath ) {
+					document.cookie = cookieName + '=' + expires + testPath;
+				}
+			} catch (e) {
+				// ok just continue
+			}
+			return ret;
+		}
+		
+		function setCookie(url, partialCookie) {
+		
+			// isolate the path component of the cookie
+			var cookieTokens = partialCookie.split(';');
+			var cookiePath = '';
+			var cookieWithoutPath = '';
+			var i = 0;
+			var n = cookieTokens.length;
+			while ( i < n ) {
+				var token = cookieTokens[i];
+				if ( token.trim().toLowerCase().indexOf('path') == 0 ) {
+					cookiePath = ' ;' + token;
+				} else {
+					if ( cookieWithoutPath ) {
+						cookieWithoutPath = cookieWithoutPath + ';' + token;
+					} else {
+						cookieWithoutPath = token;
+					}
+				}
+				i++;
+			}
+			
+			var urlTokens = url.split('/');
+			var urlProtocol = urlTokens[0];
+			var urlHostTokens = urlTokens[2].split(':');
+			var urlHost = urlHostTokens[0];
+			var myHost = window.location.hostname;
+			
+			var bothHttps = 'https' === urlProtocol && 'https' === window.location.protocol;
+			var sameHost = urlHost === myHost;
+			
+			if ( bothHttps ) {
+				// Try secure cookie
+				var secureCookie = cookieWithoutPath + '; SameSite=None; Secure';
+				if ( this.tryCookie(secureCookie, cookiePath) ) {
+					return true;
+				}
+			}
+			
+			if ( sameHost || bothHttps ) {
+				// try Lax cookie
+				var laxCookie = cookieWithoutPath + '; SameSite=Lax';
+				if ( this.tryCookie(laxCookie, cookiePath) ) {
+					return true;
+				}
+			}
+			
+			return false;
+		}
+		//]]>
+		</h:outputScript>
+</ui:define>
+ 
+<ui:define name="body">
+    <h:form id="mainform" onsubmit="wait()">
+        <p>
+        <a:messages layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+        </p>
+    
+        <table width="85%" cellpadding="5" align="left">
+        	<tr>
+        		<td>
+        		    <h:outputLink onclick="return openToolWithSSO('#{ToolsBackingBean.avmLink}', '#{ToolsBackingBean.avmCookie}', 'avm_window', '#{ToolsBackingBean.ssoQueryParam}');" style="text-decoration:none">
+	        			<h:graphicImage library="images" name="misc.svg" style="margin-right:3;border:0"/>Allowable Values
+	        		</h:outputLink>
+        		</td>
+        	</tr>
+        
+        	<tr>
+	        	<td>
+	        		<h:outputLink onclick="return openToolWithSSO('#{ToolsBackingBean.cdLink}', '#{ToolsBackingBean.cdCookie}', 'cd_window', '#{ToolsBackingBean.ssoQueryParam}');" style="text-decoration:none">
+	        			<h:graphicImage library="images" name="misc.svg" style="margin-right:3;border:0"/>Compensation Designer
+	        		</h:outputLink>
+	        	</td>
+        	</tr>
+        	<tr>
+	        	<td>
+	        		<h:outputLink value="#{ToolsBackingBean.boInfoViewLink}" style="text-decoration:none" target="infoview_window">
+	        			<h:graphicImage library="images" name="misc.svg" style="margin-right:3;border:0"/>Business Objects Infoview
+	        		</h:outputLink>
+	        	</td>
+        	</tr>
+        	<tr>
+	        	<td>
+	        		<h:commandLink style="text-decoration:none" action="#{ToolsBackingBean.viewCore}" rendered="#{ToolsBackingBean.showCoreLink}" target="_parent">
+	        	 		<h:graphicImage library="images" name="misc.svg" style="margin-right:3;border:0"/>
+	        	 		<h:outputText value="Business Rules Look-up"/> 
+	        	 	</h:commandLink> 
+	        		
+	        	</td>
+        	</tr>
+       
+        	<tr>
+        		<td>
+        			<h:outputLink onclick="return showSessionHistory();" style="text-decoration:none" target="history_window" rendered="#{ToolsBackingBean.sessionHistoryAllowed}">
+        				<h:graphicImage library="images" name="misc.svg" style="margin-right:3;border:0"/>Session History
+	        		</h:outputLink>
+        		</td>
+        	</tr>
+      
+        </table>
+    </h:form> 
+</ui:define>
+</ui:composition>

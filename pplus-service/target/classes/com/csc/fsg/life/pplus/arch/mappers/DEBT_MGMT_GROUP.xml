@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Modifications: ENH1148  -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="DEBT_MGMT_GROUP">
+
+	<resultMap id="DEBT_MGMT_GROUP_Result" type="DEBT_MGMT_GROUP">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="debtManagementGroup" column="DEBT_MGMT_GROUP_NUM" />
+		<result property="debtManagementGroupName" column="DEBT_MGMT_GROUP_NAME" />
+	</resultMap>
+	
+	<resultMap id="DEBT_MGMT_GROUP_NAME_Result" type="DEBT_MGMT_GROUP">
+		<result property="debtManagementGroupName" column="DEBT_MGMT_GROUP_NAME" />
+	</resultMap>
+	
+	<resultMap id="DEBT_MGMT_GROUP_APR_Result" type="DEBT_MGMT_GROUP">
+		<result property="debtManagementGroup" column="DEBT_MGMT_GROUP_NUM" />
+		<result property="debtManagementGroupName" column="DEBT_MGMT_GROUP_NAME" />
+	</resultMap>
+	
+	<select id="selectListFromDebtManagementGroup" resultMap="DEBT_MGMT_GROUP_Result" parameterType="DEBT_MGMT_GROUP">
+		SELECT DISTINCT
+			DEBT_MGMT_GROUP.COMPANY_CODE,	
+			DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NUM,
+			DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NAME
+		FROM ${schema}.DEBT_MGMT_GROUP as DEBT_MGMT_GROUP
+		<where>
+		    <if test="companyCode != null and companyCode != ''">
+        	 	AND DEBT_MGMT_GROUP.COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="debtManagementGroup != null and debtManagementGroup != ''">
+        	 	AND DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NUM = #{debtManagementGroup}
+    		</if>
+    		<if test="debtManagementGroupName != null and debtManagementGroupName != ''">
+        	 	AND DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NAME like CONCAT(#{debtManagementGroupName}, '%')
+    		</if>
+    	    
+    	</where>
+    	
+    	ORDER BY DEBT_MGMT_GROUP.COMPANY_CODE,	
+			DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NUM	
+	</select>
+	
+	<select id="selectDebtManagementGroupNameFromDebtManagementGroup" resultMap="DEBT_MGMT_GROUP_NAME_Result" parameterType="DEBT_MGMT_GROUP">
+		SELECT DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NAME
+		FROM ${schema}.DEBT_MGMT_GROUP as DEBT_MGMT_GROUP
+		WHERE DEBT_MGMT_GROUP.COMPANY_CODE = #{companyCode}
+			  AND DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NUM = #{debtManagementGroup}
+    	
+	</select>
+	
+	<select id="selectDebtMgmtGrpListFromAprAndDebtMgmtGroupByMasterAgentId" resultMap="DEBT_MGMT_GROUP_Result" parameterType="DEBT_MGMT_GROUP">
+		SELECT DISTINCT
+			DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NUM,
+			DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NAME
+		FROM ${schema}.DEBT_MGMT_GROUP DEBT_MGMT_GROUP, ${schema}.APR APR
+		WHERE DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NUM = APR.DEBT_MGMT_GROUP_NUM 
+			  AND DEBT_MGMT_GROUP.COMPANY_CODE = APR.COMPANY_CODE
+        	  AND APR.COMPANY_CODE = #{companyCode}
+        	  AND APR.MSTR_AGENT_ID = #{mstrAgentId}
+        	  AND APR.PAYEE_IND != 'Y' 
+        	  AND (APR.HOLD_CODE = 'N' OR APR.HOLD_CODE = '')
+       	
+       	ORDER BY DEBT_MGMT_GROUP.DEBT_MGMT_GROUP_NUM DESC	
+	</select>
+	
+</mapper>
+			

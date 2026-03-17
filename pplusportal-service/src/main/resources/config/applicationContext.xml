@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Modifications: ENH1220P, T0196, PPLUS-61 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+<!--
+	This document contains all the Spring managed beans (not including any beans
+	required for data access).  This includes but is not limited to the following
+	bean types:
+		1.  Business Objects
+		2.  Business Services
+		3.  Business Validations
+		4.  Security Manager
+		5.  Transaction Manager
+		6.  All configured aspects (AOP)
+ -->
+
+	<!-- Business Object Definitions -->
+<!-- 	<bean id="searchRequest" class="com.csc.fsg.life.pplus.arch.bo.SearchRequestImpl" scope="prototype" />  -->
+
+   <bean id="userContext" class="com.csc.fsg.life.pplus.portal.context.PPlusPortalUserContext" scope="prototype">
+<!-- 	  <property name="errorMessageManager" ref="errorMessageManager"/>  -->
+	  <property name="defaultCompanyCode"><value>CSC</value></property>
+      <property name="validateValues"><value>false</value></property>
+   </bean>
+   	
+   <!-- Security manager-->
+   <bean class="com.csc.fsg.life.security.SecurityManager" depends-on="authenticationProvider">
+      <constructor-arg value="OFF"/>
+      <!-- <property name="anonymousAuthenticationProvider" ref="anonymousAuthenticationProvider"/>
+      <property name="secureAuthenticationProvider" ref="secureAuthenticationProvider"/> -->
+      <property name="authorityCache" ref="authorityCache"/>
+      <property name="aclService" ref="aclServiceComponent"/>
+   </bean>
+   
+   <bean class="com.csc.fsg.life.security.authorization.permissions.ImplicitPermissions"/>
+
+   <!-- AVM manager -->
+   <bean id="avmManager" class="com.csc.fsg.life.avm.api.AVMManager" factory-method="getInstance" depends-on="applicationContextUtils avmCacheHandler">
+       <constructor-arg ref="AVMConfigBean"/>
+   </bean>
+   
+   <!-- Rules manager -->
+   <bean id="rulesManager" class="com.csc.fsg.life.avm.RulesManagerAvmImpl" factory-method="getInstance"/>
+   
+   <!-- Factory class responsible for instantiation of ACL Identities applicable to this application -->
+   <bean class="com.csc.fsg.life.security.authorization.resourceidentity.AclIdentityFactory"/>
+
+   <bean id="applicationContextUtils" class="com.csc.fsg.life.common.util.ApplicationContextUtils" scope="singleton" />
+   
+  <!-- The bean responsible for configuration of MyBatis components at run time -->
+   <!-- <bean class="com.csc.fsg.life.common.config.MyBatisDynamicConfigurationBean"/> -->
+   
+   <!--  KEEP IN ALPHABETICAL ORDER  -->
+   <bean id="producerList" class="com.csc.fsg.life.pplus.portal.arch.bo.ProducerListImpl" scope="prototype" />
+   <bean id="producerListAgtList" class="com.csc.fsg.life.pplus.portal.arch.bo.ProducerListAgtListImpl" scope="prototype" />
+   <bean id="producerPaymentRecords" class="com.csc.fsg.life.pplus.portal.arch.bo.ProducerPaymentRecordsImpl" scope="prototype" />
+ 	
+</beans>

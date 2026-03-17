@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1220P, T0217, PPLUS-61 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:config="http://www.csc.com/schema/config"
+	xsi:schemaLocation="
+http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd 
+http://www.csc.com/schema/config http://www.csc.com/schema/config/config.xsd">
+	<!-- This document contains all configuration application specific properties 
+		1. Environments 2. Application Specific Options -->
+	<bean id="AppConfigContext"
+		class="com.csc.fsg.life.bw.context.BWApplicationConfigBean">
+		<property name="endpoint" value="http://20.15.78.89:10101/" />
+		<property name="wsdlLoc" value="\wsdl\bw_login.wsdl" />
+		<property name="serviceName" value="BWClient" />
+		<property name="maxRecordCount" value="200" />
+		<property name="defaultCompanyCode" value="CSC" />
+		<!-- <property name="maskingEnabled" value="true" /> -->
+		<property name="environments">
+			<map>
+				<!-- <entry key="BASE" value="BASE" /> -->
+			</map>
+		</property>
+	</bean>
+
+	<!-- Loggers for SOAP calls -->
+
+	<bean id="abstractLoggingInterceptor"
+		class="org.apache.cxf.interceptor.AbstractLoggingInterceptor"
+		abstract="true" />
+	<bean id="loggingInInterceptor"
+		class="org.apache.cxf.interceptor.LoggingInInterceptor"
+		parent="abstractLoggingInterceptor" />
+	<bean id="loggingOutInterceptor"
+		class="org.apache.cxf.interceptor.LoggingOutInterceptor"
+		parent="abstractLoggingInterceptor" />
+	
+
+	<bean id="AVMConfigBean"
+		class="com.csc.fsg.life.avm.environments.AVMConfigBean">
+		<property name="applicationId">
+			<value>BW</value>
+		</property>
+		<property name="environmentId">
+			<value>BASE</value>
+		</property>
+		<property name="status">
+			<value>ON</value>
+		</property>
+		<property name="avmServerlink">
+			<value>http://cscbseehc001:9090/avm/login.jsf</value>
+		</property>
+		<property name="dataSource">
+			<ref bean="avm" />
+		</property>
+		<property name="accessCacheStatus">
+			<value>OFF</value>
+		</property>
+		<property name="schema">
+			<value>AVM</value>
+		</property>
+	</bean>
+
+	<bean id="asciiConverter"
+		class="com.csc.fsg.life.convert.ASCIIConverter">
+		<property name="upperCase">
+			<value type="boolean">true</value>
+		</property>
+	</bean>
+
+	<bean id="cicsConverter"
+		class="com.csc.fsg.life.convert.CICSConverter">
+		<property name="upperCase">
+			<value type="boolean">true</value>
+		</property>
+	</bean>
+</beans>

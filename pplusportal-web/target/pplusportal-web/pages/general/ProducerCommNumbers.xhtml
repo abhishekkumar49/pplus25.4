@@ -1,0 +1,246 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <h:outputScript library="scripts" name="ProducerCommNumbers.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          onChangeAction();
+          enableButton();
+          enableButton();
+	  if(getById("AgentPersonalClientCentricData_SelectedRows")!=null)	
+          onLoadSelect("AgentPersonalClientCentricData");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/portal/general/ProducerCommNumbers_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.portal.general.ProducerCommNumbers" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerCommNumbersBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerCommNumbersBackingBean" value="#{ProducerCommNumbersBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerCommNumbersBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerCommNumbersBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operationCommNum" value="#{ProducerCommNumbersBackingBean.operationCommNum}" />
+        <h:inputHidden id="confirm" value="#{ProducerCommNumbersBackingBean.confirm}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AgentPersonalClientCentricDataDiv" width="75%">
+		<a name="tableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="AgentPersonalClientCentricData_SelectedRows" 
+                        value="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="AgentPersonalClientCentricData" 
+           width="75%"
+           columnClasses="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataTableModel}"
+		   page="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'AgentPersonalClientCentricData', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.contactInformationIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataGenerateCSVFile}">
+									<h:graphicImage value="$group.tableExport" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalClientCentricDataCommunicationType}" fieldName="communicationType" tableId="AgentPersonalClientCentricData" sorter="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalClientCentricDataCommunicationType" styleClass="text" value="#{row.communicationType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.agentPersonalAgentPersonalClientCentricDataCommunicationNum}" fieldName="communicationNum" tableId="AgentPersonalClientCentricData" sorter="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataSorter}"/>
+					</f:facet>
+					<s:inputText id="agentPersonalAgentPersonalClientCentricDataCommunicationNum" styleClass="text" value="#{row.communicationNum}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="AgentPersonalClientCentricDataScroller"
+								tableId="AgentPersonalClientCentricData"
+								tableComponent="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataTableComponent}"
+								rendered="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="communicationActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.communicationAction}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:selectOneMenu id="communicationAction" styleClass="textInput"   immediate="true" valueChangeListener="#{ProducerCommNumbersBackingBean.onActionChange}"  value="#{ProducerCommNumbersBackingBean.communicationAction}" 
+onchange="setFieldChange(true);;onChangeAction();this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="communicationActionSelectItems" value="#{ProducerCommNumbersBackingBean.communicationActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="communicationAction" id="communicationActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalClientCentricDataCommunicationTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.agentPersonalClientCentricDataCommunicationType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:selectOneMenu id="agentPersonalClientCentricDataCommunicationType" styleClass="textInput"   value="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricData.communicationType}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="agentPersonalClientCentricDataCommunicationTypeSelectItems" value="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricDataCommunicationTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="agentPersonalClientCentricDataCommunicationType" id="agentPersonalClientCentricDataCommunicationTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentPersonalClientCentricDataCommunicationNumLabel"
+					  value="#{msg.agentPersonalClientCentricDataCommunicationNum}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="agentPersonalClientCentricDataCommunicationNum" styleClass="textInput"  value="#{ProducerCommNumbersBackingBean.agentPersonalClientCentricData.communicationNum}"  required="false"  maxlength="50" size="32" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="agentPersonalClientCentricDataCommunicationNum" id="agentPersonalClientCentricDataCommunicationNumMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerCommNumbersBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{ProducerCommNumbersBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerCommNumbersBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{ProducerCommNumbersBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerCommNumbersBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           rendered="#{ProducerCommNumbersBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerCommNumbersBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

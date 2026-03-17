@@ -1,0 +1,1104 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="AuthorizationAppointment.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          producerAppointmentLoaSegmentAppointmentType_changed();
+          producerAppointmentLoaSegmentAloaApptStatus_changed();
+          enableButton();
+          enableActionfields();
+          disableModalFields();
+	  if(getById("AppointmentAuthorization_SelectedRows")!=null)	
+          onLoadSelect("AppointmentAuthorization");
+
+		  prepareAppointmentLOBDetailModalDialogControls();
+		  hideAppointmentLOBDetailModalDialog();
+          if (isAppointmentLOBDetailModalDialogRendered())
+          	displayAppointmentLOBDetailModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/AuthorizationAppointment_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function producerAppointmentLoaSegmentAppointmentType_changed()
+    {
+        if (getById("producerAppointmentLoaSegmentAppointmentType") == null)
+            return;
+        var fieldValue = getById("producerAppointmentLoaSegmentAppointmentType").value
+        if (fieldValue == "S")
+        {
+			var obj = getById("appointmentRecordCorporateAgentId");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("appointmentRecordCorporateAgentId");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+    }
+
+    
+    function producerAppointmentLoaSegmentAloaApptStatus_changed()
+    {
+        if (getById("producerAppointmentLoaSegmentAloaApptStatus") == null)
+            return;
+        var fieldValue = getById("producerAppointmentLoaSegmentAloaApptStatus").value
+        if (fieldValue == "A")
+        {
+            var obj = getById("producerAppointmentLoaSegmentAloaTerminationDate");
+            if (obj != null) {
+               disableDate("producerAppointmentLoaSegmentAloaTerminationDate");
+            }
+        }
+		else {
+			var obj = getById("producerAppointmentLoaSegmentAloaTerminationDate");
+            if (obj != null) {
+                enableDate("producerAppointmentLoaSegmentAloaTerminationDate");
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("producerAppointmentLoaSegmentAloaTerminationReason");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("producerAppointmentLoaSegmentAloaTerminationReason");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "T")
+        {
+			var obj = getById("producerAppointmentLoaSegmentAloaTerminationDate");
+            if (obj != null) {
+                enableDate("producerAppointmentLoaSegmentAloaTerminationDate");
+            }
+        }
+		else {
+            var obj = getById("producerAppointmentLoaSegmentAloaTerminationDate");
+            if (obj != null) {
+               disableDate("producerAppointmentLoaSegmentAloaTerminationDate");
+            }
+        } 
+
+        if (fieldValue == "T")
+        {
+			var obj = getById("producerAppointmentLoaSegmentAloaTerminationReason");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        }
+		else {
+            var obj = getById("producerAppointmentLoaSegmentAloaTerminationReason");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.AuthorizationAppointment" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{AuthorizationAppointmentBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="AuthorizationAppointmentBackingBean" value="#{AuthorizationAppointmentBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{AuthorizationAppointmentBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{AuthorizationAppointmentBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{AuthorizationAppointmentBackingBean.operation}" />
+        <h:inputHidden id="confirm" value="#{AuthorizationAppointmentBackingBean.confirm}" />
+        <h:inputHidden id="ans" value="#{AuthorizationAppointmentBackingBean.ans}" />
+        <h:inputHidden id="loaStatus" value="#{AuthorizationAppointmentBackingBean.loaStatus}" />
+        <h:inputHidden id="caFcStatus" value="#{AuthorizationAppointmentBackingBean.caFcStatus}" />
+        <h:inputHidden id="terminatedCaFc" value="#{AuthorizationAppointmentBackingBean.terminatedCaFc}" />
+        <h:inputHidden id="submitStatus" value="#{AuthorizationAppointmentBackingBean.submitStatus}" />
+        <h:inputHidden id="updateCaFc" value="#{AuthorizationAppointmentBackingBean.updateCaFc}" />
+        <h:inputHidden id="validateStatus" value="#{AuthorizationAppointmentBackingBean.validateStatus}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Support_Group"/>
+		<table  id="support_Group"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Active"/>
+		<table  id="active"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="checkActiveLabel"
+					  value="#{msg.checkActive}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="checkActive" value="#{AuthorizationAppointmentBackingBean.checkActive}" immediate="true" valueChangeListener="#{AuthorizationAppointmentBackingBean.onCheckActiveChange}"   
+					>
+						<p:ajax id="checkActiveAjaxSupport" event="click" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete="onLoadMain(); setFieldChange(true);onAjaxComplete()" />
+					</s:selectBooleanCheckbox>
+
+					<p:message for="checkActive" id="checkActiveMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="apptIndicatorFieldLabel"
+					  value="#{msg.apptIndicatorField}"
+					/>
+				</td>
+				<td colspan="7" class="fieldMarker">
+ 					<s:inputText id="apptIndicatorField" styleClass="text" value="#{AuthorizationAppointmentBackingBean.apptIndicatorField}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="apptIndicatorField" id="apptIndicatorFieldMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="AppointmentAuthorizationDiv" width="97%">
+		<a name="appointmentIndex"/>
+        <div style="visibility: hidden">
+           <h:inputText id="AppointmentAuthorization_SelectedRows" 
+                        value="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSelectedRows}"
+                        immediate="true" 
+                        valueChangeListener="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSelectedRowChanged}" >
+							<p:ajax id="appointmentIndexAjaxSupport" event="change" process="@this" update="@form,:errorMessages" onstart="saveScroll(); onAjaxSubmit()" oncomplete="restoreScroll(); onLoadMain(); onAjaxComplete();setFieldChange(true);" />
+            </h:inputText>                                         
+        </div>
+  <div id="scrollContainer" style="max-height: 250px; overflow-y: auto;">
+        <a:dataTable id="AppointmentAuthorization" 
+           width="97%"
+           columnClasses="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+ 		  styleClass="scrollableTable"
+		   value="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationTableModel}"
+
+		   rowOnClick="selectRow(this, 'AppointmentAuthorization', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.appointmentIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{AuthorizationAppointmentBackingBean.generateExcelFileToExportAppointmentAuthorizationData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.appointmentAuthorizationStateCode}" fieldName="stateCode" tableId="AppointmentAuthorization" sorter="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSorter}"/>
+					</f:facet>
+					<s:inputText id="appointmentAuthorizationStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.appointmentAuthorizationStatutoryCompanyCode}" fieldName="statutoryCompanyCode" tableId="AppointmentAuthorization" sorter="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSorter}"/>
+					</f:facet>
+					<s:inputText id="appointmentAuthorizationStatutoryCompanyCode" styleClass="text" value="#{row.statutoryCompanyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.appointmentAuthorizationAppointmentType}" fieldName="appointmentType" tableId="AppointmentAuthorization" sorter="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSorter}"/>
+					</f:facet>
+					<s:inputText id="appointmentAuthorizationAppointmentType" styleClass="text" value="#{row.appointmentType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.appointmentAuthorizationLOA}" fieldName="LOA" tableId="AppointmentAuthorization" sorter="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSorter}"/>
+					</f:facet>
+					<s:inputText id="appointmentAuthorizationLOA" styleClass="text" value="#{row.LOA}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.appointmentAuthorizationApptStatus}" fieldName="apptStatus" tableId="AppointmentAuthorization" sorter="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSorter}"/>
+					</f:facet>
+					<s:inputText id="appointmentAuthorizationApptStatus" styleClass="text" value="#{row.apptStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.appointmentAuthorizationApptEffectiveDate}" fieldName="apptEffectiveDate" tableId="AppointmentAuthorization" sorter="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.apptEffectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.appointmentAuthorizationApptTermDate}" fieldName="apptTermDate" tableId="AppointmentAuthorization" sorter="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.apptTermDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.appointmentAuthorizationApptRequestStatus}" fieldName="apptRequestStatus" tableId="AppointmentAuthorization" sorter="#{AuthorizationAppointmentBackingBean.appointmentAuthorizationSorter}"/>
+					</f:facet>
+					<s:inputText id="appointmentAuthorizationApptRequestStatus" styleClass="text" value="#{row.apptRequestStatus}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<h:panelGroup layout="block" />
+			</f:facet>
+		</a:dataTable>
+  </div>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="actionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.action}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="action" styleClass="textInput"   immediate="true" valueChangeListener="#{AuthorizationAppointmentBackingBean.onActionChange}"  value="#{AuthorizationAppointmentBackingBean.action}" 
+>
+						<f:selectItems id="actionSelectItems" value="#{AuthorizationAppointmentBackingBean.actionOptions}"/>
+						<p:ajax id="actionAjaxSupport" event="change" process="@this" update="@form,:errorMessages,:appointmentLOBDetailModalDialogForm" onstart="onAjaxSubmit()" oncomplete="setFieldChange(true);onAjaxComplete();onLoadMain();" />
+					</s:selectOneMenu>
+
+					<p:message for="action" id="actionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="95%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.keyInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Appointment_Group"/>
+		<table  id="appointment_Group"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentStateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerAppointmentLoaSegmentStateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerAppointmentLoaSegmentStateCode" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.stateCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerAppointmentLoaSegmentStateCodeSelectItems" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegmentStateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerAppointmentLoaSegmentStateCode" id="producerAppointmentLoaSegmentStateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentStatutoryCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerAppointmentLoaSegmentStatutoryCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerAppointmentLoaSegmentStatutoryCompanyCode" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.statutoryCompanyCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerAppointmentLoaSegmentStatutoryCompanyCodeSelectItems" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegmentStatutoryCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerAppointmentLoaSegmentStatutoryCompanyCode" id="producerAppointmentLoaSegmentStatutoryCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentAppointmentTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerAppointmentLoaSegmentAppointmentType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerAppointmentLoaSegmentAppointmentType" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.appointmentType}" 
+onchange="setFieldChange(true);producerAppointmentLoaSegmentAppointmentType_changed();enableButton();
+;">
+						<f:selectItems id="producerAppointmentLoaSegmentAppointmentTypeSelectItems" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegmentAppointmentTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerAppointmentLoaSegmentAppointmentType" id="producerAppointmentLoaSegmentAppointmentTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentAloaCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerAppointmentLoaSegmentAloaCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerAppointmentLoaSegmentAloaCode" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.aloaCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerAppointmentLoaSegmentAloaCodeSelectItems" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegmentAloaCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerAppointmentLoaSegmentAloaCode" id="producerAppointmentLoaSegmentAloaCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentAloaEffectiveDateLabel"
+					  value="#{msg.producerAppointmentLoaSegmentAloaEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerAppointmentLoaSegmentAloaEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerAppointmentLoaSegmentAloaEffectiveDate_DateWidget"
+                                value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.aloaEffectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                immediate="true"
+                                valueChangeListener="#{AuthorizationAppointmentBackingBean.onEffectiveDateChange}"
+                                onchange="setFieldChange(true);;enableButton();
+;this.form.onsubmit();this.form.submit();">
+                                    <p:ajax event="dateSelect" onstart=" onAjaxSubmit();" oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;onAjaxComplete();var thisForm=getById(this.source).form;thisForm.onsubmit();thisForm.submit();" />
+                    </s:calendar>
+
+					<p:message for="producerAppointmentLoaSegmentAloaEffectiveDate" id="producerAppointmentLoaSegmentAloaEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentAloaApptStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerAppointmentLoaSegmentAloaApptStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerAppointmentLoaSegmentAloaApptStatus" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.aloaApptStatus}" 
+onchange="setFieldChange(true);producerAppointmentLoaSegmentAloaApptStatus_changed();enableButton();
+;">
+						<f:selectItems id="producerAppointmentLoaSegmentAloaApptStatusSelectItems" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegmentAloaApptStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerAppointmentLoaSegmentAloaApptStatus" id="producerAppointmentLoaSegmentAloaApptStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="appointmentRecordCorporateAgentIdLabel"
+					  value="#{msg.appointmentRecordCorporateAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="appointmentRecordCorporateAgentId" styleClass="textInput"  value="#{AuthorizationAppointmentBackingBean.appointmentRecord.corporateAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="appointmentRecordCorporateAgentId" id="appointmentRecordCorporateAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentAloaTerminationDateLabel"
+					  value="#{msg.producerAppointmentLoaSegmentAloaTerminationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerAppointmentLoaSegmentAloaTerminationDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerAppointmentLoaSegmentAloaTerminationDate_DateWidget"
+                                value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.aloaTerminationDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerAppointmentLoaSegmentAloaTerminationDate" id="producerAppointmentLoaSegmentAloaTerminationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentAloaTerminationReasonLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerAppointmentLoaSegmentAloaTerminationReason}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerAppointmentLoaSegmentAloaTerminationReason" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.aloaTerminationReason}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerAppointmentLoaSegmentAloaTerminationReasonSelectItems" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegmentAloaTerminationReasonOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerAppointmentLoaSegmentAloaTerminationReason" id="producerAppointmentLoaSegmentAloaTerminationReasonMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="appointmentRecordCorporateAgentLicenseNoLabel"
+					  value="#{msg.appointmentRecordCorporateAgentLicenseNo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="appointmentRecordCorporateAgentLicenseNo" styleClass="text" value="#{AuthorizationAppointmentBackingBean.appointmentRecord.corporateAgentLicenseNo}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="appointmentRecordCorporateAgentLicenseNo" id="appointmentRecordCorporateAgentLicenseNoMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="residentLabel"
+					  value="#{msg.resident}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="resident" styleClass="text" value="#{AuthorizationAppointmentBackingBean.resident}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="resident" id="residentMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentApptSubmitDateLabel"
+					  value="#{msg.producerAppointmentLoaSegmentApptSubmitDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerAppointmentLoaSegmentApptSubmitDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerAppointmentLoaSegmentApptSubmitDate_DateWidget"
+                                value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.apptSubmitDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerAppointmentLoaSegmentApptSubmitDate" id="producerAppointmentLoaSegmentApptSubmitDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentApptRequestStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerAppointmentLoaSegmentApptRequestStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerAppointmentLoaSegmentApptRequestStatus" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.apptRequestStatus}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerAppointmentLoaSegmentApptRequestStatusSelectItems" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegmentApptRequestStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerAppointmentLoaSegmentApptRequestStatus" id="producerAppointmentLoaSegmentApptRequestStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentApptCompDateLabel"
+					  value="#{msg.producerAppointmentLoaSegmentApptCompDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerAppointmentLoaSegmentApptCompDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerAppointmentLoaSegmentApptCompDate_DateWidget"
+                                value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.apptCompDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerAppointmentLoaSegmentApptCompDate" id="producerAppointmentLoaSegmentApptCompDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="appointmentRecordUserAreaLabel"
+					  value="#{msg.appointmentRecordUserArea}"
+					/>
+				</td>
+				<td colspan="9" class="fieldMarker">
+					<s:inputText id="appointmentRecordUserArea" styleClass="textInput"  value="#{AuthorizationAppointmentBackingBean.appointmentRecord.userArea}"  required="false"  maxlength="60" size="106" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="appointmentRecordUserArea" id="appointmentRecordUserAreaMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentUserAreaLabel"
+					  value="#{msg.producerAppointmentLoaSegmentUserArea}"
+					/>
+				</td>
+				<td colspan="9" class="fieldMarker">
+					<s:inputText id="producerAppointmentLoaSegmentUserArea" styleClass="textInput"  value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.userArea}"  required="false"  maxlength="60" size="106" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerAppointmentLoaSegmentUserArea" id="producerAppointmentLoaSegmentUserAreaMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="appointmentRecordLastChangeOperatorLabel"
+					  value="#{msg.appointmentRecordLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="appointmentRecordLastChangeOperator" styleClass="text" value="#{AuthorizationAppointmentBackingBean.appointmentRecord.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="appointmentRecordLastChangeOperator" id="appointmentRecordLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentLastChangeOperatorLabel"
+					  value="#{msg.producerAppointmentLoaSegmentLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerAppointmentLoaSegmentLastChangeOperator" styleClass="text" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerAppointmentLoaSegmentLastChangeOperator" id="producerAppointmentLoaSegmentLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="appointmentRecordLastChangeDateLabel"
+					  value="#{msg.appointmentRecordLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="appointmentRecordLastChangeDate" value="#{AuthorizationAppointmentBackingBean.appointmentRecord.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="appointmentRecordLastChangeDate" id="appointmentRecordLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerAppointmentLoaSegmentLastChangeDateLabel"
+					  value="#{msg.producerAppointmentLoaSegmentLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerAppointmentLoaSegmentLastChangeDate" value="#{AuthorizationAppointmentBackingBean.producerAppointmentLoaSegment.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="producerAppointmentLoaSegmentLastChangeDate" id="producerAppointmentLoaSegmentLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<p:commandButton id="add" widgetVar="add_ButtonWidget" styleClass="button"   action="#{AuthorizationAppointmentBackingBean.processAdd}" value="#{msg.add}"  immediate="false"  update="@form,:errorMessages,:appointmentLOBDetailModalDialogForm" oncomplete="onLoadMain(); onAjaxComplete()" />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="export" styleClass="button"  action="#{AuthorizationAppointmentBackingBean.processExport}" value="#{msg.export}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{AuthorizationAppointmentBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{AuthorizationAppointmentBackingBean.validateSubmitEvent}" 
+           rendered="#{AuthorizationAppointmentBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{AuthorizationAppointmentBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{AuthorizationAppointmentBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{AuthorizationAppointmentBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           actionListener="#{AuthorizationAppointmentBackingBean.validateDeleteEvent}" 
+           rendered="#{AuthorizationAppointmentBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{AuthorizationAppointmentBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{AuthorizationAppointmentBackingBean}" dialogId="appointmentLOBDetailModalDialog" cappedDialogId="AppointmentLOBDetailModalDialog" title="Appointment Detail">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.appointmentDetailGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AppointmentLOBDetail"/>
+		<table  id="appointmentLOBDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="loaCodeLabel"
+					  value="#{msg.loaCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="loaCode" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.loaCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="loaCodeSelectItems" value="#{AuthorizationAppointmentBackingBean.loaCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="loaCode" id="loaCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{AuthorizationAppointmentBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="statusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.status}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="status" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.status}" 
+onchange="setFieldChange(true);;disableModalFields();
+;">
+						<f:selectItems id="statusSelectItems" value="#{AuthorizationAppointmentBackingBean.statusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="status" id="statusMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="terminationDateLabel"
+					  value="#{msg.terminationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="terminationDate"
+                                style="white-space:nowrap"
+                                widgetVar="terminationDate_DateWidget"
+                                value="#{AuthorizationAppointmentBackingBean.terminationDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="terminationDate" id="terminationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="terminationReasonLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.terminationReason}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="terminationReason" styleClass="textInput"   value="#{AuthorizationAppointmentBackingBean.terminationReason}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="terminationReasonSelectItems" value="#{AuthorizationAppointmentBackingBean.terminationReasonOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="terminationReason" id="terminationReasonMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="loaComments"/>
+		<table  id="loaComments"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commentsLabel"
+					  value="#{msg.comments}"
+					/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					<s:inputText id="comments" styleClass="textInput"  value="#{AuthorizationAppointmentBackingBean.comments}"  required="false"  maxlength="60" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="comments" id="commentsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199, ENH1273, ENH1291 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBRO">
+	
+	<resultMap id="TOBROResult" type="TOBRO">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="errorCode" column="ERROR_CODE" />
+		<result property="userArea" column="USER_AREA" />
+		<result property="severityCode" column="SEVERITY_CODE" />
+		<result property="statusIndicator" column="STATUS_INDICATOR" />
+		<result property="errorMessage" column="ERROR_MESSAGE" />
+	</resultMap>
+	
+	<resultMap id="TOBRO_ERROR_MESSAGES_Result" type="TOBRO">
+		<result property="errorCode" column="ERROR_CODE" />
+		<result property="errorMessage" column="ERROR_MESSAGE" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromTOBRO" resultMap="TOBROResult" parameterType="TOBRO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(ERROR_CODE) as ERROR_CODE,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			SEVERITY_CODE,	
+			STATUS_INDICATOR,	
+			RTRIM(ERROR_MESSAGE) as ERROR_MESSAGE	
+		FROM ${schema}.TOBRO WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			ERROR_CODE = #{errorCode} 			
+	</select>
+	
+	<select id="selectListFromTOBRO" resultMap="TOBROResult" parameterType="TOBRO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(ERROR_CODE) as ERROR_CODE,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			SEVERITY_CODE,	
+			STATUS_INDICATOR,	
+			RTRIM(ERROR_MESSAGE) as ERROR_MESSAGE	
+		FROM ${schema}.TOBRO
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="errorCode != null">
+        	 	AND ERROR_CODE = #{errorCode}
+    		</if>
+    	    <if test="userArea != null">
+        	 	AND USER_AREA = #{userArea}
+    		</if>
+    	    <if test="severityCode != null">
+        	 	AND SEVERITY_CODE = #{severityCode}
+    		</if>
+    	    <if test="statusIndicator != null">
+        	 	AND STATUS_INDICATOR = #{statusIndicator}
+    		</if>
+    	    <if test="errorMessage != null">
+        	 	AND ERROR_MESSAGE = #{errorMessage}
+    		</if>
+    	  </where>
+	</select>
+	
+	<select id="selectErrorMessagesFromTOBROByCompanyCodeAndErrorCodes" resultMap="TOBRO_ERROR_MESSAGES_Result" parameterType="TOBRO">
+		SELECT 
+			ERROR_CODE,
+			ERROR_MESSAGE	
+		FROM ${schema}.TOBRO
+		<where>
+			<foreach item="item" collection="errorCodeList" open="(" separator="OR" close=")"> 
+       			ERROR_CODE = #{item} 
+  			</foreach> 
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    
+		</where>
+		
+	</select>
+	
+	<select id="selectErrorMessagesFromTOBROByErrorCodes" resultMap="TOBRO_ERROR_MESSAGES_Result" parameterType="TOBRO">
+		SELECT DISTINCT
+			ERROR_CODE,
+			ERROR_MESSAGE	
+		FROM ${schema}.TOBRO
+		<where>
+			<foreach item="item" collection="errorCodeList" open="(" separator="OR" close=")"> 
+       			ERROR_CODE = #{item} 
+  			</foreach> 
+		</where>
+		</select>
+</mapper>

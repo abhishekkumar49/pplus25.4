@@ -1,0 +1,886 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="DebtManagementGroup.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchTypeOnChange();
+          enableSearchBtn();
+          onChangeSelectAll(this);
+          enableSelectAll();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/organization/DebtManagementGroupsAdd_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.organization.DebtManagementGroupsAdd" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{DebtManagementGroupBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="DebtManagementGroupBackingBean" value="#{DebtManagementGroupBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{DebtManagementGroupBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{DebtManagementGroupBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="page" value="#{DebtManagementGroupBackingBean.page}" />
+        <h:inputHidden id="previousPage" value="#{DebtManagementGroupBackingBean.previousPage}" />
+        <h:inputHidden id="disabledRecordCount" value="#{DebtManagementGroupBackingBean.disabledRecordCount}" />
+        <h:inputHidden id="totalRecordCount" value="#{DebtManagementGroupBackingBean.totalRecordCount}" />
+        <h:inputHidden id="selectedRecordCount" value="#{DebtManagementGroupBackingBean.selectedRecordCount}" />
+        <h:inputHidden id="selectAllClicked" value="#{DebtManagementGroupBackingBean.selectAllClicked}" />
+        <h:inputHidden id="selectedRecordsCount" value="#{DebtManagementGroupBackingBean.selectedRecordsCount}" />
+        <h:inputHidden id="totalRecordsCount" value="#{DebtManagementGroupBackingBean.totalRecordsCount}" />
+        <h:inputHidden id="totalRecordsRemoved" value="#{DebtManagementGroupBackingBean.totalRecordsRemoved}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageNavigation"/>
+		<table  id="pageNavigation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="listNameNumber"/>
+		<table  id="listNameNumber"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupNumberDisplayLabel"
+					  value="#{msg.groupNumberDisplay}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="groupNumberDisplay" styleClass="text" value="#{DebtManagementGroupBackingBean.groupNumberDisplay}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="groupNumberDisplay" id="groupNumberDisplayMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupNameDisplayLabel"
+					  value="#{msg.groupNameDisplay}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="groupNameDisplay" styleClass="text" value="#{DebtManagementGroupBackingBean.groupNameDisplay}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="groupNameDisplay" id="groupNameDisplayMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="80%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.searchProducersToAddToGroupGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="searchProducer"/>
+		<table  id="searchProducer"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="searchType" styleClass="textInput"   immediate="true" valueChangeListener="#{DebtManagementGroupBackingBean.searchTypeOnChange}"  value="#{DebtManagementGroupBackingBean.searchType}" 
+onchange="setFieldChange(true);;searchTypeOnChange();
+;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="searchTypeSelectItems" value="#{DebtManagementGroupBackingBean.searchTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="taxIdLabel"
+					  value="#{msg.taxId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="taxId" styleClass="textInput"  value="#{DebtManagementGroupBackingBean.taxId}"  required="false"  maxlength="9" size="11" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableSearchBtn();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="taxId" id="taxIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="corpNameLabel"
+					  value="#{msg.corpName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="corpName" styleClass="textInput"  value="#{DebtManagementGroupBackingBean.corpName}"  required="false"  maxlength="46" size="53" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableSearchBtn();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="corpName" id="corpNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerIdLabel"
+					  value="#{msg.producerId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerId" styleClass="textInput"  value="#{DebtManagementGroupBackingBean.producerId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableSearchBtn();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerId" id="producerIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+					<h:commandButton id="searchProdBtn" styleClass="button"  action="#{DebtManagementGroupBackingBean.searchProducerButton}" value="#{msg.searchProdBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectAllLabel"
+					  value="#{msg.selectAll}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="selectAll" value="#{DebtManagementGroupBackingBean.selectAll}" immediate="true" valueChangeListener="#{DebtManagementGroupBackingBean.selectAllChanged}"  onclick="setFieldChange(true);;onChangeSelectAll(this);
+;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAll" id="selectAllMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="MprAprAprpfModelDiv" width="80%">
+		<a name="DebtManagementGroupAddSearchIndex"/>
+        <a:dataTable id="MprAprAprpfModel" 
+           width="80%"
+           columnClasses="#{DebtManagementGroupBackingBean.mprAprAprpfModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{DebtManagementGroupBackingBean.mprAprAprpfModelTableModel}"
+		   page="#{DebtManagementGroupBackingBean.mprAprAprpfModelDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerDetailsGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.mprAprAprpfModelAllProducer}" fieldName="allProducer" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="mprAprAprpfModelAllProducer" value="#{row.allProducer}" inTable="true" immediate="true" valueChangeListener="#{DebtManagementGroupBackingBean.producerSelectedToAdd}" 
+					>
+						<p:ajax id="mprAprAprpfModelAllProducerAjaxSupport" event="click" process="@this" update="@form,:errorMessages" onstart="onAjaxSubmit()" oncomplete=" setFieldChange(true);onAjaxComplete()" />
+					</s:selectBooleanCheckbox>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.mprAprAprpfModelCompanyCode}" fieldName="companyCode" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="mprAprAprpfModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.mprAprAprpfModelProducerId}" fieldName="producerId" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="mprAprAprpfModelProducerId" styleClass="text" value="#{row.producerId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.mprAprAprpfModelProducerName}" fieldName="producerName" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="mprAprAprpfModelProducerName" styleClass="text" value="#{row.producerName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.mprAprAprpfModelMstrAgentId}" fieldName="mstrAgentId" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="mprAprAprpfModelMstrAgentId" styleClass="text" value="#{row.mstrAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.mprAprAprpfModelDebtManagementGroup}" fieldName="debtManagementGroup" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="mprAprAprpfModelDebtManagementGroup" styleClass="text" value="#{row.debtManagementGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.mprAprAprpfModelPrimaryBalance}" fieldName="primaryBalance" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="mprAprAprpfModelPrimaryBalance" styleClass="text" value="#{row.primaryBalance}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.mprAprAprpfModelDeficitBalanceBegan}" fieldName="deficitBalanceBegan" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.deficitBalanceBegan}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.mprAprAprpfModelPayeeInd}" fieldName="payeeInd" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="mprAprAprpfModelPayeeInd" styleClass="text" value="#{row.payeeInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.mprAprAprpfModelHoldCode}" fieldName="holdCode" tableId="MprAprAprpfModel" sorter="#{DebtManagementGroupBackingBean.mprAprAprpfModelSorter}"/>
+					</f:facet>
+					<s:inputText id="mprAprAprpfModelHoldCode" styleClass="text" value="#{row.holdCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="MprAprAprpfModelScroller"
+								tableId="MprAprAprpfModel"
+								tableComponent="#{DebtManagementGroupBackingBean.mprAprAprpfModelTableComponent}"
+								rendered="#{DebtManagementGroupBackingBean.mprAprAprpfModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="backToIndex"/>
+		<table  id="backToIndex"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="87%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" align="center" class="fieldMarker">
+					<h:commandButton id="backToIndexBtn" styleClass="button"  action="#{DebtManagementGroupBackingBean.backToIndexButton}" value="#{msg.backToIndexBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{DebtManagementGroupBackingBean.processSubmit}" 
+           actionListener="#{DebtManagementGroupBackingBean.validateSubmitEvent}" 
+           rendered="#{DebtManagementGroupBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{DebtManagementGroupBackingBean.processCancel}" 
+           rendered="#{DebtManagementGroupBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           actionListener="#{DebtManagementGroupBackingBean.validateDeleteEvent}" 
+           rendered="#{DebtManagementGroupBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{DebtManagementGroupBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

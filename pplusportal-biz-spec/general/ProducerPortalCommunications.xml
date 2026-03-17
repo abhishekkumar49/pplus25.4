@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XML Spy v4.4 U (http://www.xmlspy.com) by Christine Martyn (CSC Financial Services Group) -->
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY" menu="main.home" menuitem="Contact Information" name="Producer Contact Information" trx=" " functional.area="producer" business.function="maintenance" business.event="demographics">
+	<revision.history/>
+	<dev.details.uc axPackage="general" custom.init.code="initCustom()" generateBO="N" generateService="N" id="ProducerCommNumbers">
+		<custom.include name="ProducerCommNumbers.js" type="javascript"/>
+		<business.object name="AgentPersonal" package="producer"/>
+		<business.object name="AgentPersonalClientCentricData" package="producer"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N" updateable="N"/>
+			<error.events applicable="N" updateable="N"/>
+			<history reversable="N" type="Maintenance"/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="hiddenGroup">
+			<field controltype="text" datatype="text" name="operationCommNum" picsize="80" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+			<field name="confirm" readonly="no" properties="optional" picsize="10" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+			</field>
+		</group>
+		<group name="tableGroup" occurrence="99">
+			<field controltype="text" datatype="text" label="Contact Type" name="AgentPersonal.AgentPersonalClientCentricData.communicationType" picsize="2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<allowable.values ref="ACORDCommunicationType"/>
+			</field>
+			<field controltype="text" datatype="text" label="Contact Information" name="AgentPersonal.AgentPersonalClientCentricData.communicationNum" picsize="50" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<allowable.values/>
+			</field>
+		</group>
+		<group name="clientCentricDataDetailGroup">
+			<field controltype="dropdown" datatype="text" label="Select Action" name="communicationAction" picsize="1" properties="required" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="ActionRule"/>
+				<conditions>
+					<custom.cond function="onChangeAction()" type="javascript" action="onchange"></custom.cond>
+					<custom.cond function="onActionChange" type="java" action="onchange"></custom.cond>
+				</conditions>
+				
+			</field>
+			<field controltype="dropdown" datatype="text" label="Contact Type" name="AgentPersonalClientCentricData.communicationType" picsize="2" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="ACORDCommunicationType"/>
+				<conditions>
+					<custom.cond action="onchange" function="enableButton()" type="javascript"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Contact Information" name="AgentPersonalClientCentricData.communicationNum" picsize="50" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond action="onchange" function="enableButton()" type="javascript"/>
+				</conditions>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page delete="Y" dynamic.title="N" reset="Y" submit="Y" title="Agent Self-Service - Contact Information" topOfPage="Y">
+				<standard.buttons>
+					<submit action="processSubmit()" available="Y" onclick="onSubmit()"/>
+					<cancel action="processCancel()" onclick="onCancel()"/>
+					<delete action="processDelete()" available="Y" onclick="onDelete()"/>
+				</standard.buttons>
+				<pgroup layout="1col" name="hiddenGroup" vspace.before="1">
+					<pfield hide="Y" name="operationCommNum"/>
+					<pfield hide="Y" name="confirm"/>
+				</pgroup>
+				<!--Contact Information-->
+				<pgroup label="Contact Information Index" layout="table" name="tableGroup" table.pageable="Y" table.rows="10" width="75%" heading="Y">
+						<pfield name="AgentPersonal.AgentPersonalClientCentricData.communicationType" width="25%"/>
+						<pfield name="AgentPersonal.AgentPersonalClientCentricData.communicationNum" width="20%"/>
+						<dev.details.pgroup postSelectionCallback="loadComponents" selection="single" use.selection.event="Y"/>
+					</pgroup>
+					<pgroup layout="composite.group">
+						<pgroup align="center" label="Comm Number Information" layout="1col" name="clientCentricDataDetailGroup" vspace.before="1">
+							<next.field/>
+							<pfield align="left" name="communicationAction" flip="N" />
+							<pfield align="left" name="AgentPersonalClientCentricData.communicationType"/>
+							<pfield align="left" name="AgentPersonalClientCentricData.communicationNum" visible.picsize="18"/>
+						</pgroup>
+					</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

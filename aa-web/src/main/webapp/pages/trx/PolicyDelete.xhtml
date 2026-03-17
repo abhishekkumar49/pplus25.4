@@ -1,0 +1,570 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyDelete.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          setDate(this);
+          enableButton();
+          enableButton();
+	  if(getById("BetrxModel_SelectedRows")!=null)	
+          onLoadSelect("BetrxModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/help/trx/PolicyDelete_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.aa.trx.PolicyDelete" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyDeleteBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyDeleteBackingBean" value="#{PolicyDeleteBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyDeleteBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyDeleteBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{PolicyDeleteBackingBean.operation}" />
+        <h:inputHidden id="selectRow" value="#{PolicyDeleteBackingBean.selectRow}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="BetrxModelDiv" width="90%">
+		<a name="IndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="BetrxModel_SelectedRows" 
+                        value="#{PolicyDeleteBackingBean.betrxModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyDeleteBackingBean.betrxModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="BetrxModel" 
+           width="90%"
+           columnClasses="#{PolicyDeleteBackingBean.betrxModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{PolicyDeleteBackingBean.betrxModelTableModel}"
+		   page="#{PolicyDeleteBackingBean.betrxModelDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'BetrxModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.policyDeleteIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyDeleteBackingBean.generateExcelFileToExportBetrxModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.betrxModelCompanyCode}" fieldName="companyCode" tableId="BetrxModel" sorter="#{PolicyDeleteBackingBean.betrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="betrxModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.betrxModelPolicyNumber}" fieldName="policyNumber" tableId="BetrxModel" sorter="#{PolicyDeleteBackingBean.betrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="betrxModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.betrxModelTrxCode}" fieldName="trxCode" tableId="BetrxModel" sorter="#{PolicyDeleteBackingBean.betrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="betrxModelTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.betrxModelProcessDate}" fieldName="processDate" tableId="BetrxModel" sorter="#{PolicyDeleteBackingBean.betrxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.betrxModelEffectiveDate}" fieldName="effectiveDate" tableId="BetrxModel" sorter="#{PolicyDeleteBackingBean.betrxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.betrxModelReversalCode}" fieldName="reversalCode" tableId="BetrxModel" sorter="#{PolicyDeleteBackingBean.betrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="betrxModelReversalCode" styleClass="text" value="#{row.reversalCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.betrxModelCycleNumber}" fieldName="cycleNumber" tableId="BetrxModel" sorter="#{PolicyDeleteBackingBean.betrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="betrxModelCycleNumber" styleClass="text" value="#{row.cycleNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="BetrxModelScroller"
+								tableId="BetrxModel"
+								tableComponent="#{PolicyDeleteBackingBean.betrxModelTableComponent}"
+								rendered="#{PolicyDeleteBackingBean.betrxModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="30%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addRecord" styleClass="button"  action="#{PolicyDeleteBackingBean.initiateAddProcess}" value="#{msg.addRecord}" immediate="false"    />
+						<p:tooltip for="addRecord" value="#{msg.addRecord__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="cloneRecord" styleClass="button"  action="#{PolicyDeleteBackingBean.initiateCloneProcess}" value="#{msg.cloneRecord}" immediate="false"    />
+						<p:tooltip for="cloneRecord" value="#{msg.cloneRecord__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cycleNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.cycleNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="cycleNumber" styleClass="textInput"  value="#{PolicyDeleteBackingBean.cycleNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="cycleNumber" id="cycleNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.companyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyCode" styleClass="textInput"  value="#{PolicyDeleteBackingBean.companyCode}"  required="#{!empty param['mainform:Submit']}"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="companyCode" id="companyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.policyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber" styleClass="textInput"  value="#{PolicyDeleteBackingBean.policyNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber" id="policyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.trxCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="trxCode" styleClass="textInput"   value="#{PolicyDeleteBackingBean.trxCode}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="trxCodeSelectItems" value="#{PolicyDeleteBackingBean.trxCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="trxCode" id="trxCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reversalCodeLabel"
+					  value="#{msg.reversalCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="reversalCode" value="#{PolicyDeleteBackingBean.reversalCode}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="reversalCode" id="reversalCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{PolicyDeleteBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;setDate(this);">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;setDate(this);" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.processDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processDate"
+                                style="white-space:nowrap"
+                                widgetVar="processDate_DateWidget"
+                                value="#{PolicyDeleteBackingBean.processDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;;" />
+                    </s:calendar>
+
+					<p:message for="processDate" id="processDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="origProcessDateLabel"
+					  value="#{msg.origProcessDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="origProcessDate"
+                                style="white-space:nowrap"
+                                widgetVar="origProcessDate_DateWidget"
+                                value="#{PolicyDeleteBackingBean.origProcessDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="origProcessDate" id="origProcessDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productCode1Label"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.productCode1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productCode1" styleClass="textInput"   value="#{PolicyDeleteBackingBean.productCode1}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="productCode1SelectItems" value="#{PolicyDeleteBackingBean.productCode1Options}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productCode1" id="productCode1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originatorCodeLabel"
+					  value="#{msg.originatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="originatorCode" styleClass="textInput"  value="#{PolicyDeleteBackingBean.originatorCode}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="originatorCode" id="originatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupIndCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.groupIndCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="groupIndCode" styleClass="textInput"   value="#{PolicyDeleteBackingBean.groupIndCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="groupIndCodeSelectItems" value="#{PolicyDeleteBackingBean.groupIndCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="groupIndCode" id="groupIndCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmationIdIndLabel"
+					  value="#{msg.confirmationIdInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="confirmationIdInd" value="#{PolicyDeleteBackingBean.confirmationIdInd}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="confirmationIdInd" id="confirmationIdIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmationIdLabel"
+					  value="#{msg.confirmationId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="confirmationId" styleClass="textInput"  value="#{PolicyDeleteBackingBean.confirmationId}"  required="false"  maxlength="11" size="14" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="confirmationId" id="confirmationIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="3" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="6">
+					<div class="compositeGroupTitle"> #{msg.keyChangeInfoGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="oldPolicyNumberLabel"
+					  value="#{msg.oldPolicyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="oldPolicyNumber" styleClass="textInput"  value="#{PolicyDeleteBackingBean.oldPolicyNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="oldPolicyNumber" id="oldPolicyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="newPolicyNumberLabel"
+					  value="#{msg.newPolicyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="newPolicyNumber" styleClass="textInput"  value="#{PolicyDeleteBackingBean.newPolicyNumber}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="newPolicyNumber" id="newPolicyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyDeleteBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{PolicyDeleteBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PolicyDeleteBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{PolicyDeleteBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyDeleteBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           rendered="#{PolicyDeleteBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyDeleteBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

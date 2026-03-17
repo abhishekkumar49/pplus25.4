@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1273, PPLUS-3303, PPLUS-3304 -->
+
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="POLHIST_VALIDATION">
+
+<resultMap id="POLHISTVALIDATIONResult" type="POLHISTVALIDATION">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="fileCode" column="FILE_CODE" />
+		<result property="transactionCd" column="TRX_CD" />
+		<result property="producerGroup" column="PRODUCER_GROUP" />
+		<result property="level1AgentRoleCode" column="LEVEL1_AGENT_ROLE_CD" />
+		<result property="level1AgentId" column="LEVEL1_AGENT_ID" />
+		<result property="level1AgentProfile" column="LEVEL1_AGENT_PROFILE" />
+		<result property="hierarchyLevel" column="HIERARCHY_LEVEL"/>
+		<result property="hierarchyAgentId" column="HIERARCHY_AGENT_ID" />
+		<result property="hierarchyAgentProfile" column="HIERARCHY_AGENT_PROFILE" />
+		<result property="stateCode" column="STATE_CODE" />
+		<result property="validationDate" column="VALIDATION_DATE" />
+		<result property="licenseLoa" column="LICENSE_LOA" />
+		<result property="apptLoa" column="APPT_LOA" />
+		<result property="countyCode" column="COUNTY_CODE" />
+		<result property="finraSeriesCode" column="FINRA_SERIES_CODE" />
+		<result property="productTraining" column="PRODUCT_TRAINING" />
+		<result property="errorCode" column="ERROR_CODE"/>
+		<result property="errorMessage" column="ERROR_MESSAGE"/>
+		
+	</resultMap>
+	
+	<select id="selectByPrimaryKeyFromPOLHIST_VALIDATION" resultMap="POLHISTVALIDATIONResult" parameterType="POLHISTVALIDATION">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(POLICY_NUMBER) as POLICY_NUMBER,
+			RTRIM(TRX_CD) as TRX_CD,
+			RTRIM(PRODUCER_GROUP) as PRODUCER_GROUP,	
+			RTRIM(LEVEL1_AGENT_ROLE_CD) as LEVEL1_AGENT_ROLE_CD,	
+			RTRIM(LEVEL1_AGENT_ID) as LEVEL1_AGENT_ID,	
+			RTRIM(LEVEL1_AGENT_PROFILE) as LEVEL1_AGENT_PROFILE,	
+			RTRIM(HIERARCHY_AGENT_ID) as HIERARCHY_AGENT_ID,	
+			RTRIM(HIERARCHY_AGENT_PROFILE) as HIERARCHY_AGENT_PROFILE,
+			RTRIM(ERROR_CODE) as ERROR_CODE,
+			FILE_CODE
+		FROM ${schema}.POLHIST_VALIDATION WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			POLICY_NUMBER = #{policyNumber} AND	
+			TRX_CD = #(transactionCd) AND
+			PRODUCER_GROUP = #{producerGroup} AND			
+			LEVEL1_AGENT_ROLE_CD = #{level1AgentRoleCode} AND			
+			LEVEL1_AGENT_ID = #{level1AgentId} AND			
+			LEVEL1_AGENT_PROFILE = #{level1AgentProfile} AND			
+			HIERARCHY_AGENT_ID = #{hierarchyAgentId} AND			
+			HIERARCHY_AGENT_PROFILE = #{hierarchyAgentProfile} AND
+			ERROR_CODE = #{errorCode} AND
+			FILE_CODE = #{fileCode}
+		</select>
+		
+		<select id="selectListFromPOLHIST_VALIDATION" resultMap="POLHISTVALIDATIONResult" parameterType="POLHISTVALIDATION">
+		SELECT 
+			COMPANY_CODE,	
+			POLICY_NUMBER,	
+			TRX_CD,
+			PRODUCER_GROUP,	
+			LEVEL1_AGENT_ROLE_CD,	
+			LEVEL1_AGENT_ID,	
+			LEVEL1_AGENT_PROFILE,
+			HIERARCHY_LEVEL,	
+			HIERARCHY_AGENT_ID,	
+			HIERARCHY_AGENT_PROFILE,
+			ERROR_CODE,
+			FILE_CODE
+		FROM ${schema}.POLHIST_VALIDATION
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="policyNumber != null">
+        	 	AND POLICY_NUMBER = #{policyNumber}
+    		</if>
+    		<if test="transactionCd != null">
+        	 	AND TRX_CD = #{transactionCd}
+    		</if>
+    	    <if test="producerGroup != null">
+        	 	AND PRODUCER_GROUP = #{producerGroup}
+    		</if>
+    	    <if test="level1AgentRoleCode != null">
+        	 	AND LEVEL1_AGENT_ROLE_CD = #{level1AgentRoleCode}
+    		</if>
+    	    <if test="level1AgentId != null">
+        	 	AND LEVEL1_AGENT_ID = #{level1AgentId}
+    		</if>
+    	    <if test="level1AgentProfile != null">
+        	 	AND LEVEL1_AGENT_PROFILE = #{level1AgentProfile}
+    		</if>
+    		 <if test="hierarchyLevel != null">
+        	 	AND HIERARCHY_LEVEL = #{hierarchyLevel}
+    		</if>
+    	    <if test="hierarchyAgentId != null">
+        	 	AND HIERARCHY_AGENT_ID = #{hierarchyAgentId}
+    		</if>
+    	    <if test="hierarchyAgentProfile != null">
+        	 	AND HIERARCHY_AGENT_PROFILE = #{hierarchyAgentProfile}
+    		</if>
+    		<if test="errorCode != null">
+        	 	AND ERROR_CODE = #{errorCode}
+    		</if>
+    		<if test="fileCode != null">
+        	 	AND FILE_CODE = #{fileCode}
+    		</if>
+    	  </where>
+	</select>
+	
+	<select id="selectListFromPOLHIST_VALIDATION_TOBRO" resultMap="POLHISTVALIDATIONResult" parameterType="POLHISTVALIDATION">
+		SELECT DISTINCT
+			POLHIST_VALIDATION.COMPANY_CODE,	
+			POLHIST_VALIDATION.POLICY_NUMBER,
+			POLHIST_VALIDATION.FILE_CODE,	
+			POLHIST_VALIDATION.TRX_CD,
+			POLHIST_VALIDATION.PRODUCER_GROUP,	
+			POLHIST_VALIDATION.LEVEL1_AGENT_ROLE_CD,	
+			POLHIST_VALIDATION.LEVEL1_AGENT_ID,	
+			POLHIST_VALIDATION.LEVEL1_AGENT_PROFILE,
+			POLHIST_VALIDATION.HIERARCHY_LEVEL,
+			POLHIST_VALIDATION.HIERARCHY_AGENT_ID,	
+			POLHIST_VALIDATION.HIERARCHY_AGENT_PROFILE,
+			POLHIST_VALIDATION.STATE_CODE,
+			POLHIST_VALIDATION.VALIDATION_DATE,
+			POLHIST_VALIDATION.LICENSE_LOA,
+			POLHIST_VALIDATION.APPT_LOA,
+			POLHIST_VALIDATION.COUNTY_CODE,
+			POLHIST_VALIDATION.FINRA_SERIES_CODE,
+			POLHIST_VALIDATION.PRODUCT_TRAINING,
+			POLHIST_VALIDATION.ERROR_CODE,
+			TOBRO.ERROR_MESSAGE
+		FROM ${schema}.POLHIST_VALIDATION as POLHIST_VALIDATION LEFT OUTER JOIN ${schema}.TOBRO as TOBRO
+		ON POLHIST_VALIDATION.ERROR_CODE = TOBRO.ERROR_CODE
+		
+		<where>
+			<if test="companyCode != null">
+        	 	AND POLHIST_VALIDATION.COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="policyNumber != null">
+        	 	AND POLHIST_VALIDATION.POLICY_NUMBER = #{policyNumber}
+    		</if>
+    		<if test="transactionCd != null">
+        	 	AND POLHIST_VALIDATION.TRX_CD = #{transactionCd}
+    		</if>
+    	    <if test="producerGroup != null">
+        	 	AND POLHIST_VALIDATION.PRODUCER_GROUP = #{producerGroup}
+    		</if>
+    	    <if test="level1AgentRoleCode != null">
+        	 	AND POLHIST_VALIDATION.LEVEL1_AGENT_ROLE_CD = #{level1AgentRoleCode}
+    		</if>
+    	    <if test="level1AgentId != null">
+        	 	AND POLHIST_VALIDATION.LEVEL1_AGENT_ID = #{level1AgentId}
+    		</if>
+    	    <if test="level1AgentProfile != null">
+        	 	AND POLHIST_VALIDATION.LEVEL1_AGENT_PROFILE = #{level1AgentProfile}
+    		</if>
+    		 <if test="hierarchyLevel != null">
+        	 	AND POLHIST_VALIDATION.HIERARCHY_LEVEL = #{hierarchyLevel}
+    		</if>
+    	    <if test="hierarchyAgentId != null">
+        	 	AND POLHIST_VALIDATION.HIERARCHY_AGENT_ID = #{hierarchyAgentId}
+    		</if>
+    	    <if test="hierarchyAgentProfile != null">
+        	 	AND POLHIST_VALIDATION.HIERARCHY_AGENT_PROFILE = #{hierarchyAgentProfile}
+    		</if>
+    		<if test="stateCode != null">
+        	 	AND POLHIST_VALIDATION.STATE_CODE = #{stateCode}
+    		</if>
+    		<if test="validationDate != null">
+        	 	AND POLHIST_VALIDATION.VALIDATION_DATE = #{validationDate}
+    		</if>
+    		<if test="licenseLoa != null">
+        	 	AND POLHIST_VALIDATION.LICENSE_LOA = #{licenseLoa}
+    		</if>
+    		<if test="apptLoa != null">
+        	 	AND POLHIST_VALIDATION.APPT_LOA = #{apptLoa}
+    		</if>
+    		<if test="countyCode != null">
+        	 	AND POLHIST_VALIDATION.COUNTY_CODE = #{countyCode}
+    		</if>
+    		<if test="finraSeriesCode != null">
+        	 	AND POLHIST_VALIDATION.FINRA_SERIES_CODE = #{finraSeriesCode}
+    		</if>
+    		<if test="productTraining != null">
+        	 	AND POLHIST_VALIDATION.PRODUCT_TRAINING = #{productTraining}
+    		</if>
+    		
+    		 <if test="errorCode != null">
+        	 	AND POLHIST_VALIDATION.ERROR_CODE = #{errorCode}
+    		</if>
+    		<if test="fileCode != null">
+        	 	AND POLHIST_VALIDATION.FILE_CODE = #{fileCode}
+    		</if>
+    		</where>
+    		ORDER BY POLHIST_VALIDATION.COMPANY_CODE, POLHIST_VALIDATION.POLICY_NUMBER, POLHIST_VALIDATION.TRX_CD, POLHIST_VALIDATION.PRODUCER_GROUP,
+    		POLHIST_VALIDATION.LEVEL1_AGENT_ID, POLHIST_VALIDATION.LEVEL1_AGENT_PROFILE, POLHIST_VALIDATION.HIERARCHY_LEVEL, POLHIST_VALIDATION.HIERARCHY_AGENT_ID,
+    		POLHIST_VALIDATION.HIERARCHY_AGENT_PROFILE, POLHIST_VALIDATION.ERROR_CODE
+	</select>
+</mapper>
+			

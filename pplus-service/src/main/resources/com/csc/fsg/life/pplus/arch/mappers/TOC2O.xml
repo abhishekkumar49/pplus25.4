@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1319 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOC2O">
+
+	<resultMap id="TOC2OResult" type="TOC2O">
+		<result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+		<result property="variationCode1" column="PRODUCT_CODE_1" typeHandler="HighValueStringHandler" />
+		<result property="variationCode2" column="PRODUCT_CODE_2" typeHandler="HighValueStringHandler" />
+		<result property="planCode" column="PLAN_CODE" typeHandler="HighValueStringHandler" />
+		<result property="payEvent" column="PAY_EVENT" typeHandler="HighValueStringHandler" />
+		<result property="revarsalInd" column="REVERSAL_IND" typeHandler="HighValueStringHandler" />
+		<result property="originatingTrx" column="ORIGINATING_TRX" typeHandler="HighValueStringHandler" />
+		<result property="ten35Ind" column="TEN35_IND" typeHandler="HighValueStringHandler" />
+		<result property="premCategory" column="PREM_CATEGORY" typeHandler="HighValueStringHandler" />
+		<result property="cbrcDuration" column="CBRC_DURATION" />
+		<result property="initialPaidInd" column="INITIAL_PAID_IND" typeHandler="HighValueStringHandler" />
+		<result property="paidAgentLevel" column="PAID_AGENT_LEVEL" />
+		<result property="positionType" column="POSITION_TYPE"/>
+		<result property="paymentSource" column="PAYMENT_SOURCE" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="userArea" column="USER_AREA" typeHandler="StringUpperCaseHandler" />
+		<result property="cbrcCode" column="CBRC_CODE" typeHandler="StringUpperCaseHandler" />
+		<result property="cbrcDescription" column="CBRC_DESCRIPTION" typeHandler="StringUpperCaseHandler" />
+	</resultMap>
+	
+	 <select id="selectWildcardListFromTOC2O" parameterType="TOC2O" resultMap="TOC2OResult">
+	  SELECT COMPANY_CODE,
+               PRODUCT_CODE_1,
+               PRODUCT_CODE_2,
+               PLAN_CODE,
+               PAY_EVENT,
+               REVERSAL_IND,
+               ORIGINATING_TRX,
+               TEN35_IND,
+               PREM_CATEGORY,
+               CBRC_DURATION,
+               INITIAL_PAID_IND,
+               PAID_AGENT_LEVEL,
+               POSITION_TYPE,
+               PAYMENT_SOURCE,
+               EFFECTIVE_DATE,
+               USER_AREA,
+               CBRC_CODE,
+               CBRC_DESCRIPTION
+              
+              FROM ${schema}.TOC2O
+              
+          <where>
+            <if test="companyCode != null and companyCode != ''">
+              AND COMPANY_CODE = #{companyCode}
+            </if>
+            
+            <if test="productCode != null and productCode != ''">
+              	AND ((PRODUCT_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  PRODUCT_CODE_2 = #{variationCode2,typeHandler=HighValueStringHandler})
+              	OR (PRODUCT_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  PRODUCT_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler})
+              	OR (PRODUCT_CODE_1 = #{wildCard_1,typeHandler=HighValueStringHandler}      AND  PRODUCT_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler}))
+            </if>
+            
+             <if test="planCode != null">
+              	AND (PLAN_CODE = #{planCode,typeHandler=HighValueStringHandler} 
+              	OR PLAN_CODE = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="originatingTrx != null and originatingTrx != ''">
+				AND	(ORIGINATING_TRX = #{originatingTrx,typeHandler=HighValueStringHandler} 
+              	OR ORIGINATING_TRX = #{wildCard_4,typeHandler=HighValueStringHandler})
+			</if>
+			
+            <if test="premCategory != null">
+              	AND (PREM_CATEGORY = #{premCategory,typeHandler=HighValueStringHandler} 
+              	OR PREM_CATEGORY = #{wildCard_1,typeHandler=HighValueStringHandler})
+            </if>
+            
+           <if test="effectiveDate != null">
+             	AND <![CDATA[EFFECTIVE_DATE <= #{effectiveDate}]]>
+            </if>
+            
+            <if test="userArea">
+              	AND  USER_AREA = #{userArea}
+            </if>
+            
+            <if test="payEvent != null and payEvent != ''">
+				AND (PAY_EVENT = #{payEvent,typeHandler=HighValueStringHandler}
+				OR PAY_EVENT = #{wildCard_4,typeHandler=HighValueStringHandler})
+			</if>
+			
+           <if test="cbrcDuration != null">
+            	AND (CBRC_DURATION >= #{cbrcDuration} 
+              	OR CBRC_DURATION = 99)
+            </if>
+            
+            <if test="initialPaidInd != null and initialPaidInd != ''">
+				AND	(INITIAL_PAID_IND = #{initialPaidInd,typeHandler=HighValueStringHandler}
+             	OR INITIAL_PAID_IND = #{wildCard_1,typeHandler=HighValueStringHandler})
+			</if>
+			
+            <if test="paidAgentLevel != null">
+            	AND (PAID_AGENT_LEVEL = #{paidAgentLevel} 
+              	OR PAID_AGENT_LEVEL = 99)
+            </if>
+            
+          </where>
+            ORDER BY PRODUCT_CODE_1 ASC,
+                  PRODUCT_CODE_2 ASC,
+                  PLAN_CODE ASC,
+                  EFFECTIVE_DATE DESC,
+                  USER_AREA ASC
+	</select>
+           
+</mapper>
+            

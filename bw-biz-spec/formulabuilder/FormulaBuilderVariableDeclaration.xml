@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY.UPDATE" menuitem="Variable Declaration" name="Formula Builder Variable Declaration" menu="formulabuilder" trx="N/A" functional.area="formulabuilder"
+	business.function="maintenance" business.event="Variable Declaration">
+	<revision.history >
+		<modification number="ENH1220P"/>
+	</revision.history >
+	<dev.details.uc axPackage="formulabuilder" generateBO="N" generateService="N" id="FormulaBuilderVariableDeclaration" custom.init.code="initCustom()" event.condition.handler="FormulaBuilderVariableEventConditionHandler">
+		<custom.include name="FormulaBuilderVariableDeclaration.js" type="javascript"/>
+		<business.object name="FormulaReturn" package="formulabuilder" />
+		<business.object name="FormulaVariableData" package="formulabuilder" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<event.disabling.conditions></event.disabling.conditions>
+		<group name="VariableGroup">
+			<field controltype="dropdown" datatype="text" label="Visibility" name="visibility" picsize="8" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="onVisibilityChange" type="java" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Variable" name="variable" picsize="20" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="onVariableChange" type="java" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Definition" name="description" picsize="20" properties="conditional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="VariableInformationGroup">
+			<field controltype="text" datatype="text" label="Variable Label" name="varLabel" picsize="15" properties="optional" readonly="conditional">
+				<dev.details.f  presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Type" name="FormulaVariableData.type" picsize="20" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value="unknown" />
+				</default.value>
+				<dev.details.f />
+				<conditions>
+					<cond action="set-value" value="real" field="FormulaVariableData.genericType" target.value="number" />
+					<cond action="set-value" value="integer" field="FormulaVariableData.genericType" target.value="number" />
+					<cond action="set-value" value="s_real" field="FormulaVariableData.genericType" target.value="number" />
+					<cond action="set-value" value="s_integer" field="FormulaVariableData.genericType" target.value="number" />
+					<cond action="set-value" value="string" field="FormulaVariableData.genericType" target.value="string" />
+					<cond action="set-value" value="term" field="FormulaVariableData.genericType" target.value="term" />
+					<cond action="set-value" value="date" field="FormulaVariableData.genericType" target.value="date" />
+					<cond action="set-value" value="unknown" field="FormulaVariableData.genericType" target.value="" />
+					<cond action="set-value" value="ident" field="FormulaVariableData.genericType" target.value="" />
+					<custom.cond function="onTypechange()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Generic Type" name="FormulaVariableData.genericType" picsize="20" properties="optional" readonly="no">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="OutputPropertiesGroup">
+			<field controltype="text" datatype="text" label="Output Format" name="output_format" picsize="2" properties="optional" readonly="yes">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field controltype="radio" datatype="text" label="Enumerator" name="enumerator" picsize="8" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onclick"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="radio" datatype="text" label="List Of Output" name="separatorRadio" picsize="1" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onclick"></custom.cond>
+					<custom.cond function="onListOfOutputChange" type="java" action="onclick"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" name="columnNumbers" picsize="2" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="EvaluationSecurityGroup">
+			<field controltype="text" datatype="text" label="Default Value" name="dflt_values" picsize="10" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="listbox" label="Authorized Values" datatype="text"  name="authorizedValues" picsize="20" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="dropdown" datatype="text" label="Flow Type" name="FormulaVariableData.flow_type" picsize="20" properties="optional" readonly="no">
+				<dev.details.f />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+		<group name="VariableLimitsGroup">
+			<field controltype="text" datatype="text" label="Minimum Value" name="minValue" picsize="10" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Maximum Values" name="maxValue" picsize="10" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+	</data>
+
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="N" title="Variable Declaration">
+				<pgroup layout="composite.group" width="60%">
+					<pgroup label="" layout="2col" name="VariableGroup" heading="N" align="left" />
+				</pgroup>
+				<pgroup layout="composite.group" width="60%">
+					<pgroup label="Declaration" layout="1col" heading="Y" width="60%" align="left" border="Y">
+						<pgroup label="" layout="1col" name="VariableInformationGroup" heading="N" width="35%" align="left">
+							<label align="left" bold="Y" row.col="1.1">Variable Information</label>
+						</pgroup>
+						<pgroup label="" layout="4col" name="OutputPropertiesGroup" heading="N" align="left" width="70%">
+							<label align="left" bold="Y" row.col="1.1">Output Properties</label>
+							<blank />
+							<blank />
+							<blank />
+							<next.field />
+							<blank />
+							<blank />
+							<blank />
+							<next.field />
+							<blank />
+							<blank />
+							<blank />
+							<next.field />
+						</pgroup>
+						<pgroup label="" layout="1col" name="EvaluationSecurityGroup" heading="N" width="20%" align="left">
+							<label align="left" bold="Y" row.col="1.1">Evaluation Security</label>
+							<blank row.col="2.1" />
+							<blank row.col="3.1" />
+							<blank row.col="4.1" />
+							<blank row.col="5.1" />
+							<blank row.col="6.1" />
+						</pgroup>
+						<blank />
+						<blank />
+						<pgroup label="" layout="1col" name="VariableLimitsGroup" heading="N" width="30%" align="left">
+							<label align="left" bold="Y" row.col="1.1">Variable Limits</label>
+							<blank row.col="2.1" />
+							<blank row.col="3.1" />
+							<blank row.col="4.1" />
+							<blank row.col="5.1" />
+							<blank row.col="6.1" />
+						</pgroup>
+						<pgroup layout="2col" align="left">
+							<blank />
+							<blank />
+							<button name="save" type="other" label="Save" action="processSave()">
+								<description />
+							</button>
+							<button name="revert" type="cancel" label="Cancel" action="processCancel()" onclick="confirmCancel()">
+								<description />
+							</button>
+						</pgroup>
+					</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

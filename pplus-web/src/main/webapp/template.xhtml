@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:h="jakarta.faces.html"
+      xmlns:a="http://www.csc-fsg.com/accelerator">
+
+<!-- Modifications: T0180, PPREL14-919, T0192, PPLUS-518, T0196, T0217, T0221, T0239 -->
+<h:head>
+	
+
+	<title>Performance Plus - #{msg.pageTitle}</title>
+
+	<link rel="icon" type="image/png" href="#{request.contextPath}/resources/images/common/dxc/favicon-16x16.png" sizes="16x16"/>
+	<link rel="icon" type="image/png" href="#{request.contextPath}/resources/images/common/dxc/favicon-32x32.png" sizes="32x32"/>
+	<h:outputStylesheet library="css" name="cscStyle.css" />
+
+	<h:outputScript library="primefaces" name="jquery/jquery.js" />
+	<h:outputScript library="primefaces" name="core.js" />
+	<h:outputScript library="scripts" name="quicktabs.js" />
+	<h:outputScript library="scripts" name="splitter.js" />
+	<h:outputScript library="scripts" name="jspercentcurrency.js" />
+
+	<!-- Common scripts -->
+	<h:outputScript library="scripts" name="common/common.js" />
+	<h:outputScript library="scripts" name="common/util_date.js" />
+	<h:outputScript library="scripts" name="common/jstotal.js" />
+	<h:outputScript library="scripts" name="common/util_num.js" />
+	<h:outputScript library="scripts" name="common/NumberFormat101.js" />
+	<h:outputScript library="scripts" name="common/jscurrency.js" />
+	<h:outputScript library="scripts" name="common/jspercent.js" />
+	<h:outputScript library="scripts" name="common/jsunit.js" />
+	<h:outputScript library="scripts" name="common/jsf_table.js" />
+
+	<h:outputScript library="scripts" name="pplusCommon.js" />
+
+	<ui:insert name="includes" />
+
+	<style>
+		#topPanel {
+			visibility: hidden;
+			position: fixed;
+			top: 0px;
+			right: 0px;
+			left: 0px;
+			padding: 0px;
+		}
+		#MainSplitter {
+			visibility: hidden;
+			position: absolute;
+			right: 0px;
+			bottom: 0px;
+			width: 100%;
+		}
+		#mainContent {
+			position: absolute;
+			top: 0px;
+			right: 0px;
+			bottom: 0px;
+			width: 100%;
+		}
+		#quickTabs {
+			position: absolute;
+			top: 0px;
+			bottom: 0px;
+			left: 0px;
+		}
+		#quickFrame {
+			position: absolute;
+			top: 0px;
+			left: 23px;
+		}
+		
+		#navigationBar {
+			position: absolute;
+			top: 0px;
+			right: 0px;
+			left: 0px;
+		}
+		#content {
+			position: absolute;
+			right: 0px;
+			left: 0px;
+		}
+		#buttonBar {
+			position: absolute;
+			bottom: 0px;
+			right: 0px;
+			left: 0px;
+		}
+	</style>
+
+	<h:outputScript>
+		//<![CDATA[
+		// Allow access to context in javascript
+		var context = "#{facesContext.externalContext.requestContextPath}";
+		
+		var noteFromPortal = "";
+    	var restoreArchiveRecord = "";
+    	
+		jQuery(window).on("load", function(){setTimeout(onBodyLoad, 1)});
+
+		function finishResize() {
+			var $topPanel = jQuery("#topPanel");
+			var $quickTabs = jQuery("#quickTabs");
+			var $quickFrame = jQuery("#quickFrame");
+			var $mainSplitter = jQuery("#MainSplitter");
+			var $mainContent = jQuery("#mainContent");
+			var $navigationBar = jQuery("#navigationBar");
+			var $content = jQuery("#content");
+			var $buttonBar = jQuery("#buttonBar");
+
+			var topPanelHeight = $topPanel.outerHeight();
+			var navigationBarHeight = $navigationBar.outerHeight();
+			$mainSplitter.css("top", "" + topPanelHeight + "px");
+			$mainContent.css("height", "100%");
+			$content.css("top",  "" + navigationBarHeight + "px");
+
+			var buttonBarHeight = 0;
+			if (jQuery("#cancelbutton").length !== 0) {
+				buttonBarHeight = $buttonBar.outerHeight();		
+				$content.css("bottom", "" + buttonBarHeight + "px");
+			}
+			else {
+				$buttonBar.css("visibility", "hidden");
+				$content.css("bottom", "0px");
+			}
+
+			$quickTabs.css("height", "100%");
+			activeTabWidth = $quickTabs.outerWidth();
+			if (activeTabWidth > 23) {
+				$quickFrame.css("height", "" + $mainContent.outerHeight() + "px")
+						   .css("width", "" + (activeTabWidth - 23) + "px");
+			}
+			
+			saveQuickTabState();
+		}
+
+		function onBodyLoad() {
+			// Initialization tasks performed each time page load is completed
+			jQuery(document).ready(
+				function() {
+					
+				}
+			);
+			try {
+				// Initialization of the splitter wrapper object, and display of the main panel are both
+				// delayed until this point, because the final calculations used to position it depend 
+				// on completion of the load of icon images, timing of which is not consistent across 
+				// different browsers, and may be incomplete at jQuery(document).ready().
+				jQuery("#MainSplitter").splitter({
+					splitVertical: true,
+					outline: true,
+					sizeLeft: activeTabWidth,
+					resizeToWidth: true,
+					finishResize: finishResize,
+					locked: activeTabWidth <= 23
+				});
+				
+				jQuery(".textInput, .textInputDisabled").unbind("mouseenter mouseleave focus");
+				jQuery(".ui-datepicker-trigger").attr("tabindex", -1);
+				// Prevent disappearance of the split bar when navigating with an open quick view
+				jQuery(".vsplitbar").css("height", "100%");
+			}
+			finally {
+				jQuery("#topPanel, #MainSplitter").css("visibility", "visible");
+			}
+			blinkIcons();
+			onLoadMain();
+		}
+		//]]>
+	</h:outputScript>
+</h:head>
+
+<h:body styleClass="contentviewbody">
+	<f:view>
+		<input type="hidden" id="title" value="#{msg.pageTitle}" />
+		<ui:insert name="bundle" />
+		<ui:insert name="init" />
+
+		<div id="topPanel">
+			<div id="iconBar">
+				<ui:include src="iconbar.xhtml" />
+			</div>
+			<a:summaryBar backingBean="#{SummaryBarBackingBean}"/>
+		</div>
+
+		<div id="MainSplitter">
+			<div id="quickTabs">
+				<a:quickTabArea backingBean="#{QuickTabBackingBean}" activeTab="#{QuickTabBackingBean.activeTab}" />
+			</div>
+			<div id="mainContent">
+				<div id="navigationBar">
+					<a:navigationBar />
+				</div>
+				<div id="content">
+					<a:securityWrapper>
+						<ui:insert name="body">Default Body</ui:insert>
+					</a:securityWrapper>
+				</div>
+				<div id="buttonBar">
+					<a:securityWrapper isMessageSuppressed="true">
+						<ui:insert name="buttonbar" />
+					</a:securityWrapper>
+				</div>
+			</div>
+			<input type="hidden" id="facesErrors" name="facesErrors" value="#{BaseBackingBean.hasMessages}"/>
+		</div>
+	</f:view>
+</h:body>
+</html>

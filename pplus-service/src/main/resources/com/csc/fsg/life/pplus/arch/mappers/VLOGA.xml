@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0190, T0199, PPLUSDEV-2673 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="VLOGA">
+	
+	<resultMap id="VLOGAResult" type="VLOGA">
+		<result property="logSequenceNo" column="LOG_SEQUENCE_NO" />
+		<result property="logSubSeqNo" column="LOG_SUB_SEQ_NO" />
+		<result property="logSequenceUow" column="LOG_SEQUENCE_UOW" />
+		<result property="logSequenceTrx" column="LOG_SEQUENCE_TRX" />
+		<result property="logSequenceSub" column="LOG_SEQUENCE_SUB" />
+		<result property="logBegTimestamp" column="LOG_BEG_TIMESTAMP" />
+		<result property="logEndTimestamp" column="LOG_END_TIMESTAMP" />
+		<result property="logElapsedTime" column="LOG_ELAPSED_TIME" />
+		<result property="logTaskId" column="LOG_TASK_ID" />
+		<result property="logLabel" column="LOG_LABEL" />
+		<result property="logTrxCompanyCode" column="LOG_TRX_COMPANY_CODE" />
+		<result property="logTrxProductCode" column="LOG_TRX_PRODUCT_CODE" />
+		<result property="logTrxPolicyNumber" column="LOG_TRX_POLICY_NUMBER" />
+		<result property="logTrxAgentId" column="LOG_TRX_AGENT_ID" />
+		<result property="logTrxAgentProfile" column="LOG_TRX_AGENT_PROFILE" />
+		<result property="logTrxCode" column="LOG_TRX_CODE" />
+		<result property="logTrxEffectiveDate" column="LOG_TRX_EFFECTIVE_DATE" />
+		<result property="logTrxOriginatorCode" column="LOG_TRX_ORIGINATOR_CODE" />
+		<result property="logTrxFileCode" column="LOG_TRX_FILE_CODE" />
+		<result property="logTrxReversalCode" column="LOG_TRX_REVERSAL_CODE" />
+		<result property="logTrxReversalFileCode" column="LOG_TRX_REVERSAL_FILE_CODE" />
+		<result property="logTrxErrorArea" column="LOG_TRX_ERROR_AREA" />
+		<result property="logTrxCopybook" column="LOG_TRX_COPYBOOK" />
+		<result property="logTrxImage" column="LOG_TRX_IMAGE" />
+	</resultMap>
+
+	<select id="selectListFromVLOGA" resultMap="VLOGAResult" parameterType="VLOGA">
+		SELECT 
+			VLOGA.LOG_SEQUENCE_NO,	
+			VLOGA.LOG_SUB_SEQ_NO,	
+			VLOGA.LOG_SEQUENCE_UOW,	
+			VLOGA.LOG_SEQUENCE_TRX,	
+			VLOGA.LOG_SEQUENCE_SUB,
+			VLOGA.LOG_BEG_TIMESTAMP,	
+			VLOGA.LOG_END_TIMESTAMP,
+			VLOGA.LOG_ELAPSED_TIME,	
+			RTRIM(VLOGA.LOG_TASK_ID) as LOG_TASK_ID,	
+			RTRIM(VLOGA.LOG_TRX_COMPANY_CODE) as LOG_TRX_COMPANY_CODE,	
+			RTRIM(VLOGA.LOG_TRX_PRODUCT_CODE) as LOG_TRX_PRODUCT_CODE,	
+			RTRIM(VLOGA.LOG_TRX_POLICY_NUMBER) as LOG_TRX_POLICY_NUMBER,
+			RTRIM(VLOGA.LOG_TRX_AGENT_ID) as LOG_TRX_AGENT_ID,
+			RTRIM(VLOGA.LOG_TRX_AGENT_PROFILE) as LOG_TRX_AGENT_PROFILE,	
+			RTRIM(VLOGA.LOG_TRX_CODE) as LOG_TRX_CODE,	
+			VLOGA.LOG_TRX_EFFECTIVE_DATE,	
+			RTRIM(VLOGA.LOG_TRX_ORIGINATOR_CODE) as LOG_TRX_ORIGINATOR_CODE,	
+			VLOGA.LOG_TRX_FILE_CODE,	
+			VLOGA.LOG_TRX_REVERSAL_CODE,	
+			VLOGA.LOG_TRX_REVERSAL_FILE_CODE,	
+			RTRIM(VLOGA.LOG_TRX_ERROR_AREA) as LOG_TRX_ERROR_AREA,	
+			RTRIM(VLOGA.LOG_TRX_COPYBOOK) as LOG_TRX_COPYBOOK,	
+			VLOGA.LOG_TRX_IMAGE,
+			VLOG.LOG_LABEL AS LOG_LABEL
+		FROM ${schema}.VLOGA AS VLOGA, ${schema}.VLOG AS VLOG
+		WHERE VLOG.LOG_SEQUENCE_NO = VLOGA.LOG_SEQUENCE_NO
+			AND VLOG.LOG_TASK_ID = VLOGA.LOG_TASK_ID
+		<if test="logSequenceNo != null">
+			AND VLOGA.LOG_SEQUENCE_NO = #{logSequenceNo}
+		</if>
+		<if test="logSubSeqNo != null">
+			AND VLOGA.LOG_SUB_SEQ_NO = #{logSubSeqNo}
+		</if>
+		<if test="logSequenceUow != null">
+			AND VLOGA.LOG_SEQUENCE_UOW = #{logSequenceUow}
+		</if>
+		<if test="logSequenceTrx != null">
+			AND VLOGA.LOG_SEQUENCE_TRX = #{logSequenceTrx}
+		</if>
+		<if test="logSequenceSub != null">
+			AND VLOGA.LOG_SEQUENCE_SUB = #{logSequenceSub}
+		</if>
+		<if test="logBegTimestamp != null">
+			AND VLOGA.LOG_BEG_TIMESTAMP = #{logBegTimestamp}
+		</if>
+		<if test="logEndTimestamp != null">
+			AND VLOGA.LOG_END_TIMESTAMP = #{logEndTimestamp}
+		</if>
+		<if test="logElapsedTime != null">
+			AND VLOGA.LOG_ELAPSED_TIME = #{logElapsedTime}
+		</if>
+		<if test="logTaskId != null and logTaskId != ''">
+			AND VLOGA.LOG_TASK_ID = #{logTaskId}
+		</if>
+		<if test="logTrxCompanyCode != null and logTrxCompanyCode != ''">
+			AND VLOGA.LOG_TRX_COMPANY_CODE = #{logTrxCompanyCode}
+		</if>
+		<if test="logTrxProductCode != null and logTrxProductCode != ''">
+			AND VLOGA.LOG_TRX_PRODUCT_CODE = #{logTrxProductCode}
+		</if>
+		<if test="logTrxCode != null and logTrxCode != ''">
+			AND VLOGA.LOG_TRX_CODE = #{logTrxCode}
+		</if>
+		<if test="logTrxEffectiveDate != null">
+			AND VLOGA.LOG_TRX_EFFECTIVE_DATE = #{logTrxEffectiveDate}
+		</if>
+		<if test="logTrxOriginatorCode != null and logTrxOriginatorCode != ''">
+			AND VLOGA.LOG_TRX_ORIGINATOR_CODE = #{logTrxOriginatorCode}
+		</if>
+		<if test="logTrxFileCode != null">
+			AND VLOGA.LOG_TRX_FILE_CODE = #{logTrxFileCode}
+		</if>
+		<if test="logTrxReversalCode != null and logTrxReversalCode != ''">
+			AND VLOGA.LOG_TRX_REVERSAL_CODE = #{logTrxReversalCode}
+		</if>
+		<if test="logTrxReversalFileCode != null">
+			AND VLOGA.LOG_TRX_REVERSAL_FILE_CODE = #{logTrxReversalFileCode}
+		</if>
+		<if test="logTrxErrorArea != null and logTrxErrorArea != ''">
+			AND VLOGA.LOG_TRX_ERROR_AREA = #{logTrxErrorArea}
+		</if>
+		<if test="logTrxCopybook != null and logTrxCopybook != ''">
+			AND VLOGA.LOG_TRX_COPYBOOK = #{logTrxCopybook}
+		</if>
+		ORDER BY LOG_SEQUENCE_NO
+	</select>
+	
+	<delete id="deleteVLOGAForPolicyNumber" parameterType="java.lang.String">
+		DELETE 
+		  FROM ${schema}.VLOGA 
+		WHERE LOG_TRX_POLICY_NUMBER = #{value}
+	</delete>
+	
+	<delete id="deleteVLOGAForAgentId" parameterType="java.lang.String">
+		DELETE 
+		  FROM ${schema}.VLOGA 
+		WHERE LOG_TRX_AGENT_ID = #{value}
+	</delete>
+	
+	<delete id="deleteVLOGA">
+		DELETE FROM ${schema}.VLOGA 
+	</delete>
+</mapper>

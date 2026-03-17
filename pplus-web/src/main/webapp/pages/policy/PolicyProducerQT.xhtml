@@ -1,0 +1,480 @@
+<ui:composition template="/quickview.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="QuickTab.js" />
+    <h:outputScript library="scripts" name="hm.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initPolicyProdCustom();
+			
+	  if(getById("PolicyProducerDetails_SelectedRows")!=null)	
+          onLoadSelect("PolicyProducerDetails");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyProducerQT_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyProducerQT" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyProducerQTBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyProducerQTBackingBean" value="#{PolicyProducerQTBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyProducerQTBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyProducerQTBackingBean.scrollOffset}" />
+		<h:inputHidden id="quickview" value="true" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+    </h:panelGroup>
+		<div style="margin-top:7px;" align="center" id="PolicyProducerDetailsDiv" width="100%">
+		<a name="PolProdGrp"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PolicyProducerDetails_SelectedRows" 
+                        value="#{PolicyProducerQTBackingBean.policyProducerDetailsSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyProducerQTBackingBean.policyProducerDetailsSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PolicyProducerDetails" 
+           width="100%"
+           columnClasses="#{PolicyProducerQTBackingBean.policyProducerDetailsColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyProducerQTBackingBean.policyProducerDetailsTableModel}"
+		   page="#{PolicyProducerQTBackingBean.policyProducerDetailsDataScrollerPage}"
+		   rows="5"
+
+		   rowOnClick="selectRow(this, 'PolicyProducerDetails', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producersGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyProducerQTBackingBean.generateExcelFileToExportPolicyProducerDetailsData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsProducerGroup}" fieldName="producerGroup" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsProducerGroup" styleClass="text" value="#{row.producerGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsRole}" fieldName="role" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsRole" styleClass="text" value="#{row.role}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsWaProducerID}" fieldName="waProducerID" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsWaProducerID" styleClass="text" value="#{row.waProducerID}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsWaProfile}" fieldName="waProfile" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsWaProfile" styleClass="text" value="#{row.waProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsFySplit}" fieldName="fySplit" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsFySplit" styleClass="text" value="#{row.fySplit}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsRenSplit}" fieldName="renSplit" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsRenSplit" styleClass="text" value="#{row.renSplit}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsProducerID}" fieldName="producerID" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsProducerID" styleClass="text" value="#{row.producerID}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsProfile}" fieldName="profile" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsProfile" styleClass="text" value="#{row.profile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyProducerOverviewPolicyProducerDetailsLevel}" fieldName="level" tableId="PolicyProducerDetails" sorter="#{PolicyProducerQTBackingBean.policyProducerDetailsSorter}"/>
+					</f:facet>
+					<s:inputText id="policyProducerOverviewPolicyProducerDetailsLevel" styleClass="text" value="#{row.level}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PolicyProducerDetailsScroller"
+								tableId="PolicyProducerDetails"
+								tableComponent="#{PolicyProducerQTBackingBean.policyProducerDetailsTableComponent}"
+								rendered="#{PolicyProducerQTBackingBean.policyProducerDetailsTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="pgGroup"/>
+		<table  id="pgGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="navigateToLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.navigateTo}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="navigateTo" styleClass="textInput"   value="#{PolicyProducerQTBackingBean.navigateTo}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="navigateToSelectItems" value="#{PolicyProducerQTBackingBean.navigateToOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="navigateTo" id="navigateToMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewProd" styleClass="button"  action="#{PolicyProducerQTBackingBean.viewProducer}" value="#{msg.viewProd}" immediate="false"  onclick="return ViewAccountBtnOnClick()"   />
+						<p:tooltip for="viewProd" value="#{msg.viewProd__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PolProdDetail"/>
+		<table  id="polProdDetail"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.compensationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsFyCommissionsLabel"
+					  value="#{msg.policyProducerDetailsFyCommissions}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsFyCommissions" value="#{PolicyProducerQTBackingBean.policyProducerDetails.fyCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsFyCommissions" id="policyProducerDetailsFyCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsRenCommissionsLabel"
+					  value="#{msg.policyProducerDetailsRenCommissions}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsRenCommissions" value="#{PolicyProducerQTBackingBean.policyProducerDetails.renCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsRenCommissions" id="policyProducerDetailsRenCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsExpenseAllowanceLabel"
+					  value="#{msg.policyProducerDetailsExpenseAllowance}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsExpenseAllowance" value="#{PolicyProducerQTBackingBean.policyProducerDetails.expenseAllowance}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsExpenseAllowance" id="policyProducerDetailsExpenseAllowanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsServiceFeesLabel"
+					  value="#{msg.policyProducerDetailsServiceFees}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsServiceFees" value="#{PolicyProducerQTBackingBean.policyProducerDetails.serviceFees}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsServiceFees" id="policyProducerDetailsServiceFeesMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsAbcCommisionsLabel"
+					  value="#{msg.policyProducerDetailsAbcCommisions}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsAbcCommisions" value="#{PolicyProducerQTBackingBean.policyProducerDetails.abcCommisions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsAbcCommisions" id="policyProducerDetailsAbcCommisionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsCoiCommissionsLabel"
+					  value="#{msg.policyProducerDetailsCoiCommissions}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsCoiCommissions" value="#{PolicyProducerQTBackingBean.policyProducerDetails.coiCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsCoiCommissions" id="policyProducerDetailsCoiCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsSurrenderedCommissionsLabel"
+					  value="#{msg.policyProducerDetailsSurrenderedCommissions}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsSurrenderedCommissions" value="#{PolicyProducerQTBackingBean.policyProducerDetails.surrenderedCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsSurrenderedCommissions" id="policyProducerDetailsSurrenderedCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsSurrenderedExpAllowanceLabel"
+					  value="#{msg.policyProducerDetailsSurrenderedExpAllowance}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsSurrenderedExpAllowance" value="#{PolicyProducerQTBackingBean.policyProducerDetails.surrenderedExpAllowance}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsSurrenderedExpAllowance" id="policyProducerDetailsSurrenderedExpAllowanceMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsCommRateOverrideLabel"
+					  value="#{msg.policyProducerDetailsCommRateOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyProducerDetailsCommRateOverride" value="#{PolicyProducerQTBackingBean.policyProducerDetails.commRateOverride}" disabled="true"
+					>
+                         <a:unitConverter scale="3"/>
+               		</s:inputText>
+
+					<p:message for="policyProducerDetailsCommRateOverride" id="policyProducerDetailsCommRateOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyProducerDetailsTableEntryOverrideLabel"
+					  value="#{msg.policyProducerDetailsTableEntryOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyProducerDetailsTableEntryOverride" styleClass="text" value="#{PolicyProducerQTBackingBean.policyProducerDetails.tableEntryOverride}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyProducerDetailsTableEntryOverride" id="policyProducerDetailsTableEntryOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="skipCommissionCalcLabel"
+					  value="#{msg.skipCommissionCalc}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="skipCommissionCalc" styleClass="text" value="#{PolicyProducerQTBackingBean.skipCommissionCalc}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="skipCommissionCalc" id="skipCommissionCalcMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyProducerQTBackingBean.submit}" 
+           actionListener="#{PolicyProducerQTBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyProducerQTBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PolicyProducerQTBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyProducerQTBackingBean.delete}" 
+           actionListener="#{PolicyProducerQTBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyProducerQTBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyProducerQTBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

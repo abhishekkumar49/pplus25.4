@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1267, PPLUS-2157, PPLUS-2156, PPLUS-2163, PPLUS-2164 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="POLHIER_PCR_COVCOMM_POLHIES1_PCRS3">
+	
+	<resultMap id="POLHIER_PCR_COVCOMM_POLHIES1_Result" type="POLHIER_PCR_COVCOMM_POLHIES1_PCRS3">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="producerGrpCode" column="PRODUCER_GRP_CODE" />
+		<result property="lvl1AgentRoleCd" column="LVL1_AGENT_ROLE_CD" />
+		<result property="level1AgentId" column="LEVEL1_AGENT_ID" />
+		<result property="level1AgentPro" column="LEVEL1_AGENT_PRO" />
+		<result property="terminationDte" column="TERMINATION_DTE" />
+		<result property="hierarchyLevel" column="HIERARCHY_LEVEL" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="policyEffectDte" column="POLICY_EFFECT_DTE" />
+		<result property="contractTypeCode" column="CONTRACT_TYPE_CODE" />
+		<result property="commRate" column="COMM_RATE" />
+		<result property="tblEntryOride" column="TBL_ENTRY_ORIDE" />
+		<result property="skipCalcInd" column="SKIP_CALC_IND" />
+		<result property="planCode" column="PLAN_CODE" />
+		<result property="policyStatus" column="POLICY_STATUS" />
+		<result property="issueState" column="ISSUE_STATE" />
+		<result property="residentState" column="RESIDENT_STATE" />
+		<result property="productGrouping" column="PRODUCT_GROUPING" />
+		<result property="productLine" column="PRODUCT_LINE" />
+		<result property="validationInd" column="VALIDATION_IND" />
+	</resultMap>
+	
+	<resultMap id="PCRS3_PCR_COVCOMM_Result" type="POLHIER_PCR_COVCOMM_POLHIES1_PCRS3">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="agentProfile" column="AGENT_PROFILE" />
+		<result property="planCode" column="PLAN_CODE" />
+		<result property="policyStatus" column="POLICY_STATUS" />
+		<result property="issueState" column="ISSUE_STATE" />
+		<result property="residentState" column="RESIDENT_STATE" />
+		<result property="productGrouping" column="PRODUCT_GROUPING" />
+		<result property="productLine" column="PRODUCT_LINE" />
+		<result property="defaultServicingAgentId" column="SERVICING_AGENT" />
+	</resultMap>
+	
+	<select id="selectAgentCOVCOMMPolicy" resultMap="POLHIER_PCR_COVCOMM_POLHIES1_Result" parameterType="POLHIER_PCR_COVCOMM_POLHIES1_PCRS3">
+		SELECT DISTINCT 
+			POLHIER.COMPANY_CODE, 
+			POLHIER.POLICY_NUMBER,
+			POLHIER.PRODUCER_GRP_CODE,
+			POLHIER.AGENT_ID,
+			POLHIER.AGENT_PROFILE, 
+			POLHIER.HIERARCHY_LEVEL,
+			POLHIER.TERMINATION_DTE,
+			POLHIER.LEVEL1_AGENT_ID,
+			POLHIER.LEVEL1_AGENT_PRO,
+			POLHIER.LVL1_AGENT_ROLE_CD,
+			POLHIER.POLICY_EFFECT_DTE,
+			POLHIER.CONTRACT_TYPE_CODE,
+			POLHIER.COMM_RATE,
+			POLHIER.TBL_ENTRY_ORIDE,
+			POLHIER.SKIP_CALC_IND,
+			POLHIES1.VALIDATION_IND,	
+			PCR.POLICY_STATUS, 
+			PCR.PRODUCT_GROUPING,
+			PCR.PRODUCT_LINE,
+			COVCOMM.PLAN_CODE,
+			COVCOMM.COV_ISSUE_STATE AS ISSUE_STATE,
+			COVCOMM.COV_RESIDENT_STATE AS RESIDENT_STATE 
+		FROM ${schema}.POLHIER AS POLHIER,${schema}.COVCOMM AS COVCOMM,${schema}.PCR AS PCR,${schema}.POLHIES1 AS POLHIES1
+		WHERE POLHIER.COMPANY_CODE = COVCOMM.COMPANY_CODE
+				AND POLHIER.POLICY_NUMBER = COVCOMM.POLICY_NUMBER
+				AND POLHIER.COMPANY_CODE = POLHIES1.COMPANY_CODE
+				AND POLHIER.AGENT_ID = POLHIES1.AGENT_ID
+				AND POLHIER.POLICY_NUMBER = POLHIES1.POLICY_NUMBER
+				AND POLHIER.COMPANY_CODE = PCR.COMPANY_CODE
+				AND POLHIER.POLICY_NUMBER = PCR.POLICY_NUMBER
+				AND PCR.PREMIUM_INDICATOR = POLHIES1.RECORD_TYPE
+				AND POLHIER.PRODUCER_GRP_CODE = COVCOMM.PRODUCER_GRP_CODE
+				AND POLHIER.PRODUCER_GRP_CODE = POLHIES1.PRODUCER_GRP_CODE
+				AND POLHIER.COMPANY_CODE = #{companyCode}
+				AND POLHIER.AGENT_ID = #{agentId}
+				AND POLHIER.POLICY_NUMBER = #{policyNumber}
+				AND POLHIER.PRODUCER_GRP_CODE = #{producerGrpCode}
+			<if test="planCode != null and planCode != ''">
+        		AND COVCOMM.PLAN_CODE = #{planCode}
+    		</if>
+			<if test="issueState != null and issueState != ''">
+        	 	AND COVCOMM.COV_ISSUE_STATE = #{issueState}
+    		</if>
+			<if test="residentState != null and residentState != ''">
+        	 	AND COVCOMM.COV_RESIDENT_STATE = #{residentState}
+    		</if>
+    		<if test="policyStatus != null and policyStatus != ''">
+        	 	AND PCR.POLICY_STATUS = #{policyStatus}
+    		</if>
+			<if test="productLine != null and productLine != ''">
+        	 	AND PCR.PRODUCT_LINE = #{productLine}
+    		</if>
+			<if test="productGrouping != null and productGrouping != ''">
+        	 	AND PCR.PRODUCT_GROUPING = #{productGrouping}
+    		</if>
+    		<if test="producerType != null">
+				<if test="producerType == 'WP'">
+	        	 	AND POLHIER.HIERARCHY_LEVEL = '01'
+	    		</if>
+	    		<if test="producerType == 'SU'">
+	        	 	AND POLHIER.HIERARCHY_LEVEL != '01'
+	    		</if>
+	    	</if>
+		    
+	</select>
+	
+	<select id="selectAgentPCRPolicy" resultMap="POLHIER_PCR_COVCOMM_POLHIES1_Result" parameterType="POLHIER_PCR_COVCOMM_POLHIES1_PCRS3">
+		SELECT DISTINCT 
+			POLHIER.COMPANY_CODE, 
+			POLHIER.POLICY_NUMBER,
+			POLHIER.PRODUCER_GRP_CODE,
+			POLHIER.AGENT_ID,
+			POLHIER.AGENT_PROFILE, 
+			POLHIER.HIERARCHY_LEVEL,
+			POLHIER.TERMINATION_DTE,
+			POLHIER.LEVEL1_AGENT_ID,
+			POLHIER.LEVEL1_AGENT_PRO,
+			POLHIER.LVL1_AGENT_ROLE_CD,
+			POLHIER.POLICY_EFFECT_DTE,
+			POLHIER.CONTRACT_TYPE_CODE,
+			POLHIER.COMM_RATE,
+			POLHIER.TBL_ENTRY_ORIDE,
+			POLHIER.SKIP_CALC_IND,
+			POLHIES1.VALIDATION_IND,	
+			PCR.POLICY_STATUS, 
+			PCR.PRODUCT_GROUPING,
+			PCR.PRODUCT_LINE,
+			PCR.COVERAGE_PLAN_CODE as PLAN_CODE,
+			PCR.ISSUE_STATE,
+			PCR.RESIDENT_STATE
+		FROM ${schema}.POLHIER AS POLHIER,${schema}.PCR AS PCR,${schema}.POLHIES1 AS POLHIES1
+		WHERE	POLHIER.COMPANY_CODE = PCR.COMPANY_CODE
+				AND POLHIER.POLICY_NUMBER = PCR.POLICY_NUMBER
+				AND POLHIER.COMPANY_CODE = POLHIES1.COMPANY_CODE
+				AND POLHIER.POLICY_NUMBER = POLHIES1.POLICY_NUMBER
+				AND POLHIER.AGENT_ID = POLHIES1.AGENT_ID
+				AND POLHIER.PRODUCER_GRP_CODE = POLHIES1.PRODUCER_GRP_CODE
+				AND PCR.PREMIUM_INDICATOR = POLHIES1.RECORD_TYPE
+				AND POLHIER.COMPANY_CODE = #{companyCode}
+				AND POLHIER.AGENT_ID = #{agentId}
+				AND POLHIER.POLICY_NUMBER = #{policyNumber}
+				AND POLHIER.PRODUCER_GRP_CODE = #{producerGrpCode}
+			<if test="planCode != null and planCode != ''">
+	        	AND PCR.COVERAGE_PLAN_CODE = #{planCode}
+	    	</if>
+			<if test="productLine != null and productLine != ''">
+	        	 AND PCR.PRODUCT_LINE = #{productLine}
+	    	</if>
+			<if test="issueState != null and issueState != ''">
+	        	 AND PCR.ISSUE_STATE = #{issueState}
+	    	</if>
+			<if test="residentState != null and residentState != ''">
+	        	 AND PCR.RESIDENT_STATE = #{residentState}
+	    	</if>
+			<if test="productGrouping != null and productGrouping != ''">
+	        	 AND PCR.PRODUCT_GROUPING = #{productGrouping}
+	    	</if>
+	    	<if test="policyStatus != null and policyStatus != ''">
+        	 	 AND PCR.POLICY_STATUS = #{policyStatus}
+    		</if>
+			<if test="producerType != null">
+				<if test="producerType == 'WP'">
+	        	 	AND POLHIER.HIERARCHY_LEVEL = '01'
+	    		</if>
+	    		<if test="producerType == 'SU'">
+	        	 	AND POLHIER.HIERARCHY_LEVEL != '01'
+	    		</if>
+	    	</if>
+	</select>
+	
+	<select id="selectPolicyListByServicingAgentId" resultMap="PCRS3_PCR_COVCOMM_Result" parameterType="POLHIER_PCR_COVCOMM_POLHIES1_PCRS3">
+		SELECT DISTINCT 
+			PCRS3.COMPANY_CODE, 
+			PCRS3.POLICY_NUMBER,
+			PCRS3.SERV_AGENT_ID AS AGENT_ID,
+			PCRS3.SERV_AGENT_PROFILE AS AGENT_PROFILE, 
+			PCR.POLICY_STATUS, 
+			PCR.PRODUCT_GROUPING,
+			PCR.PRODUCT_LINE,
+			PCR.COVERAGE_PLAN_CODE as PLAN_CODE,
+			PCR.ISSUE_STATE,
+			PCR.RESIDENT_STATE, 
+			PCR.SERVICING_AGENT
+		FROM ${schema}.PCRS3 AS PCRS3,${schema}.PCR AS PCR
+		WHERE 	PCRS3.COMPANY_CODE = PCR.COMPANY_CODE
+				AND PCRS3.POLICY_NUMBER = PCR.POLICY_NUMBER
+				AND PCRS3.COMPANY_CODE = #{companyCode}
+				AND PCRS3.SERV_AGENT_ID = #{agentId}
+			<if test="planCode != null and planCode != ''">
+	        	AND PCR.COVERAGE_PLAN_CODE = #{planCode}
+	    	</if>
+			<if test="productLine != null and productLine != ''">
+	        	 AND PCR.PRODUCT_LINE = #{productLine}
+	    	</if>
+			<if test="issueState != null and issueState != ''">
+	        	 AND PCR.ISSUE_STATE = #{issueState}
+	    	</if>
+			<if test="residentState != null and residentState != ''">
+	        	 AND PCR.RESIDENT_STATE = #{residentState}
+	    	</if>
+			<if test="productGrouping != null and productGrouping != ''">
+	        	 AND PCR.PRODUCT_GROUPING = #{productGrouping}
+	    	</if>
+			<if test="policyStatus != null and policyStatus != ''">
+	        	 AND PCR.POLICY_STATUS = #{policyStatus}
+	    	</if>
+		    
+	</select>
+</mapper>

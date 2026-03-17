@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1148, ENH1290, PPLUSDEV-8502-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="APR_APRPF">
+
+	<resultMap id="APR_APRPF_Result" type="APR_APRPF">
+		<result property="taxId" column="MSTR_AGENT_ID" />
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="producerId" column="AGENT_ID" />
+		<result property="primaryBalance" column="PRIM_ACCT_BAL" />
+		<result property="debtManagementGroup" column="DEBT_MGMT_GROUP_NUM" />
+		<result property="deficitBalanceBegan" column="PR_DB_BAL_EFF_DTE" />
+		<result property="payFrequency" column="FREQUENCY_CODE"/>
+		<result property="nextPayDate" column="NEXT_PAY_DATE"/>
+	</resultMap>
+	
+	<resultMap id="APR_APRPF_BY_TEMPLATE_ID_Result" type="APR_APRPF_CONTRACT_ACR_ADDR">
+		<result property="producerId" column="AGENT_ID" />
+		<result property="taxId" column="MSTR_AGENT_ID" />
+		<result property="effectiveDte" column="EFFECTIVE_DTE" />
+		<result property="lastName" column="LAST_NAME" />
+		<result property="firstName" column="FIRST_NAME" />
+		<result property="middleName" column="MIDDLE_NAME" />
+		<result property="corporateName" column="CORPORATE_NAME" />
+		<result property="agentStatus" column="AGENT_STATUS" />
+		<result property="producerType" column="AGENT_TYPE" />
+		<result property="officeId" column="AGENCY_NUMBER" />
+	</resultMap>
+
+	<select id="selectListFromAprAprpf" resultMap="APR_APRPF_Result" parameterType="APR_APRPF">
+		SELECT  APR.MSTR_AGENT_ID,
+				APR.COMPANY_CODE,
+				APR.AGENT_ID,
+				APR.PR_DB_BAL_EFF_DTE,
+				APRPF.FREQUENCY_CODE,
+				APRPF.NEXT_PAY_DATE,
+				APRPF.PRIM_ACCT_BAL
+		FROM ${schema}.APR as APR, ${schema}.APRPF as APRPF 
+		WHERE APR.COMPANY_CODE = APRPF.COMPANY_CODE 
+			  AND APR.AGENT_ID = APRPF.AGENT_ID
+			  AND APR.COMPANY_CODE = #{companyCode}
+			  
+			<if test="debtManagementGroup != null and debtManagementGroup != ''">
+				AND APR.DEBT_MGMT_GROUP_NUM = #{debtManagementGroup}
+			</if>
+			
+	</select>
+	
+	<select id="selectListFromAprByCompanyCodeAndTemplateId" resultMap="APR_APRPF_BY_TEMPLATE_ID_Result" parameterType="APR_APRPF_CONTRACT_ACR_ADDR">
+		SELECT DISTINCT 
+			APR.AGENT_ID,
+			APR.MSTR_AGENT_ID,
+			APR.EFFECTIVE_DTE,
+			APR.LAST_NAME,
+			APR.FIRST_NAME,
+			APR.MIDDLE_NAME,
+			APR.CORPORATE_NAME,
+			APR.AGENT_STATUS,
+			APR.AGENT_TYPE,
+			APR.AGENCY_NUMBER
+			FROM ${schema}.APR AS APR,${schema}.APRPF AS APRPF
+			 WHERE APR.COMPANY_CODE = APRPF.COMPANY_CODE
+				     AND APR.AGENT_ID = APRPF.AGENT_ID
+			 	     AND APR.COMPANY_CODE = #{companyCode}
+					 AND APR.TEMPLATE_ID = #{templateId}
+					 AND APR.TEMPLATE_IND = 'N'
+						
+					<if test="producerIdFrom != null and producerIdTo != null">
+		              	AND (<![CDATA[APR.AGENT_ID >= #{producerIdFrom}]]>
+		              	AND <![CDATA[APR.AGENT_ID <= #{producerIdTo}]]>)
+		            </if>
+		    		<if test="effectiveDteFrom != null and effectiveDteTo != null">
+		              	AND (<![CDATA[APR.EFFECTIVE_DTE >= #{effectiveDteFrom}]]>
+		              	AND <![CDATA[APR.EFFECTIVE_DTE <= #{effectiveDteTo}]]>)
+		            </if>
+		    		<if test="region != null and region != ''">
+		        		AND APR.REGION_CODE = #{region}
+		    		</if>
+		   	 		<if test="agentStatus != null and agentStatus != ''">
+		        		AND APR.AGENT_STATUS = #{agentStatus}
+		    		</if>    		
+		    		<if test="producerType != null and producerType != ''">
+		        	 	AND APR.AGENT_TYPE = #{producerType}
+		    		</if>
+					<if test="officeId != null and officeId != ''">
+		        		AND APR.AGENCY_NUMBER = #{officeId}
+		    		</if>
+					<if test="paymentMethod != null and paymentMethod != ''">
+						AND APR.COMPANY_CODE = APRPF.COMPANY_CODE
+			         	AND APR.AGENT_ID = APRPF.AGENT_ID
+		        	 	AND APRPF.PAYMENT_METHOD = #{paymentMethod}
+		    		</if>
+		    	ORDER BY AGENT_ID
+	</select>
+
+</mapper>
+			

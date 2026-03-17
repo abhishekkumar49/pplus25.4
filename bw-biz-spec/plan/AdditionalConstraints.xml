@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY.UPDATE" menuitem="Additional Constraints" name="Additional Constraints" menu="plan" trx="N/A" functional.area="plan"
+	business.function="maintenance" business.event="AdditionalConstraints">
+	<revision.history >
+		<modification number="ENH1220P"/>
+		<modification number="ENH1281"/>
+		<modification number="PPLUSDEV-5621"/>
+	</revision.history >
+	<dev.details.uc axPackage="plan" generateBO="N" generateService="N" id="AdditionalConstraints" custom.init.code="initCustom()" event.condition.handler="AdditionalConstraintsEventConditionHandler">
+		<custom.include name="AdditionalConstraints.js" type="javascript"/>
+		<business.object name="Other" package="plan" type="new"	/>
+		<business.object name="OtherConstraint" package="plan" type="new"	/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data><event.disabling.conditions></event.disabling.conditions>
+	<group name="hiddenGroup">
+			<field label="" name="fromPlanProd" picsize="1" datatype="text" readonly="conditional" properties="optional" controltype="text">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field label="" name="operation" picsize="10" datatype="text" readonly="conditional" properties="optional" controltype="text">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+	</group>
+	<group name="otherTableGroup" occurrence="99">
+			<field label="Database Table" name="Other.OtherConstraint.otherConstraintsClass" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+			<dev.details.f/>
+			</field>
+			<field label="Data Item" name="Other.OtherConstraint.otherConstraintsDisplay" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+			<dev.details.f/>
+			</field>
+			<field label="Operation" name="Other.OtherConstraint.otherConstraintsOper" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+			<dev.details.f/>
+			</field>
+					
+			<field label="Values" name="Other.OtherConstraint.otherConstraintsData" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+			<dev.details.f/>
+			</field>
+	</group>
+		
+		<group name="additionalConstraintsDetail">
+			<field label="Database Table" name="otherConstraintsClass" picsize="15" datatype="text" readonly="conditional" properties="required" controltype="dropdown">
+				<dev.details.f presentation.only="Y"/>
+				<conditions>
+					<custom.cond function="onDatabaseTableChange(this)" type="javascript" action="onchange"></custom.cond>
+					<custom.cond function="onDatabaseTableChange" type="java" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field label="Data Item" name="otherConstraintsDisplay" picsize="15" datatype="text" readonly="conditional" properties="required" controltype="dropdown">
+				<dev.details.f presentation.only="Y"/>
+				
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field label="Operation" name="otherConstraintsOper" picsize="15" datatype="text" readonly="conditional" properties="required" controltype="dropdown">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field label="Values" name="otherConstraintsData" picsize="30" datatype="text" readonly="conditional" properties="required" controltype="text">
+				<dev.details.f presentation.only="Y" />
+				<conditions>
+					<custom.cond function="enableButtons()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="Y" delete="N" reset="Y" title="Additional Constraints">
+			<standard.buttons>
+					<submit action="processSubmit()" onclick="onSubmit()"/>
+					<cancel action="processCancel()"  />
+					<delete action="processDelete()"/>
+				</standard.buttons>
+				<pgroup layout="1col" label="" name="hiddenGroup" heading="N">
+					<pfield name="fromPlanProd" hide="Y"></pfield>
+					<pfield name="operation" hide="Y"></pfield>
+				</pgroup>
+				<pgroup heading="Y" label="Additional Constraints Index" layout="table"  table.pageable="Y" table.rows="10" name="otherTableGroup" width="70%" export="N">
+					<dev.details.pgroup  selection="single" sort="N" use.selection.event="Y"/>
+				</pgroup>
+				<pgroup layout="1col"><blank/>
+				<button name="addConstraints" type="other" label="Add Constraints" action="processAdd()">
+				<description />
+				</button>	
+				</pgroup>
+				<pgroup layout="composite.group" align="center" width="70%">
+				<pgroup layout="1col"><blank/></pgroup>
+				<pgroup layout="1col" label="Additional Constraints Detail" name="additionalConstraintsDetail" heading="Y" align="left"/>	
+			</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

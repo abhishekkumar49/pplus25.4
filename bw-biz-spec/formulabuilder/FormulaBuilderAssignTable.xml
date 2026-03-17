@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bwusecase SYSTEM "../bwusecase.dtd">
+<bwusecase business.event.type="INQUIRY.UPDATE" menuitem="Table" name="Formula Builder Assign Table" menu="formulabuilder" trx="N/A" functional.area="formulabuilder"
+	business.function="maintenance" business.event="Table">
+	<revision.history >
+		<modification number="ENH1220P"/>
+	</revision.history >
+	<dev.details.uc axPackage="formulabuilder" generateBO="N" generateService="N" id="FormulaBuilderAssignTable">
+		<business.object name="TableSearchResult" package="tablemanagement" type="new" />
+		<business.object name="TableReturnValue" package="tablemanagement" type="new" />
+		<business.object name="TableAccessCriteria" package="tablemanagement" type="new" />
+		<business.object name="FormulaVariableData" package="formulabuilder" type="new" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<bw.specific.processing>
+			<navigation />
+			<pending.events applicable="N" />
+			<error.events applicable="N" />
+			<history />
+			<page.errors />
+		</bw.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data><event.disabling.conditions></event.disabling.conditions>
+		<group name="TableSearchGroup">
+			<field controltype="text" datatype="text" label="Table Id" name="tableId" picsize="15" properties="optional" readonly="conditional">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" label="Table Name" name="tableName" picsize="30" properties="optional" readonly="no">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="MultiCriterionTableGroup" occurrence="999">
+			<field controltype="text" datatype="text" label="Table ID" name="TableSearchResult.tableID" picsize="15" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+			<field controltype="text" datatype="text" label="Table ID Name" name="TableSearchResult.tableName" picsize="30" properties="optional" readonly="yes">
+				<dev.details.f />
+			</field>
+		</group>
+		<group name="ReturnResultGroup">
+			<field label="Return Results" name="tableReturnValueLabel" picsize="15" datatype="text" readonly="no" properties="optional" controltype="dropdown">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+		</group>
+		<group name="AccessCriterionTableGroup" occurrence="99">
+			<field label="Variable Label" name="FormulaVariableData.label" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f />
+			</field>
+			<field label="Variable Type" name="FormulaVariableData.type" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f />
+			</field>
+			<field label="Assigned Formula Name" name="FormulaVariableData.assignedFormulaLabel" picsize="15" datatype="text" readonly="yes" properties="optional" controltype="text">
+				<dev.details.f/>
+			</field>
+		</group>
+	</data>
+	
+	<presentation>
+		<pages>
+			<page dynamic.title="N" submit="N" title="Table">
+				<pgroup layout="composite.group" width="65%">
+					<pgroup layout="1col">
+						<label align="center" header="Y" bold="Y" row.col="1.1">Variable Link to Formula</label>
+						<blank row.col="2.1"/>
+						<blank row.col="3.1"/>
+						<blank row.col="4.1"/>
+					</pgroup>
+					<blank/><blank/>
+				</pgroup>
+				<pgroup layout="composite.group" width="80%">
+					<pgroup label="" layout="1col" name="TableSearchGroup" heading="N">
+						<label align="left" header="Y" bold="Y" row.col="1.1">Multi Criterion Table Search</label>
+						<blank colspan="10"/>
+					</pgroup>
+					<pgroup layout="1col">
+						<button name="search" type="other" label="Search" align="left" action="search()">
+							<description />
+						</button>	
+					</pgroup>
+				</pgroup>
+				<pgroup layout="1col" width="57%">
+					<pgroup heading="Y" label="Multi Criterion Table Index" layout="table" name="MultiCriterionTableGroup" width="100%" height="150"  table.pageable="Y" 
+						table.rows="10" align="right">
+						<dev.details.pgroup selection="single" sort="N" use.selection.event="Y" />
+					</pgroup>
+				</pgroup>
+				
+				<pgroup label="" layout="1col" name="ReturnResultGroup" heading="N" width="100%" align="center"/>
+				<pgroup layout="1col" width="57%">
+					<pgroup heading="Y" label="Access Criteria Index" layout="table" name="AccessCriterionTableGroup" width="100%" height="150"  table.pageable="Y" 
+						table.rows="10" align="right">
+						<dev.details.pgroup selection="single" sort="N" use.selection.event="Y" />
+					</pgroup>
+					<pgroup layout="4col"><blank/>
+							<button name="newFormula" type="other" label="New Formula" action="newFormula()">
+								<description />
+								<custom.cond function="newFormulaDisabled" type="java" action="disable"/>
+							</button>
+							<button name="viewFormula" type="other" label="View Formula" action="viewFormula()">
+								<description />
+								<custom.cond function="viewFormulaDisabled" type="java" action="disable"/>
+							</button>		
+							<button name="assignFormula" type="other" label="Assign Formula" action="assignFormula()">
+								<description />
+								<custom.cond function="assignFormulaDisabled" type="java" action="disable"/>
+							</button>	
+						</pgroup>	
+				</pgroup>  
+				<pgroup layout="1col"/>
+				<pgroup layout="1col"/>
+				<pgroup layout="2col" align="right">
+					<blank />
+					<blank />
+					<button name="saveBtn" type="other" label="Save" action="save()">
+						<description />
+						<custom.cond function="saveDisabled" type="java" action="disable"/>
+					</button>
+					<button name="cancelBtn" type="cancel" label="Cancel" action="cancel()" onclick="confirmCancel()">
+						<description />
+						<custom.cond function="cancelDisabled" type="java" action="disable"/>
+					</button>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</bwusecase>

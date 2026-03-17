@@ -1,0 +1,184 @@
+<!-- Modifications: T0180, ENH1220P -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">    
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+
+  <h:outputScript>
+    //<![CDATA[
+    
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+    	  disableStandardButtons(true,true,true);
+      }
+   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/planextractmanagement/ExtractResults_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+      function disableStandardButtons(sub, del, cancl) {
+  		getById("submitbutton").disabled = sub;
+  		getById("deletebutton").disabled = del;
+  		getById("cancelbutton").disabled = cancl;
+  	}
+	 
+	 //]]>
+  </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.planextractmanagement.ExtractResults" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ExtractResultsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ExtractResultsBackingBean" value="#{ExtractResultsBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+     <h:form id="mainform">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ExtractResultsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ExtractResultsBackingBean.scrollOffset}" />
+
+       <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="IdGroup"/>
+		<table  id="idGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left">
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="groupIdLabel"
+					  value="#{msg.groupId}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="groupId" value="#{ExtractResultsBackingBean.groupId}" styleClass="text"/>
+
+					<p:message for="groupId" id="groupIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td>
+					<h:outputText id="effectiveDate" value="#{ExtractResultsBackingBean.effectiveDate}" styleClass="text"/>
+					
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td>
+					<h:commandButton id="createResults" styleClass="button"  value="#{msg.createResults}" 
+						action="#{ExtractResultsBackingBean.createResults}" immediate="false" 
+						rendered="#{ExtractResultsBackingBean.cmdCreateResultsAllowed}">
+					</h:commandButton>
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+			</tr>
+			
+		</table>
+
+       </h:panelGroup>
+		<br/><br/><br/> <br/><br/><br/><br/>
+		<div style="margin-top:7px;" align="center" id="TableRowDiv">
+		<a name="tableGroup"/>
+		
+		<p:dataTable id="ExtractResults" var="row" 
+					 value="#{ExtractResultsBackingBean.tableRowsDataModel}" 
+					 rows="10" rowStyleClass="rowOdd,rowEven" 
+					 style="width:75%"
+					 styleClass="complexTable"
+					 paginator="true" 
+					 paginatorPosition="bottom"
+					 paginatorAlwaysVisible="false">
+					 
+				<p:columns value="#{ExtractResultsBackingBean.tableColumns}" var="columns" columnIndexVar="ind" id="columns#{ind}">
+					<f:facet name="header">
+						#{columns.columnHeader}
+					</f:facet>
+					<h:outputText id="text#{ind}" value="#{row.columnData[ind]}" maxlength="15" size="17"/>
+				</p:columns>
+				
+				 <f:facet name="footer">
+				 </f:facet>
+		</p:dataTable>
+		
+		</div>
+		<div>
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+				</td>
+				<td align="right">
+					<h:commandButton id="export" styleClass="button" action="#{ExtractResultsBackingBean.generateCSVFile}"  
+						disabled="#{ExtractResultsBackingBean.columnDataRendered}" value="Export" 
+						rendered="#{ExtractResultsBackingBean.cmdExportAllowed}">
+					</h:commandButton>
+				</td>
+			</tr>
+		</table>
+
+       </div>
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ExtractResultsBackingBean.processSubmit1}" 
+           rendered="#{ExtractResultsBackingBean.submitRendered}"
+           id="Submit1" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ExtractResultsBackingBean.processCancel}" 
+           rendered="#{ExtractResultsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ExtractResultsBackingBean.processCancel}" 
+           rendered="#{ExtractResultsBackingBean.deleteRendered}"
+           id="Delete1" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+	<h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ExtractResultsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+    
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,198 @@
+<!-- Modifications: T0180, T0239, T0271 -->
+<ui:composition template="/login_template.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:c="jakarta.tags.core"
+                xmlns:s="http://www.csc-fsg.com/secure"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a="http://www.csc-fsg.com/accelerator">
+
+	<style>
+		/*	
+		.logindiv {
+			width: 100%;
+			height: 100%;
+			background-image: url('../images/index_0620.gif');
+			background-repeat: repeat;
+		}*/
+		
+		.logintable {
+			width: 90%;
+			height: 90%;
+		}
+	</style>
+
+	<ui:define name="includes">
+	 <h:outputStylesheet library="css" name="cscStyle.css" />
+	<h:outputScript>
+		//<![CDATA[
+
+      function mouseoverLogin(button)
+      {
+		  button.src = '#{facesContext.externalContext.requestContextPath}/images/login_dk_mouse_over.gif';
+	  }
+
+      function mouseoutLogin(button)
+      {
+		  button.src='#{facesContext.externalContext.requestContextPath}/images/login_dk_regular.gif';
+	  }
+
+     /**
+      *  This function is called automatically after the page body
+      *  has completed loading.
+      */
+      function onLoadMain()
+      {
+      	preloadWaitImage();
+        mouseoutLogin( getById("mainform:loginImg"));
+		getById("userId").focus();
+	    out();
+	  }	    
+
+      function out()
+      {
+		  window.status = "Enter login info and press a button.";
+	  }
+
+      function validate()
+      {
+		  if( getById("userId").value == "") {
+			  alert("Please enter User Name");
+			  getById("userId").focus();
+			  return false;
+		  } else if(getById("userPassword").value == "") {
+			  alert("Please enter Password");
+			  getById("userPassword").focus();
+			  return false;
+		  } else if(getById("companyCode").value == " "){
+			  alert("Please select Company Code");
+			  getById("companyCode").focus();
+			  return false;
+		  }else if(getById("environment").value == " "){
+			  alert("Please select Environment");
+			  getById("environment").focus();
+			  return false;
+		  }
+		  
+		  wait(jQuery("body"));
+		  return true;
+	  }
+
+	  //]]>
+	</h:outputScript>
+	</ui:define>
+
+	<ui:define name="bundle">
+		<f:loadBundle basename="com.csc.fsg.life.webapp.pplus.login.Login"
+			var="msg" />
+	</ui:define>
+
+	<ui:define name="title">Login Page</ui:define>
+
+	<ui:define name="init">
+		<a:InitBean bean="#{LoginBackingBean}" />
+	</ui:define>
+
+	<ui:define name="body">
+
+		<f:view>
+				<a:viewScopeExtender id="LoginBackingBean" value="#{LoginBackingBean}" />
+			    <h:form id="mainform" onsubmit="return validate()">
+				<table border="0" width="100%" cellspacing="0" cellpadding="0" style="height: 100%">
+					<tr height="30px" class="logintitlebar">
+						<td width="100%">
+							<table cellpadding="2" border="0" height="62px" width="100%" style="border-bottom: solid 2px #5f249f;">
+								<tr>
+									<td width="80">
+										<a href="http://www.dxc.technology/"><h:graphicImage library="images" name="common/dxc/dxcloginlogo.png" style="border:0px;width:52px;height:29px;margin:10px 10px 0px 10px"/></a>
+									</td>
+									<td align="left">
+	 									<h:graphicImage library="images" name="pplus.jpg" style="border:0"/>
+	 								</td>
+									<td align="right" style="padding-left:2px">
+										<h:outputText value="#{LoginBackingBean.buildIdentifier}" class="loginMessageText3" />
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+					<tr><td style="padding-top:140px"><br/></td></tr>
+					<tr>
+						<td>
+							<table align="center" border="0" cellpadding="10" cellspacing="0" width="210">
+								<tr>
+									<td align="right" class="loginMessageText">
+										<h:outputText value="#{msg.pleaseLogIn}" />
+									</td>
+									<td align="left">
+										<h:graphicImage library="images" name="pplus.jpg" style="border:0"/>
+									</td>
+								</tr>
+								<tr>
+									<td align="center" class="loginMessageText2" style="padding-top:10px" colspan="2">
+										<h:outputText value="#{msg.pleaseEnter}" />
+									</td>
+								</tr>
+								<tr>
+									<td colspan="2" align="center">
+										<a:messages layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+									</td>
+								</tr>
+								<tr>
+									<td class="loginsubheaderTitle">
+										<h:outputText value="#{msg.companyCode}" />
+									</td>
+									<td>
+										<h:selectOneMenu id="companyCode" styleClass="textInput"   value="#{LoginBackingBean.companyCode}">
+											<f:selectItems id="companyCodeSelectItems" value="#{LoginBackingBean.companyCodeOptions}"/>
+										</h:selectOneMenu>
+									<p:message for="companyCode" showDetail="true" showSummary="false"/>
+									</td>
+								</tr>
+								<tr>
+									<td class="loginsubheaderTitle">
+										<h:outputText value="#{msg.userId}" />
+									</td>
+									<td>
+										<h:inputText id="userId" value="#{LoginBackingBean.userId}" required="true" maxlength="16" size="20" />
+									</td>
+								</tr>
+								<tr>
+									<td class="loginsubheaderTitle">
+										<h:outputText value="#{msg.password}" />
+									</td>
+									<td>
+										<h:inputSecret id="userPassword" value="#{LoginBackingBean.userPassword}" required="true" maxlength="16" size="20" />
+									</td>
+								</tr>
+								<tr>
+									<td class="loginsubheaderTitle">
+										<h:outputText value="#{msg.environment}" /></td>
+									<td>
+										<h:selectOneMenu id="environment" value="#{LoginBackingBean.environment}">
+											<f:selectItems value="#{LoginBackingBean.environmentOptions}"/>
+										</h:selectOneMenu>
+									</td>
+								</tr>
+								<tr>
+									<td align="center" colspan="2">
+						                <h:commandButton id="loginAction" styleClass="button" value="#{msg.login}" action="#{LoginBackingBean.login}" immediate="false"/>
+									</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+					<tr height="30%">
+						<td valign="middle" style="padding-bottom:10px" align="center">
+							<h:outputText value="#{msg.copyright}" />
+						</td>
+					</tr>
+
+				</table>
+			</h:form>
+		</f:view>
+
+	</ui:define>
+</ui:composition>

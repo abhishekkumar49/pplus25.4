@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBCO">
+
+    <resultMap id="TOBCOResult" type="TOBCO">
+        <result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+        <result property="variationCode1" column="VARIATION_CODE_1" typeHandler="HighValueStringHandler" />
+        <result property="variationCode2" column="VARIATION_CODE_2" typeHandler="HighValueStringHandler" />
+        <result property="baseCovPlanCd" column="BASE_COV_PLAN_CD" typeHandler="HighValueStringHandler" />
+        <result property="contractType" column="CONTRACT_TYPE" typeHandler="HighValueStringHandler" />
+        <result property="levelIndicator" column="LEVEL_INDICATOR" />
+        <result property="commOption" column="COMM_OPTION" typeHandler="HighValueStringHandler" />
+        <result property="agentRoleCode" column="AGENT_ROLE_CODE" typeHandler="HighValueStringHandler" />
+        <result property="issueState" column="ISSUE_STATE" typeHandler="HighValueStringHandler" />
+        <result property="effectiveDate" column="EFFECTIVE_DATE" />
+        <result property="userArea" column="USER_AREA" typeHandler="StringUpperCaseHandler" />
+        <result property="commRateTbl1" column="COMM_RATE_TBL1" typeHandler="StringUpperCaseHandler" />
+        <result property="commRateTbl2" column="COMM_RATE_TBL2" typeHandler="StringUpperCaseHandler" />
+        <result property="commRateTbl3" column="COMM_RATE_TBL3" typeHandler="StringUpperCaseHandler" />
+    </resultMap>
+
+    <select id="selectWildcardFromTOBCO" parameterType="TOBCO" resultMap="TOBCOResult">
+        SELECT TOBCO.COMPANY_CODE,
+               TOBCO.VARIATION_CODE_1,
+               TOBCO.VARIATION_CODE_2,
+               TOBCO.BASE_COV_PLAN_CD,
+               TOBCO.CONTRACT_TYPE,
+               TOBCO.LEVEL_INDICATOR,
+               TOBCO.COMM_OPTION,
+               TOBCO.AGENT_ROLE_CODE,
+               TOBCO.ISSUE_STATE,
+               TOBCO.EFFECTIVE_DATE,
+               TOBCO.USER_AREA,
+               TOBCO.COMM_RATE_TBL1,
+               TOBCO.COMM_RATE_TBL2,
+               TOBCO.COMM_RATE_TBL3
+
+         FROM ${schema}.TOBCO TOBCO
+
+        <where>
+            <if test="companyCode != null">
+               	AND TOBCO.COMPANY_CODE = #{companyCode}
+            </if>
+
+            <if test="productCode != null and productCode != ''">
+              	AND ((TOBCO.VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  TOBCO.VARIATION_CODE_2 = #{variationCode2,typeHandler=HighValueStringHandler})
+              	OR (TOBCO.VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler}  AND  TOBCO.VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler})
+              	OR (TOBCO.VARIATION_CODE_1 = #{wildCard_1,typeHandler=HighValueStringHandler}      AND  TOBCO.VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler}))
+            </if>
+
+            <if test="baseCovPlanCd != null">
+              	AND (TOBCO.BASE_COV_PLAN_CD = #{baseCovPlanCd,typeHandler=HighValueStringHandler}
+              	OR TOBCO.BASE_COV_PLAN_CD = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="contractType != null">
+              	AND (TOBCO.CONTRACT_TYPE = #{contractType,typeHandler=HighValueStringHandler}
+              	OR TOBCO.CONTRACT_TYPE = #{wildCard_6,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="levelIndicator != null">
+              	AND (TOBCO.LEVEL_INDICATOR = #{levelIndicator}
+              	OR TOBCO.LEVEL_INDICATOR = 99)
+            </if>
+
+            <if test="commOption != null">
+              	AND (TOBCO.COMM_OPTION = #{commOption,typeHandler=HighValueStringHandler}
+              	OR TOBCO.COMM_OPTION = #{wildCard_4,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="agentRoleCode != null">
+              	AND (TOBCO.AGENT_ROLE_CODE = #{agentRoleCode}
+              	OR TOBCO.AGENT_ROLE_CODE = #{wildCard_2,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="issueState != null">
+              	AND (TOBCO.ISSUE_STATE = #{issueState,typeHandler=HighValueStringHandler}
+              	OR TOBCO.ISSUE_STATE = #{wildCard_3,typeHandler=HighValueStringHandler})
+            </if>
+
+            <if test="effectiveDate != null">
+             	AND <![CDATA[TOBCO.EFFECTIVE_DATE <= #{effectiveDate}]]>
+            </if>
+
+            <if test="userArea != null">
+              	AND TOBCO.USER_AREA = #{userArea}
+            </if>
+        </where>
+
+         ORDER BY TOBCO.VARIATION_CODE_1 ASC,
+                  TOBCO.VARIATION_CODE_2 ASC,
+                  TOBCO.BASE_COV_PLAN_CD ASC,
+                  TOBCO.CONTRACT_TYPE    ASC,
+                  TOBCO.LEVEL_INDICATOR  ASC,
+                  TOBCO.COMM_OPTION      ASC,
+                  TOBCO.AGENT_ROLE_CODE  ASC,
+                  TOBCO.ISSUE_STATE      ASC,
+                  TOBCO.EFFECTIVE_DATE   DESC,
+                  TOBCO.USER_AREA        ASC
+                  
+    </select>
+</mapper>

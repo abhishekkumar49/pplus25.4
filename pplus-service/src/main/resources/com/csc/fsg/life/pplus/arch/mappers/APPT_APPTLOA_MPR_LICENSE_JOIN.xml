@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1246, PPLUS-322, T0199, PPLUS-2809, ENH1291 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="APPT_APPTLOA_MPR_LICENSE">
+	
+	<resultMap id="APPT_APPTLOA_MPR_LICENSE_Result" type="APPT_APPTLOA_MPR_LICENSE">
+		<result property="mstrCompanyCode" column="MSTR_COMPANY_CODE" />
+		<result property="mstrAgentId" column="MSTR_AGENT_ID" />
+		<result property="statCompanyCode" column="STAT_COMPANY_CODE"/>
+		<result property="stateCode" column="STATE_CODE" />
+		<result property="apptType" column="APPT_TYPE" />
+		<result property="corporateAgentId" column="CORPORATE_AGENT_ID" />
+		<result property="loaCode" column="LOA_CODE" />
+		<result property="apptLoaTermDate" column="APPT_LOA_TERM_DT" />
+		<result property="apptLoaEffDate" column="APPT_LOA_EFF_DT" />
+		<result property="apptLoaStatus" column="APPT_LOA_STATUS" />
+		<result property="loaTermReason" column="LOA_TERM_REASON" />
+		<result property="firstName" column="FIRST_NAME" />
+		<result property="lastName" column="LAST_NAME" />
+		<result property="corporateName" column="CORPORATE_NAME" />			
+		<result property="nationalProdNo" column="NATIONAL_PROD_NO" />
+		<result property="payNameCode" column="PAY_NAME_CODE" />
+		<result property="licExpirationDte" column="LIC_EXPIRATION_DTE" />
+	</resultMap>
+	
+	<select id="selectListFromAppointmentApptLoaMprLicense" resultMap="APPT_APPTLOA_MPR_LICENSE_Result" parameterType="APPT_APPTLOA_MPR_LICENSE">
+		Select 
+			APPT.MSTR_COMPANY_CODE as MSTR_COMPANY_CODE,
+			APPT.MSTR_AGENT_ID as MSTR_AGENT_ID,
+			APPT.STATE_CODE as STATE_CODE,
+			APPT.STAT_COMPANY_CODE as STAT_COMPANY_CODE,  
+   			APPT.APPT_TYPE,  
+     		APPT.CORPORATE_AGENT_ID as CORPORATE_AGENT_ID,
+   			APPTLOA.LOA_CODE as LOA_CODE,     
+   			APPTLOA.APPT_LOA_TERM_DT,    
+   			APPTLOA.APPT_LOA_EFF_DT,    
+   			APPTLOA.APPT_LOA_STATUS,    
+   			APPTLOA.LOA_TERM_REASON,    
+   			MPR.FIRST_NAME as FIRST_NAME,     
+   			MPR.LAST_NAME as LAST_NAME,  
+   			MPR.CORPORATE_NAME as CORPORATE_NAME,     
+   			MPR.NATIONAL_PROD_NO as NATIONAL_PROD_NO,
+   			MPR.PAY_NAME_CODE as PAY_NAME_CODE,
+   			LIC.LIC_EXPIRATION_DTE 
+		from ${schema}.APPT APPT, ${schema}.APPTLOA APPTLOA, ${schema}.MPR MPR, ${schema}.LICENSE LIC     
+		<where>
+				APPT.MSTR_COMPANY_CODE = APPTLOA.MSTR_COMPANY_CODE 
+		      	AND APPT.MSTR_AGENT_ID = APPTLOA.MSTR_AGENT_ID
+		      	AND APPT.STATE_CODE = APPTLOA.STATE_CODE 
+		      	AND APPT.MSTR_AGENT_ID = MPR.MSTR_AGENT_ID
+		      	AND MPR.MSTR_AGENT_ID= LIC.MSTR_AGENT_ID 
+		      	AND APPT.STATE_CODE = APPTLOA.STATE_CODE     
+		      	AND APPT.STATE_CODE = LIC.STATE_CODE
+		      	AND APPT.STAT_COMPANY_CODE=APPTLOA.STAT_COMPANY_CODE
+			  	AND APPT.APPT_TYPE = APPTLOA.APPT_TYPE 
+			  	AND APPT.APPT_TYPE = LIC.LICENSE_TYPE
+    		<if test="mstrAgentId != null">
+        	 	AND APPTLOA.MSTR_AGENT_ID = #{mstrAgentId}
+    		</if>
+    		<if test="mstrCompanyCode != null">
+        	 	AND MPR.MSTR_COMPANY_CODE = #{mstrCompanyCode}
+    		</if>
+    		<if test="stateCode != null">
+        	 	AND APPT.STATE_CODE = #{stateCode}
+    		</if>
+    		<if test="licenseNumber != null">
+        	 	AND LIC.LICENSE_NUMBER = #{licenseNumber}
+    		</if>
+    		<if test="apptLoaStatus != null">
+        	 	AND APPTLOA.APPT_LOA_STATUS = #{apptLoaStatus}
+    		</if>
+    		<if test="loaCode != null">
+        	 	AND APPTLOA.LOA_CODE = #{loaCode}
+    		</if>
+    		<if test="nationalProdNo != null">
+        	 	AND MPR.NATIONAL_PROD_NO = #{nationalProdNo}
+    		</if>
+    		<if test="apptType != null">
+        	 	AND APPT.APPT_TYPE = #{apptType}
+    		</if>
+    		<if test="statCompanyCode != null">
+        	 	AND APPT.STAT_COMPANY_CODE = #{statCompanyCode}
+    		</if>
+    		<if test="licenseType != null">
+        	 	AND LIC.LICENSE_TYPE = #{licenseType}
+    		</if>
+    		<if test="startApptLoaEffDate != null">
+				AND <![CDATA[ APPTLOA.APPT_LOA_EFF_DT >= #{startApptLoaEffDate}]]>
+    		</if>
+    		<if test="endApptLoaEffDate != null">
+				AND <![CDATA[ APPTLOA.APPT_LOA_EFF_DT <= #{endApptLoaEffDate}]]>
+    		</if>
+    		<if test="startApptLoaTermDate != null">
+				AND <![CDATA[ APPTLOA.APPT_LOA_TERM_DT >= #{startApptLoaTermDate}]]>
+    		</if>
+    		<if test="endApptLoaTermDate != null">
+				AND  <![CDATA[ APPTLOA.APPT_LOA_TERM_DT <= #{endApptLoaTermDate}]]>
+    		</if>
+    		
+    		<if test="page == 'N'.toString()">
+	    	  	AND (( APPT.MSTR_COMPANY_CODE > #{mstrCompanyCodePagingKey} ) 
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID > #{mstrAgentIdPagingKey}) 
+	    	  			
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE > #{stateCodePagingKey}) 
+	    	  				
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE = #{stateCodePagingKey} AND APPT.STAT_COMPANY_CODE > #{statCompanyCodePagingKey}) 
+	    	  				
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE = #{stateCodePagingKey} AND APPT.STAT_COMPANY_CODE = #{statCompanyCodePagingKey}
+	    	  				AND APPT.APPT_TYPE > #{apptTypePagingKey})
+	    	  				
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE = #{stateCodePagingKey} AND APPT.STAT_COMPANY_CODE = #{statCompanyCodePagingKey}
+	    	  				AND APPT.APPT_TYPE = #{apptTypePagingKey} AND APPTLOA.LOA_CODE > #{loaCodePagingKey})
+	    	  				
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE = #{stateCodePagingKey} AND APPT.STAT_COMPANY_CODE = #{statCompanyCodePagingKey}
+	    	  				AND APPT.APPT_TYPE = #{apptTypePagingKey} AND APPTLOA.LOA_CODE = #{loaCodePagingKey}
+	    	  				AND <![CDATA[ APPTLOA.APPT_LOA_TERM_DT > #{apptLoaTermDatePagingKey}]]>))
+	    	  	
+			  </if> 
+		  
+			  <if test="page == 'P'.toString()">
+	    	  	AND (( <![CDATA[ APPT.MSTR_COMPANY_CODE < #{mstrCompanyCodePagingKey}]]> ) 
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND <![CDATA[ APPT.MSTR_AGENT_ID < #{mstrAgentIdPagingKey}]]>) 
+	    	  			
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND <![CDATA[ APPT.STATE_CODE < #{stateCodePagingKey}]]>) 
+	    	  				
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE = #{stateCodePagingKey} AND <![CDATA[ APPT.STAT_COMPANY_CODE < #{statCompanyCodePagingKey}]]>) 
+	    	  				
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE = #{stateCodePagingKey} AND APPT.STAT_COMPANY_CODE = #{statCompanyCodePagingKey}
+	    	  				AND <![CDATA[ APPT.APPT_TYPE < #{apptTypePagingKey}]]>)
+	    	  				
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE = #{stateCodePagingKey} AND APPT.STAT_COMPANY_CODE = #{statCompanyCodePagingKey}
+	    	  				AND APPT.APPT_TYPE = #{apptTypePagingKey} AND <![CDATA[ APPTLOA.LOA_CODE < #{loaCodePagingKey}]]>)
+	    	  				
+	    	  			OR (APPT.MSTR_COMPANY_CODE = #{mstrCompanyCodePagingKey} AND APPT.MSTR_AGENT_ID = #{mstrAgentIdPagingKey} 
+	    	  				AND APPT.STATE_CODE = #{stateCodePagingKey} AND APPT.STAT_COMPANY_CODE = #{statCompanyCodePagingKey}
+	    	  				AND APPT.APPT_TYPE = #{apptTypePagingKey} AND APPTLOA.LOA_CODE = #{loaCodePagingKey}
+	    	  				AND <![CDATA[ APPTLOA.APPT_LOA_TERM_DT < #{apptLoaTermDatePagingKey}]]>))
+	    	  	
+			  </if>
+   		</where>
+		 		   
+		 ORDER BY 
+		  		<if test="page == 'P'.toString()">
+		  			APPT.MSTR_COMPANY_CODE DESC,
+	  			  	APPT.MSTR_AGENT_ID DESC,
+		 		    APPT.STATE_CODE DESC,
+		 		    APPT.APPT_TYPE DESC,
+		 		    APPT.STAT_COMPANY_CODE DESC,
+		 		    APPTLOA.APPT_LOA_STATUS DESC,
+		 		    APPTLOA.LOA_CODE DESC,
+		 		    APPTLOA.APPT_LOA_EFF_DT DESC,
+		 		    APPTLOA.APPT_LOA_TERM_DT DESC
+		  		</if> 
+		  		<if test="page != 'P'.toString()">
+	  				APPT.MSTR_COMPANY_CODE ASC,
+	  			  	APPT.MSTR_AGENT_ID ASC,
+		 		    APPT.STATE_CODE ASC,
+		 		    APPT.APPT_TYPE ASC,
+		 		    APPT.STAT_COMPANY_CODE ASC,
+		 		    APPTLOA.APPT_LOA_STATUS ASC,
+		 		    APPTLOA.LOA_CODE ASC,
+		 		    APPTLOA.APPT_LOA_EFF_DT ASC,
+		 		    APPTLOA.APPT_LOA_TERM_DT ASC
+		  		</if>
+		 		   
+		  <if test="page != 'A'.toString()">
+		  		FETCH FIRST 401 ROWS ONLY
+		  </if> 
+	</select>
+</mapper>

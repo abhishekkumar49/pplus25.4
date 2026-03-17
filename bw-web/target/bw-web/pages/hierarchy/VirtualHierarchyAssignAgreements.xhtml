@@ -1,0 +1,435 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PhysicalHierarchyAssignAgencies.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+          activateSearchButton();;
+          changeSelectAll(this);
+	  if(getById("PhysicalHierarchyACRSearchResult_SelectedRows")!=null)	
+          onLoadSelect("PhysicalHierarchyACRSearchResult");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/hierarchy/VirtualHierarchyAssignAgreements_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.hierarchy.VirtualHierarchyAssignAgreements" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{VirtualHierarchyAssignAgreementsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="VirtualHierarchyAssignAgreementsBackingBean" value="#{VirtualHierarchyAssignAgreementsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{VirtualHierarchyAssignAgreementsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{VirtualHierarchyAssignAgreementsBackingBean.scrollOffset}" />
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchGroup"/>
+		<table  id="searchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="effectiveDate" value="#{VirtualHierarchyAssignAgreementsBackingBean.effectiveDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyNameLabel"
+					  value="#{msg.companyName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="companyName" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.companyName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="companyName" id="companyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentIDLabel"
+					  value="#{msg.agentID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentID" styleClass="textInput"  value="#{VirtualHierarchyAssignAgreementsBackingBean.agentID}"  required="false"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);activateSearchButton();;">
+ 
+					</s:inputText>
+
+					<p:message for="agentID" id="agentIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{VirtualHierarchyAssignAgreementsBackingBean.search}" value="#{msg.search}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SelectAllGroup"/>
+		<table  id="selectAllGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="70%" >
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="selectAll" value="#{VirtualHierarchyAssignAgreementsBackingBean.selectAll}" immediate="true" valueChangeListener="#{VirtualHierarchyAssignAgreementsBackingBean.onSelectAll}"  onclick="setFieldChange(true);;;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAll" id="selectAllMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectAllLabel"
+					  value="#{msg.selectAll}"
+					/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px; float:right;" align="right" id="PhysicalHierarchyACRSearchResultDiv" width="70%">
+		<a name="SelectionGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyACRSearchResult_SelectedRows" 
+                        value="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PhysicalHierarchyACRSearchResult" 
+           width="70%"
+           columnClasses="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultTableModel}"
+		   page="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyACRSearchResult', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.agreementsListTableGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultGenerateCSVFile}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyACRSearchResultSelected}" fieldName="selected" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="physicalHierarchyACRSearchResultSelected" value="#{row.selected}" inTable="true" immediate="true" valueChangeListener="#{VirtualHierarchyAssignAgreementsBackingBean.selectedChanged}"  onclick="setFieldChange(true);changeSelectAll(this);this.form.onsubmit();this.form.submit();"
+					/>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyACRSearchResultAcrName}" fieldName="acrName" tableId="PhysicalHierarchyACRSearchResult" sorter="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultSorter}"/>
+					</f:facet>
+					<s:inputText id="physicalHierarchyACRSearchResultAcrName" styleClass="text" value="#{row.acrName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyACRSearchResultScroller"
+								tableId="PhysicalHierarchyACRSearchResult"
+								tableComponent="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultTableComponent}"
+								rendered="#{VirtualHierarchyAssignAgreementsBackingBean.physicalHierarchyACRSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="InfoGroup"/>
+		<table  id="infoGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="70%" >
+		  <tr class="textTitleBar">
+				<td colspan="6"> #{msg.agentDetailsGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="idLabel"
+					  value="#{msg.id}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="id" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.id}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="id" id="idMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="profileLabel"
+					  value="#{msg.profile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="profile" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.profile}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="profile" id="profileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="hierLevelLabel"
+					  value="#{msg.hierLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="hierLevel" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.hierLevel}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="hierLevel" id="hierLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effDtLabel"
+					  value="#{msg.effDt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="effDt" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.effDt}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="effDt" id="effDtMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="termDateLabel"
+					  value="#{msg.termDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="termDate" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.termDate}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="termDate" id="termDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="contractTypeLabel"
+					  value="#{msg.contractType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="contractType" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.contractType}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="contractType" id="contractTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="supAgentLabel"
+					  value="#{msg.supAgent}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="supAgent" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.supAgent}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="supAgent" id="supAgentMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="supProfileLabel"
+					  value="#{msg.supProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="supProfile" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.supProfile}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="supProfile" id="supProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="positionTypeLabel"
+					  value="#{msg.positionType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="positionType" styleClass="text" value="#{VirtualHierarchyAssignAgreementsBackingBean.positionType}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="positionType" id="positionTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="70%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="cancel" styleClass="button"  action="#{VirtualHierarchyAssignAgreementsBackingBean.cancel}" value="#{msg.cancel}" immediate="true"  onclick="return confirmCancel();" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{VirtualHierarchyAssignAgreementsBackingBean.add}" value="#{msg.add}" immediate="false"  disabled="#{VirtualHierarchyAssignAgreementsBackingBean.assignRendered}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{VirtualHierarchyAssignAgreementsBackingBean.submit}" 
+           rendered="#{VirtualHierarchyAssignAgreementsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{VirtualHierarchyAssignAgreementsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{VirtualHierarchyAssignAgreementsBackingBean.delete}" 
+           rendered="#{VirtualHierarchyAssignAgreementsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{VirtualHierarchyAssignAgreementsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

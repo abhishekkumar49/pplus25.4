@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+
+<project name="Build Properties Builder" default="build" basedir=".." xmlns:artifact="antlib:org.apache.maven.artifact.ant">
+	<import file="${basedir}/build-path.xml" optional="true" />
+	<available property="build.properties.present" file="${cd-web.root}/src/main/resources/com/csc/fsg/life/build/build.properties" />
+
+	<target name="build" depends="get.pom" unless="build.properties.present">
+		<echo message="[cd-web] Building build-properties..." />
+		<if>
+			<equals arg1="${project.properties.build.timestamp}" arg2="${maven.build.timestamp}" />
+			<then>
+				<tstamp>
+					<format property="build.timestamp" pattern="${project.properties.maven.build.timestamp.format}" />
+				</tstamp>
+			</then>
+			<else>
+				<property name="build.timestamp" value="${project.properties.build.timestamp}" />
+			</else>
+		</if>
+		<mkdir dir="${cd-web.root}/src/main/resources/com/csc/fsg/life/build" />
+		<propertyfile file="${cd-web.root}/src/main/resources/com/csc/fsg/life/build/build.properties">
+			<entry key="app.designator" value="${project.properties.cd.designator}" />
+			<entry key="app.version" value="${project.properties.cd.version}" />
+			<entry key="build.timestamp" value="${build.timestamp}" />
+		</propertyfile>
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="clean">
+		<echo message="[cd-web] Cleaning build-properties..." />
+		<delete dir="${cd-web.root}/src/main/resources/com/csc/fsg/life/build" failonerror="false" />
+		<runtarget target="eclipse.refresh" />
+	</target>
+
+	<target name="get.pom" unless="project.properties.cd.version">
+		<artifact:pom id="project" file="pom.xml" settingsfile="${eclipse.m2.userSettingsFile}">
+			<profile id="eclipse" />
+		</artifact:pom>
+	</target>
+
+	<target name="eclipse.refresh" if="eclipse.running">
+		<eclipse.refreshLocal resource="cd-web/src/main/resources" depth="infinite" />
+	</target>
+</project>

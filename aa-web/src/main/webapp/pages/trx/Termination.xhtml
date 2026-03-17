@@ -1,0 +1,666 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="termination.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          setDate(this);
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+          enableButton();
+	  if(getById("XttrxModel_SelectedRows")!=null)	
+          onLoadSelect("XttrxModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/help/trx/Termination_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.aa.trx.Termination" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{TerminationBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="TerminationBackingBean" value="#{TerminationBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{TerminationBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{TerminationBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{TerminationBackingBean.operation}" />
+        <h:inputHidden id="selectRow" value="#{TerminationBackingBean.selectRow}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="XttrxModelDiv" width="90%">
+		<a name="IndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="XttrxModel_SelectedRows" 
+                        value="#{TerminationBackingBean.xttrxModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{TerminationBackingBean.xttrxModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="XttrxModel" 
+           width="90%"
+           columnClasses="#{TerminationBackingBean.xttrxModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{TerminationBackingBean.xttrxModelTableModel}"
+		   page="#{TerminationBackingBean.xttrxModelDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'XttrxModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.terminationIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{TerminationBackingBean.generateExcelFileToExportXttrxModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xttrxModelCompanyCode}" fieldName="companyCode" tableId="XttrxModel" sorter="#{TerminationBackingBean.xttrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xttrxModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xttrxModelPolicyNumber}" fieldName="policyNumber" tableId="XttrxModel" sorter="#{TerminationBackingBean.xttrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xttrxModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xttrxModelTrxCode}" fieldName="trxCode" tableId="XttrxModel" sorter="#{TerminationBackingBean.xttrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xttrxModelTrxCode" styleClass="text" value="#{row.trxCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.xttrxModelProcessDate}" fieldName="processDate" tableId="XttrxModel" sorter="#{TerminationBackingBean.xttrxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.xttrxModelEffectiveDate}" fieldName="effectiveDate" tableId="XttrxModel" sorter="#{TerminationBackingBean.xttrxModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xttrxModelReversalCode}" fieldName="reversalCode" tableId="XttrxModel" sorter="#{TerminationBackingBean.xttrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xttrxModelReversalCode" styleClass="text" value="#{row.reversalCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xttrxModelTrxAmount}" fieldName="trxAmount" tableId="XttrxModel" sorter="#{TerminationBackingBean.xttrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xttrxModelTrxAmount" value="#{row.trxAmount}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="2" displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.xttrxModelCycleNumber}" fieldName="cycleNumber" tableId="XttrxModel" sorter="#{TerminationBackingBean.xttrxModelSorter}"/>
+					</f:facet>
+					<s:inputText id="xttrxModelCycleNumber" styleClass="text" value="#{row.cycleNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="XttrxModelScroller"
+								tableId="XttrxModel"
+								tableComponent="#{TerminationBackingBean.xttrxModelTableComponent}"
+								rendered="#{TerminationBackingBean.xttrxModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="30%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addRecord" styleClass="button"  action="#{TerminationBackingBean.initiateAddProcess}" value="#{msg.addRecord}" immediate="false"    />
+						<p:tooltip for="addRecord" value="#{msg.addRecord__tooltip}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="cloneRecord" styleClass="button"  action="#{TerminationBackingBean.initiateCloneProcess}" value="#{msg.cloneRecord}" immediate="false"    />
+						<p:tooltip for="cloneRecord" value="#{msg.cloneRecord__tooltip}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="cycleNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.cycleNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="cycleNumber" styleClass="textInput"  value="#{TerminationBackingBean.cycleNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="cycleNumber" id="cycleNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyCodeLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.companyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="companyCode" styleClass="textInput"  value="#{TerminationBackingBean.companyCode}"  required="#{!empty param['mainform:Submit']}"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="companyCode" id="companyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.policyNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyNumber" styleClass="textInput"  value="#{TerminationBackingBean.policyNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="policyNumber" id="policyNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.trxCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="trxCode" styleClass="textInput"   value="#{TerminationBackingBean.trxCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="trxCodeSelectItems" value="#{TerminationBackingBean.trxCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="trxCode" id="trxCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reversalCodeLabel"
+					  value="#{msg.reversalCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="reversalCode" value="#{TerminationBackingBean.reversalCode}" onclick="setFieldChange(true);;enableButton();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="reversalCode" id="reversalCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="trxAmountLabel"
+					  value="#{msg.trxAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="trxAmount" styleClass="textInput numberText" value="#{TerminationBackingBean.trxAmount}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="trxAmount" id="trxAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processAmountLabel"
+					  value="#{msg.processAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="processAmount" styleClass="textInput numberText" value="#{TerminationBackingBean.processAmount}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="processAmount" id="processAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="freeWithdrawAmtLabel"
+					  value="#{msg.freeWithdrawAmt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="freeWithdrawAmt" styleClass="textInput numberText" value="#{TerminationBackingBean.freeWithdrawAmt}" required="false" maxlength="13" 
+								 onblur="blurUnitControl(this,9,2);"
+						         onchange="setFieldChange(true);;enableButton();">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="freeWithdrawAmt" id="freeWithdrawAmtMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="ten35IndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.ten35Indicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="ten35Indicator" styleClass="textInput"   value="#{TerminationBackingBean.ten35Indicator}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="ten35IndicatorSelectItems" value="#{TerminationBackingBean.ten35IndicatorOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="ten35Indicator" id="ten35IndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effectiveDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.effectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="effectiveDate_DateWidget"
+                                value="#{TerminationBackingBean.effectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;setDate(this);">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;setDate(this);" />
+                    </s:calendar>
+
+					<p:message for="effectiveDate" id="effectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.processDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processDate"
+                                style="white-space:nowrap"
+                                widgetVar="processDate_DateWidget"
+                                value="#{TerminationBackingBean.processDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="processDate" id="processDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="origProcessDateLabel"
+					  value="#{msg.origProcessDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="origProcessDate"
+                                style="white-space:nowrap"
+                                widgetVar="origProcessDate_DateWidget"
+                                value="#{TerminationBackingBean.origProcessDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();" />
+                    </s:calendar>
+
+					<p:message for="origProcessDate" id="origProcessDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="productCode1Label"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.productCode1}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="productCode1" styleClass="textInput"   value="#{TerminationBackingBean.productCode1}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="productCode1SelectItems" value="#{TerminationBackingBean.productCode1Options}"/>
+					</s:selectOneMenu>
+
+					<p:message for="productCode1" id="productCode1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="insuredLastNameLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.insuredLastName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="insuredLastName" styleClass="textInput"  value="#{TerminationBackingBean.insuredLastName}"  required="#{!empty param['mainform:Submit']}"  maxlength="35" size="62" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="insuredLastName" id="insuredLastNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyStatusLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyStatus}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyStatus" styleClass="textInput"   value="#{TerminationBackingBean.policyStatus}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="policyStatusSelectItems" value="#{TerminationBackingBean.policyStatusOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyStatus" id="policyStatusMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="systemSourceCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.systemSourceCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="systemSourceCode" styleClass="textInput"   value="#{TerminationBackingBean.systemSourceCode}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="systemSourceCodeSelectItems" value="#{TerminationBackingBean.systemSourceCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="systemSourceCode" id="systemSourceCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="originatorCodeLabel"
+					  value="#{msg.originatorCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="originatorCode" styleClass="textInput"  value="#{TerminationBackingBean.originatorCode}"  required="false"  maxlength="8" size="10" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="originatorCode" id="originatorCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmationIdIndLabel"
+					  value="#{msg.confirmationIdInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="confirmationIdInd" value="#{TerminationBackingBean.confirmationIdInd}" onclick="setFieldChange(true);;;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="confirmationIdInd" id="confirmationIdIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="confirmationIdLabel"
+					  value="#{msg.confirmationId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="confirmationId" styleClass="textInput"  value="#{TerminationBackingBean.confirmationId}"  required="false"  maxlength="11" size="14" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();">
+ 
+					</s:inputText>
+
+					<p:message for="confirmationId" id="confirmationIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="groupProcessIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.groupProcessInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="groupProcessInd" styleClass="textInput"   value="#{TerminationBackingBean.groupProcessInd}" 
+onchange="setFieldChange(true);;enableButton();">
+						<f:selectItems id="groupProcessIndSelectItems" value="#{TerminationBackingBean.groupProcessIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="groupProcessInd" id="groupProcessIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{TerminationBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           rendered="#{TerminationBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{TerminationBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{TerminationBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{TerminationBackingBean.processDelete}" 
+           onclick="return onSubmit()" 
+           rendered="#{TerminationBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{TerminationBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

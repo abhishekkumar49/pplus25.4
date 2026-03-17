@@ -1,0 +1,20 @@
+##
+#set($customDisableCond = $field.CustomDisableJavaCondition)
+#set($isSecured = ${field.secured})
+#set($isConditionalSubmit = $field.hasCustomConditionsWithConditionalSubmit())
+  					<s:selectOneRadio id="$id" value="#{${backingBean}.$value}" styleClass="radioLabel"
+#if( $field.vertical )
+                        layout="pageDirection" 
+#end
+#set($customOnClickCond = $field.customOnClickJavaCondition)
+						#if($customOnClickCond)immediate="true" valueChangeListener="#{$backingBean.${customOnClickCond.function}}"#end
+						onclick="setFieldChange(true);#if($field.hasAbstractFieldConditions() || $field.hasCustomConditions()) #if($field.hasAbstractFieldConditions())${field.getScopedId()}_changed(this);#end$generator.renderCustomConditionCall($field);#if($isConditionalSubmit)if($field.getFirstConditionalSubmitExpression()){#end#if($customOnClickCond)this.form.onsubmit();this.form.submit();#if($isConditionalSubmit)}#end#end#if($field.percentCurrencyController)clearPercentCurrency('$id');#end #end"
+#if($isSecured)
+						auth="#{${backingBean}.${id}Auth}" 
+#end
+#if($customDisableCond)
+ 						disabled="#{${backingBean}.${customDisableCond.function}}"
+#end
+						>
+						<f:selectItems value="#{${backingBean}.${id}Options}"/>
+					</s:selectOneRadio>

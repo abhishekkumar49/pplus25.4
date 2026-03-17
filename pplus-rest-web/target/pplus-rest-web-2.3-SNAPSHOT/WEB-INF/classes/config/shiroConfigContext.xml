@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Modifications: T0243, ENH1332, ENH1359 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+
+	<context:component-scan base-package="com.csc.fsg.life.rest.shiro.security"/>
+
+	<bean class="org.springframework.aop.framework.autoproxy.DefaultAdvisorAutoProxyCreator"/>
+	<bean class="org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor"/>
+	<bean class="org.apache.shiro.spring.LifecycleBeanPostProcessor" id="shiroLifecycleBeanPostProcessor"/>
+	<bean class="com.csc.fsg.life.rest.shiro.security.ShiroRolePermissionResolver" id="shiroRolePermissionResolver"/>
+
+	<bean class="org.apache.shiro.web.session.mgt.DefaultWebSessionManager" id="shiroSessionManager" depends-on="shiroLifecycleBeanPostProcessor">
+		<property name="sessionIdUrlRewritingEnabled" value="false"/>
+	</bean>
+	
+	<bean class="com.csc.fsg.life.rest.shiro.security.ShiroFilterFactory" id="shiroFilterFactory">
+		<property name="securityManager" ref="shiroSecurityManager"/>
+		<property name="filterChainDefinitions">
+			<value>
+			
+				<!-- Swagger Support -->
+				/swagger**=anon
+				/swagger**/**=anon
+				/webjars/**=anon
+				/v2/**=anon
+				/=anon
+				
+				<!-- Application Core -->
+				/producer/**=pplusAuthFilter[csr]
+				/producers/**=pplusAuthFilter[producer]
+				/policies/**=pplusAuthFilter[producer]
+				/admin/**=pplusAuthFilter[policyadmin]
+				
+			</value>
+		</property>
+	</bean>	
+	<bean class="org.apache.shiro.web.mgt.DefaultWebSecurityManager" id="amShiroSecurityManager" depends-on="shiroLifecycleBeanPostProcessor">
+		<property name="realm" ref="amShiroAuthorizingRealm"/>
+		<property name="sessionManager" ref="shiroSessionManager"/>
+	</bean>
+	<bean class="org.apache.shiro.web.mgt.DefaultWebSecurityManager" id="cognitoShiroSecurityManager" depends-on="shiroLifecycleBeanPostProcessor">
+		<property name="realm" ref="cognitoShiroAuthorizingRealm"/>
+		<property name="sessionManager" ref="shiroSessionManager"/>
+	</bean>
+	<bean class="com.csc.fsg.life.rest.shiro.security.AmShiroRealm" id="amShiroAuthorizingRealm">
+		<property name="name" value="sampleRealm"/>
+		<property name="rolePermissionResolver" ref="shiroRolePermissionResolver"/>
+	</bean>
+	<bean class="com.csc.fsg.life.rest.shiro.security.CognitoShiroRealm" id="cognitoShiroAuthorizingRealm">
+		<property name="name" value="sampleRealm"/>
+		<property name="rolePermissionResolver" ref="shiroRolePermissionResolver"/>
+	</bean>
+	
+</beans>

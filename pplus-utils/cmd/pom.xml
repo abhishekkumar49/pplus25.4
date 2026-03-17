@@ -1,0 +1,68 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<artifactId>pplus-app</artifactId>
+		<groupId>com.csc.fsg.life</groupId>
+		<version>2.3-SNAPSHOT</version>
+		<relativePath>../../pplus-app</relativePath>
+	</parent>
+	<artifactId>service-security-exporter</artifactId>
+	<packaging>pom</packaging>
+	<name>service-security-exporter</name>
+	<build>
+		<defaultGoal>process-resources</defaultGoal>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>pplus-biz-spec-get-path</id>
+						<phase>initialize</phase>
+						<goals>
+							<goal>build-classpath</goal>
+						</goals>
+						<configuration>
+							<outputFile>${project.build.directory}/classpath.txt</outputFile>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>generate-security-reports</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<target>
+								<loadfile property="classpath" srcFile="${project.build.directory}/classpath.txt"/>
+								<java classname="com.csc.fsg.life.security.export.ServiceSecurityExporter" classpath="${classpath}">
+									<!-- One argument is required: the output file location -->
+									<arg value="${export-output-location}"/>
+								</java>
+								<delete file="${project.build.directory}/classpath.txt"/>
+							</target>
+						</configuration>
+					</execution>
+				</executions>
+				<configuration/>
+			</plugin>
+		</plugins>
+	</build>
+	<dependencies>
+		<dependency>
+			<groupId>${pplus-utils.groupId}</groupId>
+			<artifactId>pplus-utils</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>${pplus-service.groupId}</groupId>
+			<artifactId>pplus-service</artifactId>
+			<version>${pplus-service.version}</version>
+		</dependency>
+	</dependencies>
+</project>

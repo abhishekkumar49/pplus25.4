@@ -1,0 +1,697 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="MassProducerTermination.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchType_changed();
+          enableButton();
+          termAction_Changed();
+          compensationRevertsTo_Changed();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/MassProducerTermination_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.MassProducerTermination" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{MassProducerTerminationBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="MassProducerTerminationBackingBean" value="#{MassProducerTerminationBackingBean}"/>
+
+   	 <a:viewScopeExtender id="PendingEventsBackingBean" value="#{PendingEventsBackingBean}"/>
+   	 <a:viewScopeExtender id="ErrorEventsBackingBean" value="#{ErrorEventsBackingBean}"/>
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{MassProducerTerminationBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{MassProducerTerminationBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="downlineStatus" value="#{MassProducerTerminationBackingBean.downlineStatus}" />
+        <h:inputHidden id="recoupStatus" value="#{MassProducerTerminationBackingBean.recoupStatus}" />
+        <h:inputHidden id="reversionStatus" value="#{MassProducerTerminationBackingBean.reversionStatus}" />
+        <h:inputHidden id="isPrintEntireHierarchy" value="#{MassProducerTerminationBackingBean.isPrintEntireHierarchy}" />
+        <h:inputHidden id="apptInd" value="#{MassProducerTerminationBackingBean.apptInd}" />
+        <h:inputHidden id="massTerminationRecordMassTermInd" value="#{MassProducerTerminationBackingBean.massTerminationRecord.massTermInd}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hidden"/>
+		<table  id="hidden"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchOptions"/>
+		<table  id="searchOptions"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{MassProducerTerminationBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+						onclick="setFieldChange(true); searchType_changed();
+; "
+						>
+						<f:selectItems value="#{MassProducerTerminationBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="idGroup"/>
+		<table  id="idGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="masterAgentIdLabel"
+					  value="#{msg.masterAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="masterAgentId" styleClass="textInput"  value="#{MassProducerTerminationBackingBean.masterAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="masterAgentId" id="masterAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentIdLabel"
+					  value="#{msg.agentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentId" styleClass="textInput"  value="#{MassProducerTerminationBackingBean.agentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="agentId" id="agentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{MassProducerTerminationBackingBean.processSearch}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="KeyInfo"/>
+		<table  id="keyInfo"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.keyInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massTerminationRecordTerminationActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.massTerminationRecordTerminationAction}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:selectOneMenu id="massTerminationRecordTerminationAction" styleClass="textInput"   immediate="true" valueChangeListener="#{MassProducerTerminationBackingBean.onTermActionChange}"  value="#{MassProducerTerminationBackingBean.massTerminationRecord.terminationAction}" 
+onchange="setFieldChange(true);;enableButton();
+termAction_Changed();
+;this.form.onsubmit();this.form.submit();">
+						<f:selectItems id="massTerminationRecordTerminationActionSelectItems" value="#{MassProducerTerminationBackingBean.massTerminationRecordTerminationActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massTerminationRecordTerminationAction" id="massTerminationRecordTerminationActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massTerminationRecordTerminationReasonLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.massTerminationRecordTerminationReason}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="massTerminationRecordTerminationReason" styleClass="textInput"   value="#{MassProducerTerminationBackingBean.massTerminationRecord.terminationReason}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="massTerminationRecordTerminationReasonSelectItems" value="#{MassProducerTerminationBackingBean.massTerminationRecordTerminationReasonOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massTerminationRecordTerminationReason" id="massTerminationRecordTerminationReasonMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="terminateDownlineSwLabel"
+					  value="#{msg.terminateDownlineSw}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="terminateDownlineSw" value="#{MassProducerTerminationBackingBean.terminateDownlineSw}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="terminateDownlineSw" id="terminateDownlineSwMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massTerminationRecordTerminationDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.massTerminationRecordTerminationDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="massTerminationRecordTerminationDate"
+                                style="white-space:nowrap"
+                                widgetVar="massTerminationRecordTerminationDate_DateWidget"
+                                value="#{MassProducerTerminationBackingBean.massTerminationRecord.terminationDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="massTerminationRecordTerminationDate" id="massTerminationRecordTerminationDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="recoupSwLabel"
+					  value="#{msg.recoupSw}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="recoupSw" value="#{MassProducerTerminationBackingBean.recoupSw}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="recoupSw" id="recoupSwMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ReversionRule"/>
+		<table  id="reversionRule"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.reversionRuleGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massTerminationRecordRevertToIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.massTerminationRecordRevertToInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="massTerminationRecordRevertToInd" styleClass="textInput"   value="#{MassProducerTerminationBackingBean.massTerminationRecord.revertToInd}" 
+onchange="setFieldChange(true);;compensationRevertsTo_Changed();
+;">
+						<f:selectItems id="massTerminationRecordRevertToIndSelectItems" value="#{MassProducerTerminationBackingBean.massTerminationRecordRevertToIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="massTerminationRecordRevertToInd" id="massTerminationRecordRevertToIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massTerminationRecordRevertToAgentIdLabel"
+					  value="#{msg.massTerminationRecordRevertToAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massTerminationRecordRevertToAgentId" styleClass="textInput"  value="#{MassProducerTerminationBackingBean.massTerminationRecord.revertToAgentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="massTerminationRecordRevertToAgentId" id="massTerminationRecordRevertToAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="massTerminationRecordRevertToAgentProfileLabel"
+					  value="#{msg.massTerminationRecordRevertToAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="massTerminationRecordRevertToAgentProfile" styleClass="textInput"  value="#{MassProducerTerminationBackingBean.massTerminationRecord.revertToAgentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="massTerminationRecordRevertToAgentProfile" id="massTerminationRecordRevertToAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reversionOverrideSwLabel"
+					  value="#{msg.reversionOverrideSw}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectBooleanCheckbox id="reversionOverrideSw" value="#{MassProducerTerminationBackingBean.reversionOverrideSw}" onclick="setFieldChange(true);;enableButton();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="reversionOverrideSw" id="reversionOverrideSwMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="Select"/>
+		<table  id="select"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td align="left" class="fieldMarker">
+					<s:selectBooleanCheckbox id="selectAll" value="#{MassProducerTerminationBackingBean.selectAll}" immediate="true" valueChangeListener="#{MassProducerTerminationBackingBean.selectAllChanged}"  onclick="setFieldChange(true);;;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAll" id="selectAllMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectAllLabel"
+					  value="#{msg.selectAll}"
+					/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					<h:commandButton id="printEntireHierarchyBtn" styleClass="button"  action="#{MassProducerTerminationBackingBean.processPrintEntireHierarchy}" value="#{msg.printEntireHierarchyBtn}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="MassTermIndexDiv" width="75%">
+		<a name="ProducerIdsIndex"/>
+        <a:dataTable id="MassTermIndex" 
+           width="75%"
+           columnClasses="#{MassProducerTerminationBackingBean.massTermIndexColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{MassProducerTerminationBackingBean.massTermIndexTableModel}"
+		   page="#{MassProducerTerminationBackingBean.massTermIndexDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.massTermIndexLastChangeOperator}" fieldName="lastChangeOperator" tableId="MassTermIndex" sorter="#{MassProducerTerminationBackingBean.massTermIndexSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="massTermIndexLastChangeOperator" value="#{row.lastChangeOperator}" inTable="true" immediate="true" valueChangeListener="#{MassProducerTerminationBackingBean.onCheckboxChanged}"  onclick="setFieldChange(true);;this.form.onsubmit();this.form.submit();"
+					/>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.massTermIndexCompany}" fieldName="company" tableId="MassTermIndex" sorter="#{MassProducerTerminationBackingBean.massTermIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="massTermIndexCompany" styleClass="text" value="#{row.company}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.massTermIndexProducerId}" fieldName="producerId" tableId="MassTermIndex" sorter="#{MassProducerTerminationBackingBean.massTermIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="massTermIndexProducerId" styleClass="text" value="#{row.producerId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.massTermIndexStatus}" fieldName="status" tableId="MassTermIndex" sorter="#{MassProducerTerminationBackingBean.massTermIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="massTermIndexStatus" styleClass="text" value="#{row.status}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.massTermIndexAdvanceBalance}" fieldName="advanceBalance" tableId="MassTermIndex" sorter="#{MassProducerTerminationBackingBean.massTermIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="massTermIndexAdvanceBalance" value="#{row.advanceBalance}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="MassTermIndexScroller"
+								tableId="MassTermIndex"
+								tableComponent="#{MassProducerTerminationBackingBean.massTermIndexTableComponent}"
+								rendered="#{MassProducerTerminationBackingBean.massTermIndexTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{MassProducerTerminationBackingBean.processSubmit}" 
+           onclick="return submitCheck()" 
+           actionListener="#{MassProducerTerminationBackingBean.validateSubmitEvent}" 
+           rendered="#{MassProducerTerminationBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{MassProducerTerminationBackingBean.processCancel}" 
+           onclick="return submitCheck()" 
+           rendered="#{MassProducerTerminationBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton id="cmdReturnToPending" immediate="true"
+                         rendered="#{NavigationHistory.returnToPendingEventsApplicable}"
+                         action="#{NavigationHistory.returnToPendingEvents}" />
+        <h:commandButton id="cmdReturnToError" immediate="true"
+                         rendered="#{NavigationHistory.returnToErrorEventsApplicable}"
+                         action="#{NavigationHistory.returnToErrorEvents}" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{MassProducerTerminationBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

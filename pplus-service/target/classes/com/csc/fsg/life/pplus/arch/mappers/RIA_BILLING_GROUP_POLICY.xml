@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Modifications: ENH1322  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="RIA_BILLING_GROUP_POLICY">
+
+	<resultMap id="RIA_BILLING_GROUP_POLICY_Result" type="RIA_BILLING_GROUP_POLICY">
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="policyStatus" column="POLICY_STATUS" />
+		<result property="groupNum" column="GROUP_NUM" />
+		<result property="groupName" column="GROUP_NAME" />
+		<result property="riaBillingFrequency" column="RIA_BILL_FREQ" />
+	</resultMap>
+
+	<select id="selectPolicyFromPCR_POLHIER_RIA_BILLING_GROUP_POLICY_ByCompanyCodeACR" resultMap="RIA_BILLING_GROUP_POLICY_Result" parameterType="RIA_BILLING_GROUP">
+			
+		SELECT DISTINCT 
+			PCR.POLICY_NUMBER,
+			PCR.POLICY_STATUS,
+			RIA_BILLING_GROUP.GROUP_NUM,
+			RIA_BILLING_GROUP.GROUP_NAME,
+			RIA_BILLING_GROUP.RIA_BILL_FREQ
+	
+			FROM 
+				${schema}.PCR AS PCR 
+			  	INNER JOIN 
+			  	${schema}.POLHIER AS POLHIER
+  					ON PCR.COMPANY_CODE = POLHIER.COMPANY_CODE
+  					AND PCR.POLICY_NUMBER = POLHIER.POLICY_NUMBER
+
+				LEFT OUTER JOIN
+				${schema}.RIA_BILLING_GROUP_POLICY AS RIA_BILLING_GROUP_POLICY 
+					ON RIA_BILLING_GROUP_POLICY.COMPANY_CODE = PCR.COMPANY_CODE
+					AND PCR.POLICY_NUMBER = RIA_BILLING_GROUP_POLICY.POLICY_NUMBER
+
+				LEFT OUTER JOIN
+				${schema}.RIA_BILLING_GROUP AS RIA_BILLING_GROUP
+					ON RIA_BILLING_GROUP_POLICY.COMPANY_CODE = RIA_BILLING_GROUP.COMPANY_CODE
+					AND RIA_BILLING_GROUP_POLICY.GROUP_NUM = RIA_BILLING_GROUP.GROUP_NUM
+					AND RIA_BILLING_GROUP.AGENT_ID = POLHIER.LEVEL1_AGENT_ID
+					AND RIA_BILLING_GROUP.AGENT_PROFILE = POLHIER.LEVEL1_AGENT_PRO
+
+
+				WHERE PCR.COMPANY_CODE = #{companyCode}
+					AND POLHIER.LEVEL1_AGENT_ID = #{agentId}
+					AND POLHIER.LEVEL1_AGENT_PRO = #{agentProfile}
+					AND PCR.RIA_IND = 'Y'
+					
+			ORDER BY PCR.POLICY_NUMBER,	
+					RIA_BILLING_GROUP.GROUP_NUM
+	</select>
+	
+	<insert id="insertRIA_BILLING_GROUP_POLICY" parameterType="RIA_BILLING_GROUP_POLICY">
+		INSERT into ${schema}.RIA_BILLING_GROUP_POLICY(
+			COMPANY_CODE,	
+			GROUP_NUM,	
+			POLICY_NUMBER,	
+			POLICY_STATUS 				
+			) VALUES (
+			 #{companyCode},			
+			 #{groupNum}, 			
+			 #{policyNumber},
+			 #{policyStatus}
+			)
+	</insert>
+	
+	<delete id="deleteRIA_BILLING_GROUP_POLICY" parameterType="RIA_BILLING_GROUP_POLICY">
+		DELETE FROM ${schema}.RIA_BILLING_GROUP_POLICY
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			GROUP_NUM = #{groupNum} 
+	</delete>
+	
+	<delete id="deleteRIA_BILLING_GROUP_POLICY_ByCompCodeGroupNumPolicyNum" parameterType="RIA_BILLING_GROUP_POLICY">
+		DELETE FROM ${schema}.RIA_BILLING_GROUP_POLICY
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			GROUP_NUM = #{groupNum} AND 
+			POLICY_NUMBER = #{policyNumber}
+	</delete>
+	
+	
+	<select id="selectListFromRIA_BILLING_GROUP_POLICY_ByCompanyCodeAndGroupNum" resultMap="RIA_BILLING_GROUP_POLICY_Result"  parameterType="RIA_BILLING_GROUP_POLICY">
+		SELECT
+			COMPANY_CODE,	
+			GROUP_NUM,	
+			POLICY_NUMBER,	
+			POLICY_STATUS 
+			FROM ${schema}.RIA_BILLING_GROUP_POLICY
+		WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			GROUP_NUM = #{groupNum} 
+	</select>
+	
+	<select id="selectListFromRIA_BILLING_GROUP_POLICY" resultMap="RIA_BILLING_GROUP_POLICY_Result"  parameterType="RIA_BILLING_GROUP_POLICY">
+		SELECT
+			COMPANY_CODE,	
+			GROUP_NUM,	
+			POLICY_NUMBER,	
+			POLICY_STATUS 
+			FROM ${schema}.RIA_BILLING_GROUP_POLICY
+		<!-- WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			GROUP_NUM = #{groupNum}  -->
+	</select>
+	
+</mapper>
+			

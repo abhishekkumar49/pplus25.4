@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: ENH1247, T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="VENEXT">
+
+	<resultMap id="VENEXTResult" type="VENEXT">
+		<result property="vendorId" column="VENDOR_ID" />
+		<result property="extractType" column="EXTRACT_TYPE" />
+		<result property="courseId" column="COURSE_ID" />
+		<result property="vendorCourseId" column="VENDOR_COURSE_ID" />
+		<result property="extractFrequency" column="EXTRACT_FREQUENCY" />
+		<result property="lastExtractDate" column="LAST_EXTRACT_DATE" />
+		<result property="nextExtractDate" column="NEXT_EXTRACT_DATE" />
+		<result property="lastChgOperator" column="LAST_CHG_OPERATOR" />
+		<result property="lastChgDate" column="LAST_CHG_DATE" />
+		<result property="timeStamp" column="TIME_STAMP"/>
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromVENEXT" resultMap="VENEXTResult" parameterType="VENEXT">
+		SELECT 
+			VENDOR_ID,	
+			EXTRACT_TYPE,	
+			COURSE_ID,	
+			VENDOR_COURSE_ID,	
+			EXTRACT_FREQUENCY,	
+			LAST_EXTRACT_DATE,	
+			NEXT_EXTRACT_DATE,
+			LAST_CHG_OPERATOR,
+			LAST_CHG_DATE,
+			TIME_STAMP	
+		FROM ${schema}.VENEXT WHERE 
+			VENDOR_ID = #{vendorId}
+			AND EXTRACT_TYPE = #{extractType}	
+			AND COURSE_ID = #{courseId}
+	</select>
+	
+	<select id="selectAllFromVENEXT" resultMap="VENEXTResult">
+		SELECT 
+			VENDOR_ID,	
+			EXTRACT_TYPE,	
+			COURSE_ID,	
+			VENDOR_COURSE_ID,	
+			EXTRACT_FREQUENCY,	
+			LAST_EXTRACT_DATE,	
+			NEXT_EXTRACT_DATE,
+			LAST_CHG_OPERATOR,
+			LAST_CHG_DATE,
+			TIME_STAMP	
+		FROM ${schema}.VENEXT  
+		ORDER BY VENDOR_ID
+	</select>
+
+	<select id="selectListFromVENEXT" resultMap="VENEXTResult" parameterType="VENEXT">
+		SELECT 
+			VENDOR_ID,	
+			EXTRACT_TYPE,	
+			COURSE_ID,	
+			VENDOR_COURSE_ID,	
+			EXTRACT_FREQUENCY,	
+			LAST_EXTRACT_DATE,	
+			NEXT_EXTRACT_DATE,
+			LAST_CHG_OPERATOR,
+			LAST_CHG_DATE,
+			TIME_STAMP
+		FROM ${schema}.VENEXT
+		<where>
+    		<if test="vendorId != null">
+        	 	AND VENDOR_ID = #{vendorId}
+    		</if>
+    		<if test="extractType != null">
+        	 	AND EXTRACT_TYPE = #{extractType}
+    		</if>
+    		<if test="courseId != null">
+        	 	AND COURSE_ID = #{courseId}
+    		</if>
+   		</where>
+		 ORDER BY VENDOR_ID
+	</select>
+
+	<insert id="insertVENEXT" parameterType="VENEXT">
+		INSERT into ${schema}.VENEXT(
+				VENDOR_ID,	
+				EXTRACT_TYPE,	
+				COURSE_ID,	
+				VENDOR_COURSE_ID,	
+				EXTRACT_FREQUENCY,	
+				LAST_EXTRACT_DATE,	
+				NEXT_EXTRACT_DATE,
+				LAST_CHG_OPERATOR,
+				LAST_CHG_DATE,
+				TIME_STAMP
+			) VALUES (
+				#{vendorId},	
+				#{extractType},	
+				#{courseId},	
+				#{vendorCourseId},	
+				#{extractFrequency},	
+				#{lastExtractDate},	
+				#{nextExtractDate},
+				#{lastChgOperator},
+				#{lastChgDate},
+				#{timeStamp}	
+			)
+	</insert>
+	
+	<update id="updateVENEXT" parameterType="VENEXT">
+		UPDATE ${schema}.VENEXT SET 
+			EXTRACT_FREQUENCY = #{extractFrequency},	
+			LAST_EXTRACT_DATE = #{lastExtractDate},	
+			NEXT_EXTRACT_DATE = #{nextExtractDate},
+			LAST_CHG_DATE = #{lastChgDate},
+			TIME_STAMP = #{timeStamp}		
+		WHERE 
+			VENDOR_ID = #{vendorId}	
+			AND EXTRACT_TYPE = #{extractType}	
+			AND COURSE_ID = #{courseId}
+	</update>
+	
+	<delete id="deleteVENEXT" parameterType="VENEXT">
+		DELETE FROM ${schema}.VENEXT WHERE 
+			VENDOR_ID = #{vendorId}	
+			AND EXTRACT_TYPE = #{extractType}	
+			AND COURSE_ID = #{courseId}	
+	</delete> 	
+</mapper>

@@ -1,0 +1,273 @@
+#### Modifications: T0180, ENH1220P
+####
+####
+####   M A C R O S
+####   -----------
+####
+#### Target Disable Field Macro
+####
+#macro( disableField $tid $controlType)
+            var obj = getById($tid);
+            if (obj != null) {
+#if($controlType == 4)
+               disableDate(${tid});
+#else
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+#end
+            }
+#end
+####
+#### Target Disable Button Macro
+####
+#macro( disableButton $tid)
+            if (getById($tid) != null) {
+               getById($tid).disabled = true;
+               // Save the original class name.
+               if (getById($tid).enabledClassName == undefined)
+               	   getById($tid).enabledClassName = getById($tid).className;
+            }
+#end
+####
+#### Target Disable SplitButton Macro
+####
+#macro(disableSplitButton $tid)
+            jQuery("#mainform\\:${generator.buildFieldId(${target})} button")
+                               .attr("disabled", "disabled")
+                               .removeClass("split-button-enabled")
+                               .addClass("split-button-disabled");
+#end
+####
+#### Target Enable Field Macro
+####
+#macro( enableField $tid $controlType $cond )
+			var obj = getById($tid);
+            if (obj != null) {
+#if($controlType == 4)
+                enableDate(${tid});
+#else
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+#if(${cond.valueFormattingRequired})
+                    if (obj.onblur)
+                        obj.onblur();
+#end
+#end
+            }
+#end
+####
+#### Target Enable SplitButton Macro
+####
+#macro(enableSplitButton $tid)
+            jQuery("#mainform\\:${tid} button")
+                               .removeAttr("disabled")
+                               .removeClass("split-button-disabled")
+                               .addClass("split-button-enabled");
+#end
+####
+#### Target Hide Field Macro
+####
+#macro( hideField $tid)
+			var obj = getById("$tid");
+			if(obj != null) {
+				obj.style.display = "none";
+				getById("${tid}Label").style.display = "none";
+			}
+#end
+####
+#### Target Show Field Macro
+####
+#macro( showField $tid)
+			var obj = getById("$tid");
+			if(obj != null) {
+				obj.style.display = "block";
+				getById("${tid}Label").style.display = "block";
+			}
+#end
+####
+#### Target Set Value Dropdown Macro
+####
+#macro( setValueDropdown $tid $cond)
+            if (getById($tid) != null) {
+                getById($tid).value = '$cond.SpaceNewValue';
+            }
+#end
+####
+#### Target Set Value Field Macro
+####
+#macro( setValueField $tid $cond)
+            if (getById($tid) != null) {
+                getById($tid).value = '$cond.NewValue';
+            }
+#end
+####
+#### Target Set Value Checkbox Macro
+####
+#macro( setValueCheckBox $tid $cond)
+#if($cond.NewValue == "Y")
+            getById(${tid}).checked = true;
+#else
+            getById(${tid}).checked = false;
+#end
+#end
+####
+#### Target Set Value Date Macro
+####
+#macro( setValueDate $tid $cond $inTable)
+#set($plainTid = ${generator.unquote(${tid})})
+#if($inTable)
+            if (typeof(${plainTid}) != "undefined") {
+                var ${plainTid}Widget = window[${plainTid} + "_DateWidget"];
+#else
+            var ${plainTid}Widget = window["${plainTid}_DateWidget"];
+#end
+#if($inTable)    #end            if (typeof(${plainTid}Widget) == 'object') {
+#if($inTable)    #end                ${plainTid}Widget.input.val("${cond.NewValue}");
+#if($inTable)    #end            }
+#if($inTable)
+            }
+#end
+#end
+####
+#### Filter Value Macro
+####
+#macro( filterValue $tid $cond)
+            ${tid}_FilterSelect.filter(new Array($cond.filterValues));
+#end
+####
+####
+####  Start main template
+####
+####
+#### If condition is in table, create variables for targets.
+####
+#set($targets = $cond.Targets)
+#if($field.InTable)
+#foreach($target in $targets)
+#if(${target.controlType} == 4)
+        var ${target.ScopedId}TargetId = buildDateWidgetIdWithMatchingOccurrence(id, "${target.ScopedId}");
+#else
+        var ${target.ScopedId}TargetId = buildIdWithMatchingOccurrence(id, "${target.ScopedId}");
+#end
+#end
+#end
+####
+#### Write out if part of condition.
+####
+$cond.valueSet.getConditionClause("fieldValue", "        ")
+        {
+####
+#### Write out the then part of condition for each target.
+####
+#foreach($target in $cond.fieldTargets)
+#if($field.InTable)
+#set( $targetid = "${target.ScopedId}TargetId" )
+#else
+#set( $targetid = $generator.quote($generator.buildFieldId($target)) )
+#set( $tgid = $generator.buildFieldId($target))
+#end
+####
+#### Enable Action
+#if($cond.action == 1)
+#enableField( $targetid $target.controlType $cond )
+####
+#### Disable Action
+#elseif($cond.action == 2)
+#if($target.splitButton)
+#disableSplitButton(${generator.buildFieldId(${target})})
+#elseif($target.button)
+#disableButton( $targetid )
+#else
+#disableField( $targetid $target.controlType )
+#end
+####
+#### Hide Field Action
+#elseif($cond.action == 3)
+#hideField( $tgid )
+####
+#### Set Value Action
+#elseif($cond.action == 5)
+#if($target.controlType == 4)
+#setValueDate( $targetid $cond $target.inTable)
+### else if target is a checkbox
+#elseif($target.controlType == 6)
+#setValueCheckBox( $targetid $cond)
+### else if target is a dropddown
+#elseif($target.controlType == 2)
+#setValueDropdown( $targetid $cond)
+#else
+#setValueField( $targetid $cond)
+#end
+####
+#### Disable and Set Value Action
+#elseif($cond.action == 10)
+#if($target.controlType == 4)
+#setValueDate( $targetid $cond $target.inTable)
+#elseif($target.controlType == 6)
+#setValueCheckBox( $targetid $cond)
+#else
+#setValueField( $targetid $cond)
+#end
+#if($target.button)
+#disableButton( $targetid )
+#else
+#disableField( $targetid $target.controlType )
+#end
+####
+#### Filter Action
+#elseif($cond.action == 11)
+#filterValue($generator.buildFieldId($target) $cond)
+#end
+#end
+        }
+####
+#### No need for else on set value conditions.
+####
+#if($cond.action != 5)
+		else {
+####
+#### Write out the then part of condition for each target.
+####
+#foreach($target in $cond.fieldTargets)
+#if($field.InTable)
+#set( $targetid = "${target.ScopedId}TargetId" )
+#else
+#set( $targetid = $generator.quote($generator.buildFieldId($target)) )
+#set( $tgid = $generator.buildFieldId($target))
+#end
+####
+#### Enable Action
+#if($cond.action == 1)
+#if($target.button)
+#disableButton( $targetid )
+#else
+#disableField( $targetid $target.controlType )
+#end
+####
+#### Disable Action
+#elseif($cond.action == 2)
+#if($target.splitButton)
+#enableSplitButton(${generator.buildFieldId(${target})})
+#else
+#enableField( $targetid $target.controlType $cond )
+#end
+####
+#### Show Action
+#elseif($cond.action == 3)
+#showField( $tgid )
+####
+#### Disable and Set Value Action
+#elseif($cond.action == 10)
+#enableField( $targetid $target.controlType $cond )
+####
+#### Restore to original values
+#elseif($cond.action == 11)
+            ${generator.buildFieldId($target)}_FilterSelect.filter(new Array());
+#end
+#end
+        } 
+#end

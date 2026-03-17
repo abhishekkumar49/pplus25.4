@@ -1,0 +1,1317 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyHierarchyReplacement.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableSubButton();
+          disableFeildsForHistory();
+          enableButton();
+	  if(getById("PolicyHierarchyRecordsPolicyHierarchy_SelectedRows")!=null)	
+          onLoadSelect("PolicyHierarchyRecordsPolicyHierarchy");
+
+		  prepareValidationErrorsWarningMessageModalDialogControls();
+		  hideValidationErrorsWarningMessageModalDialog();
+          if (isValidationErrorsWarningMessageModalDialogRendered())
+          	displayValidationErrorsWarningMessageModalDialog();
+
+		  prepareRealTimeValidationErrorsWarningMessageModalDialogControls();
+		  hideRealTimeValidationErrorsWarningMessageModalDialog();
+          if (isRealTimeValidationErrorsWarningMessageModalDialogRendered())
+          	displayRealTimeValidationErrorsWarningMessageModalDialog();
+
+		  prepareRealTimeValidationWarningMessageModalDialogControls();
+		  hideRealTimeValidationWarningMessageModalDialog();
+          if (isRealTimeValidationWarningMessageModalDialogRendered())
+          	displayRealTimeValidationWarningMessageModalDialog();
+
+		  prepareValidationErrorsMessageModalDialogControls();
+		  hideValidationErrorsMessageModalDialog();
+          if (isValidationErrorsMessageModalDialogRendered())
+          	displayValidationErrorsMessageModalDialog();
+
+		  prepareValidationWarningErrorRecordsModalDialogControls();
+		  hideValidationWarningErrorRecordsModalDialog();
+          if (isValidationWarningErrorRecordsModalDialogRendered())
+          	displayValidationWarningErrorRecordsModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyHierarchyReplacement_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyHierarchyReplacement" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyHierarchyReplacementBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyHierarchyReplacementBackingBean" value="#{PolicyHierarchyReplacementBackingBean}"/>
+
+   	 <a:viewScopeExtender id="PendingEventsBackingBean" value="#{PendingEventsBackingBean}"/>
+   	 <a:viewScopeExtender id="ErrorEventsBackingBean" value="#{ErrorEventsBackingBean}"/>
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyHierarchyReplacementBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyHierarchyReplacementBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{PolicyHierarchyReplacementBackingBean.operation}" />
+        <h:inputHidden id="requestedFrom" value="#{PolicyHierarchyReplacementBackingBean.requestedFrom}" />
+        <h:inputHidden id="errorMsg" value="#{PolicyHierarchyReplacementBackingBean.errorMsg}" />
+        <h:inputHidden id="removeOperation" value="#{PolicyHierarchyReplacementBackingBean.removeOperation}" />
+        <h:inputHidden id="refreshOperation" value="#{PolicyHierarchyReplacementBackingBean.refreshOperation}" />
+        <h:inputHidden id="archiveDate" value="#{PolicyHierarchyReplacementBackingBean.archiveDate}" converter="DateConverter" />
+        <h:inputHidden id="validationErrorsProcessAction" value="#{PolicyHierarchyReplacementBackingBean.validationErrorsProcessAction}" />
+        <h:inputHidden id="afterDeleteInd" value="#{PolicyHierarchyReplacementBackingBean.afterDeleteInd}" />
+        <h:inputHidden id="isValidationErrorsWarningMessageDialogVisible" value="#{PolicyHierarchyReplacementBackingBean.isValidationErrorsWarningMessageDialogVisible}" />
+        <h:inputHidden id="isRealtimeValidationErrorsWarningMessageDialogVisible" value="#{PolicyHierarchyReplacementBackingBean.isRealtimeValidationErrorsWarningMessageDialogVisible}" />
+        <h:inputHidden id="isRealtimeValidationWarningMessageDialogVisible" value="#{PolicyHierarchyReplacementBackingBean.isRealtimeValidationWarningMessageDialogVisible}" />
+        <h:inputHidden id="isValidationErrorsMessageDialogVisible" value="#{PolicyHierarchyReplacementBackingBean.isValidationErrorsMessageDialogVisible}" />
+        <h:inputHidden id="isValidationWarningErrorRecordsDialogVisible" value="#{PolicyHierarchyReplacementBackingBean.isValidationWarningErrorRecordsDialogVisible}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="general"/>
+		<table  id="general"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerGpLabel"
+					  value="#{msg.producerGp}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerGp" styleClass="text" value="#{PolicyHierarchyReplacementBackingBean.producerGp}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerGp" id="producerGpMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effDateLabel"
+					  value="#{msg.effDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="effDate"
+                                style="white-space:nowrap"
+                                widgetVar="effDate_DateWidget"
+                                value="#{PolicyHierarchyReplacementBackingBean.effDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableSubButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableSubButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="effDate" id="effDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="roleLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.role}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="role" styleClass="text" value="#{PolicyHierarchyReplacementBackingBean.role}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+
+					<p:message for="role" id="roleMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="revFileCodeLabel"
+					  value="#{msg.revFileCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="revFileCode" styleClass="text" value="#{PolicyHierarchyReplacementBackingBean.revFileCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="revFileCode" id="revFileCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="displayOrigProducers" value="#{PolicyHierarchyReplacementBackingBean.displayOrigProducers}" immediate="true" valueChangeListener="#{PolicyHierarchyReplacementBackingBean.displayOrigProducersOnChange}"  onclick="setFieldChange(true);;;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="displayOrigProducers" id="displayOrigProducersMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="displayOrigProducersLabel"
+					  value="#{msg.displayOrigProducers}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="reverseEvent" value="#{PolicyHierarchyReplacementBackingBean.reverseEvent}" onclick="setFieldChange(true);;disableFeildsForHistory();
+;"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="reverseEvent" id="reverseEventMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reverseEventLabel"
+					  value="#{msg.reverseEvent}"
+					/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processDateLabel"
+					  value="#{msg.processDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processDate"
+                                style="white-space:nowrap"
+                                widgetVar="processDate_DateWidget"
+                                value="#{PolicyHierarchyReplacementBackingBean.processDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableSubButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableSubButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="processDate" id="processDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PolicyHierarchyRecordsPolicyHierarchyDiv" width="75%">
+		<a name="producerHierarchyIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PolicyHierarchyRecordsPolicyHierarchy_SelectedRows" 
+                        value="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PolicyHierarchyRecordsPolicyHierarchy" 
+           width="75%"
+           columnClasses="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchyColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchyTableModel}"
+		   page="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchyDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PolicyHierarchyRecordsPolicyHierarchy', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.hierarchyReplacementGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyHierarchyLevel}" fieldName="hierarchyLevel" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyAgentId}" fieldName="agentId" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyAgentProfile}" fieldName="agentProfile" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyCorporateName}" fieldName="corporateName" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyCorporateName" styleClass="text" value="#{row.corporateName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyContractTypeCode}" fieldName="contractTypeCode" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyContractTypeCode" styleClass="text" value="#{row.contractTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyCommissionRateOr}" fieldName="commissionRateOr" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyCommissionRateOr" styleClass="text" value="#{row.commissionRateOr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyTableEntryOr}" fieldName="tableEntryOr" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyTableEntryOr" styleClass="text" value="#{row.tableEntryOr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsProducerHierarchyHierarchyEffectiveDate}" fieldName="hierarchyEffectiveDate" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.hierarchyEffectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PolicyHierarchyRecordsPolicyHierarchyScroller"
+								tableId="PolicyHierarchyRecordsPolicyHierarchy"
+								tableComponent="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchyTableComponent}"
+								rendered="#{PolicyHierarchyReplacementBackingBean.policyHierarchyRecordsPolicyHierarchyTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="producerHierarchyReplaceGroup"/>
+		<table  id="producerHierarchyReplaceGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentIdLabel"
+					  value="#{msg.agentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentId" styleClass="textInput"  value="#{PolicyHierarchyReplacementBackingBean.agentId}"  required="false"  maxlength="10" size="13" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentId" id="agentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionRateOrLabel"
+					  value="#{msg.commissionRateOr}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="commissionRateOr" styleClass="textInput numberText" value="#{PolicyHierarchyReplacementBackingBean.commissionRateOr}" required="false" maxlength="8" 
+								 onblur="blurUnitControl(this,3,3);"
+						         onchange="setFieldChange(true);;enableButton();
+;">
+						<a:unitConverter scale="3"/>
+					</s:inputText>
+
+					<p:message for="commissionRateOr" id="commissionRateOrMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="addProducer" styleClass="button"  action="#{PolicyHierarchyReplacementBackingBean.addProducer}" value="#{msg.addProducer}" immediate="false"  onclick="return producerAdd()"   />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentProfileLabel"
+					  value="#{msg.agentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agentProfile" styleClass="textInput"  value="#{PolicyHierarchyReplacementBackingBean.agentProfile}"  required="false"  maxlength="3" size="4" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agentProfile" id="agentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="tableEntryOrLabel"
+					  value="#{msg.tableEntryOr}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="tableEntryOr" styleClass="textInput"  value="#{PolicyHierarchyReplacementBackingBean.tableEntryOr}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="tableEntryOr" id="tableEntryOrMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="removeProducer" styleClass="button"  action="#{PolicyHierarchyReplacementBackingBean.removeProducer}" value="#{msg.removeProducer}" immediate="false"    />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="refresh" styleClass="button"  action="#{PolicyHierarchyReplacementBackingBean.refresh}" value="#{msg.refresh}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="realTimeGroup"/>
+		<table  id="realTimeGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="34%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processAsLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.processAs}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="processAs" styleClass="textInput"   value="#{PolicyHierarchyReplacementBackingBean.processAs}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="processAsSelectItems" value="#{PolicyHierarchyReplacementBackingBean.processAsOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="processAs" id="processAsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyHierarchyReplacementBackingBean.processSubmit}" 
+           actionListener="#{PolicyHierarchyReplacementBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyHierarchyReplacementBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PolicyHierarchyReplacementBackingBean.processCancel}" 
+           rendered="#{PolicyHierarchyReplacementBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyHierarchyReplacementBackingBean.processDelete}" 
+           actionListener="#{PolicyHierarchyReplacementBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyHierarchyReplacementBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+        <h:commandButton id="cmdReturnToPending" immediate="true"
+                         rendered="#{NavigationHistory.returnToPendingEventsApplicable}"
+                         action="#{NavigationHistory.returnToPendingEvents}" />
+        <h:commandButton id="cmdReturnToError" immediate="true"
+                         rendered="#{NavigationHistory.returnToErrorEventsApplicable}"
+                         action="#{NavigationHistory.returnToErrorEvents}" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyHierarchyReplacementBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{PolicyHierarchyReplacementBackingBean}" dialogId="validationErrorsWarningMessageModalDialog" cappedDialogId="ValidationErrorsWarningMessageModalDialog" title="Confirmation Dialog Box">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ValidationErrorsWarningMessage"/>
+		<table  id="validationErrorsWarningMessage"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="warningMsgLabel"
+					  value="#{msg.warningMsg}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="warningMsg" styleClass="text" value="#{PolicyHierarchyReplacementBackingBean.warningMsg}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="warningMsg" id="warningMsgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ValidationErrorsAction"/>
+		<table  id="validationErrorsAction"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="validationErrorsSelectedActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.validationErrorsSelectedAction}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="validationErrorsSelectedAction" styleClass="textInput"   value="#{PolicyHierarchyReplacementBackingBean.validationErrorsSelectedAction}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="validationErrorsSelectedActionSelectItems" value="#{PolicyHierarchyReplacementBackingBean.validationErrorsSelectedActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="validationErrorsSelectedAction" id="validationErrorsSelectedActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{PolicyHierarchyReplacementBackingBean}" dialogId="realTimeValidationErrorsWarningMessageModalDialog" cappedDialogId="RealTimeValidationErrorsWarningMessageModalDialog" title="Message from Webpage">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="RealTimeValidationErrorsWarningMessage"/>
+		<table  id="realTimeValidationErrorsWarningMessage"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="realTimewarningMsgLabel"
+					  value="#{msg.realTimewarningMsg}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="realTimewarningMsg" styleClass="text" value="#{PolicyHierarchyReplacementBackingBean.realTimewarningMsg}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="realTimewarningMsg" id="realTimewarningMsgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ValidationErrorsAction"/>
+		<table  id="validationErrorsAction"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="validationErrorsSelectedActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.validationErrorsSelectedAction}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="validationErrorsSelectedAction" styleClass="textInput"   value="#{PolicyHierarchyReplacementBackingBean.validationErrorsSelectedAction}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="validationErrorsSelectedActionSelectItems" value="#{PolicyHierarchyReplacementBackingBean.validationErrorsSelectedActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="validationErrorsSelectedAction" id="validationErrorsSelectedActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{PolicyHierarchyReplacementBackingBean}" dialogId="realTimeValidationWarningMessageModalDialog" cappedDialogId="RealTimeValidationWarningMessageModalDialog" title="Message from Webpage">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+     	<table  class="panelBody" cellpadding="1" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="RealTimeValidationWarningMessage"/>
+		<table  id="realTimeValidationWarningMessage"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="realTimeErrwarningMsgLabel"
+					  value="#{msg.realTimeErrwarningMsg}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="realTimeErrwarningMsg" styleClass="text" value="#{PolicyHierarchyReplacementBackingBean.realTimeErrwarningMsg}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="realTimeErrwarningMsg" id="realTimeErrwarningMsgMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ValidationErrorsAction"/>
+		<table  id="validationErrorsAction"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="validationErrorsSelectedActionLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.validationErrorsSelectedAction}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="validationErrorsSelectedAction" styleClass="textInput"   value="#{PolicyHierarchyReplacementBackingBean.validationErrorsSelectedAction}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="validationErrorsSelectedActionSelectItems" value="#{PolicyHierarchyReplacementBackingBean.validationErrorsSelectedActionOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="validationErrorsSelectedAction" id="validationErrorsSelectedActionMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{PolicyHierarchyReplacementBackingBean}" dialogId="validationErrorsMessageModalDialog" cappedDialogId="ValidationErrorsMessageModalDialog" title="Message from Webpage">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="50%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ValidationErrorsMessage"/>
+		<table  id="validationErrorsMessage"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="errorMessageLabel"
+					  value="#{msg.errorMessage}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="errorMessage" styleClass="text" value="#{PolicyHierarchyReplacementBackingBean.errorMessage}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="errorMessage" id="errorMessageMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+
+   <a:modalDialog backingBean="#{PolicyHierarchyReplacementBackingBean}" dialogId="validationWarningErrorRecordsModalDialog" cappedDialogId="ValidationWarningErrorRecordsModalDialog" title="Validation Error List">
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ValidationWarningErrorRecords"/>
+		<table  id="validationWarningErrorRecords"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="ValidationWarningErrorRecordsErrorDataAreaDiv" width="100%">
+		<a name="ValidationWarningErrorRecordIndex"/>
+        <a:dataTable id="ValidationWarningErrorRecordsErrorDataArea" 
+           width="100%"
+           columnClasses="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaTableModel}"
+		   page="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.errorListGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyHierarchyReplacementBackingBean.generateExcelFileToExportValidationWarningErrorRecordsErrorDataAreaData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaProducerGroup}" fieldName="producerGroup" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaProducerGroup" styleClass="text" value="#{row.producerGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaLevel1AgentRoleCd}" fieldName="level1AgentRoleCd" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaLevel1AgentRoleCd" styleClass="text" value="#{row.level1AgentRoleCd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaLevel1AgentId}" fieldName="level1AgentId" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaLevel1AgentId" styleClass="text" value="#{row.level1AgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaLevel1AgentProfile}" fieldName="level1AgentProfile" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaLevel1AgentProfile" styleClass="text" value="#{row.level1AgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaAgentId}" fieldName="agentId" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaAgentProfile}" fieldName="agentProfile" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaHierarchyLevel}" fieldName="hierarchyLevel" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaErrorCode}" fieldName="errorCode" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaErrorCode" styleClass="text" value="#{row.errorCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaErrorDescription}" fieldName="errorDescription" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaErrorDescription" styleClass="text" value="#{row.errorDescription}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaStateCode}" fieldName="stateCode" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaValidationDate}" fieldName="validationDate" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.validationDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaLicenseLoa}" fieldName="licenseLoa" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaLicenseLoa" styleClass="text" value="#{row.licenseLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaApptLoa}" fieldName="apptLoa" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaApptLoa" styleClass="text" value="#{row.apptLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaCountyCode}" fieldName="countyCode" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaCountyCode" styleClass="text" value="#{row.countyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaFinraSeriesCode}" fieldName="finraSeriesCode" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaFinraSeriesCode" styleClass="text" value="#{row.finraSeriesCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaProductTraining}" fieldName="productTraining" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaProductTraining" styleClass="text" value="#{row.productTraining}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaCompanyCode}" fieldName="companyCode" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaPolicyNumber}" fieldName="policyNumber" tableId="ValidationWarningErrorRecordsErrorDataArea" sorter="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaSorter}"/>
+					</f:facet>
+					<s:inputText id="validationWarningErrorRecordsValidationWarningErrorRecordsErrorDataAreaPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ValidationWarningErrorRecordsErrorDataAreaScroller"
+								tableId="ValidationWarningErrorRecordsErrorDataArea"
+								tableComponent="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaTableComponent}"
+								rendered="#{PolicyHierarchyReplacementBackingBean.validationWarningErrorRecordsErrorDataAreaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

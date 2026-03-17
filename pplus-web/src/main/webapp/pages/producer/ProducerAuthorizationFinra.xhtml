@@ -1,0 +1,412 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ProducerAuthorizationFinra.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          init();
+			
+          enableButton();
+	  if(getById("ProducerFinra_SelectedRows")!=null)	
+          onLoadSelect("ProducerFinra");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/ProducerAuthorizationFinra_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.ProducerAuthorizationFinra" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ProducerAuthorizationFinraBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ProducerAuthorizationFinraBackingBean" value="#{ProducerAuthorizationFinraBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ProducerAuthorizationFinraBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ProducerAuthorizationFinraBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ProducerAuthorizationFinraBackingBean.operation}" />
+        <h:inputHidden id="confirm" value="#{ProducerAuthorizationFinraBackingBean.confirm}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hideGroup"/>
+		<table  id="hideGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="ProducerFinraDiv" width="75%">
+		<a name="tableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ProducerFinra_SelectedRows" 
+                        value="#{ProducerAuthorizationFinraBackingBean.producerFinraSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ProducerAuthorizationFinraBackingBean.producerFinraSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ProducerFinra" 
+           width="75%"
+           columnClasses="#{ProducerAuthorizationFinraBackingBean.producerFinraColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ProducerAuthorizationFinraBackingBean.producerFinraTableModel}"
+		   page="#{ProducerAuthorizationFinraBackingBean.producerFinraDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ProducerFinra', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.finraIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{ProducerAuthorizationFinraBackingBean.generateExcelFileToExportProducerFinraData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerFinraState}" fieldName="state" tableId="ProducerFinra" sorter="#{ProducerAuthorizationFinraBackingBean.producerFinraSorter}"/>
+					</f:facet>
+					<s:inputText id="producerFinraState" styleClass="text" value="#{row.state}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerFinraSeries}" fieldName="series" tableId="ProducerFinra" sorter="#{ProducerAuthorizationFinraBackingBean.producerFinraSorter}"/>
+					</f:facet>
+					<s:inputText id="producerFinraSeries" styleClass="text" value="#{row.series}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.producerFinraEffDate}" fieldName="effDate" tableId="ProducerFinra" sorter="#{ProducerAuthorizationFinraBackingBean.producerFinraSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.effDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.producerFinraTermDate}" fieldName="termDate" tableId="ProducerFinra" sorter="#{ProducerAuthorizationFinraBackingBean.producerFinraSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.termDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProducerFinraScroller"
+								tableId="ProducerFinra"
+								tableComponent="#{ProducerAuthorizationFinraBackingBean.producerFinraTableComponent}"
+								rendered="#{ProducerAuthorizationFinraBackingBean.producerFinraTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{ProducerAuthorizationFinraBackingBean.processAdd}" value="#{msg.add}" immediate="false"  onclick="return onAdd()"   />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="caseGroup"/>
+		<table  id="caseGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerFinraLicenseSegmentStateCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerFinraLicenseSegmentStateCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerFinraLicenseSegmentStateCode" styleClass="textInput"   value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegment.stateCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerFinraLicenseSegmentStateCodeSelectItems" value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegmentStateCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerFinraLicenseSegmentStateCode" id="producerFinraLicenseSegmentStateCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerFinraLicenseSegmentFinraSeriesCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerFinraLicenseSegmentFinraSeriesCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerFinraLicenseSegmentFinraSeriesCode" styleClass="textInput"   value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegment.finraSeriesCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerFinraLicenseSegmentFinraSeriesCodeSelectItems" value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegmentFinraSeriesCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerFinraLicenseSegmentFinraSeriesCode" id="producerFinraLicenseSegmentFinraSeriesCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerFinraLicenseSegmentFinraEffDateLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.producerFinraLicenseSegmentFinraEffDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerFinraLicenseSegmentFinraEffDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerFinraLicenseSegmentFinraEffDate_DateWidget"
+                                value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegment.finraEffDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerFinraLicenseSegmentFinraEffDate" id="producerFinraLicenseSegmentFinraEffDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerFinraLicenseSegmentLicenseNumberLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.producerFinraLicenseSegmentLicenseNumber}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerFinraLicenseSegmentLicenseNumber" styleClass="textInput"  value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegment.licenseNumber}"  required="#{!empty param['mainform:Submit']}"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="producerFinraLicenseSegmentLicenseNumber" id="producerFinraLicenseSegmentLicenseNumberMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerFinraLicenseSegmentFinraTermDateLabel"
+					  value="#{msg.producerFinraLicenseSegmentFinraTermDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="producerFinraLicenseSegmentFinraTermDate"
+                                style="white-space:nowrap"
+                                widgetVar="producerFinraLicenseSegmentFinraTermDate_DateWidget"
+                                value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegment.finraTermDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="producerFinraLicenseSegmentFinraTermDate" id="producerFinraLicenseSegmentFinraTermDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerFinraLicenseSegmentFinraTermReasonCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.producerFinraLicenseSegmentFinraTermReasonCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerFinraLicenseSegmentFinraTermReasonCode" styleClass="textInput"   value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegment.finraTermReasonCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerFinraLicenseSegmentFinraTermReasonCodeSelectItems" value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegmentFinraTermReasonCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerFinraLicenseSegmentFinraTermReasonCode" id="producerFinraLicenseSegmentFinraTermReasonCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="lastChange"/>
+		<table  id="lastChange"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerFinraLicenseSegmentLastChangeOperatorLabel"
+					  value="#{msg.producerFinraLicenseSegmentLastChangeOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="producerFinraLicenseSegmentLastChangeOperator" styleClass="text" value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegment.lastChangeOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="producerFinraLicenseSegmentLastChangeOperator" id="producerFinraLicenseSegmentLastChangeOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerFinraLicenseSegmentLastChangeDateLabel"
+					  value="#{msg.producerFinraLicenseSegmentLastChangeDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="producerFinraLicenseSegmentLastChangeDate" value="#{ProducerAuthorizationFinraBackingBean.producerFinraLicenseSegment.lastChangeDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="producerFinraLicenseSegmentLastChangeDate" id="producerFinraLicenseSegmentLastChangeDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ProducerAuthorizationFinraBackingBean.processSubmit}" 
+           actionListener="#{ProducerAuthorizationFinraBackingBean.validateSubmitEvent}" 
+           rendered="#{ProducerAuthorizationFinraBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ProducerAuthorizationFinraBackingBean.processCancel}" 
+           rendered="#{ProducerAuthorizationFinraBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ProducerAuthorizationFinraBackingBean.processDelete}" 
+           actionListener="#{ProducerAuthorizationFinraBackingBean.validateDeleteEvent}" 
+           rendered="#{ProducerAuthorizationFinraBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ProducerAuthorizationFinraBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

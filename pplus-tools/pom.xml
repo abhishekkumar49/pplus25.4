@@ -1,0 +1,199 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<!-- Modifications: T0234, T0243 -->
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<artifactId>pplus-app</artifactId>
+		<groupId>com.csc.fsg.life</groupId>
+		<version>2.3-SNAPSHOT</version>
+		<relativePath>../pplus-app</relativePath>
+	</parent>
+	<artifactId>pplus-tools</artifactId>
+	<name>pplus-tools</name>
+	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<resource>
+				<directory>src/main/resources-dtd</directory>
+			</resource>
+		</resources>
+	</build>
+	<profiles>
+		<profile>
+			<id>default</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-dependency-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>get-pplus-biz-spec-path</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>build-classpath</goal>
+								</goals>
+								<configuration>
+									<outputFile>
+										${project.build.directory}/workspace/pplus-biz-spec-dtd-path.txt</outputFile>
+									<includeArtifactIds>pplus-biz-spec</includeArtifactIds>
+									<includeClassifiers>dtd</includeClassifiers>
+									<includeTypes>zip</includeTypes>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>pplus-biz-spec-dependency-builder</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<ant
+											antfile="${basedir}/.externalToolBuilders/pplus-biz-spec Dependency Builder.xml"
+											target="build" />
+									</target>
+								</configuration>
+							</execution>
+							<execution>
+								<id>pplus-tools-generate-resources</id>
+								<phase>generate-resources</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<ant
+											antfile="${basedir}/.externalToolBuilders/Generator Biz Spec DTD Copier.xml"
+											target="build" inheritAll="true" />
+									</target>
+								</configuration>
+							</execution>
+							<execution>
+								<id>pplus-tools-clean</id>
+								<phase>pre-clean</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<ant
+											antfile="${basedir}/.externalToolBuilders/pplus-biz-spec Dependency Builder.xml"
+											target="clean" />
+										<ant
+											antfile="${basedir}/.externalToolBuilders/Generator Biz Spec DTD Copier.xml"
+											target="clean" />
+									</target>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+		<profile>
+			<id>ec2</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-resources-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>ec2-resources-copy</id>
+								<phase>test</phase>
+								<goals>
+									<goal>copy-resources</goal>
+								</goals>
+								<configuration>
+									<outputDirectory>${basedir}/target/classes</outputDirectory>
+									<resources>
+										<resource>
+											<directory>src/main/resources-ec2</directory>
+											<filtering>true</filtering>
+										</resource>
+									</resources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+		<profile>
+			<id>eclipse</id>
+		</profile>
+	</profiles>
+	<dependencies>
+		<dependency>
+			<groupId>${life-common.groupId}</groupId>
+			<artifactId>life-common</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>${life-tools.groupId}</groupId>
+			<artifactId>life-tools</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>${pplus-biz-spec.groupId}</groupId>
+			<artifactId>pplus-biz-spec</artifactId>
+			<type>zip</type>
+			<classifier>dtd</classifier>
+		</dependency>
+		<dependency>
+				<!-- Apache JAX-WS CXF Dependency for WAR and JAX-WS Client -->
+				<groupId>org.apache.cxf</groupId>
+				<artifactId>cxf-rt-frontend-jaxws</artifactId>
+				
+				<exclusions>
+					<exclusion>
+						<groupId>org.glassfish.jaxb</groupId>
+						<artifactId>jaxb-runtime</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>jakarta.xml.bind</groupId>
+						<artifactId>jakarta.xml.bind-api</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+				<dependency>
+				<!-- Apache JAX-WS CXF Dependency for JAX-WS Client -->
+				<groupId>org.apache.cxf</groupId>
+				<artifactId>cxf-rt-transports-http</artifactId>
+				
+			</dependency>
+		<dependency>
+			<groupId>jakarta.xml.ws</groupId>
+			<artifactId>jakarta.xml.ws-api</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>jakarta.xml.bind</groupId>
+			<artifactId>jakarta.xml.bind-api</artifactId>
+
+		</dependency>
+		<dependency>
+			<groupId>com.sun.xml.messaging.saaj</groupId>
+			<artifactId>saaj-impl</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-web</artifactId>
+			
+		</dependency>
+	</dependencies>
+	<properties>
+		<jenkins.job.profiles>default,source</jenkins.job.profiles>
+		<!--<cxf.version>3.1.6</cxf.version>-->
+	</properties>
+
+</project>

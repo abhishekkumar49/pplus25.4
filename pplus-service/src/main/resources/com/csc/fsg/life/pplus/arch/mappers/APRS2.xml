@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="APRS2">
+	
+	<resultMap id="APRS2Result" type="APRS2">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="sequenceNumber" column="SEQUENCE_NUMBER" />
+		<result property="achievementCode" column="ACHIEVEMENT_CODE" />
+		<result property="achievementYears" column="ACHIEVEMENT_YEARS" />
+		<result property="achievementDte" column="ACHIEVEMENT_DTE" />
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromAPRS2" resultMap="APRS2Result" parameterType="APRS2">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(AGENT_ID) as AGENT_ID,	
+			SEQUENCE_NUMBER,	
+			RTRIM(ACHIEVEMENT_CODE) as ACHIEVEMENT_CODE,	
+			ACHIEVEMENT_YEARS,	
+			ACHIEVEMENT_DTE	
+		FROM ${schema}.APRS2 WHERE 
+			COMPANY_CODE = #{companyCode} AND			
+			AGENT_ID = #{agentId} AND			
+			SEQUENCE_NUMBER = #{sequenceNumber} AND			
+			ACHIEVEMENT_CODE = #{achievementCode} AND			
+			ACHIEVEMENT_YEARS = #{achievementYears} AND			
+			ACHIEVEMENT_DTE = #{achievementDte}
+	</select>
+	
+	<select id="selectListFromAPRS2" resultMap="APRS2Result" parameterType="APRS2">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(AGENT_ID) as AGENT_ID,	
+			SEQUENCE_NUMBER,	
+			RTRIM(ACHIEVEMENT_CODE) as ACHIEVEMENT_CODE,	
+			ACHIEVEMENT_YEARS,	
+			ACHIEVEMENT_DTE	
+		FROM ${schema}.APRS2
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="agentId != null">
+        	 	AND AGENT_ID = #{agentId}
+    		</if>
+    	    <if test="sequenceNumber != null">
+        	 	AND SEQUENCE_NUMBER = #{sequenceNumber}
+    		</if>
+    	    <if test="achievementCode != null">
+        	 	AND ACHIEVEMENT_CODE = #{achievementCode}
+    		</if>
+    	    <if test="achievementYears != null">
+        	 	AND ACHIEVEMENT_YEARS = #{achievementYears}
+    		</if>
+    	    <if test="achievementDte != null">
+        	 	AND ACHIEVEMENT_DTE = #{achievementDte}
+    		</if>
+    	  </where>
+	</select>
+</mapper>

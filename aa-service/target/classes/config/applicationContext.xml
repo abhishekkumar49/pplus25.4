@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: PPLUS-61 -->
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+
+  <description>
+  	This document contains all the Spring managed business objects.
+  </description>
+  
+  <!-- Scan the classpath for available components -->
+ <context:component-scan base-package="com.csc.fsg.life.aa.arch.bo"/>
+  
+  <!-- AVM manager -->
+  <bean id="avmManager" class="com.csc.fsg.life.avm.api.AVMManager" factory-method="getInstance" depends-on="applicationContextUtils avmCacheHandler">
+      <constructor-arg ref="AVMConfigBean"/>
+  </bean>
+   
+  <!-- Rules manager -->
+  <bean id="rulesManager" class="com.csc.fsg.life.avm.RulesManagerAvmImpl" factory-method="getInstance"/>
+  <bean id="booleanProxy" class="com.csc.fsg.life.webapp.util.BooleanProxy" />
+  <bean id="userContext" class="com.csc.fsg.life.context.UserContext" scope="prototype">
+  	<property name="applicationEnvironmentName" value="AA" />    
+  </bean>
+  
+  <bean id="applicationContextUtils" class="com.csc.fsg.life.common.util.ApplicationContextUtils" scope="singleton" />
+  
+  <!-- The bean responsible for configuration of MyBatis components at run time -->
+   <bean class="com.csc.fsg.life.common.config.MyBatisDynamicConfigurationBean">
+      <property name="configLocationPattern" value="classpath:com/csc/fsg/life/aa/arch/config/mapper-config.xml"/>
+      <property name="typeAliasPackages">
+         <list>
+            <value>com.csc.fsg.life.aa.arch.bo</value>
+         </list>
+      </property>
+      <property name="mapperLocationPatterns">
+         <list>
+            <value>classpath*:com/csc/fsg/life/aa/arch/mappers/*.xml</value>
+         </list>
+      </property>
+   </bean>
+</beans>

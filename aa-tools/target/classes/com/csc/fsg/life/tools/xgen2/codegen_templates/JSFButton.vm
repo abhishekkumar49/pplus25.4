@@ -1,0 +1,28 @@
+##
+#set($customDisableCond = $field.CustomDisableJavaCondition)
+#set($customHideCond = $field.CustomHideJavaCondition)
+#set($customOnClickCond = $field.CustomOnClickJavaCondition)
+#if($field.InTable)
+				<h:column>
+					<f:facet name="header">
+				       <h:outputText value="#{msg.$id}" />
+					</f:facet>
+					<h:commandButton id="$id" styleClass="button" #if ($action) action="$action"#end value="#{msg.$id}" immediate="$immediate" #if ($onclick) onclick="return $onclick"#end/>
+#if($field.hasTooltip())
+						<p:tooltip for="${id}" value="#{msg.${id}__tooltip}" />
+#end
+				</h:column>
+			
+#else
+#if(${customOnClickCond.rerender})
+					<p:commandButton id="$id" widgetVar="${id}_ButtonWidget" styleClass="button"  #if ($action) action="$action"#end value="#{msg.$id}"  immediate="$immediate" #if ($onclick) onclick="$onclick"#end#if(${customOnClickCond.rerender.rerender}) update="${customOnClickCond.rerender.rerender}"#end oncomplete="#if(${customOnClickCond.rerender.onRerenderComplete})${customOnClickCond.rerender.onRerenderComplete};#end onAjaxComplete()" />
+ #if($field.hasTooltip())
+						<p:tooltip for="${id}" value="#{msg.${id}__tooltip}" />
+#end
+#else
+					<h:commandButton id="$id" styleClass="button" #if ($action) action="$action"#end value="#{msg.$id}" immediate="$immediate" #if ($onclick) onclick="return $onclick"#end #if ($id == "exportAllRecordsBtn") onblur="stopWaiting();"#end #if($customDisableCond) disabled="#{${backingBean}.${customDisableCond.function}}"#end#if($customHideCond) rendered="#{${backingBean}.${customHideCond.function}}"#end#if(${field.secured}) rendered="#{${backingBean}.${id}Allowed}"#end />
+#if($field.hasTooltip())
+						<p:tooltip for="${id}" value="#{msg.${id}__tooltip}" />
+#end
+#end
+#end

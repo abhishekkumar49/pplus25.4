@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//iBATIS.com//DTD SQL Map 2.0//EN" "http://www.ibatis.com/dtd/sql-map-2.dtd">
+<sqlMap namespace="PORTAL_PERSONALIZATION">
+	<!--  TODO : CREATE REAL FILE -->
+	
+	<typeAlias alias="PORTAL_PERSONALIZATION" type="com.csc.fsg.life.biz.bo.PortalPersonalizationModelImpl" />
+	
+	<resultMap id="PORTAL_PERSONALIZATIONResult" class="PORTAL_PERSONALIZATION">
+		<result property="systemId" column="SYSTEM_ID"/>
+		<result property="timeStamp" column="TIME_STAMP"/>		
+	</resultMap>
+
+	<insert id="insertPORTAL_PERSONALIZATION" parameterClass="PORTAL_PERSONALIZATION">
+		INSERT into ${schema}.XGREPOS(
+					SYSTEM_ID,	
+					EVENT_ID,	
+					MESSAGE_KEY,	
+					OPERATION,	
+					SEQUENCE_NO,	
+					SUB_SEQ_NO,	
+					MAP_ID,	
+					COPYBOOK_NAME,	
+					STATUS_CODE,
+					TRX_CODE,
+					USER_ID,	
+					EVENT_IMAGE
+			) VALUES (
+				#systemId#,	
+				#eventId#,	
+				#messageKey#,	
+				#operation#,	
+				#sequenceNo#,	
+				#subSeqNo#,	
+				#mapId#,	
+				#copybookName#,	
+				#statusCode#,
+				#trxCode#,
+				#userId#,	
+				#eventImage#
+			)
+	</insert>
+
+	<update id="updatePORTAL_PERSONALIZATION" parameterClass="PORTAL_PERSONALIZATION">
+		UPDATE ${schema}.XGREPOS SET (
+			SYSTEM_ID = #systemId#,			
+			EVENT_ID = #eventId#,			
+			MESSAGE_KEY = #messageKey#,			
+			OPERATION = #operation#,			
+			SEQUENCE_NO = #sequenceNo#,			
+			SUB_SEQ_NO = #subSeqNo#,			
+			MAP_ID = #mapId#,			
+			COPYBOOK_NAME = #copybookName#,			
+			STATUS_CODE = #statusCode#,	
+			TRX_CODE = #trxCode#,
+			USER_ID = #userId#,		
+			EVENT_IMAGE = #eventImage#
+		WHERE 
+			SYSTEM_ID = #systemId# AND			
+			EVENT_ID = #eventId# AND			
+			MESSAGE_KEY = #messageKey# AND			
+			OPERATION = #operation# AND			
+			SEQUENCE_NO = #sequenceNo# AND			
+			SUB_SEQ_NO = #subSeqNo# AND			
+			MAP_ID = #mapId# AND			
+			COPYBOOK_NAME = #copybookName# AND			
+			STATUS_CODE = #statusCode# AND
+			TRX_CODE = #trxCode# AND
+			USER_ID = #userId# AND			
+			EVENT_IMAGE = #eventImage#
+	</update>
+
+	<update id="updatePORTAL_PERSONALIZATIONResponse" parameterClass="PORTAL_PERSONALIZATION">
+		UPDATE ${schema}.XGREPOS SET
+			RESPONSE_STATUS = 'R'
+		WHERE 
+			SYSTEM_ID = #systemId# AND			
+			EVENT_ID = #eventId# AND			
+			MESSAGE_KEY = #messageKey# AND			
+			OPERATION = #operation#
+			<isNotEmpty prepend="AND" property="sequenceNo">
+				SEQUENCE_NO = #sequenceNo#
+			</isNotEmpty>
+	</update>
+	
+	<delete id="deletePORTAL_PERSONALIZATION" parameterClass="PORTAL_PERSONALIZATION">
+		DELETE FROM ${schema}.XGREPOS WHERE 
+			SYSTEM_ID = #systemId# AND			
+			EVENT_ID = #eventId# AND			
+			MESSAGE_KEY = #messageKey# AND			
+			OPERATION = #operation# AND			
+			SEQUENCE_NO = #sequenceNo# AND			
+			SUB_SEQ_NO = #subSeqNo# AND			
+			MAP_ID = #mapId# AND			
+			COPYBOOK_NAME = #copybookName# AND			
+			STATUS_CODE = #statusCode# AND	
+			TRX_CODE = #trxCode# AND
+			USER_ID = #userId# AND			
+			EVENT_IMAGE = #eventImage#
+	</delete>
+
+	<delete id="deleteEventFromPORTAL_PERSONALIZATION" parameterClass="PORTAL_PERSONALIZATION">
+		DELETE FROM ${schema}.XGREPOS WHERE 
+			SYSTEM_ID = #systemId# AND			
+			EVENT_ID = #eventId# AND			
+			MESSAGE_KEY = #messageKey#
+	</delete>
+
+	
+	<select id="selectAllFromPORTAL_PERSONALIZATION" resultMap="PORTAL_PERSONALIZATIONResult">
+		SELECT 
+			SYSTEM_ID,	
+			EVENT_ID,	
+			MESSAGE_KEY,	
+			OPERATION,	
+			SEQUENCE_NO,	
+			SUB_SEQ_NO,	
+			MAP_ID,	
+			COPYBOOK_NAME,	
+			STATUS_CODE,
+			TRX_CODE,
+			USER_ID,	
+			TIME_STAMP,
+			RESPONSE_STATUS,
+			EVENT_IMAGE
+		FROM ${schema}.XGREPOS WHERE 1=1
+	</select>
+
+	<select id="selectListFromPORTAL_PERSONALIZATION" resultMap="PORTAL_PERSONALIZATIONResult" parameterClass="PORTAL_PERSONALIZATION">
+		SELECT 
+			SYSTEM_ID,	
+			EVENT_ID,	
+			MESSAGE_KEY,	
+			OPERATION,	
+			SEQUENCE_NO,	
+			SUB_SEQ_NO,	
+			MAP_ID,	
+			COPYBOOK_NAME,	
+			STATUS_CODE,
+			TRX_CODE,
+			USER_ID,
+			TIME_STAMP,
+			RESPONSE_STATUS,	
+			EVENT_IMAGE
+		FROM ${schema}.XGREPOS
+		<dynamic prepend="where">
+			<isNotEmpty prepend="AND" property="systemId">
+				SYSTEM_ID = #systemId#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="eventId">
+				EVENT_ID = #eventId#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="messageKey">
+				MESSAGE_KEY = #messageKey#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="operation">
+				OPERATION = #operation#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="sequenceNo">
+				SEQUENCE_NO = #sequenceNo#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="subSeqNo">
+				SUB_SEQ_NO = #subSeqNo#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="mapId">
+				MAP_ID = #mapId#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="copybookName">
+				COPYBOOK_NAME = #copybookName#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="statusCode">
+				STATUS_CODE = #statusCode#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="trxCode">
+				TRX_CODE = #trxCode#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="userId">
+				USER_ID = #userId#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="eventImage">
+				EVENT_IMAGE = #eventImage#
+			</isNotEmpty>
+		</dynamic>
+	</select>
+	
+	
+</sqlMap>

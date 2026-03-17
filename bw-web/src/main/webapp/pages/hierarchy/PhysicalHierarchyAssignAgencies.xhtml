@@ -1,0 +1,529 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PhysicalHierarchyAssignAgencies.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableSearchButton();;
+          enableSearchButton();;
+          enableSearchButton();;
+          enableSearchButton();;
+          changeSelectAll(this);
+	  if(getById("PhysicalHierarchyOfficeSearchResult_SelectedRows")!=null)	
+          onLoadSelect("PhysicalHierarchyOfficeSearchResult");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/hierarchy/PhysicalHierarchyAssignAgencies_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.hierarchy.PhysicalHierarchyAssignAgencies" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PhysicalHierarchyAssignAgenciesBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PhysicalHierarchyAssignAgenciesBackingBean" value="#{PhysicalHierarchyAssignAgenciesBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PhysicalHierarchyAssignAgenciesBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PhysicalHierarchyAssignAgenciesBackingBean.scrollOffset}" />
+
+        <h:inputHidden id="allSelected" value="#{PhysicalHierarchyAssignAgenciesBackingBean.allSelected}" />
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="hidden"/>
+		<table  id="hidden"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="EffectiveDateGroup"/>
+		<table  id="effectiveDateGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effDateLabel"
+					  value="#{msg.effDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="effDate" value="#{PhysicalHierarchyAssignAgenciesBackingBean.effDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="effDate" id="effDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AgencySearchGroup"/>
+		<table  id="agencySearchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="companyNameLabel"
+					  value="#{msg.companyName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="companyName" styleClass="text" value="#{PhysicalHierarchyAssignAgenciesBackingBean.companyName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="companyName" id="companyNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="physicalHierarchySourceInfoSourceInfoStateLabel"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoState}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="physicalHierarchySourceInfoSourceInfoState" styleClass="textInput"   value="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchySourceInfo.sourceInfoState}" 
+onchange="setFieldChange(true);;enableSearchButton();;">
+						<f:selectItems id="physicalHierarchySourceInfoSourceInfoStateSelectItems" value="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchySourceInfoSourceInfoStateOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoState" id="physicalHierarchySourceInfoSourceInfoStateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="physicalHierarchySourceInfoSourceInfoOfficeIDLabel"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoOfficeID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="physicalHierarchySourceInfoSourceInfoOfficeID" styleClass="textInput"  value="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchySourceInfo.sourceInfoOfficeID}"  required="false"  maxlength="20" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableSearchButton();;">
+ 
+					</s:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoOfficeID" id="physicalHierarchySourceInfoSourceInfoOfficeIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="ZipCode"/>
+		<table  id="zipCode"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="30%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="physicalHierarchySourceInfoSourceInfoZipLabel"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoZip}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="physicalHierarchySourceInfoSourceInfoZip" styleClass="textInput"  value="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchySourceInfo.sourceInfoZip}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableSearchButton();;">
+ 
+					</s:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoZip" id="physicalHierarchySourceInfoSourceInfoZipMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td align="left" class="fieldMarker">
+					<s:inputText id="physicalHierarchySourceInfoSourceInfoZipPlusFour" styleClass="textInput"  value="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchySourceInfo.sourceInfoZipPlusFour}"  required="false"  maxlength="5" size="7" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableSearchButton();;">
+ 
+					</s:inputText>
+
+					<p:message for="physicalHierarchySourceInfoSourceInfoZipPlusFour" id="physicalHierarchySourceInfoSourceInfoZipPlusFourMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="physicalHierarchySourceInfoSourceInfoZipPlusFourLabel"
+					  value="#{msg.physicalHierarchySourceInfoSourceInfoZipPlusFour}"
+					/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{PhysicalHierarchyAssignAgenciesBackingBean.search}" value="#{msg.search}" immediate="false"  />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SelectAllGroup"/>
+		<table  id="selectAllGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="70%" >
+			<tr>
+				<td align="right" class="fieldMarker">
+					<s:selectBooleanCheckbox id="selectAll" value="#{PhysicalHierarchyAssignAgenciesBackingBean.selectAll}" immediate="true" valueChangeListener="#{PhysicalHierarchyAssignAgenciesBackingBean.onSelectAll}"  onclick="setFieldChange(true);;;this.form.onsubmit();this.form.submit();"  
+					>
+					</s:selectBooleanCheckbox>
+
+					<p:message for="selectAll" id="selectAllMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabelLeft">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="selectAllLabel"
+					  value="#{msg.selectAll}"
+					/>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="PhysicalHierarchyOfficeSearchResultDiv" width="70%">
+		<a name="AgencySelectionGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PhysicalHierarchyOfficeSearchResult_SelectedRows" 
+                        value="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PhysicalHierarchyOfficeSearchResult" 
+           width="70%"
+           columnClasses="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultTableModel}"
+		   page="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'PhysicalHierarchyOfficeSearchResult', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.assignAgencyIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.physicalHierarchyOfficeSearchResultSelected}" fieldName="selected" tableId="PhysicalHierarchyOfficeSearchResult" sorter="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultSorter}"/>
+					</f:facet>
+					<s:selectBooleanCheckbox id="physicalHierarchyOfficeSearchResultSelected" value="#{row.selected}" inTable="true" immediate="true" valueChangeListener="#{PhysicalHierarchyAssignAgenciesBackingBean.selectedChanged}"  onclick="setFieldChange(true);changeSelectAll(this);this.form.onsubmit();this.form.submit();"
+					/>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.physicalHierarchyOfficeSearchResultOfficeFullName}" fieldName="officeFullName" tableId="PhysicalHierarchyOfficeSearchResult" sorter="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultSorter}"/>
+					</f:facet>
+					<s:inputText id="physicalHierarchyOfficeSearchResultOfficeFullName" styleClass="text" value="#{row.officeFullName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PhysicalHierarchyOfficeSearchResultScroller"
+								tableId="PhysicalHierarchyOfficeSearchResult"
+								tableComponent="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultTableComponent}"
+								rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.physicalHierarchyOfficeSearchResultTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="AgencyDataInfoGroup"/>
+		<table  id="agencyDataInfoGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+		  <tr class="textTitleBar">
+				<td colspan="8"> #{msg.agencyDetailsGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.agencyId}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.agencyName}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.effectiveDate}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.terminationDate}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="officeIDLabel"
+					  value="#{msg.officeID}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="officeID" styleClass="text" value="#{PhysicalHierarchyAssignAgenciesBackingBean.officeID}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="officeID" id="officeIDMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nameLabel"
+					  value="#{msg.name}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="name" styleClass="text" value="#{PhysicalHierarchyAssignAgenciesBackingBean.name}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="name" id="nameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="effDtLabel"
+					  value="#{msg.effDt}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="effDt" value="#{PhysicalHierarchyAssignAgenciesBackingBean.effDt}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="effDt" id="effDtMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="termDateLabel"
+					  value="#{msg.termDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="termDate" value="#{PhysicalHierarchyAssignAgenciesBackingBean.termDate}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="termDate" id="termDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="70%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="cancel" styleClass="button"  action="#{PhysicalHierarchyAssignAgenciesBackingBean.cancel}" value="#{msg.cancel}" immediate="true"  onclick="return confirmCancel();" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{PhysicalHierarchyAssignAgenciesBackingBean.add}" value="#{msg.add}" immediate="false"  disabled="#{PhysicalHierarchyAssignAgenciesBackingBean.addDisabled}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PhysicalHierarchyAssignAgenciesBackingBean.submit}" 
+           rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PhysicalHierarchyAssignAgenciesBackingBean.delete}" 
+           rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PhysicalHierarchyAssignAgenciesBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

@@ -1,0 +1,254 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<!-- Modifications: T0269, 18696 -->
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<artifactId>pplus-app</artifactId>
+		<groupId>com.csc.fsg.life</groupId>
+		<version>2.3-SNAPSHOT</version>
+		<relativePath>../pplus-app</relativePath>
+	</parent>
+	<artifactId>pplus-code-coverage</artifactId>
+	<name>pplus-code-coverage</name>
+	<!-- The element url is provided in order to avoid a warning -->
+	<!-- produced while running tests and generating report      -->
+	<url></url>
+	<description>pplus Business Components Code Coverage Testing</description>
+	<build>
+		<testResources>
+			<testResource>
+				<directory>src/test/resources</directory>
+				<filtering>true</filtering>
+			</testResource>
+		</testResources>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<configuration>
+					<propertiesEncoding>${project.build.sourceEncoding}</propertiesEncoding>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<skipIfEmpty>true</skipIfEmpty>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>test-jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+	<profiles>
+		<profile>
+			<id>unit-test</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+						<configuration>
+							<!-- <skipTests>${skip.tests}</skipTests> -->
+							<additionalClasspathElements>${workspace.dir}</additionalClasspathElements>
+							<argLine>
+								--illegal-access=permit
+							</argLine>
+							<testFailureIgnore>true</testFailureIgnore>
+							<!-- Running test cases in multiple concurrent threads is turned off at this time, -->
+							<!-- because it results in repeated initializations of Spring application context, -->
+							<!-- due to the mechanism it is passed from one test case to next.                 -->
+							<!-- This behavior is inefficient, but otherwise appears to be harmless.           -->
+							<!-- <forkCount>2</forkCount> -->
+							<reuseForks>true</reuseForks>
+							<argLine>${surefireArgLine}</argLine>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.jacoco</groupId>
+						<artifactId>jacoco-maven-plugin</artifactId>
+						<configuration>
+							<includes>
+								<include>com/csc/fsg/**</include>
+							</includes>
+						</configuration>
+						<executions>
+							<execution>
+								<id>jacoco-agent</id>
+								<goals>
+									<goal>prepare-agent</goal>
+								</goals>
+								<configuration>
+									<destFile>
+										${basedir}/target/coverage-reports/jacoco.exec</destFile>
+									<propertyName>surefireArgLine</propertyName>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-site-plugin</artifactId>
+						<configuration>
+							<outputDirectory>${generated.reports.location}/junit</outputDirectory>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+			<reporting>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-report-plugin</artifactId>
+						<configuration>
+							<outputName>pplus-report</outputName>
+							<showSuccess>${show.success}</showSuccess>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-jxr-plugin</artifactId>
+					</plugin>
+				</plugins>
+			</reporting>
+			<dependencies>
+				<dependency>
+					<groupId>com.ibm.db2</groupId>
+					<artifactId>db2jcc</artifactId>
+				</dependency>
+				<dependency>
+					<groupId>${life-code-coverage.groupId}</groupId>
+					<artifactId>life-code-coverage</artifactId>
+					<classifier>tests</classifier>
+				</dependency>
+			</dependencies>
+		</profile>
+		<profile>
+			<id>report</id>
+			<build>
+				<plugins>
+					<!-- JaCoCo Maven plugin is not used to generate reports, because -->
+					<!-- it does not provide support for reporting on code from       -->
+					<!-- outside of the current module, such as this Java project.    -->
+					<!-- For this reason a custom Ant task is used instead.           -->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>create-report</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<taskdef name="report"
+											classname="org.jacoco.ant.ReportTask" />
+										<report>
+											<executiondata>
+												<file
+													file="${basedir}/target/coverage-reports/jacoco.exec" />
+											</executiondata>
+											<structure
+												name="${pplus.designator}-${pplus.version} Business Services">
+												<classfiles>
+													<zipfileset
+														src="${com.csc.fsg.life:pplus-service:jar}" />
+												</classfiles>
+												<sourcefiles
+													encoding="${project.build.sourceEncoding}">
+													<zipfileset
+														src="${com.csc.fsg.life:pplus-service:jar:sources}" />
+												</sourcefiles>
+											</structure>
+											<html
+												destdir="${generated.reports.location}/jacoco-html"
+												encoding="${project.build.sourceEncoding}"
+												footer="${pplus.designator}-${pplus.version} Business Services" />
+											<!-- Reports in XML and CSV formats can be created as well -->
+											<check>
+												<!-- Check needs to be enabled when we have more test cases;        -->
+												<!-- here is a sample configuration:                                -->
+												<!-- <rule element="BUNDLE">                                        -->
+												<!--     <limit counter="LINE" value="COVEREDRATIO" minimum="85%"/> -->
+												<!--     <limit counter="CLASS" value="MISSEDCOUNT" maximum="0"/>   -->
+												<!-- </rule>                                                        -->
+											</check>
+										</report>
+									</target>
+								</configuration>
+							</execution>
+						</executions>
+						<dependencies>
+							<!-- This dependency is not managed centrally, because it  -->
+							<!-- need not be referenced everywhere this plugin is used -->
+							<dependency>
+								<groupId>org.jacoco</groupId>
+								<artifactId>org.jacoco.ant</artifactId>
+								<version>${jacoco.version}</version>
+							</dependency>
+						</dependencies>
+					</plugin>
+				</plugins>
+			</build>
+			<dependencies>
+				<!-- All artifacts with the classifier value of "sources"   -->
+				<!-- are required to provide source code for JaCoCo reports.-->
+				<dependency>
+					<groupId>${pplus-service.groupId}</groupId>
+					<artifactId>pplus-service</artifactId>
+					<version>${pplus-service.version}</version>
+					<classifier>sources</classifier>
+				</dependency>
+				<dependency>
+					<groupId>${pplus-service.groupId}</groupId>
+					<artifactId>pplus-service</artifactId>
+					<version>${pplus-service.version}</version>
+				</dependency>
+			</dependencies>
+			<properties>
+				<skipTests>true</skipTests>
+			</properties>
+		</profile>
+	</profiles>
+	<dependencies>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-engine</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.ibm.db2</groupId>
+			<artifactId>db2jcc</artifactId>
+		</dependency>
+		<!-- <dependency>
+			<groupId>mf</groupId>
+			<artifactId>mf</artifactId>
+		</dependency> -->
+		<dependency>
+			<groupId>${life-code-coverage.groupId}</groupId>
+			<artifactId>life-code-coverage</artifactId>
+			<classifier>tests</classifier>
+		</dependency>
+		<dependency>
+			<groupId>${pplus-app-config.groupId}</groupId>
+			<artifactId>pplus-app-config</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>${pplus-service.groupId}</groupId>
+			<artifactId>pplus-service</artifactId>
+			<version>${pplus-service.version}</version>
+		</dependency>
+	</dependencies>
+	<properties>
+		<skipTests>true</skipTests>
+		<show.success>false</show.success>
+		<generated.reports.location>${basedir}/target/reports</generated.reports.location>
+	</properties>
+</project>

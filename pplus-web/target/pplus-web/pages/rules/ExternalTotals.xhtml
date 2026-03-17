@@ -1,0 +1,416 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="ExternalTotals.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+	  if(getById("CtltotModel_SelectedRows")!=null)	
+          onLoadSelect("CtltotModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/ExternalTotals_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.ExternalTotals" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{ExternalTotalsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="ExternalTotalsBackingBean" value="#{ExternalTotalsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{ExternalTotalsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{ExternalTotalsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{ExternalTotalsBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="HiddenGroup"/>
+		<table  id="hiddenGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="CtltotModelDiv" width="75%">
+		<a name="tableGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="CtltotModel_SelectedRows" 
+                        value="#{ExternalTotalsBackingBean.ctltotModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{ExternalTotalsBackingBean.ctltotModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="CtltotModel" 
+           width="75%"
+           columnClasses="#{ExternalTotalsBackingBean.ctltotModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{ExternalTotalsBackingBean.ctltotModelTableModel}"
+		   page="#{ExternalTotalsBackingBean.ctltotModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'CtltotModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.externalTotalsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.ctltotModelProcessDte}" fieldName="processDte" tableId="CtltotModel" sorter="#{ExternalTotalsBackingBean.ctltotModelSorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.processDte}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ctltotModelProcessFileId}" fieldName="processFileId" tableId="CtltotModel" sorter="#{ExternalTotalsBackingBean.ctltotModelSorter}"/>
+					</f:facet>
+					<s:inputText id="ctltotModelProcessFileId" styleClass="text" value="#{row.processFileId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.ctltotModelRecordCount}" fieldName="recordCount" tableId="CtltotModel" sorter="#{ExternalTotalsBackingBean.ctltotModelSorter}"/>
+					</f:facet>
+					<s:inputText id="ctltotModelRecordCount" styleClass="text" value="#{row.recordCount}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.ctltotModelRegularAmount}" fieldName="regularAmount" tableId="CtltotModel" sorter="#{ExternalTotalsBackingBean.ctltotModelSorter}"/>
+					</f:facet>
+					<s:inputText id="ctltotModelRegularAmount" value="#{row.regularAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.ctltotModelReversalAmount}" fieldName="reversalAmount" tableId="CtltotModel" sorter="#{ExternalTotalsBackingBean.ctltotModelSorter}"/>
+					</f:facet>
+					<s:inputText id="ctltotModelReversalAmount" value="#{row.reversalAmount}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<a:currencyConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="CtltotModelScroller"
+								tableId="CtltotModel"
+								tableComponent="#{ExternalTotalsBackingBean.ctltotModelTableComponent}"
+								rendered="#{ExternalTotalsBackingBean.ctltotModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="addExternalTotals" styleClass="button"  action="#{ExternalTotalsBackingBean.processAdd}" value="#{msg.addExternalTotals}" immediate="false"    />
+						<p:tooltip for="addExternalTotals" value="#{msg.addExternalTotals__tooltip}" />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="60%" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="DetailGroup"/>
+		<table  id="detailGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processDteLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.processDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="processDte"
+                                style="white-space:nowrap"
+                                widgetVar="processDte_DateWidget"
+                                value="#{ExternalTotalsBackingBean.processDte}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+                                required="#{!empty param['mainform:Submit']}" 
+                                onchange="setFieldChange(true);;enableButton();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;enableButton();
+;" />
+                    </s:calendar>
+
+					<p:message for="processDte" id="processDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processFileIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.processFileId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="processFileId" styleClass="textInput"   value="#{ExternalTotalsBackingBean.processFileId}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="processFileIdSelectItems" value="#{ExternalTotalsBackingBean.processFileIdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="processFileId" id="processFileIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="recordCountLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.recordCount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="recordCount" styleClass="textInput"  value="#{ExternalTotalsBackingBean.recordCount}"  required="#{!empty param['mainform:Submit']}"  maxlength="15" size="19" 
+ onblur=";blurUnitControl(this,15,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="recordCount" id="recordCountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="regularAmountLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.regularAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="regularAmount" styleClass="textInput numberText" value="#{ExternalTotalsBackingBean.regularAmount}" required="true" maxlength="17" 
+								 onblur="blurUnitControl(this,13,2);"
+						         onchange="setFieldChange(true);;enableButton();
+;">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="regularAmount" id="regularAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="reversalAmountLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.reversalAmount}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="reversalAmount" styleClass="textInput numberText" value="#{ExternalTotalsBackingBean.reversalAmount}" required="true" maxlength="17" 
+								 onblur="blurUnitControl(this,13,2);"
+						         onchange="setFieldChange(true);;enableButton();
+;">
+						<a:unitConverter scale="2"/>
+					</s:inputText>
+
+					<p:message for="reversalAmount" id="reversalAmountMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangeDteLabel"
+					  value="#{msg.lastChangeDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="lastChangeDte" value="#{ExternalTotalsBackingBean.lastChangeDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastChangeDte" id="lastChangeDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChgOperatorLabel"
+					  value="#{msg.lastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="lastChgOperator" styleClass="text" value="#{ExternalTotalsBackingBean.lastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChgOperator" id="lastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{ExternalTotalsBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{ExternalTotalsBackingBean.validateSubmitEvent}" 
+           rendered="#{ExternalTotalsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{ExternalTotalsBackingBean.processCancel}" 
+           onclick="return onSubmit()" 
+           rendered="#{ExternalTotalsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{ExternalTotalsBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{ExternalTotalsBackingBean.validateDeleteEvent}" 
+           rendered="#{ExternalTotalsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{ExternalTotalsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

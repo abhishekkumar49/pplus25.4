@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199, PPLUS-1953 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOBPO">
+
+	<resultMap id="TOBPOResult" type="TOBPO">
+		<result property="companyCode" column="COMPANY_CODE"/>
+		<result property="stateCode" column="STATE_CODE" typeHandler="HighValueStringHandler"/>
+		<result property="variationCode1" column="VARIATION_CODE_1" typeHandler="HighValueStringHandler"/>
+		<result property="variationCode2" column="VARIATION_CODE_2" typeHandler="HighValueStringHandler"/>
+		<result property="planCode" column="PLAN_CODE" typeHandler="HighValueStringHandler"/>
+		<result property="productLine" column="PRODUCT_LINE" typeHandler="HighValueStringHandler"/>
+		<result property="trainingType" column="TRAINING_TYPE" typeHandler="HighValueStringHandler"/>
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="userArea" column="USER_AREA" typeHandler="StringUpperCaseHandler"/>
+		<result property="coursePointer1" column="COURSE_POINTER_1" typeHandler="StringUpperCaseHandler"/>
+		<result property="coursePointer2" column="COURSE_POINTER_2" typeHandler="StringUpperCaseHandler"/>
+		<result property="coursePointer3" column="COURSE_POINTER_3" typeHandler="StringUpperCaseHandler"/>
+		<result property="coursePointer4" column="COURSE_POINTER_4" typeHandler="StringUpperCaseHandler"/>
+		<result property="coursePointer5" column="COURSE_POINTER_5" typeHandler="StringUpperCaseHandler"/>
+	</resultMap>
+
+	<select id="selectByPrimaryKeyFromTOBPO" resultMap="TOBPOResult" parameterType="TOBPO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			VARIATION_CODE_1,	
+			VARIATION_CODE_2,	
+			RTRIM(PLAN_CODE) as PLAN_CODE,	
+			RTRIM(PRODUCT_LINE) as PRODUCT_LINE,	
+			RTRIM(TRAINING_TYPE) as TRAINING_TYPE,	
+			EFFECTIVE_DATE,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			RTRIM(COURSE_POINTER_1) as COURSE_POINTER_1,	
+			RTRIM(COURSE_POINTER_2) as COURSE_POINTER_2,	
+			RTRIM(COURSE_POINTER_3) as COURSE_POINTER_3,	
+			RTRIM(COURSE_POINTER_4) as COURSE_POINTER_4,	
+			RTRIM(COURSE_POINTER_5) as COURSE_POINTER_5	
+		FROM ${schema}.TOBPO 
+	</select>
+	
+	<select id="selectWildcardFromTOBPO" resultMap="TOBPOResult" parameterType="TOBPO">
+		SELECT 
+			RTRIM(COMPANY_CODE) as COMPANY_CODE,	
+			RTRIM(STATE_CODE) as STATE_CODE,	
+			VARIATION_CODE_1 as VARIATION_CODE_1,	
+			VARIATION_CODE_2 as VARIATION_CODE_2,	
+			RTRIM(PLAN_CODE) as PLAN_CODE,	
+			RTRIM(PRODUCT_LINE) as PRODUCT_LINE,	
+			RTRIM(TRAINING_TYPE) as TRAINING_TYPE,	
+			EFFECTIVE_DATE as EFFECTIVE_DATE,	
+			RTRIM(USER_AREA) as USER_AREA,	
+			RTRIM(COURSE_POINTER_1) as COURSE_POINTER_1,	
+			RTRIM(COURSE_POINTER_2) as COURSE_POINTER_2,	
+			RTRIM(COURSE_POINTER_3) as COURSE_POINTER_3,	
+			RTRIM(COURSE_POINTER_4) as COURSE_POINTER_4,	
+			RTRIM(COURSE_POINTER_5) as COURSE_POINTER_5	
+		FROM ${schema}.TOBPO
+		<where>
+		    <if test="companyCode != null">
+        	 	AND COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="stateCode != null">
+                AND (STATE_CODE = #{stateCode,typeHandler=HighValueStringHandler} 
+              	OR STATE_CODE = #{wildCard_3,typeHandler=HighValueStringHandler})
+            </if>
+    	    <if test="variationCode1 != null">
+                AND(VARIATION_CODE_1 = #{variationCode1,typeHandler=HighValueStringHandler} 
+              	OR VARIATION_CODE_1 = #{wildCard_1,typeHandler=HighValueStringHandler})
+            </if>
+    	    <if test="variationCode2 != null">
+               	AND (VARIATION_CODE_2 = #{variationCode2,typeHandler=HighValueStringHandler} 
+              	OR VARIATION_CODE_2 = #{wildCard_1,typeHandler=HighValueStringHandler})
+            </if>
+    	    <if test="planCode != null">
+				AND	(PLAN_CODE = #{planCode,typeHandler=HighValueStringHandler}
+				OR PLAN_CODE = #{wildCard_6,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="productLine != null">
+				AND (PRODUCT_LINE = #{productLine,typeHandler=HighValueStringHandler}
+				OR PRODUCT_LINE = #{wildCard_2,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="trainingType != null">
+				AND (TRAINING_TYPE = #{trainingType,typeHandler=HighValueStringHandler}
+				OR TRAINING_TYPE = #{wildCard_2,typeHandler=HighValueStringHandler})
+			</if>
+    	    <if test="effectiveDate != null">
+				AND <![CDATA[EFFECTIVE_DATE <= #{effectiveDate}]]>
+			</if>
+    	    <if test="userArea != null">
+        	 	AND USER_AREA = #{userArea}
+    		</if>
+    	    <if test="coursePointer1 != null">
+        	 	AND COURSE_POINTER_1 = #{coursePointer1}
+    		</if>
+    	    <if test="coursePointer2 != null">
+        	 	AND COURSE_POINTER_2 = #{coursePointer2}
+    		</if>
+    	    <if test="coursePointer3 != null">
+        	 	AND COURSE_POINTER_3 = #{coursePointer3}
+    		</if>
+    	    <if test="coursePointer4 != null">
+        	 	AND COURSE_POINTER_4 = #{coursePointer4}
+    		</if>
+    	    <if test="coursePointer5 != null">
+        	 	AND COURSE_POINTER_5 = #{coursePointer5}
+    		</if>
+    	  </where>
+		ORDER BY 	STATE_CODE            ASC,
+ 					VARIATION_CODE_1      ASC,
+ 					VARIATION_CODE_2      ASC,
+					PLAN_CODE             ASC,
+ 					PRODUCT_LINE          ASC,
+ 					TRAINING_TYPE         ASC,
+ 					EFFECTIVE_DATE        DESC
+	</select>
+</mapper>

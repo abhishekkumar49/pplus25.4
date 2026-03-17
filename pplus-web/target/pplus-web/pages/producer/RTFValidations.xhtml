@@ -1,0 +1,535 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="RTFValidations.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          criteriasDisabled();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/producer/RTFValidations_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.producer.RTFValidations" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{RTFValidationsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="RTFValidationsBackingBean" value="#{RTFValidationsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{RTFValidationsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{RTFValidationsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="criteriaDisabled" value="#{RTFValidationsBackingBean.criteriaDisabled}" />
+        <h:inputHidden id="isPurgeButtonEnabled" value="#{RTFValidationsBackingBean.isPurgeButtonEnabled}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="SearchType"/>
+		<table  id="searchType"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="100%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchType}"
+					/>
+				</td>
+				<td align="left" class="fieldMarker">
+  					<s:selectOneRadio id="searchType" value="#{RTFValidationsBackingBean.searchType}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{RTFValidationsBackingBean.rtfValidationsSearchOptionChanged}"						onclick="setFieldChange(true); ;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{RTFValidationsBackingBean.searchTypeOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchType" id="searchTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="second"/>
+		<table  id="second"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="100%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchCompanyCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchCompanyCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="searchCompanyCode" styleClass="textInput"   value="#{RTFValidationsBackingBean.searchCompanyCode}" 
+onchange="setFieldChange(true);;criteriasDisabled();
+;">
+						<f:selectItems id="searchCompanyCodeSelectItems" value="#{RTFValidationsBackingBean.searchCompanyCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="searchCompanyCode" id="searchCompanyCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="errorCdLabel"
+					  value="#{msg.errorCd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="errorCd" styleClass="textInput"  value="#{RTFValidationsBackingBean.errorCd}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);criteriasDisabled();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="errorCd" id="errorCdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="accountIdLabel"
+					  value="#{msg.accountId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="accountId" styleClass="textInput"  value="#{RTFValidationsBackingBean.accountId}"  required="false"  maxlength="15" size="19" 
+ onblur=";" 
+ onchange="setFieldChange(true);criteriasDisabled();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="accountId" id="accountIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="eventTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.eventType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="eventType" styleClass="textInput"   value="#{RTFValidationsBackingBean.eventType}" 
+onchange="setFieldChange(true);;criteriasDisabled();
+;">
+						<f:selectItems id="eventTypeSelectItems" value="#{RTFValidationsBackingBean.eventTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="eventType" id="eventTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="20%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="searchBtn" styleClass="button"  action="#{RTFValidationsBackingBean.performSearch}" value="#{msg.searchBtn}" immediate="false"    />
+						<p:tooltip for="searchBtn" value="#{msg.searchBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="RtrxTempModelDiv" width="85%">
+		<a name="ValidationErrorInfoIndex"/>
+        <a:dataTable id="RtrxTempModel" 
+           width="85%"
+           columnClasses="#{RTFValidationsBackingBean.rtrxTempModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{RTFValidationsBackingBean.rtrxTempModelTableModel}"
+		   page="#{RTFValidationsBackingBean.rtrxTempModelDataScrollerPage}"
+		   rows="10"
+
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.validationErrorInfoGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{RTFValidationsBackingBean.generateExcelFileToExportRtrxTempModelData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelProducerGroup}" fieldName="producerGroup" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelProducerGroup" styleClass="text" value="#{row.producerGroup}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelLevel1AgentRoleCode}" fieldName="level1AgentRoleCode" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelLevel1AgentRoleCode" styleClass="text" value="#{row.level1AgentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelLevel1AgentId}" fieldName="level1AgentId" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelLevel1AgentId" styleClass="text" value="#{row.level1AgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelLevel1AgentProfile}" fieldName="level1AgentProfile" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelLevel1AgentProfile" styleClass="text" value="#{row.level1AgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelAgentId}" fieldName="agentId" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelAgentProfile}" fieldName="agentProfile" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelErrorCode}" fieldName="errorCode" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelErrorCode" styleClass="text" value="#{row.errorCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelErrorMessage}" fieldName="errorMessage" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelErrorMessage" styleClass="text" value="#{row.errorMessage}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelStateCode}" fieldName="stateCode" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelStateCode" styleClass="text" value="#{row.stateCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelValidationDate}" fieldName="validationDate" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelValidationDate" styleClass="text" value="#{row.validationDate}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelLicenseLoa}" fieldName="licenseLoa" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelLicenseLoa" styleClass="text" value="#{row.licenseLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelApptLoa}" fieldName="apptLoa" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelApptLoa" styleClass="text" value="#{row.apptLoa}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelCountyCode}" fieldName="countyCode" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelCountyCode" styleClass="text" value="#{row.countyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelFinraSeriesCode}" fieldName="finraSeriesCode" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelFinraSeriesCode" styleClass="text" value="#{row.finraSeriesCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelProductTraining}" fieldName="productTraining" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelProductTraining" styleClass="text" value="#{row.productTraining}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelCompanyCode}" fieldName="companyCode" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelCompanyCode" styleClass="text" value="#{row.companyCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelPolicyNumber}" fieldName="policyNumber" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelPolicyNumber" styleClass="text" value="#{row.policyNumber}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.rtrxTempModelEvent}" fieldName="event" tableId="RtrxTempModel" sorter="#{RTFValidationsBackingBean.rtrxTempModelSorter}"/>
+					</f:facet>
+					<s:inputText id="rtrxTempModelEvent" styleClass="text" value="#{row.event}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="RtrxTempModelScroller"
+								tableId="RtrxTempModel"
+								tableComponent="#{RTFValidationsBackingBean.rtrxTempModelTableComponent}"
+								rendered="#{RTFValidationsBackingBean.rtrxTempModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="20%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="purgeBtn" styleClass="button"  action="#{RTFValidationsBackingBean.performPurge}" value="#{msg.purgeBtn}" immediate="false"  onclick="return onPurgeClick()"   />
+						<p:tooltip for="purgeBtn" value="#{msg.purgeBtn__tooltip}" />
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{RTFValidationsBackingBean.submit}" 
+           actionListener="#{RTFValidationsBackingBean.validateSubmitEvent}" 
+           rendered="#{RTFValidationsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="CANCEL" 
+           rendered="#{RTFValidationsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{RTFValidationsBackingBean.delete}" 
+           actionListener="#{RTFValidationsBackingBean.validateDeleteEvent}" 
+           rendered="#{RTFValidationsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{RTFValidationsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

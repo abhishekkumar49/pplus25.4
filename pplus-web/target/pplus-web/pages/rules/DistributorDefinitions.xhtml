@@ -1,0 +1,288 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="DistributorDefinitions.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+	  if(getById("Distributor_definitionModel_SelectedRows")!=null)	
+          onLoadSelect("Distributor_definitionModel");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/DistributorDefinitions_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.DistributorDefinitions" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{DistributorDefinitionsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="DistributorDefinitionsBackingBean" value="#{DistributorDefinitionsBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{DistributorDefinitionsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{DistributorDefinitionsBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="operation" value="#{DistributorDefinitionsBackingBean.operation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td colspan="4" >
+		<div style="margin-top:7px;" align="center" id="Distributor_definitionModelDiv">
+		<a name="DistributorDefinitionsIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="Distributor_definitionModel_SelectedRows" 
+                        value="#{DistributorDefinitionsBackingBean.distributor_definitionModelSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{DistributorDefinitionsBackingBean.distributor_definitionModelSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="Distributor_definitionModel" 
+           columnClasses="#{DistributorDefinitionsBackingBean.distributor_definitionModelColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{DistributorDefinitionsBackingBean.distributor_definitionModelTableModel}"
+		   page="#{DistributorDefinitionsBackingBean.distributor_definitionModelDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'Distributor_definitionModel', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.distributorDefinitionsIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.distributor_definitionModelProducerType}" fieldName="producerType" tableId="Distributor_definitionModel" sorter="#{DistributorDefinitionsBackingBean.distributor_definitionModelSorter}"/>
+					</f:facet>
+					<s:inputText id="distributor_definitionModelProducerType" styleClass="text" value="#{row.producerType}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.distributor_definitionModelHierarchyLevel}" fieldName="hierarchyLevel" tableId="Distributor_definitionModel" sorter="#{DistributorDefinitionsBackingBean.distributor_definitionModelSorter}"/>
+					</f:facet>
+					<s:inputText id="distributor_definitionModelHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="Distributor_definitionModelScroller"
+								tableId="Distributor_definitionModel"
+								tableComponent="#{DistributorDefinitionsBackingBean.distributor_definitionModelTableComponent}"
+								rendered="#{DistributorDefinitionsBackingBean.distributor_definitionModelTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="add" styleClass="button"  action="#{DistributorDefinitionsBackingBean.processAdd}" value="#{msg.add}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td colspan="3" class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="producerTypeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.producerType}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="producerType" styleClass="textInput"   value="#{DistributorDefinitionsBackingBean.producerType}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="producerTypeSelectItems" value="#{DistributorDefinitionsBackingBean.producerTypeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="producerType" id="producerTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="hierarchyLevelLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.hierarchyLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="hierarchyLevel" styleClass="textInput"  value="#{DistributorDefinitionsBackingBean.hierarchyLevel}"  required="#{!empty param['mainform:Submit']}"  maxlength="2" size="3" 
+ onblur=";blurUnitControl(this,2,-1);" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					   <a:numberConverter displayZeroes="true"/>
+					</s:inputText>
+
+					<p:message for="hierarchyLevel" id="hierarchyLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{DistributorDefinitionsBackingBean.processSubmit}" 
+           actionListener="#{DistributorDefinitionsBackingBean.validateSubmitEvent}" 
+           rendered="#{DistributorDefinitionsBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{DistributorDefinitionsBackingBean.processCancel}" 
+           rendered="#{DistributorDefinitionsBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{DistributorDefinitionsBackingBean.processDelete}" 
+           actionListener="#{DistributorDefinitionsBackingBean.validateDeleteEvent}" 
+           rendered="#{DistributorDefinitionsBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{DistributorDefinitionsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

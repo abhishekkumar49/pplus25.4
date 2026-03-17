@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd" >
+<pplususecase business.event.type="INQUIRY.UPDATE" menu="producer" menuitem="State Withholding" name="State Withholding" trx="N/A" functional.area="producer" business.function="maintenance" business.event="StateTaxExemptions">
+	<revision.history>
+		<modification number="ENH1280" />
+		<modification number="PPLUSDEV-5332"/>
+	</revision.history>
+	<dev.details.uc axPackage="producer" id="StateTaxExemptions" custom.init.code="initCustom()" generateBO="N" generateService="N" event.condition.handler="StateTaxExemptionsEventConditionHandler">
+		<custom.include name="StateTaxExemptions.js" type="javascript"/>
+		<business.object name="StateTaxExemptionsModel" package="np"/>
+		<business.object name="StateTaxExemptions" package="producer"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview></business.process.overview>
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" updateable="N" />
+			<error.events applicable="N" updateable="N" />
+			<history reversable="N" type="None" />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations></special.technical.considerations>
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>	
+		<group name="HiddenGroup">
+			<field controltype="text" readonly="yes" name="operations" properties="conditional" datatype="text" picsize="17">
+				<dev.details.f presentation.only="Y" />
+			</field>
+			<field name="stateDisabling" picsize="5" datatype="text" readonly="yes" properties="conditional" controltype="text">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+			</field>
+		</group>
+		<group name="stateTaxTableGroup" occurrence="99">
+<!-- 			<dev.details.g existingJbo="StateTaxExemptionsModel" /> -->
+			<field controltype="text" datatype="text"  label="State" name="StateTaxExemptionsModel.stateCode" picsize="5" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="StateCode" />
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="State Exempt" name="StateTaxExemptionsModel.stateExempt" picsize="13" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<error.codes/>
+				<allowable.values ref="StateExemptInd"/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="percent" label="Override Percent" name="StateTaxExemptionsModel.overridePercent" picsize="7.4" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values />
+				<conditions/>
+			</field>
+			<field datatype="date" controltype="date" name="StateTaxExemptionsModel.exemptionTerminationDate" picsize="40" readonly="yes" label="Exemption Termination Date" properties="optional">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+				</conditions>
+			</field>
+		</group>
+		
+		<group name="DetailsGroup">
+ 			<field controltype="dropdown" datatype="text" label="State" name="stateCodes" picsize="35" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values ref="StateCode"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="State Exempt Indicator" name="stateExemptIndicator" picsize="13" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="onCheckBoxSelect" type="java" action="onchange"/>
+					<custom.cond function="onCheckboxSelect()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="percent" label="State Tax Override %" name="overridePercent" picsize="7.4" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field datatype="date" controltype="date" name="exemptionTermination" picsize="8" readonly="no" label="Exemption Termination Date" properties="optional">
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>	
+			
+	</data>
+	<presentation>		
+		<pages>
+			<page title="State Withholding">
+				<standard.buttons>
+					<submit action="processSubmit()" />
+					<cancel action="processCancel()"/>
+					<delete action="processDelete()" />
+				</standard.buttons>
+				<pgroup layout="1col" name="HiddenGroup">
+					<pfield name="operations" hide="Y"/>
+					<pfield name="stateDisabling" hide="Y"/>
+				</pgroup>
+				<pgroup name="stateTaxTableGroup" layout="table" width="50%" heading="Y" border="N" label="State Withholding Index" table.pageable="Y" table.rows="10" export="N">
+<!-- 					<pfield name="StateTaxExemptionsModel.stateCode" visible.picsize="8"></pfield> -->
+					<dev.details.pgroup sort="Y" selection="single"	use.selection.event="Y" postSelectionCallback="loadComponents"/>
+				</pgroup>
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup layout="2col" width="75%">
+						<button align="center" name="addStateRecord" label="Add State Record" type="other" action="addStateRecordBtnClick()" onclick="addStateRecordClick()">
+							<description>Add State Record</description>
+						</button>
+				</pgroup>
+				<pgroup layout="composite.group">
+				<pgroup layout="1col">
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+				</pgroup>
+				<pgroup width="70%" layout="1col" name="DetailsGroup"  border="Y" heading="Y" label="State Withholding Details" >
+						<next.field/>
+						<next.field/>
+						<pfield name="overridePercent" visible.picsize="3"></pfield>
+						<next.field/>
+				</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

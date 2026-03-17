@@ -1,0 +1,425 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="CompanyFinancialAccountIndex.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          enableButton();
+          accountTypeChanged();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/rules/CompanyFinancialAccountMaintenance_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.rules.CompanyFinancialAccountMaintenance" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{CompanyFinancialAccountIndexBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="CompanyFinancialAccountIndexBackingBean" value="#{CompanyFinancialAccountIndexBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{CompanyFinancialAccountIndexBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{CompanyFinancialAccountIndexBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="page" value="#{CompanyFinancialAccountIndexBackingBean.page}" />
+        <h:inputHidden id="accountType" value="#{CompanyFinancialAccountIndexBackingBean.accountType}" />
+        <h:inputHidden id="detailMode" value="#{CompanyFinancialAccountIndexBackingBean.detailMode}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageFields"/>
+		<table  id="pageFields"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="PageNavigation"/>
+		<table  id="pageNavigation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agtAcctIdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.agtAcctId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="agtAcctId" styleClass="textInput"  value="#{CompanyFinancialAccountIndexBackingBean.agtAcctId}"  required="#{!empty param['mainform:Submit']}"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="agtAcctId" id="agtAcctIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="acctDescripLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.acctDescrip}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="acctDescrip" styleClass="textInput"  value="#{CompanyFinancialAccountIndexBackingBean.acctDescrip}"  required="#{!empty param['mainform:Submit']}"  maxlength="30" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="acctDescrip" id="acctDescripMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.companyFinancialAccountDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="acctAbrevDescripLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.acctAbrevDescrip}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="acctAbrevDescrip" styleClass="textInput"  value="#{CompanyFinancialAccountIndexBackingBean.acctAbrevDescrip}"  required="false"  maxlength="6" size="8" 
+ onblur=";" 
+ onchange="setFieldChange(true);enableButton();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="acctAbrevDescrip" id="acctAbrevDescripMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="statusCdLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.statusCd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="statusCd" styleClass="textInput"   value="#{CompanyFinancialAccountIndexBackingBean.statusCd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="statusCdSelectItems" value="#{CompanyFinancialAccountIndexBackingBean.statusCdOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="statusCd" id="statusCdMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="acctTypeCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.acctTypeCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="acctTypeCode" styleClass="textInput"   value="#{CompanyFinancialAccountIndexBackingBean.acctTypeCode}" 
+onchange="setFieldChange(true);;accountTypeChanged();
+;">
+						<f:selectItems id="acctTypeCodeSelectItems" value="#{CompanyFinancialAccountIndexBackingBean.acctTypeCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="acctTypeCode" id="acctTypeCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="processFreqCodeLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.processFreqCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="processFreqCode" styleClass="textInput"   value="#{CompanyFinancialAccountIndexBackingBean.processFreqCode}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="processFreqCodeSelectItems" value="#{CompanyFinancialAccountIndexBackingBean.processFreqCodeOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="processFreqCode" id="processFreqCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="debitCreditIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.debitCreditInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="debitCreditInd" styleClass="textInput"   value="#{CompanyFinancialAccountIndexBackingBean.debitCreditInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="debitCreditIndSelectItems" value="#{CompanyFinancialAccountIndexBackingBean.debitCreditIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="debitCreditInd" id="debitCreditIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="earningsImpactedIndLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp textLabelRequired"
+					  value="#{msg.earningsImpactedInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="earningsImpactedInd" styleClass="textInput"   value="#{CompanyFinancialAccountIndexBackingBean.earningsImpactedInd}" 
+onchange="setFieldChange(true);;enableButton();
+;">
+						<f:selectItems id="earningsImpactedIndSelectItems" value="#{CompanyFinancialAccountIndexBackingBean.earningsImpactedIndOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="earningsImpactedInd" id="earningsImpactedIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="maxAcctBalLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.maxAcctBal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="maxAcctBal" styleClass="textInput numberText" value="#{CompanyFinancialAccountIndexBackingBean.maxAcctBal}" maxlength="15" size="16" required="false"
+					             onblur="blurCurrencyControl(this,9,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="maxAcctBal" id="maxAcctBalMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="minAcctBalLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.minAcctBal}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="minAcctBal" styleClass="textInput numberText" value="#{CompanyFinancialAccountIndexBackingBean.minAcctBal}" maxlength="18" size="19" required="false"
+					             onblur="blurCurrencyControl(this,11,2);" onchange="setFieldChange(true); ;enableButton();
+;">
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="minAcctBal" id="minAcctBalMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+					<div class="compositeGroupTitle"> #{msg.lastChangedDetailsGroup} </div>
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChgOperatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.lastChgOperator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="lastChgOperator" styleClass="text" value="#{CompanyFinancialAccountIndexBackingBean.lastChgOperator}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="lastChgOperator" id="lastChgOperatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="lastChangeDteLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.lastChangeDte}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="lastChangeDte" value="#{CompanyFinancialAccountIndexBackingBean.lastChangeDte}" styleClass="text" disabled="#{booleanProxy.trueValue}"  
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+
+					<p:message for="lastChangeDte" id="lastChangeDteMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="4">
+				</td>
+			</tr>			
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					<h:commandButton id="backToIndex" styleClass="button"  action="#{CompanyFinancialAccountIndexBackingBean.backBtnClick}" value="#{msg.backToIndex}" immediate="false"  onclick="return onBackBtnClick()"   />
+						<p:tooltip for="backToIndex" value="#{msg.backToIndex__tooltip}" />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{CompanyFinancialAccountIndexBackingBean.processSubmit}" 
+           onclick="return onSubmit()" 
+           actionListener="#{CompanyFinancialAccountIndexBackingBean.validateSubmitEvent}" 
+           rendered="#{CompanyFinancialAccountIndexBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{CompanyFinancialAccountIndexBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{CompanyFinancialAccountIndexBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{CompanyFinancialAccountIndexBackingBean.processDelete}" 
+           onclick="return onDelete()" 
+           actionListener="#{CompanyFinancialAccountIndexBackingBean.validateDeleteEvent}" 
+           rendered="#{CompanyFinancialAccountIndexBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{CompanyFinancialAccountIndexBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

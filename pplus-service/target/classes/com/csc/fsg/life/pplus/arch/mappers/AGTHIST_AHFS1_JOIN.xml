@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199, ENH1267, PPLUS-2425, ENH1294, ENH1291, PPLUSDEV-8579 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="AGTHIST_AHFS1">
+	
+	<resultMap id="OneHistoryResult" type="OneHistory">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="policyNumber" column="POLICY_NUMBER" />
+		<result property="processDate" column="PROCESS_DATE" />
+		<result property="payEvent" column="PAY_EVENT" />
+		<result property="reversalCode" column="REVERSAL_CODE" />
+		<result property="contraPremiumInd" column="CONTRA_IND" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="profile" column="PROFILE" />
+		<result property="distribAgentId" column="DISTRIBUTED_AGENT_ID" />
+		<result property="distribFileCode" column="DISTRIBUTED_FILE_CODE" />
+		<result property="distribPercent" column="DISTRIBUTION_PERCENT" />
+		<result property="payInd" column="PAY_IND" />
+		<result property="realAmountPaid" column="AMOUNT" />
+		<result property="otherRealAmount" column="OTHER_REAL_AMOUNT" />
+		<result property="amountSign" column="AMOUNT_SIGN" />
+		<result property="distribAcctId" column="DISTRIBUTION_ACCOUNT_ID" />
+		<result property="effectiveDate" column="EFFECTIVE_DATE" />
+		<result property="agentFileCode" column="AGENT_FILE_CODE" />
+		<result property="policyFileCode" column="POLICY_FILE_CODE" />
+		<result property="type" column="TYPE" />
+		<result property="bonusPlanId" column="BONUS_PLAN_ID" />
+		<result property="paymentAccount" column="PAYMENT_ACCOUNT" />
+		<result property="distributionInd" column="DISTRIBUTION_IND" />
+		<result property="releaseDte" column="RELEASE_DTE" />
+	</resultMap>
+	
+	<select id="selectProducerHistoryRecords" resultMap="OneHistoryResult" parameterType="OneHistory">
+		SELECT 'PROD' as TYPE, 
+			a.company_code, 
+			a.policy_number, 
+			a.contra_premium_ind as CONTRA_IND, 
+			a.agent_id as AGENT_ID, 
+			a.pay_indicator as PAY_IND, 
+			a.real_amount_paid as AMOUNT, 
+			a.other_real_amount as OTHER_REAL_AMOUNT, 
+			a.debit_credit_code as AMOUNT_SIGN,
+			'' as DISTRIBUTED_AGENT_ID,
+			0 as DISTRIBUTED_FILE_CODE,
+			0 as DISTRIBUTION_PERCENT,
+			'' as DISTRIBUTION_ACCOUNT_ID,
+			a.trans_id as PAY_EVENT,
+			a.reversal_code as REVERSAL_CODE,
+			a.PAID_AGENT_PROFILE as PROFILE,
+			a.process_dte as PROCESS_DATE,
+			a.effective_dte as EFFECTIVE_DATE,
+			a.policy_file_code as POLICY_FILE_CODE,
+			a.agent_file_code as AGENT_FILE_CODE,
+			a.bonus_plan_id as BONUS_PLAN_ID,
+			a.original_trx_code as ORIGINAL_TRX_CODE,
+			a.payment_account as PAYMENT_ACCOUNT,
+			a.distribution_ind as DISTRIBUTION_IND,
+			a.release_dte as RELEASE_DTE
+		FROM ${schema}.AGTHIST as a 
+		<where>
+			<if test="companyCode != null and companyCode != ''">
+				AND	a.company_code = #{companyCode}
+			</if>
+			<if test="agentId != null and agentId != ''">	
+			    AND	a.AGENT_ID = #{agentId}	
+			</if>	
+			<if test="payorAgentId != null and payorAgentId != ''">
+				AND	a.AGENT_ID = #{payorAgentId}
+			</if>
+			<if test="payEvent != null and payEvent != ''">
+				AND	a.TRANS_ID = #{payEvent}
+			</if>
+			<if test="policyNumber != null and policyNumber != ''">
+				AND	a.POLICY_NUMBER = #{policyNumber}
+			</if>	
+			<if test="profile != null and profile != ''">
+				AND	a.PAID_AGENT_PROFILE = #{profile}
+			</if>
+			<if test="bonusPlanId != null and bonusPlanId != ''">
+				AND	a.BONUS_PLAN_ID = #{bonusPlanId}
+			</if>
+			<if test="effectiveDateBegin != null">
+				AND	<![CDATA[ a.effective_dte >= #{effectiveDateBegin} ]]>
+			</if>
+			<if test="effectiveDateEnd != null">
+				AND	<![CDATA[	a.effective_dte <= #{effectiveDateEnd} ]]>		
+			</if>
+			<if test="processDateBegin">
+				AND	<![CDATA[ a.process_dte >= #{processDateBegin} ]]>
+			</if>
+			<if test="processDateEnd != null">
+				AND	<![CDATA[ a.process_dte <= #{processDateEnd}	]]>		
+			</if>	
+			<if test="paymentAccount != null">
+        	 	AND PAYMENT_ACCOUNT = #{paymentAccount}
+    		</if>
+    		<if test="releaseDte != null">
+        	 	AND a.RELEASE_DTE = #{releaseDte}
+    		</if>
+    		<if test="distributionInd != null">
+        	 	AND a.DISTRIBUTION_IND = #{distributionInd}
+    		</if>
+    		
+    		<if test="page == 'N'.toString()">
+	    	  	AND (( a.COMPANY_CODE > #{companyCodePagingKey} ) 
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER > #{policyNumberPagingKey}) 
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID > #{agentIdPagingKey}) 
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID = #{agentIdPagingKey} 
+	    	  				AND a.POLICY_FILE_CODE > #{policyFileCodePagingKey})
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID = #{agentIdPagingKey} AND a.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND a.AGENT_FILE_CODE > #{agentFileCodePagingKey}))
+	    	  	
+			  </if> 
+		  
+			  <if test="page == 'P'.toString()">
+	    	  	AND (( <![CDATA[ a.COMPANY_CODE < #{companyCodePagingKey}]]> ) 
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND <![CDATA[ a.POLICY_NUMBER < #{policyNumberPagingKey}]]>) 
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND <![CDATA[ a.AGENT_ID < #{agentIdPagingKey}]]>) 
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID = #{agentIdPagingKey} 
+	    	  				AND <![CDATA[ a.POLICY_FILE_CODE < #{policyFileCodePagingKey}]]>)
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID = #{agentIdPagingKey} AND a.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND <![CDATA[ a.AGENT_FILE_CODE < #{agentFileCodePagingKey}]]>))
+	    	  	
+			  </if>
+		</where>
+		
+		ORDER BY 
+		  		<if test="page == 'P'.toString()">
+		  			  a.COMPANY_CODE DESC,
+	  		 		  a.POLICY_NUMBER DESC,
+	  		 		  a.AGENT_ID DESC,
+	  		 		  a.POLICY_FILE_CODE DESC,
+	  		 		  a.AGENT_FILE_CODE DESC
+		  		</if> 
+		  		<if test="page != 'P'.toString()">
+	  				  a.COMPANY_CODE ASC,
+	  		 		  a.POLICY_NUMBER ASC,
+	  		 		  a.AGENT_ID ASC,
+	  		 		  a.POLICY_FILE_CODE ASC,
+	  		 		  a.AGENT_FILE_CODE ASC
+		  		</if>
+		 		   
+		  <if test="page != 'A'.toString()">
+		  		FETCH FIRST 401 ROWS ONLY
+		  </if> 
+	</select>
+	
+	<select id="selectDistributionHistoryRecords" resultMap="OneHistoryResult" parameterType="OneHistory">
+		SELECT 'DIST' AS TYPE,
+				D.COMPANY_CODE,
+				D.POLICY_NUMBER,
+				D.CONTRA_PREMIUM_IND AS CONTRA_IND,
+				D.AGENT_ID AS AGENT_ID,
+				D.PAY_IND AS PAY_IND,
+				D.DISTRIB_AMT AS AMOUNT,
+				D.DEBIT_CREDIT_IND AS AMOUNT_SIGN,
+				D.DISTRIB_AGENT_ID AS DISTRIBUTED_AGENT_ID,
+				D.DISTRIB_FILE_CODE AS DISTRIBUTED_FILE_CODE,
+				D.DISTRIB_SPLIT AS DISTRIBUTION_PERCENT,
+				D.DISTRIB_ACCT_ID AS DISTRIBUTION_ACCOUNT_ID,
+				A.TRANS_ID AS PAY_EVENT,
+				A.REVERSAL_CODE AS REVERSAL_CODE,
+				A.PAID_AGENT_PROFILE AS PROFILE,
+				A.PROCESS_DTE AS PROCESS_DATE,
+				D.POSTING_DTE AS EFFECTIVE_DATE,
+				A.POLICY_FILE_CODE AS POLICY_FILE_CODE,
+				A.AGENT_FILE_CODE AS AGENT_FILE_CODE,
+				A.BONUS_PLAN_ID AS BONUS_PLAN_ID,
+				A.ORIGINAL_TRX_CODE as ORIGINAL_TRX_CODE,
+				A.PAYMENT_ACCOUNT as PAYMENT_ACCOUNT,
+				D.RELEASE_DTE as RELEASE_DTE
+		   FROM ${schema}.AHFS1 AS D,
+				${schema}.AGTHIST AS A
+		<where>
+				D.COMPANY_CODE = #{companyCode}
+		 		AND (D.AGENT_ID = #{agentId} OR D.DISTRIB_AGENT_ID = #{agentId})
+			<if test="payEvent != null">
+				AND	A.TRANS_ID = #{payEvent}
+			</if>
+			<if test="policyNumber != null">
+				AND	D.POLICY_NUMBER = #{policyNumber}
+			</if>
+			<if test="profile != null">
+				AND	A.PAID_AGENT_PROFILE = #{profile}
+			</if>
+			<if test="bonusPlanId != null">
+				AND	A.BONUS_PLAN_ID = #{bonusPlanId}
+			</if>
+			<if test="distribAcctId != null">
+				AND	D.DISTRIB_ACCT_ID = #{distribAcctId}
+			</if>
+			<if test="distribAgentId != null">
+				AND	D.DISTRIB_AGENT_ID = #{distribAgentId}
+			</if>
+			<if test="payorAgentId != null">
+				AND	D.AGENT_ID = #{payorAgentId}
+			</if>
+			<if test="effectiveDateBegin != null">
+				AND	<![CDATA[ A.EFFECTIVE_DTE >= #{effectiveDateBegin}]]>
+			</if>
+			<if test="effectiveDateEnd != null">
+				AND	<![CDATA[ A.EFFECTIVE_DTE <= #{effectiveDateEnd}]]>
+			</if>
+			<if test="processDateBegin != null">
+				AND	<![CDATA[ D.POSTING_DTE >= #{processDateBegin}]]>
+			</if>
+			<if test="processDateEnd != null">
+				AND	<![CDATA[ D.POSTING_DTE <= #{processDateEnd}]]>
+			</if>
+			<if test="processDateBegin != null">
+				AND	<![CDATA[ A.PROCESS_DTE >= #{processDateBegin}]]>
+			</if>
+			<if test="processDateEnd != null">
+				AND	<![CDATA[ A.PROCESS_DTE <= #{processDateEnd}]]>
+			</if>
+			<if test="distribAcctId != null">
+				AND	D.distrib_acct_id = #{distribAcctId}
+			</if> 
+		    <if test="distribAgentId != null">
+				AND	D.distrib_agent_id = #{distribAgentId}
+			</if>
+			<if test="paymentAccount != null">
+        	 	AND A.PAYMENT_ACCOUNT = #{paymentAccount}
+    		</if>
+    		<if test="releaseDte != null">
+        	 	AND D.RELEASE_DTE = #{releaseDte}
+    		</if>
+				AND A.COMPANY_CODE = D.COMPANY_CODE
+				AND A.POLICY_NUMBER = D.POLICY_NUMBER
+				AND A.POLICY_FILE_CODE = D.POLICY_FILE_CODE
+				AND A.AGENT_ID = D.AGENT_ID
+				AND A.AGENT_FILE_CODE = D.AGENT_FILE_CODE
+				
+			<if test="page == 'N'.toString()">
+	    	  	AND (( A.COMPANY_CODE > #{companyCodePagingKey} ) 
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER > #{policyNumberPagingKey}) 
+	    	  			
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID > #{agentIdPagingKey}) 
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} 
+	    	  				AND A.POLICY_FILE_CODE > #{policyFileCodePagingKey})
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE > #{agentFileCodePagingKey})
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID > #{distributionAgentPagingKey})
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID = #{distributionAgentPagingKey}
+	    	  				AND D.DISTRIB_FILE_CODE > #{distributionAgentFileCodePagingKey})
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID = #{distributionAgentPagingKey}
+	    	  				AND D.DISTRIB_FILE_CODE = #{distributionAgentFileCodePagingKey}
+	    	  				AND D.DISTRIB_ACCT_ID > #{distributionAccountIdPagingKey}))
+    	  	
+		  </if> 
+	  
+		  <if test="page == 'P'.toString()">
+	    	  	AND (( <![CDATA[ A.COMPANY_CODE < #{companyCodePagingKey}]]> ) 
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND <![CDATA[ A.POLICY_NUMBER < #{policyNumberPagingKey}]]>) 
+	    	  			
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND <![CDATA[ A.AGENT_ID < #{agentIdPagingKey}]]>) 
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} 
+	    	  				AND <![CDATA[ A.POLICY_FILE_CODE < #{policyFileCodePagingKey}]]>)
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				<![CDATA[ AND A.AGENT_FILE_CODE < #{agentFileCodePagingKey}]]>)
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND <![CDATA[ D.DISTRIB_AGENT_ID < #{distributionAgentPagingKey}]]>)
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID = #{distributionAgentPagingKey}
+	    	  				AND <![CDATA[ D.DISTRIB_FILE_CODE < #{distributionAgentFileCodePagingKey}]]>)
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID = #{distributionAgentPagingKey}
+	    	  				AND D.DISTRIB_FILE_CODE = #{distributionAgentFileCodePagingKey}
+	    	  				AND <![CDATA[ D.DISTRIB_ACCT_ID < #{distributionAccountIdPagingKey}]]>))
+    	  	
+		  </if>
+		</where>
+		
+		ORDER BY 
+  		<if test="page == 'P'.toString()">
+  			A.COMPANY_CODE DESC,
+ 		 	A.POLICY_NUMBER DESC,
+ 		 	A.AGENT_ID DESC,
+ 		 	A.POLICY_FILE_CODE DESC,
+ 		 	A.AGENT_FILE_CODE DESC,
+ 		 	D.DISTRIB_AGENT_ID DESC,
+ 		 	D.DISTRIB_FILE_CODE DESC,
+ 		 	D.DISTRIB_ACCT_ID DESC
+  		</if> 
+  		<if test="page != 'P'.toString()">
+		    A.COMPANY_CODE ASC,
+ 		 	A.POLICY_NUMBER ASC,
+ 		 	A.AGENT_ID ASC,
+ 		 	A.POLICY_FILE_CODE ASC,
+ 		 	A.AGENT_FILE_CODE ASC,
+ 		 	D.DISTRIB_AGENT_ID ASC,
+ 		 	D.DISTRIB_FILE_CODE ASC,
+ 		 	D.DISTRIB_ACCT_ID ASC
+  		</if>
+		 		   
+	   <if test="page != 'A'.toString()">
+	  		FETCH FIRST 401 ROWS ONLY
+	   </if> 
+	</select>
+	
+	<select id="selectListFromOneHistory" resultMap="OneHistoryResult" parameterType="OneHistory">
+		SELECT 'DIST' AS TYPE,
+				D.COMPANY_CODE,
+				D.POLICY_NUMBER,
+				D.CONTRA_PREMIUM_IND AS CONTRA_IND,
+				D.AGENT_ID AS AGENT_ID,
+				D.PAY_IND AS PAY_IND,
+				D.DISTRIB_AMT AS AMOUNT,
+				A.other_real_amount as OTHER_REAL_AMOUNT,
+				D.DEBIT_CREDIT_IND AS AMOUNT_SIGN,
+				D.DISTRIB_AGENT_ID AS DISTRIBUTED_AGENT_ID,
+				D.DISTRIB_FILE_CODE AS DISTRIBUTED_FILE_CODE,
+				D.DISTRIB_SPLIT AS DISTRIBUTION_PERCENT,
+				D.DISTRIB_ACCT_ID AS DISTRIBUTION_ACCOUNT_ID,
+				A.TRANS_ID AS PAY_EVENT,
+				A.REVERSAL_CODE AS REVERSAL_CODE,
+				A.PAID_AGENT_PROFILE AS PROFILE,
+				A.PROCESS_DTE AS PROCESS_DATE,
+				D.POSTING_DTE AS EFFECTIVE_DATE,
+				A.POLICY_FILE_CODE AS POLICY_FILE_CODE,
+				A.AGENT_FILE_CODE AS AGENT_FILE_CODE,
+				A.BONUS_PLAN_ID AS BONUS_PLAN_ID,
+				A.PAYMENT_ACCOUNT as PAYMENT_ACCOUNT,
+				D.RELEASE_DTE AS RELEASE_DTE,
+				A.DISTRIBUTION_IND AS DISTRIBUTION_IND
+		   FROM ${schema}.AHFS1 AS D,
+				${schema}.AGTHIST AS A
+		<where>
+				D.COMPANY_CODE = #{companyCode}
+		 		AND (D.AGENT_ID = #{agentId} OR D.DISTRIB_AGENT_ID = #{agentId})
+			<if test="payEvent != null">
+				AND	A.TRANS_ID = #{payEvent}
+			</if>
+			<if test="policyNumber != null">
+				AND	D.POLICY_NUMBER = #{policyNumber}
+			</if>
+			<if test="profile != null">
+				AND	A.PAID_AGENT_PROFILE = #{profile}
+			</if>
+			<if test="bonusPlanId != null">
+				AND	A.BONUS_PLAN_ID = #{bonusPlanId}
+			</if>
+			<if test="distribAcctId != null">
+				AND	D.DISTRIB_ACCT_ID = #{distribAcctId}
+			</if>
+			<if test="distribAgentId != null">
+				AND	D.DISTRIB_AGENT_ID = #{distribAgentId}
+			</if>
+			<if test="payorAgentId != null">
+				AND	D.AGENT_ID = #{payorAgentId}
+			</if>
+			<if test="effectiveDateBegin != null">
+				AND	<![CDATA[ A.EFFECTIVE_DTE >= #{effectiveDateBegin}]]>
+			</if>
+			<if test="effectiveDateEnd != null">
+				AND	<![CDATA[ A.EFFECTIVE_DTE <= #{effectiveDateEnd}]]>
+			</if>
+			<if test="processDateBegin != null">
+				AND	<![CDATA[ D.POSTING_DTE >= #{processDateBegin}]]>
+			</if>
+			<if test="processDateEnd != null">
+				AND	<![CDATA[ D.POSTING_DTE <= #{processDateEnd}]]>
+			</if>
+			<if test="processDateBegin != null">
+				AND	<![CDATA[ A.PROCESS_DTE >= #{processDateBegin}]]>
+			</if>
+			<if test="processDateEnd != null">
+				AND	<![CDATA[ A.PROCESS_DTE <= #{processDateEnd}]]>
+			</if>
+			<if test="paymentAccount != null">
+        	 	AND A.PAYMENT_ACCOUNT = #{paymentAccount}
+    		</if>
+    		
+				AND A.COMPANY_CODE = D.COMPANY_CODE
+				AND A.POLICY_NUMBER = D.POLICY_NUMBER
+				AND A.POLICY_FILE_CODE = D.POLICY_FILE_CODE
+				AND A.AGENT_ID = D.AGENT_ID
+				AND A.AGENT_FILE_CODE = D.AGENT_FILE_CODE
+				
+			<if test="page == 'N'.toString()">
+	    	  	AND (( A.COMPANY_CODE > #{companyCodePagingKey} ) 
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER > #{policyNumberPagingKey}) 
+	    	  			
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID > #{agentIdPagingKey}) 
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} 
+	    	  				AND A.POLICY_FILE_CODE > #{policyFileCodePagingKey})
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE > #{agentFileCodePagingKey})
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID > #{distributionAgentPagingKey})
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID = #{distributionAgentPagingKey}
+	    	  				AND D.DISTRIB_FILE_CODE > #{distributionAgentFileCodePagingKey})
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID = #{distributionAgentPagingKey}
+	    	  				AND D.DISTRIB_FILE_CODE = #{distributionAgentFileCodePagingKey}
+	    	  				AND D.DISTRIB_ACCT_ID > #{distributionAccountIdPagingKey}))
+		  </if> 
+	  
+		  <if test="page == 'P'.toString()">
+	    	  	AND (( <![CDATA[ A.COMPANY_CODE < #{companyCodePagingKey}]]> ) 
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND <![CDATA[ A.POLICY_NUMBER < #{policyNumberPagingKey}]]>) 
+	    	  			
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND <![CDATA[ A.AGENT_ID < #{agentIdPagingKey}]]>) 
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} 
+	    	  				AND <![CDATA[ A.POLICY_FILE_CODE < #{policyFileCodePagingKey}]]>)
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				<![CDATA[ AND A.AGENT_FILE_CODE < #{agentFileCodePagingKey}]]>)
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND <![CDATA[ D.DISTRIB_AGENT_ID < #{distributionAgentPagingKey}]]>)
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID = #{distributionAgentPagingKey}
+	    	  				AND <![CDATA[ D.DISTRIB_FILE_CODE < #{distributionAgentFileCodePagingKey}]]>)
+	    	  				
+	    	  			OR (A.COMPANY_CODE = #{companyCodePagingKey} AND A.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND A.AGENT_ID = #{agentIdPagingKey} AND A.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND A.AGENT_FILE_CODE = #{agentFileCodePagingKey} AND D.DISTRIB_AGENT_ID = #{distributionAgentPagingKey}
+	    	  				AND D.DISTRIB_FILE_CODE = #{distributionAgentFileCodePagingKey}
+	    	  				AND <![CDATA[ D.DISTRIB_ACCT_ID < #{distributionAccountIdPagingKey}]]>))
+		  </if>
+		</where>
+
+		UNION
+    
+		SELECT 'PROD' as TYPE, 
+			a.COMPANY_CODE, 
+			a.policy_number, 
+			a.contra_premium_ind as CONTRA_IND, 
+			a.agent_id as AGENT_ID, 
+			a.pay_indicator as PAY_IND, 
+			a.real_amount_paid as AMOUNT, 
+			a.other_real_amount as OTHER_REAL_AMOUNT, 
+			a.debit_credit_code as AMOUNT_SIGN,
+			'' as DISTRIBUTED_AGENT_ID,
+			0 as DISTRIBUTED_FILE_CODE,
+			0 as DISTRIBUTION_PERCENT,
+			'' as DISTRIBUTION_ACCOUNT_ID,
+			a.trans_id as PAY_EVENT,
+			a.reversal_code as REVERSAL_CODE,
+			a.PAID_AGENT_PROFILE as PROFILE,
+			a.process_dte as PROCESS_DATE,
+			a.effective_dte as EFFECTIVE_DATE,
+			a.policy_file_code as POLICY_FILE_CODE,
+			a.agent_file_code as AGENT_FILE_CODE,
+			a.bonus_plan_id as BONUS_PLAN_ID,
+			a.payment_account as PAYMENT_ACCOUNT,
+			a.release_dte as RELEASE_DTE,
+			a.distribution_ind as DISTRIBUTION_IND
+		FROM ${schema}.AGTHIST as a, ${schema}.AHFS1 as d
+		<where>
+			<if test="companyCode != null and companyCode != ''">
+				AND	a.COMPANY_CODE = #{companyCode}
+			</if>
+			<if test="agentId != null and agentId != ''">	
+			    AND	a.AGENT_ID = #{agentId}	
+			</if>	
+			<if test="payorAgentId != null and payorAgentId != ''">
+				AND	a.AGENT_ID = #{payorAgentId}
+			</if>
+			<if test="payEvent != null">
+				AND	a.TRANS_ID = #{payEvent}
+			</if>
+			<if test="policyNumber != null">
+				AND	a.POLICY_NUMBER = #{policyNumber}
+			</if>	
+			<if test="profile != null">
+				AND	a.PAID_AGENT_PROFILE = #{profile}
+			</if>
+			<if test="bonusPlanId != null">
+				AND	a.BONUS_PLAN_ID = #{bonusPlanId}
+			</if>
+			<if test="effectiveDateBegin != null">
+				AND	<![CDATA[ a.effective_dte >= #{effectiveDateBegin} ]]>
+			</if>
+			<if test="effectiveDateEnd != null">
+				AND	<![CDATA[	a.effective_dte <= #{effectiveDateEnd} ]]>		
+			</if>
+			<if test="processDateBegin">
+				AND	<![CDATA[ a.process_dte >= #{processDateBegin} ]]>
+			</if>
+			<if test="processDateEnd != null">
+				AND	<![CDATA[ a.process_dte <= #{processDateEnd}	]]>		
+			</if>	
+			<if test="distribAcctId != null">
+				AND d.distrib_acct_id = #{distribAcctId}
+			</if> 
+		    <if test="distribAgentId != null">
+				AND d.distrib_agent_id = #{distribAgentId}
+			</if>
+			<if test="paymentAccount != null">
+				AND	a.PAYMENT_ACCOUNT = #{Payment_Account}
+			</if>
+			<if test="isDistributionDriven == 'T'.toString()">
+				AND a.COMPANY_CODE = d.COMPANY_CODE
+				AND a.POLICY_NUMBER = d.POLICY_NUMBER
+				AND a.POLICY_FILE_CODE = d.POLICY_FILE_CODE
+				AND a.AGENT_ID = d.AGENT_ID
+			</if>
+			
+			<if test="page == 'N'.toString()">
+	    	  	AND (( a.COMPANY_CODE > #{companyCodePagingKey} ) 
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER > #{policyNumberPagingKey}) 
+	    	  			
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID > #{agentIdPagingKey}) 
+	    	  				
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID = #{agentIdPagingKey} 
+	    	  				AND a.POLICY_FILE_CODE > #{policyFileCodePagingKey})
+	    	  				
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID = #{agentIdPagingKey} AND a.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				AND a.AGENT_FILE_CODE > #{agentFileCodePagingKey}))
+		  </if> 
+	  
+		  <if test="page == 'P'.toString()">
+	    	  	AND (( <![CDATA[ a.COMPANY_CODE < #{companyCodePagingKey}]]> ) 
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND <![CDATA[ a.POLICY_NUMBER < #{policyNumberPagingKey}]]>) 
+	    	  			
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND <![CDATA[ a.AGENT_ID < #{agentIdPagingKey}]]>) 
+	    	  				
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID = #{agentIdPagingKey} 
+	    	  				AND <![CDATA[ a.POLICY_FILE_CODE < #{policyFileCodePagingKey}]]>)
+	    	  				
+	    	  			OR (a.COMPANY_CODE = #{companyCodePagingKey} AND a.POLICY_NUMBER = #{policyNumberPagingKey} 
+	    	  				AND a.AGENT_ID = #{agentIdPagingKey} AND a.POLICY_FILE_CODE = #{policyFileCodePagingKey}
+	    	  				<![CDATA[ AND a.AGENT_FILE_CODE < #{agentFileCodePagingKey}]]>))
+		  </if>
+		</where>
+		
+		ORDER BY 
+  		<if test="page == 'P'.toString()">
+  			2 DESC,
+ 		 	3 DESC,
+ 		 	5 DESC,
+ 		 	19 DESC,
+ 		 	20 DESC,
+ 		 	10 DESC,
+ 		 	11 DESC,
+ 		 	13 DESC
+  		</if> 
+  		<if test="page != 'P'.toString()">
+		    2 ASC,
+ 		 	3 ASC,
+ 		 	5 ASC,
+ 		 	19 ASC,
+ 		 	20 ASC,
+ 		 	10 ASC,
+ 		 	11 ASC,
+ 		 	13 ASC
+  		</if>
+		 		   
+	   <if test="page != 'A'.toString()">
+	  		FETCH FIRST 401 ROWS ONLY
+	   </if> 
+	</select>
+</mapper>

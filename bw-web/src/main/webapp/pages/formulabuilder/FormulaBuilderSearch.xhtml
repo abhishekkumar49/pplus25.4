@@ -1,0 +1,527 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+	  if(getById("ReturnFormula_SelectedRows")!=null)	
+          onLoadSelect("ReturnFormula");
+	  if(getById("ReturnPlans_SelectedRows")!=null)	
+          onLoadSelect("ReturnPlans");
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/formulabuilder/FormulaBuilderSearch_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.formulabuilder.FormulaBuilderSearch" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{FormulaBuilderSearchBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="FormulaBuilderSearchBackingBean" value="#{FormulaBuilderSearchBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{FormulaBuilderSearchBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{FormulaBuilderSearchBackingBean.scrollOffset}" />
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="65%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="center" class="fieldMarker">
+					
+					<h:outputText value="#{msg.formulaSearch}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+				</td>
+			</tr>			
+
+        </ui:fragment>
+        <ui:fragment>
+        	<tr>
+        		<td colspan="2">
+				</td>
+			</tr>			
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="45%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.formulaSearchCriteria}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="45%" >
+        <ui:fragment>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="criteriaLabel"
+					  value="#{msg.criteria}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="criteria" value="#{FormulaBuilderSearchBackingBean.criteria}" styleClass="radioLabel"
+immediate="true" valueChangeListener="#{FormulaBuilderSearchBackingBean.onCriteriaTypeChange}"						onclick="setFieldChange(true); ;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{FormulaBuilderSearchBackingBean.criteriaOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="criteria" id="criteriaMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="nameLabel"
+					  value="#{msg.name}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="name" styleClass="textInput"  value="#{FormulaBuilderSearchBackingBean.name}"  required="false"  maxlength="100" size="36" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="name" id="nameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="planIdLabel"
+					  value="#{msg.planId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="planId" styleClass="textInput"  value="#{FormulaBuilderSearchBackingBean.planId}"  required="false"  maxlength="8" size="10" 
+ disabled="#{FormulaBuilderSearchBackingBean.planIdDisabled}"
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="planId" id="planIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{FormulaBuilderSearchBackingBean.search}" value="#{msg.search}" immediate="false"  />
+
+
+				</td>
+			</tr>
+
+        </ui:fragment>
+	
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="45%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.formulaTemplateIndex}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px; float:right;" align="right" id="ReturnFormulaDiv" width="96%">
+		<a name="FormulaIndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ReturnFormula_SelectedRows" 
+                        value="#{FormulaBuilderSearchBackingBean.returnFormulaSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{FormulaBuilderSearchBackingBean.returnFormulaSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ReturnFormula" 
+           width="96%"
+           columnClasses="#{FormulaBuilderSearchBackingBean.returnFormulaColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{FormulaBuilderSearchBackingBean.returnFormulaTableModel}"
+		   page="#{FormulaBuilderSearchBackingBean.returnFormulaDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'ReturnFormula', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="returnFormulaReturnFormulaLabelHeaderText" value="#{msg.returnFormulaReturnFormulaLabel}" />
+					</f:facet>
+					<s:inputText id="returnFormulaReturnFormulaLabel" styleClass="text" value="#{row.returnFormulaLabel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="returnFormulaReturnFormulaIdHeaderText" value="#{msg.returnFormulaReturnFormulaId}" />
+					</f:facet>
+					<s:inputText id="returnFormulaReturnFormulaId" styleClass="text" value="#{row.returnFormulaId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ReturnFormulaScroller"
+								tableId="ReturnFormula"
+								tableComponent="#{FormulaBuilderSearchBackingBean.returnFormulaTableComponent}"
+								rendered="#{FormulaBuilderSearchBackingBean.returnFormulaTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="left" width="100%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td align="left" class="fieldMarker">
+					
+					<h:outputText value="#{msg.planAssociatedToFormulas}" styleClass="textLabelBold"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px; float:right;" align="right" id="ReturnPlansDiv" width="96%">
+		<a name="PlanIndexGroup"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ReturnPlans_SelectedRows" 
+                        value="#{FormulaBuilderSearchBackingBean.returnPlansSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{FormulaBuilderSearchBackingBean.returnPlansSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ReturnPlans" 
+           width="96%"
+           columnClasses="#{FormulaBuilderSearchBackingBean.returnPlansColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{FormulaBuilderSearchBackingBean.returnPlansTableModel}"
+		   page="#{FormulaBuilderSearchBackingBean.returnPlansDataScrollerPage}"
+		   rows="10"
+		   rowOnClick="selectRow(this, 'ReturnPlans', false, event);"
+		   var="row">
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="returnPlansAssocPlanHeaderText" value="#{msg.returnPlansAssocPlan}" />
+					</f:facet>
+					<s:inputText id="returnPlansAssocPlan" styleClass="text" value="#{row.assocPlan}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+			            <h:outputText id="returnPlansAssocPlanLevelHeaderText" value="#{msg.returnPlansAssocPlanLevel}" />
+					</f:facet>
+					<s:inputText id="returnPlansAssocPlanLevel" styleClass="text" value="#{row.assocPlanLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ReturnPlansScroller"
+								tableId="ReturnPlans"
+								tableComponent="#{FormulaBuilderSearchBackingBean.returnPlansTableComponent}"
+								rendered="#{FormulaBuilderSearchBackingBean.returnPlansTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cloneTemplate" styleClass="button"  action="#{FormulaBuilderSearchBackingBean.processCloneTemplate}" value="#{msg.cloneTemplate}" immediate="false"  disabled="#{FormulaBuilderSearchBackingBean.cloneTemplateDisabled}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="cloneFormula" styleClass="button"  action="#{FormulaBuilderSearchBackingBean.processCloneFormula}" value="#{msg.cloneFormula}" immediate="false"  disabled="#{FormulaBuilderSearchBackingBean.cloneFormulaDisabled}" />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="reuseFormula" styleClass="button"  action="#{FormulaBuilderSearchBackingBean.processReuseFormula}" value="#{msg.reuseFormula}" immediate="false"  disabled="#{FormulaBuilderSearchBackingBean.reuseFormulaDisabled}" />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{FormulaBuilderSearchBackingBean.processSubmit}" 
+           rendered="#{FormulaBuilderSearchBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{FormulaBuilderSearchBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{FormulaBuilderSearchBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="$pageaction" 
+           onclick="return onCancel()" 
+           rendered="#{FormulaBuilderSearchBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{FormulaBuilderSearchBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

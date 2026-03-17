@@ -1,0 +1,331 @@
+<!-- Modifications: T0180, ENH1220P -->
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure">  
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+  
+  <ui:define name="includes">
+  	<style type="text/css">
+		.TreeContainer {
+			overflow: auto;
+			height : 180px;
+			align : center;
+		}
+		.hierDropdownWidth {
+			width : 400px;
+		}
+	</style>
+	
+	<!-- Custom -->
+    <h:outputScript>
+    //<![CDATA[
+    
+    /**
+     * This function is called automatically after the page body
+     *  has completed loading.
+     */
+	function onLoadMain() {
+    	
+    	getById("deletebutton").disabled = true;
+    	enabledisableButtons();
+    	
+		if (getById("fromPlanProd").value == "Y") {
+			disabledAllCheckboxes();
+		}
+	}
+    
+    function enabledisableButtons(){
+		if(getById("fieldChangeInd").value == "false") {
+			getById("submitbutton").disabled = true;
+			getById("cancelbutton").disabled = true;
+		}
+		else {
+			getById("cancelbutton").disabled = false;
+			getById("submitbutton").disabled = false;
+		}
+			
+    }
+    
+	 function disabledAllCheckboxes() {
+		 var e = new Enumerator(document.all);
+			for (; !e.atEnd(); e.moveNext()) {
+
+				obj = e.item();
+				if (obj.tagName == "INPUT" && obj.type == "checkbox")
+					obj.disabled = true;
+			}				
+	 }
+	 
+	// Override the function from common.js to include the page specific custom code
+	function onAjaxComplete() {
+		jQuery("#waitDiv").remove();
+		top.jQuery("#waitDiv").remove();
+		
+		if (getById("fromPlanProd").value == "Y") {
+			disabledAllCheckboxes();
+		}
+	}
+	
+	function onCancel(){
+		
+	}
+
+	/**
+	 *  Show the online help dialog.
+	 */
+	function showHelp(fieldId) {
+		window
+				.open(
+						"#{facesContext.externalContext.requestContextPath}/pages/hierarchy/VirtualHierarchyManagement_Help.html#"
+								+ fieldId,
+						"help",
+						"location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+	}
+	//]]>
+    </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.bw.plan.LineOfBusinessConstraints" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{LineOfBusinessConstraintsBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="LineOfBusinessConstraintsBackingBean" value="#{LineOfBusinessConstraintsBackingBean}"/>
+     	<a:messages id="errorMessages" layout="table" showDetail="true" showSummary="false" styleClass="globalError"/>
+      <h:form id="mainform" oncomplete="onAjaxComplete();" >
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{LineOfBusinessConstraintsBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{LineOfBusinessConstraintsBackingBean.scrollOffset}" />
+	    <h:inputHidden id="fromPlanProd" value="#{LineOfBusinessConstraintsBackingBean.fromPlanProd}" />
+
+        <h:panelGroup id="LOBPanelGroup" layout="block" style="margin-top:7px;">
+        
+		<a name="SearchGroup"/>
+		<table  id="searchGroup"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="40%">
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="companyLabel" styleClass="textLabelRequired" value="#{msg.company}"/>
+				</td>
+				<td align="left">
+					<h:selectOneMenu id="company" styleClass="textInput" value="#{LineOfBusinessConstraintsBackingBean.company}" 
+ 									 immediate="true" valueChangeListener="#{LineOfBusinessConstraintsBackingBean.onCompanyChange}"
+ 									 disabled="#{LineOfBusinessConstraintsBackingBean.companyDisabled}">
+						<f:selectItems id="companySelectItems" value="#{LineOfBusinessConstraintsBackingBean.companyOptions}"/>
+						<p:ajax event="change" update="LOBPanelGroup,treePanel" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onAjaxComplete();"/>
+					</h:selectOneMenu>
+					
+					<p:message for="company" id="companyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" >
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="hierarchyTypeLabel" styleClass="textLabelRequired" value="#{msg.hierarchyType}" />
+				</td>
+				<td>
+  					<h:selectOneRadio id="hierarchyType" value="#{LineOfBusinessConstraintsBackingBean.hierarchyType}" styleClass="radioLabel"
+                        			  onclick="setFieldChange(true);submit();" valueChangeListener="#{LineOfBusinessConstraintsBackingBean.onHierarchyTypeChange}"
+                        			  disabled="#{LineOfBusinessConstraintsBackingBean.hierarchyTypeDisabled}">
+						<f:selectItems value="#{LineOfBusinessConstraintsBackingBean.hierarchyTypeOptions}"/>
+					</h:selectOneRadio>
+					<p:message for="hierarchyType" id="hierarchyTypeMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" >
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="hierarchyLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.hierarchy}"
+					/>
+				</td>
+				<td align="left">
+					<h:selectOneMenu id="hierarchy" styleClass="textInput" value="#{LineOfBusinessConstraintsBackingBean.hierarchy}" 
+ 									 immediate="true" valueChangeListener="#{LineOfBusinessConstraintsBackingBean.onHierarchyChange}"
+ 									 disabled="#{LineOfBusinessConstraintsBackingBean.hierarchyDisabled}">
+						<f:selectItems id="hierarchySelectItems" value="#{LineOfBusinessConstraintsBackingBean.hierarchyOptions}"/>
+						<p:ajax event="change" update="LOBPanelGroup,treePanel" 
+								onstart="onAjaxSubmit();" oncomplete="setFieldChange(true);onAjaxComplete();"/>
+					</h:selectOneMenu>
+					<p:message for="hierarchy" id="hierarchyMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td colspan="2" >
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<h:outputLabel id="detailLevelLabel"
+                      styleClass="textLabelRequired"
+					  value="#{msg.detailLevel}"
+					/>
+				</td>
+				<td>
+					<h:selectOneMenu id="detailLevel" styleClass="textInput" value="#{LineOfBusinessConstraintsBackingBean.detailLevel}" 
+		 							 onchange="setFieldChange(true);enabledisableButtons();" immediate="true" 
+		 							 disabled="#{LineOfBusinessConstraintsBackingBean.detailLevelDisabled}">
+						<f:selectItems id="detailLevelSelectItems" value="#{LineOfBusinessConstraintsBackingBean.detailLevelOptions}"/>
+					</h:selectOneMenu>
+					<p:message for="detailLevel" id="detailLevelMsg" showDetail="true" showSummary="false"/>
+			    </td>
+				<td colspan="2" >
+
+				</td>
+			</tr>
+			
+		</table>
+       </h:panelGroup>
+
+      <h:panelGroup layout="block" style="margin-top:7px;">
+		<a name="hierarchySummaryGroup"/>
+		<table id="hierarchySummaryGroup"  style="margin: 5px auto;" cellpadding="0" cellspacing="0" align="center" width="50%">
+			<tr>
+				<td>
+				<p:panel id="treePanel" style="overflow:auto" styleClass="TreeContainer">
+					<f:facet name="header">
+         				<h:outputLabel id="treeLabel" value="#{msg.productHierarchy}"/>
+          			</f:facet>
+          			
+          			<p:tree id="tree" var="nodeData" style="width:450px"
+          					rendered="#{LineOfBusinessConstraintsBackingBean.treeRendered}"
+              				dynamic="true" selectionMode="single" cache="false"
+              				value="#{LineOfBusinessConstraintsBackingBean.treeModel}">
+          				
+          				<p:ajax event="expand" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete();"
+              					update=":errorMessages,tree" listener="#{LineOfBusinessConstraintsBackingBean.onNodeExpand}"/>
+                    			
+                    	<p:ajax event="select" onstart="onAjaxSubmit()" oncomplete="onAjaxComplete()" process="@form"
+              					update=":errorMessages,tree" listener="#{LineOfBusinessConstraintsBackingBean.onNodeSelection}"/>
+						
+						<p:treeNode type="LOBHIER" icon="blue_folder_open">
+								<p:outputPanel>
+									<h:selectBooleanCheckbox value="#{nodeData.checked}" onclick="setFieldChange(true);enabledisableButtons();" 
+															 rendered="#{nodeData.nodeFace eq 'LOBHIER' ? 'true' : 'false'}"/>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="AGGREGATION" icon="blue_folder_open">
+								<p:outputPanel>
+									<h:selectBooleanCheckbox value="#{nodeData.checked}" onclick="setFieldChange(true);enabledisableButtons();" 
+															 rendered="#{nodeData.nodeFace eq 'AGGREGATION' ? 'true' : 'false'}"/>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+						</p:treeNode>
+						
+						<p:treeNode type="LOB" icon="blue_plan_code_node">
+								<p:outputPanel>
+									<h:selectBooleanCheckbox value="#{nodeData.checked}" onclick="setFieldChange(true);enabledisableButtons();" 
+														     rendered="#{nodeData.nodeFace eq 'LOB' ? 'true' : 'false'}">
+								</h:selectBooleanCheckbox>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+						</p:treeNode>	
+							
+						<p:treeNode type="MOREROWSIND" icon="blue_folder_open">
+								<p:outputPanel>
+									<h:outputText value="#{nodeData.nodeLabel}" />
+								</p:outputPanel>
+						</p:treeNode>
+				    </p:tree>
+				  </p:panel>
+				</td>
+				<td class="textLabel">
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+       <br></br>
+       <h:panelGroup layout="block" style="margin-top:7px;">
+			<table id="buttonTable"  style="margin: 5px auto;" cellpadding="0" cellspacing="0" align="center" width="50%">
+				<tr>
+					<td align="center">
+						<p:commandButton id="showSelected" styleClass="button"  action="#{LineOfBusinessConstraintsBackingBean.showSelected}" 
+										 value="#{msg.showSelected}" immediate="false" 
+										 update="SelectedEntriesGroup" onstart="onAjaxSubmit();" oncomplete="onAjaxComplete();"/>
+					</td>
+				</tr>
+			</table>
+		</h:panelGroup>
+		
+		<br></br>
+		
+		<h:panelGroup id="SelectedEntriesGroup">
+		<div style="margin-top:7px;" align="center" id="SelectedEntriesDiv" width="50%">
+		<a name="SelectedEntriesIndex"/>
+        <a:dataTable id="SelectedEntries" 
+           width="50%"
+           columnClasses="#{LineOfBusinessConstraintsBackingBean.selectedEntriesColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		   styleClass="complexTable"
+		   value="#{LineOfBusinessConstraintsBackingBean.selectedEntriesTableModel}"
+		   rows="10"
+		   var="row">
+				<h:column align="left">
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.selectedEntriesLabel}" fieldName="selectedLabel" tableId="SelectedEntries" sorter="#{LineOfBusinessConstraintsBackingBean.selectedEntriesSorter}"/>
+					</f:facet>
+					<h:outputText id="selectedEntriesSelectedLabel" value="#{row.selectedLabel}"/>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="SelectedEntriesScroller"
+								tableId="SelectedEntries"
+								tableComponent="#{LineOfBusinessConstraintsBackingBean.selectedEntriesTableComponent}"
+								rendered="#{LineOfBusinessConstraintsBackingBean.selectedEntriesTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+		 </h:panelGroup>
+		 
+		 <br></br><br></br><br></br><br></br>
+		
+		<div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{LineOfBusinessConstraintsBackingBean.processSubmit}" 
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{LineOfBusinessConstraintsBackingBean.processCancel}" 
+           rendered="#{PhysicalHierarchyAssignAgenciesBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{LineOfBusinessConstraintsBackingBean.processDelete}" 
+           id="Delete" value="Delete"  immediate="false" />
+	</div>
+	  
+     </h:form>
+     <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{LineOfBusinessConstraintsBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+    
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

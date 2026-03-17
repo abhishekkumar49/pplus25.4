@@ -1,0 +1,2446 @@
+<ui:composition template="/template.xhtml"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:a="http://www.csc-fsg.com/accelerator"
+      xmlns:s="http://www.csc-fsg.com/secure"> 
+  	  
+  <head>
+  
+  <ui:define name="buttonbar">
+	<ui:include src="/buttons.xhtml"/>
+  </ui:define>
+
+  <ui:define name="includes">
+    <!-- Custom -->
+    <h:outputScript library="scripts" name="PolicyProducer.js" />
+
+    <h:outputScript>
+    //<![CDATA[
+    
+
+      /**
+       *  This function is called automatically after the page body
+       *  has completed loading.
+       */
+      function onLoadMain()
+      {
+
+          initCustom();
+			
+          searchRadio_changed(getCheckedRadioByName("searchRadio"));
+          overrrideIndChanged();
+          overrideSectionChanged();
+	  if(getById("ProducerGroupRecordsProducerGroupsProducerRecord_SelectedRows")!=null)	
+          onLoadSelect("ProducerGroupRecordsProducerGroupsProducerRecord");
+	  if(getById("PolicyHierarchyRecordsPolicyHierarchy_SelectedRows")!=null)	
+          onLoadSelect("PolicyHierarchyRecordsPolicyHierarchy");
+	  if(getById("ValidationIndex_SelectedRows")!=null)	
+          onLoadSelect("ValidationIndex");
+
+		  prepareValidationInfoModalDialogControls();
+		  hideValidationInfoModalDialog();
+          if (isValidationInfoModalDialogRendered())
+          	displayValidationInfoModalDialog();
+
+
+      }
+	   
+      /**
+       *  Show the online help dialog.
+       */
+      function showHelp(fieldId)
+      {
+        window.open("#{facesContext.externalContext.requestContextPath}/pages/policy/PolicyProducer_Help.html#" + fieldId, "help", "location=no, fullscreen=no,menubar=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,top=10,left=10,width=400,height=500");
+      }
+      
+    
+    function searchRadio_changed(obj)
+    {
+        if (getById("searchRadio") == null)
+            return;
+		if (obj == null)
+		    return;
+		    
+        var fieldValue = obj.value;
+        if (fieldValue == "A")
+        {
+            var obj = getById("general_Gp");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("general_Gp");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("general_Role");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("general_Role");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("general_Producer");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("general_Producer");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            var obj = getById("general_Profile");
+            if (obj != null) {
+               obj.disabled = true;
+               // Save the original class name.
+               if (obj.enabledClassName == undefined)
+               	   obj.enabledClassName = obj.className;
+               obj.className = 'textInputDisabled';
+            }
+        }
+		else {
+			var obj = getById("general_Profile");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+        if (fieldValue == "A")
+        {
+            if (getById("search") != null) {
+               getById("search").disabled = true;
+               // Save the original class name.
+               if (getById("search").enabledClassName == undefined)
+               	   getById("search").enabledClassName = getById("search").className;
+            }
+        }
+		else {
+			var obj = getById("search");
+            if (obj != null) {
+                obj.disabled = false;
+                if (obj.enabledClassName != undefined)
+                    obj.className = obj.enabledClassName;
+            }
+        } 
+
+    }
+
+	 //]]>
+     </h:outputScript>
+  </ui:define>
+ 
+ </head>
+ <body>
+ 		
+   <ui:define name="bundle">
+     <f:loadBundle basename="com.csc.fsg.life.webapp.pplus.policy.PolicyProducer" var="msg"/>
+   </ui:define>
+ 	
+   <ui:define name="title">#{msg.pageTitle}</ui:define>
+     
+   <ui:define name="init">
+     <a:InitBean bean="#{PolicyProducerBackingBean}"/>
+   </ui:define>
+   
+   <ui:define name="body">
+   	 <a:viewScopeExtender id="PolicyProducerBackingBean" value="#{PolicyProducerBackingBean}"/>
+
+     	<a:messages id="errorMessages" showDetail="true" showSummary="false" />
+     <h:form id="mainform" onsubmit="wait()">
+        <h:inputHidden id="isAllInputDiscarded" value="false" />                               
+		<h:inputHidden id="fieldChangeInd" value="#{PolicyProducerBackingBean.fieldChangeInd}" />
+	    <h:inputHidden id="scrollOffset" value="#{PolicyProducerBackingBean.scrollOffset}" />
+
+   <h:panelGroup id="hiddenPanelGroup" layout="block">
+        <h:inputHidden id="modalOperation" value="#{PolicyProducerBackingBean.modalOperation}" />
+    </h:panelGroup>
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="100%" >
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="general"/>
+		<table  id="general"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="searchRadioLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.searchRadio}"
+					/>
+				</td>
+				<td class="fieldMarker">
+  					<s:selectOneRadio id="searchRadio" value="#{PolicyProducerBackingBean.searchRadio}" styleClass="radioLabel"
+                        layout="pageDirection" 
+immediate="true" valueChangeListener="#{PolicyProducerBackingBean.searchTypeOnChange}"						onclick="setFieldChange(true); searchRadio_changed(this);;this.form.onsubmit();this.form.submit(); "
+						>
+						<f:selectItems value="#{PolicyProducerBackingBean.searchRadioOptions}"/>
+					</s:selectOneRadio>
+
+					<p:message for="searchRadio" id="searchRadioMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="general_GpLabel"
+					  value="#{msg.general_Gp}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="general_Gp" styleClass="textInput"   value="#{PolicyProducerBackingBean.general_Gp}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="general_GpSelectItems" value="#{PolicyProducerBackingBean.general_GpOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="general_Gp" id="general_GpMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="general_RoleLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.general_Role}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="general_Role" styleClass="textInput"   value="#{PolicyProducerBackingBean.general_Role}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="general_RoleSelectItems" value="#{PolicyProducerBackingBean.general_RoleOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="general_Role" id="general_RoleMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="general_ProducerLabel"
+					  value="#{msg.general_Producer}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="general_Producer" styleClass="textInput"   value="#{PolicyProducerBackingBean.general_Producer}" 
+onchange="setFieldChange(true);;;">
+						<f:selectItems id="general_ProducerSelectItems" value="#{PolicyProducerBackingBean.general_ProducerOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="general_Producer" id="general_ProducerMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="general_ProfileLabel"
+					  value="#{msg.general_Profile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="general_Profile" styleClass="textInput"  value="#{PolicyProducerBackingBean.general_Profile}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);;">
+ 
+					</s:inputText>
+
+					<p:message for="general_Profile" id="general_ProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="search" styleClass="button"  action="#{PolicyProducerBackingBean.searchButton}" value="#{msg.search}" immediate="false"    />
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" >
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="right" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="showProducers" styleClass="button"  action="#{PolicyProducerBackingBean.showProducers}" value="#{msg.showProducers}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="ProducerGroupRecordsProducerGroupsProducerRecordDiv" width="75%">
+		<a name="producerGroupIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="ProducerGroupRecordsProducerGroupsProducerRecord_SelectedRows" 
+                        value="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSelectedRowChanged}" />
+        </div>
+        <a:dataTable id="ProducerGroupRecordsProducerGroupsProducerRecord" 
+           width="75%"
+           columnClasses="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordTableModel}"
+		   page="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ProducerGroupRecordsProducerGroupsProducerRecord', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerGroupIndexGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecProdGroupCode}" fieldName="prodRecProdGroupCode" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecProdGroupCode" styleClass="text" value="#{row.prodRecProdGroupCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecAgentRoleCode}" fieldName="prodRecAgentRoleCode" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecAgentRoleCode" styleClass="text" value="#{row.prodRecAgentRoleCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecAgentId}" fieldName="prodRecAgentId" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecAgentId" styleClass="text" value="#{row.prodRecAgentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecAgentProfile}" fieldName="prodRecAgentProfile" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecAgentProfile" styleClass="text" value="#{row.prodRecAgentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecAgentName}" fieldName="prodRecAgentName" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecAgentName" styleClass="text" value="#{row.prodRecAgentName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecCommSplit1st}" fieldName="prodRecCommSplit1st" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecCommSplit1st" styleClass="text" value="#{row.prodRecCommSplit1st}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecCommSplitRen}" fieldName="prodRecCommSplitRen" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecCommSplitRen" styleClass="text" value="#{row.prodRecCommSplitRen}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecProdSplit1st}" fieldName="prodRecProdSplit1st" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecProdSplit1st" styleClass="text" value="#{row.prodRecProdSplit1st}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecProdSplitRen}" fieldName="prodRecProdSplitRen" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecProdSplitRen" styleClass="text" value="#{row.prodRecProdSplitRen}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecTeamId}" fieldName="prodRecTeamId" tableId="ProducerGroupRecordsProducerGroupsProducerRecord" sorter="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordSorter}"/>
+					</f:facet>
+					<s:inputText id="producerGroupRecordsProducerGroupsProducerGroupRecordsProducerGroupsProducerRecordProdRecTeamId" styleClass="text" value="#{row.prodRecTeamId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ProducerGroupRecordsProducerGroupsProducerRecordScroller"
+								tableId="ProducerGroupRecordsProducerGroupsProducerRecord"
+								tableComponent="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordTableComponent}"
+								rendered="#{PolicyProducerBackingBean.producerGroupRecordsProducerGroupsProducerRecordTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerGroupIndex" onclick="scrollContent('producerGroupIndex'); return false;">
+						<h:outputText escape="false" value="Prod Group Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#ProducerHierarchyIndex" onclick="scrollContent('ProducerHierarchyIndex'); return false;">
+						<h:outputText escape="false" value="Hierarchy Details"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerOverrideArea" onclick="scrollContent('producerOverrideArea'); return false;">
+						<h:outputText escape="false" value="Producer Override"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#flexCompSchemaInformation" onclick="scrollContent('flexCompSchemaInformation'); return false;">
+						<h:outputText escape="false" value="FlexComp Schema Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerCompensationAccumulators" onclick="scrollContent('producerCompensationAccumulators'); return false;">
+						<h:outputText escape="false" value="Accumulators"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+		<div style="margin-top:7px;" align="center" id="PolicyHierarchyRecordsPolicyHierarchyDiv" width="75%">
+		<a name="ProducerHierarchyIndex"/>
+		<div style="visibility: hidden">
+           <h:inputText id="PolicyHierarchyRecordsPolicyHierarchy_SelectedRows" 
+                        value="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySelectedRows}" 
+                        onchange="this.form.onsubmit();this.form.submit();" 
+                        immediate="true" 
+                        valueChangeListener="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySelectedRowChanged}" />
+        </div>
+        <a:dataTable id="PolicyHierarchyRecordsPolicyHierarchy" 
+           width="75%"
+           columnClasses="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchyColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchyTableModel}"
+		   page="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchyDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'PolicyHierarchyRecordsPolicyHierarchy', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.producerHierarchyDetailGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+							<td align="right"><h:commandLink id="addlink" action="#{PolicyProducerBackingBean.generateExcelFileToExportPolicyHierarchyRecordsPolicyHierarchyData}" onblur="onAjaxComplete()">
+									<h:graphicImage value="/resources/images/fileexport.gif" style="border:0" />
+									</h:commandLink> <p:tooltip for="addlink" value="Export" />
+							</td>
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyHierarchyLevel}" fieldName="hierarchyLevel" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyHierarchyLevel" styleClass="text" value="#{row.hierarchyLevel}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyAgentId}" fieldName="agentId" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyAgentId" styleClass="text" value="#{row.agentId}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyAgentProfile}" fieldName="agentProfile" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyAgentProfile" styleClass="text" value="#{row.agentProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyCorporateName}" fieldName="corporateName" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyCorporateName" styleClass="text" value="#{row.corporateName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyContractTypeCode}" fieldName="contractTypeCode" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyContractTypeCode" styleClass="text" value="#{row.contractTypeCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column >
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyCommissionRateOr}" fieldName="commissionRateOr" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyCommissionRateOr" value="#{row.commissionRateOr}" inTable="true" disabled="true"
+						>
+						<a:unitConverter scale="3" displayZeroes="false"/>
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyTableEntryOr}" fieldName="tableEntryOr" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyTableEntryOr" styleClass="text" value="#{row.tableEntryOr}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchySkipCalculationsInd}" fieldName="skipCalculationsInd" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText id="policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchySkipCalculationsInd" styleClass="text" value="#{row.skipCalculationsInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column 
+						>
+					<f:facet name="header">
+						<a:sortHeader label="#{msg.policyHierarchyRecordsPolicyHierarchyRecordsPolicyHierarchyHierarchyEffectiveDate}" fieldName="hierarchyEffectiveDate" tableId="PolicyHierarchyRecordsPolicyHierarchy" sorter="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchySorter}"/>
+					</f:facet>
+					<s:inputText value="#{row.hierarchyEffectiveDate}" inTable="true" disabled="#{booleanProxy.trueValue}"
+						>
+						<f:converter converterId="DateConverter" />
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="PolicyHierarchyRecordsPolicyHierarchyScroller"
+								tableId="PolicyHierarchyRecordsPolicyHierarchy"
+								tableComponent="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchyTableComponent}"
+								rendered="#{PolicyProducerBackingBean.policyHierarchyRecordsPolicyHierarchyTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="modifyProducer" styleClass="button"  action="#{PolicyProducerBackingBean.modifyProducer}" value="#{msg.modifyProducer}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="modifyHierarchy" styleClass="button"  action="#{PolicyProducerBackingBean.modifyHierarchy}" value="#{msg.modifyHierarchy}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="replaceProducer" styleClass="button"  action="#{PolicyProducerBackingBean.replaceProducer}" value="#{msg.replaceProducer}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewAdvanceInfo" styleClass="button"  action="#{PolicyProducerBackingBean.viewAdvanceInfo}" value="#{msg.viewAdvanceInfo}" immediate="false"    />
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:commandButton id="viewValidationInfo" styleClass="button"  action="#{PolicyProducerBackingBean.viewValidationInfo}" value="#{msg.viewValidationInfo}" immediate="false"    />
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerGroupIndex" onclick="scrollContent('producerGroupIndex'); return false;">
+						<h:outputText escape="false" value="Prod Group Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#ProducerHierarchyIndex" onclick="scrollContent('ProducerHierarchyIndex'); return false;">
+						<h:outputText escape="false" value="Hierarchy Details"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerOverrideArea" onclick="scrollContent('producerOverrideArea'); return false;">
+						<h:outputText escape="false" value="Producer Override"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#flexCompSchemaInformation" onclick="scrollContent('flexCompSchemaInformation'); return false;">
+						<h:outputText escape="false" value="FlexComp Schema Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerCompensationAccumulators" onclick="scrollContent('producerCompensationAccumulators'); return false;">
+						<h:outputText escape="false" value="Accumulators"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="producerOverrideArea"/>
+		<table  id="producerOverrideArea"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="4"> #{msg.producerOverrideGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="agentNameLabel"
+					  value="#{msg.agentName}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="agentName" styleClass="text" value="#{PolicyProducerBackingBean.agentName}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="agentName" id="agentNameMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordProducerGroupCodeLabel"
+					  value="#{msg.policyHierarchyRecordProducerGroupCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyHierarchyRecordProducerGroupCode" styleClass="text" value="#{PolicyProducerBackingBean.policyHierarchyRecord.producerGroupCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyHierarchyRecordProducerGroupCode" id="policyHierarchyRecordProducerGroupCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordAgentIdLabel"
+					  value="#{msg.policyHierarchyRecordAgentId}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyHierarchyRecordAgentId" styleClass="text" value="#{PolicyProducerBackingBean.policyHierarchyRecord.agentId}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyHierarchyRecordAgentId" id="policyHierarchyRecordAgentIdMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordAgentProfileLabel"
+					  value="#{msg.policyHierarchyRecordAgentProfile}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyHierarchyRecordAgentProfile" styleClass="text" value="#{PolicyProducerBackingBean.policyHierarchyRecord.agentProfile}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyHierarchyRecordAgentProfile" id="policyHierarchyRecordAgentProfileMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordHierarchyLevelLabel"
+					  value="#{msg.policyHierarchyRecordHierarchyLevel}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyHierarchyRecordHierarchyLevel" styleClass="text" value="#{PolicyProducerBackingBean.policyHierarchyRecord.hierarchyLevel}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyHierarchyRecordHierarchyLevel" id="policyHierarchyRecordHierarchyLevelMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordLevel1AgentRoleCodeLabel"
+					  value="#{msg.policyHierarchyRecordLevel1AgentRoleCode}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyHierarchyRecordLevel1AgentRoleCode" styleClass="text" value="#{PolicyProducerBackingBean.policyHierarchyRecord.level1AgentRoleCode}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyHierarchyRecordLevel1AgentRoleCode" id="policyHierarchyRecordLevel1AgentRoleCodeMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordOverrideIndicatorLabel"
+					  onclick="showHelp(this.id)" styleClass="textLabelHelp"
+					  value="#{msg.policyHierarchyRecordOverrideIndicator}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:selectOneMenu id="policyHierarchyRecordOverrideIndicator" styleClass="textInput"   value="#{PolicyProducerBackingBean.policyHierarchyRecord.overrideIndicator}" 
+onchange="setFieldChange(true);;overrrideIndChanged();
+;">
+						<f:selectItems id="policyHierarchyRecordOverrideIndicatorSelectItems" value="#{PolicyProducerBackingBean.policyHierarchyRecordOverrideIndicatorOptions}"/>
+					</s:selectOneMenu>
+
+					<p:message for="policyHierarchyRecordOverrideIndicator" id="policyHierarchyRecordOverrideIndicatorMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordCommissionRateOverrideLabel"
+					  value="#{msg.policyHierarchyRecordCommissionRateOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordCommissionRateOverride" styleClass="textInput numberText" value="#{PolicyProducerBackingBean.policyHierarchyRecord.commissionRateOverride}" required="false" maxlength="8" 
+								 onblur="blurUnitControl(this,3,3);"
+						         onchange="setFieldChange(true);;overrideSectionChanged();
+;">
+						<a:unitConverter scale="3"/>
+					</s:inputText>
+
+					<p:message for="policyHierarchyRecordCommissionRateOverride" id="policyHierarchyRecordCommissionRateOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordSkipCalculationsIndLabel"
+					  value="#{msg.policyHierarchyRecordSkipCalculationsInd}"
+					/>
+				</td>
+				<td class="fieldMarker">
+ 					<s:inputText id="policyHierarchyRecordSkipCalculationsInd" styleClass="text" value="#{PolicyProducerBackingBean.policyHierarchyRecord.skipCalculationsInd}" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+
+					<p:message for="policyHierarchyRecordSkipCalculationsInd" id="policyHierarchyRecordSkipCalculationsIndMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordTableEntryOverrideLabel"
+					  value="#{msg.policyHierarchyRecordTableEntryOverride}"
+					/>
+				</td>
+				<td class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordTableEntryOverride" styleClass="textInput"  value="#{PolicyProducerBackingBean.policyHierarchyRecord.tableEntryOverride}"  required="false"  maxlength="4" size="5" 
+ onblur=";" 
+ onchange="setFieldChange(true);overrideSectionChanged();
+;">
+ 
+					</s:inputText>
+
+					<p:message for="policyHierarchyRecordTableEntryOverride" id="policyHierarchyRecordTableEntryOverrideMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordHierarchyEffectiveDateLabel"
+					  value="#{msg.policyHierarchyRecordHierarchyEffectiveDate}"
+					/>
+				</td>
+				<td class="fieldMarker">
+
+                    <s:calendar id="policyHierarchyRecordHierarchyEffectiveDate"
+                                style="white-space:nowrap"
+                                widgetVar="policyHierarchyRecordHierarchyEffectiveDate_DateWidget"
+                                value="#{PolicyProducerBackingBean.policyHierarchyRecord.hierarchyEffectiveDate}" 
+                                converter="DateConverter"
+                                pattern="MM/dd/yyyy"
+                                mindate="01/01/1900"
+                                maxdate="12/31/9999"
+                                maxlength="10"
+                                navigator="true"
+                                showButtonPanel="true"
+                                showOn="button"
+                                showOtherMonths="false"
+                                selectOtherMonths="false"
+                                onblur="formatDate(this)"
+								required="false"
+                                onchange="setFieldChange(true);;overrideSectionChanged();
+;">
+                                    <p:ajax event="dateSelect"  oncomplete="setFieldChange(true);jQuery('#' + jQuery.datepicker._curInst.id.replace(/\\\\/g, '\\')).focus();;overrideSectionChanged();
+;" />
+                    </s:calendar>
+
+					<p:message for="policyHierarchyRecordHierarchyEffectiveDate" id="policyHierarchyRecordHierarchyEffectiveDateMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.generateDownstreamExtracts}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerGroupIndex" onclick="scrollContent('producerGroupIndex'); return false;">
+						<h:outputText escape="false" value="Prod Group Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#ProducerHierarchyIndex" onclick="scrollContent('ProducerHierarchyIndex'); return false;">
+						<h:outputText escape="false" value="Hierarchy Details"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerOverrideArea" onclick="scrollContent('producerOverrideArea'); return false;">
+						<h:outputText escape="false" value="Producer Override"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#flexCompSchemaInformation" onclick="scrollContent('flexCompSchemaInformation'); return false;">
+						<h:outputText escape="false" value="FlexComp Schema Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerCompensationAccumulators" onclick="scrollContent('producerCompensationAccumulators'); return false;">
+						<h:outputText escape="false" value="Accumulators"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="flexCompSchemaInformation"/>
+		<table  id="flexCompSchemaInformation"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="2"> #{msg.flexCompSchemaInformationGroup} </td>
+		  </tr>
+			<tr>
+				<td colspan="2" >
+		<div style="margin-top:7px;" align="center" id="FlexCompSchemaDataDiv" width="75%">
+		<a name="flexCompSchemaInfo"/>
+	<p:dataTable id="FlexCompSchemaData" 
+           		 rendered="#{PolicyProducerBackingBean.flexCompRendered}"
+				 var="row"   
+		   		 rows="100" width="75%"       
+		   		 styleClass="complexTable"
+		         value="#{PolicyProducerBackingBean.flexCompSchemaDataTableModel}"
+		   		 scrollable="true" 
+		   		 scrollHeight="50"
+		   		 >
+		   
+									<p:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.flexCompSchemaDataLevel}" fieldName="level" tableId="FlexCompSchemaData" sorter="#{PolicyProducerBackingBean.flexCompSchemaDataSorter}"/>
+					</f:facet>
+					<s:inputText id="flexCompSchemaDataLevel" styleClass="text" value="#{row.level}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</p:column>
+
+									<p:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.flexCompSchemaDataProducerName}" fieldName="producerName" tableId="FlexCompSchemaData" sorter="#{PolicyProducerBackingBean.flexCompSchemaDataSorter}"/>
+					</f:facet>
+					<s:inputText id="flexCompSchemaDataProducerName" styleClass="text" value="#{row.producerName}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</p:column>
+
+				<p:columns value="#{PolicyProducerBackingBean.columns}" var="column" columnIndexVar="ind" id="columns#{ind}" >
+					<f:facet name="header">
+						#{column.columnHeader}
+					</f:facet>	
+					<s:inputText id="inputCell#{ind}" styleClass="text" value="#{row.cells[ind].cellValue}" inTable="true"
+								 onblur="#{row.cells[ind].onBlurJSFunction}" onchange="setFieldChange(true);#{row.cells[ind].onChangeJSFunction}" 
+								 maxlength="#{column.length}" size="#{column.size}" disabled="#{row.cells[ind].disabled}"/>
+					
+				</p:columns>
+	</p:dataTable>
+		</div>
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="producerCompensationAccumulators"/>
+		<table  id="producerCompensationAccumulators"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+		  <tr class="textTitleBar">
+				<td colspan="8"> #{msg.producerCompensationAccumulatorGroup} </td>
+		  </tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalFirstYear}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalRenewal}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.totalCommissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissionsAndFees}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissions}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td align="right" class="fieldMarker">
+					
+					<h:outputText value="#{msg.andServiceFees}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.regular}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="firstYearCommissions_RegularLabel"
+					  value="#{msg.firstYearCommissions_Regular}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="firstYearCommissions_Regular" value="#{PolicyProducerBackingBean.firstYearCommissions_Regular}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="firstYearCommissions_Regular" id="firstYearCommissions_RegularMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewalCommissions_RegularLabel"
+					  value="#{msg.renewalCommissions_Regular}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewalCommissions_Regular" value="#{PolicyProducerBackingBean.renewalCommissions_Regular}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="renewalCommissions_Regular" id="renewalCommissions_RegularMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionsServiceFee_RegularLabel"
+					  value="#{msg.commissionsServiceFee_Regular}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="commissionsServiceFee_Regular" value="#{PolicyProducerBackingBean.commissionsServiceFee_Regular}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="commissionsServiceFee_Regular" id="commissionsServiceFee_RegularMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.dumpIn}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsDumpInCommissionsLabel"
+					  value="#{msg.policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsDumpInCommissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsDumpInCommissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.policyHierarchyRecordFirstYearCommissions.dumpInCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsDumpInCommissions" id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsDumpInCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsDumpInCommissionsLabel"
+					  value="#{msg.policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsDumpInCommissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsDumpInCommissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.policyHierarchyRecordRenewalCommissions.dumpInCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsDumpInCommissions" id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsDumpInCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionsServiceFee_DumpInCommissionsLabel"
+					  value="#{msg.commissionsServiceFee_DumpInCommissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="commissionsServiceFee_DumpInCommissions" value="#{PolicyProducerBackingBean.commissionsServiceFee_DumpInCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="commissionsServiceFee_DumpInCommissions" id="commissionsServiceFee_DumpInCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.total}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="firstYearCommission_SubTotal1Label"
+					  value="#{msg.firstYearCommission_SubTotal1}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="firstYearCommission_SubTotal1" value="#{PolicyProducerBackingBean.firstYearCommission_SubTotal1}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="firstYearCommission_SubTotal1" id="firstYearCommission_SubTotal1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewalCommission_SubTotal1Label"
+					  value="#{msg.renewalCommission_SubTotal1}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewalCommission_SubTotal1" value="#{PolicyProducerBackingBean.renewalCommission_SubTotal1}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="renewalCommission_SubTotal1" id="renewalCommission_SubTotal1Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionsServiceFee_SubTotal1Label"
+					  value="#{msg.commissionsServiceFee_SubTotal1}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="commissionsServiceFee_SubTotal1" value="#{PolicyProducerBackingBean.commissionsServiceFee_SubTotal1}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="commissionsServiceFee_SubTotal1" id="commissionsServiceFee_SubTotal1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category1}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory1CommissionsLabel"
+					  value="#{msg.policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory1Commissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory1Commissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.policyHierarchyRecordFirstYearCommissions.category1Commissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory1Commissions" id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory1CommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory1CommissionsLabel"
+					  value="#{msg.policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory1Commissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory1Commissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.policyHierarchyRecordRenewalCommissions.category1Commissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory1Commissions" id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory1CommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionsServiceFee_Category1Label"
+					  value="#{msg.commissionsServiceFee_Category1}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="commissionsServiceFee_Category1" value="#{PolicyProducerBackingBean.commissionsServiceFee_Category1}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="commissionsServiceFee_Category1" id="commissionsServiceFee_Category1Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category2}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory2CommissionsLabel"
+					  value="#{msg.policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory2Commissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory2Commissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.policyHierarchyRecordFirstYearCommissions.category2Commissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory2Commissions" id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory2CommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory2CommissionsLabel"
+					  value="#{msg.policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory2Commissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory2Commissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.policyHierarchyRecordRenewalCommissions.category2Commissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory2Commissions" id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory2CommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionsServiceFee_Category2Label"
+					  value="#{msg.commissionsServiceFee_Category2}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="commissionsServiceFee_Category2" value="#{PolicyProducerBackingBean.commissionsServiceFee_Category2}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="commissionsServiceFee_Category2" id="commissionsServiceFee_Category2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.category3}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory3CommissionsLabel"
+					  value="#{msg.policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory3Commissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory3Commissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.policyHierarchyRecordFirstYearCommissions.category3Commissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory3Commissions" id="policyHierarchyRecordPolicyHierarchyRecordFirstYearCommissionsCategory3CommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory3CommissionsLabel"
+					  value="#{msg.policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory3Commissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory3Commissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.policyHierarchyRecordRenewalCommissions.category3Commissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory3Commissions" id="policyHierarchyRecordPolicyHierarchyRecordRenewalCommissionsCategory3CommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionsServiceFee_Category3Label"
+					  value="#{msg.commissionsServiceFee_Category3}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="commissionsServiceFee_Category3" value="#{PolicyProducerBackingBean.commissionsServiceFee_Category3}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="commissionsServiceFee_Category3" id="commissionsServiceFee_Category3Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.total}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="firstYearCommission_SubTotal2Label"
+					  value="#{msg.firstYearCommission_SubTotal2}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="firstYearCommission_SubTotal2" value="#{PolicyProducerBackingBean.firstYearCommission_SubTotal2}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="firstYearCommission_SubTotal2" id="firstYearCommission_SubTotal2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="renewalCommission_SubTotal2Label"
+					  value="#{msg.renewalCommission_SubTotal2}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="renewalCommission_SubTotal2" value="#{PolicyProducerBackingBean.renewalCommission_SubTotal2}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="renewalCommission_SubTotal2" id="renewalCommission_SubTotal2Msg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="commissionsServiceFee_SubTotal2Label"
+					  value="#{msg.commissionsServiceFee_SubTotal2}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="commissionsServiceFee_SubTotal2" value="#{PolicyProducerBackingBean.commissionsServiceFee_SubTotal2}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="commissionsServiceFee_SubTotal2" id="commissionsServiceFee_SubTotal2Msg" showDetail="true" showSummary="false"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<a name="producerCompensationAccumulators1"/>
+		<table  id="producerCompensationAccumulators1"  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.costOfInsurance}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordCoiCommissionsLabel"
+					  value="#{msg.policyHierarchyRecordCoiCommissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordCoiCommissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.coiCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordCoiCommissions" id="policyHierarchyRecordCoiCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.assetBased}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordAssetBasedCommissionsLabel"
+					  value="#{msg.policyHierarchyRecordAssetBasedCommissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordAssetBasedCommissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.assetBasedCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordAssetBasedCommissions" id="policyHierarchyRecordAssetBasedCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.expenseAllowance}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordExpenseAllowancesLabel"
+					  value="#{msg.policyHierarchyRecordExpenseAllowances}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordExpenseAllowances" value="#{PolicyProducerBackingBean.policyHierarchyRecord.expenseAllowances}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordExpenseAllowances" id="policyHierarchyRecordExpenseAllowancesMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.partialSurrenders}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.commissionsAndFees}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordSurrenderedCommissionsLabel"
+					  value="#{msg.policyHierarchyRecordSurrenderedCommissions}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordSurrenderedCommissions" value="#{PolicyProducerBackingBean.policyHierarchyRecord.surrenderedCommissions}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordSurrenderedCommissions" id="policyHierarchyRecordSurrenderedCommissionsMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					
+					<h:outputText value="#{msg.expenseAllowance}" styleClass="textLabel"/>
+
+
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+					<p:spacer width="1" height="18" style="vertical-align: middle;" />
+					<s:outputLabel id="policyHierarchyRecordSurrenderedExpAllowancesLabel"
+					  value="#{msg.policyHierarchyRecordSurrenderedExpAllowances}"
+					/>
+				</td>
+				<td align="right" class="fieldMarker">
+					<s:inputText id="policyHierarchyRecordSurrenderedExpAllowances" value="#{PolicyProducerBackingBean.policyHierarchyRecord.surrenderedExpAllowances}" disabled="#{booleanProxy.trueValue}" 
+					>
+                         <a:currencyConverter displayZeroes="true"/>
+               		</s:inputText>
+
+					<p:message for="policyHierarchyRecordSurrenderedExpAllowances" id="policyHierarchyRecordSurrenderedExpAllowancesMsg" showDetail="true" showSummary="false"/>
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+        <h:panelGroup layout="block" style="margin-top:7px;">
+
+		<table  style="margin: 5px auto;" cellpadding="1" cellspacing="0" align="center" width="75%" >
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerGroupIndex" onclick="scrollContent('producerGroupIndex'); return false;">
+						<h:outputText escape="false" value="Prod Group Index"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#ProducerHierarchyIndex" onclick="scrollContent('ProducerHierarchyIndex'); return false;">
+						<h:outputText escape="false" value="Hierarchy Details"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerOverrideArea" onclick="scrollContent('producerOverrideArea'); return false;">
+						<h:outputText escape="false" value="Producer Override"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#flexCompSchemaInformation" onclick="scrollContent('flexCompSchemaInformation'); return false;">
+						<h:outputText escape="false" value="FlexComp Schema Information"/>
+					</h:outputLink>
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+					<h:outputLink value="#producerCompensationAccumulators" onclick="scrollContent('producerCompensationAccumulators'); return false;">
+						<h:outputText escape="false" value="Accumulators"/>
+					</h:outputLink>
+
+
+				</td>
+			</tr>
+			<tr>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td class="textLabel">
+
+				</td>
+				<td class="fieldMarker">
+
+
+				</td>
+				<td colspan="2" class="fieldMarker">
+					
+				</td>
+			</tr>
+
+		</table>
+
+       </h:panelGroup>
+
+
+	  <div style="visibility: hidden; position: absolute; top: 0; left: 0;">
+        <h:commandButton action="#{PolicyProducerBackingBean.processSubmit}" 
+           actionListener="#{PolicyProducerBackingBean.validateSubmitEvent}" 
+           rendered="#{PolicyProducerBackingBean.submitRendered}"
+           id="Submit" value="Submit"  immediate="false" />
+        <h:commandButton action="#{PolicyProducerBackingBean.processCancel}" 
+           onclick="return onCancel()" 
+           rendered="#{PolicyProducerBackingBean.cancelRendered}"
+           id="Cancel" value="Cancel"  immediate="true"  />
+        <h:commandButton action="#{PolicyProducerBackingBean.delete}" 
+           onclick="return onCancel()" 
+           actionListener="#{PolicyProducerBackingBean.validateDeleteEvent}" 
+           rendered="#{PolicyProducerBackingBean.deleteRendered}"
+           id="Delete" value="Delete"  immediate="false" />
+	  </div>
+     </h:form>
+    <h:outputScript>
+      //<![CDATA[
+      var isSubmitAuthority = #{PolicyProducerBackingBean.submitAuthority};
+
+      //]]>
+    </h:outputScript>
+
+   <a:modalDialog backingBean="#{PolicyProducerBackingBean}" dialogId="validationInfoModalDialog" cappedDialogId="ValidationInfoModalDialog" title="Validation Information">
+		<div style="margin-top:7px;" align="center" id="ValidationIndexDiv" width="100%">
+		<a name="validationInfo"/>
+        <h:inputHidden id="ValidationIndex_SelectedRows" 
+                       value="#{PolicyProducerBackingBean.validationIndexSelectedRows}" />
+        <a:dataTable id="ValidationIndex" 
+           width="100%"
+           columnClasses="#{PolicyProducerBackingBean.validationIndexColumnClasses}"
+           footerClass="list-footer"
+           headerClass="header"
+ 	       rowClasses="rowOdd,rowEven"
+		  styleClass="complexTable"
+		   value="#{PolicyProducerBackingBean.validationIndexTableModel}"
+		   page="#{PolicyProducerBackingBean.validationIndexDataScrollerPage}"
+		   rows="10"
+
+		   rowOnClick="selectRow(this, 'ValidationIndex', false, event);"
+		   var="row">
+				<f:facet name="header">
+					<h:panelGroup layout="block">
+					  <table width="100%" cellspacing="0" cellpadding="0" class="textTitleBar">
+					  	<tr>
+					  		<td>
+					    #{msg.validationInformationGroup}
+                      		</td>
+					  		<td align="right">
+		            		</td>
+
+		            	</tr>
+		              </table>
+                    </h:panelGroup>
+				</f:facet>
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexProducerGrp}" fieldName="producerGrp" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexProducerGrp" styleClass="text" value="#{row.producerGrp}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexCovSeq}" fieldName="covSeq" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexCovSeq" styleClass="text" value="#{row.covSeq}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexPlanCode}" fieldName="planCode" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexPlanCode" styleClass="text" value="#{row.planCode}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexWaProducerID}" fieldName="waProducerID" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexWaProducerID" styleClass="text" value="#{row.waProducerID}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexProfile}" fieldName="profile" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexProfile" styleClass="text" value="#{row.profile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexLevel}" fieldName="level" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexLevel" styleClass="text" value="#{row.level}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexProducerID}" fieldName="producerID" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexProducerID" styleClass="text" value="#{row.producerID}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexProducerProfile}" fieldName="producerProfile" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexProducerProfile" styleClass="text" value="#{row.producerProfile}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					</s:inputText>
+				</h:column>
+
+				<h:column
+>
+					<f:facet name="header">
+					    <a:sortHeader label="#{msg.validationIndexValidationInd}" fieldName="validationInd" tableId="ValidationIndex" sorter="#{PolicyProducerBackingBean.validationIndexSorter}"/>
+					</f:facet>
+					<s:inputText id="validationIndexValidationInd" styleClass="text" value="#{row.validationInd}" inTable="true" disabled="#{booleanProxy.trueValue}" 
+					   >
+					   <f:converter converterId="DisplayConverter"/>
+					</s:inputText>
+				</h:column>
+
+			<f:facet name="footer">
+				<a:dataScroller id="ValidationIndexScroller"
+								tableId="ValidationIndex"
+								tableComponent="#{PolicyProducerBackingBean.validationIndexTableComponent}"
+								rendered="#{PolicyProducerBackingBean.validationIndexTableComponent.multiplePages}" />
+			</f:facet>
+		</a:dataTable>
+		</div>
+
+   </a:modalDialog>
+ </ui:define>
+ 
+ </body>
+ </ui:composition>

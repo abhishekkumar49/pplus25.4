@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- Modifications: T0234 -->
+<project name="Build Properties Builder" default="build" basedir="..">
+	<import file="${basedir}/build-path.xml" optional="true" />
+	<property name="build-properties.jar.file" location="${pplus-ear.root}/target/pplus-ear/lib/build-properties.jar" />
+
+	<target name="build">
+		<echo level="info" message="[pplus-ear] Building build-properties web library..." />
+		<if>
+			<equals arg1="${project.properties.build.timestamp}" arg2="${maven.build.timestamp}" />
+			<then>
+				<tstamp>
+					<format property="build.timestamp" pattern="${project.properties.maven.build.timestamp.format}" />
+				</tstamp>
+			</then>
+			<else>
+				<property name="build.timestamp" value="${project.properties.build.timestamp}" />
+			</else>
+		</if>
+		<mkdir dir="${pplus-ear.target.workspace}/build-properties/com/csc/fsg/life/build" />
+		<propertyfile file="${pplus-ear.target.workspace}/build-properties/com/csc/fsg/life/build/build.properties">
+			<entry key="app.designator" value="${project.properties.pplus.designator}" />
+			<entry key="app.version" value="${project.properties.pplus.version}" />
+			<entry key="build.timestamp" value="${build.timestamp}" />
+		</propertyfile>
+
+		<mkdir dir="${pplus-ear.root}/target/pplus-ear" />
+		<jar jarfile="${build-properties.jar.file}">
+			<fileset dir="${pplus-ear.target.workspace}/build-properties" />
+		</jar>
+		<delete dir="${pplus-ear.target.workspace}/build-properties" failonerror="false" />
+	</target>
+</project>

@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" trx=" " name="Distributor Definitions" menuitem="Distributor Definitions" menu="rules" functional.area="rules"
+	business.function="maintenance" business.event="distributorDefinitions">
+	<revision.history>
+		<mod.comment reference="PPREL14-938" author="jchoudhary2" type="add" source="SPR" change.date="6/18/2014" comment="modified datatype for hierarchyLevel field" />
+		<modification number="PPLUS-1412"/>
+		<modification number="ENH1220P"/>
+		<modification number="ENH1152"/>
+		<modification number="PPLUSDEV-8491"/>
+	</revision.history>
+	<dev.details.uc id="DistributorDefinitions" custom.init.code="initCustom()" axPackage="rules" generateBO="N" generateService="N" event.condition.handler="DistributorDefinitionsEventConditionHandler">
+		<custom.include name="DistributorDefinitions.js" type="javascript" />
+		<business.object name="Distributor_definitionModel" package="np"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" updateable="N" />
+			<error.events applicable="N" updateable="N" />
+			<history type="None" reversable="N" />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="HiddenGroup">
+			<field controltype="text" readonly="yes" name="operation" properties="conditional" datatype="text" picsize="7">
+				<dev.details.f presentation.only="Y" />
+			</field>
+		</group>
+		<group name="DistributorDefinitionsIndex" occurrence="99">
+			<field name="Distributor_definitionModel.producerType" picsize="1" readonly="yes" label="Producer Type" properties="optional" datatype="text" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<allowable.values ref="AgentType"/>
+			</field>
+			<field name="Distributor_definitionModel.hierarchyLevel" picsize="2" readonly="yes" label="Hierarchy Level" properties="optional" datatype="number" controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+			</field>
+		</group>
+		<group name="AddGroup">
+			<field name="producerType" picsize="1" readonly="conditional" label="Producer Type" properties="required" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<allowable.values ref="AgentType"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="hierarchyLevel" picsize="2" readonly="conditional" label="Hierarchy Level" properties="required" datatype="number"  controltype="text">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page id="DistributorDefinitions" title="Distributor Definitions" topOfPage="Y" width="50%" reset="N">
+				<standard.buttons>
+					<submit action="processSubmit()"  />
+					<cancel action="processCancel()" />
+					<delete action="processDelete()"  />
+				</standard.buttons>
+				<pgroup layout="composite.group">
+					<pgroup layout="1col" name="HiddenGroup">
+						<pfield name="operation" hide="Y"/>
+					</pgroup>
+					<pgroup layout="1col" width="75%" align="center">
+						<pgroup name="DistributorDefinitionsIndex"  border="N" heading="Y" label="Distributor Definitions Index" layout="table" table.pageable="Y" table.rows="10" export="N">
+							<pfield name="Distributor_definitionModel.producerType" align="left"></pfield>
+							<pfield name="Distributor_definitionModel.hierarchyLevel" align="right"></pfield>
+							<dev.details.pgroup sort="Y" selection="single" use.selection.event="Y" postSelectionCallback="loadComponents"/>
+						</pgroup>
+						<button label="Add" name="add" type="other" action="processAdd()">
+								<description />
+						</button>
+					</pgroup>
+					<pgroup layout="2col" width="75%" align="center">
+						<blank colspan="2"/><blank colspan="2"/><blank colspan="2"/><blank colspan="2"/>
+					</pgroup>
+					<pgroup layout="2col" name="AddGroup" width="75%" align="center">
+					</pgroup>
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

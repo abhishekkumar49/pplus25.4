@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase trx="N/A" name="Policy History Non Financial" menuitem="Policy History Non Financial" menu="account" functional.area="policy" business.function="maintenance"
+	business.event.type="INQUIRY" business.event="policyhistorynonfinancial">
+<revision.history>
+	<modification number = "ENH1267"/>
+	<modification number="PPLUS-2786"/>
+</revision.history>
+	<dev.details.uc addeventtype="N" id="PolicyHistoryNonFinancial" generateBO="N" axPackage="policy" custom.init.code="initCustom()">
+		<custom.include name="PolicyHistoryNonFinancial.js" type="javascript"/>
+		<business.object name="NonFinancialEvents" package="producer" />
+		<business.object name="NonFinancialEventsOnlMaintHistOccursData"  package="producer" />
+		<business.object name="NonFinancialHistoryRecord" package="np" />
+		<business.object name="NonFinancialRecordList" package="np" />
+	</dev.details.uc>
+	<specification>
+		<business.process.overview />
+		<pplus.specific.processing>
+			<navigation />
+			<pending.events applicable="N" updateable="N" />
+			<error.events applicable="N" updateable="N" />
+			<history type="None" reversable="N" />
+			<page.errors />
+		</pplus.specific.processing>
+		<related.documents />
+		<special.considerations>
+			<special.user.considerations />
+			<special.technical.considerations />
+			<customer.responsibilities />
+			<issues />
+		</special.considerations>
+	</specification>
+	<data>
+		<group name="searchGroup">
+			<field name="searchType" label="" datatype="text" controltype="radio" readonly="no" properties="optional" picsize="2">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="ProducerHistorySearchOptions"/>
+				<conditions>
+					<cond action="disable" field="userId" value="A" />
+					<cond action="disable" field="startDate" value="A" />
+					<cond action="disable" field="endDate" value="A" />
+					<cond action="disable" field="histRecType" value="A" />
+					<cond action="disable" field="fieldId" value="A" />
+					<custom.cond action="onchange" function="searchOptionChanged" type="javascript" />
+				</conditions>
+			</field>
+			<field name="userId" label="User ID" datatype="text" controltype="text" readonly="no" properties="optional" picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="startDate" label="Start Date" datatype="date" controltype="date" readonly="no" properties="optional" picsize="20">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="endDate" label="End Date" datatype="date" controltype="date" readonly="no" properties="optional" picsize="15">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field name="histRecType" label="Change Type" datatype="text" controltype="dropdown" readonly="no" properties="optional" picsize="8">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="PolicyNFHistoryType"/>
+				<conditions>
+					<custom.cond function="onFieldChange" type="java" action="onchange"/>
+				</conditions>
+			</field>
+			<field name="fieldId" label="Field" datatype="text" controltype="dropdown" readonly="no" properties="optional" picsize="3">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="avmFieldName"/>
+				<conditions>
+				</conditions>
+			</field>
+			
+		</group>
+		<group name="historyIndex" occurrence="200">
+			<field controltype="text" datatype="text" label="Change Type" name="NonFinancialHistoryRecord.NonFinancialRecordList.histRecType" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f  />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Key 1" name="NonFinancialHistoryRecord.NonFinancialRecordList.key1" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Key 2" name="NonFinancialHistoryRecord.NonFinancialRecordList.key2" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Key 3" name="NonFinancialHistoryRecord.NonFinancialRecordList.key3" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Key 4" name="NonFinancialHistoryRecord.NonFinancialRecordList.key4" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Key 5" name="NonFinancialHistoryRecord.NonFinancialRecordList.key5" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Field" name="NonFinancialHistoryRecord.NonFinancialRecordList.fieldLabel" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values ref="avmFieldName"/>
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Processed Date" name="NonFinancialHistoryRecord.NonFinancialRecordList.processedDte" picsize="8" properties="optional"
+				readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="User ID" name="NonFinancialHistoryRecord.NonFinancialRecordList.agentId" picsize="8" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value="" />
+				</default.value>
+				<dev.details.f />
+				<description />
+				<error.codes />
+				<allowable.values />
+				<conditions>
+				</conditions>
+			</field>
+		</group>
+	</data>
+
+	<presentation>
+		<pages>
+			<page title="Policy Details - Non-Financial History" id="PolicyHistoryNonFinancial">
+				<standard.buttons>
+					<submit action="processSubmit()" available="Y" />
+					<cancel action="processCancel()" />
+					<delete action="processDelete()" available="Y" />
+				</standard.buttons>
+				<pgroup name="searchGroup" layout="3col" border="Y.Internal" label="Search Criteria" heading="Y" width="75%">
+					<pfield align="left" name="searchType" row.col="1.1" vertical="Y" />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank />
+					<blank row.col="3.1" />
+					<pfield name="userId" row.col="3.2">
+					</pfield>
+					<pfield name="startDate" row.col="3.3">
+					</pfield>
+					<blank row.col="4.1" />
+					<blank row.col="4.2" />
+					<pfield name="endDate" row.col="4.3">
+					</pfield>
+					<pfield name="histRecType" row.col="5.1">
+					</pfield>
+					<blank row.col="5.2" />
+					<blank row.col="5.3" />
+					<pfield name="fieldId" row.col="6.1">
+					</pfield>
+					<blank row.col="6.2" />
+					<blank row.col="6.3" />
+				</pgroup>
+				<pgroup layout="2col">
+					<button name="search" align="center" label=" Search " type="other" action="toSearch()" row.col="1.1">
+						<description />
+					</button>
+				</pgroup>
+				<pgroup name="historyIndex" layout="table" border="N" heading="Y" label="History Record" width="75%" table.pageable="Y" table.rows="10">
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.histRecType"></pfield>
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.key1"></pfield>
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.key2"></pfield>
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.key3"></pfield>
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.key4"></pfield>
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.key5"></pfield>
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.fieldLabel"></pfield>
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.processedDte"></pfield>
+				<pfield name="NonFinancialHistoryRecord.NonFinancialRecordList.agentId"></pfield>
+					<dev.details.pgroup sort="Y" selection="single" use.selection.event="Y" postSelectionCallback="loadComponents" />
+				</pgroup>
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

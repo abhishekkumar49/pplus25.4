@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pplususecase SYSTEM "../pplususecase.dtd">
+<pplususecase business.event.type="INQUIRY.UPDATE" menu="producer" menuitem="Mass Producer Termination" name="Mass Producer Termination" trx=" "
+	functional.area="producer" business.function="maintenance" business.event="MassProducerTermination">
+	<revision.history>
+		<modification number="ENH1154"/>
+		<modification number="ENH1267"/>
+		<modification number="ENH1220P"/>
+		<modification number="PPLUS-2495"/>
+		<modification number="PPLUSDEV-18709"/>
+	</revision.history>
+	<dev.details.uc addeventtype="Y" axPackage="producer" custom.init.code="initCustom()" generateBO="Y" id="MassProducerTermination" updateeventtype="Y" generateService="Y"
+	event.condition.handler="MassProducerTerminationEventConditionHandler">
+		<custom.include name="MassProducerTermination.js" type="javascript" />
+		<business.object name="MassTermIndex" package="np"/>
+		<business.object name="MassTerminationRecord" package="producer"/>
+	</dev.details.uc>
+	<specification>
+		<business.process.overview/>
+		<pplus.specific.processing>
+			<navigation/>
+			<pending.events applicable="N" return.navigation="Y"/>
+			<error.events applicable="N" return.navigation="Y"/>
+			<history/>
+			<page.errors/>
+		</pplus.specific.processing>
+		<related.documents/>
+		<special.considerations>
+			<special.user.considerations/>
+			<special.technical.considerations/>
+			<customer.responsibilities/>
+			<issues/>
+		</special.considerations>
+	</specification>
+	<data>
+	
+	<group name="hidden">
+			<field controltype="text" datatype="text" name="downlineStatus" picsize="2" properties="conditional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" name="recoupStatus" picsize="2" properties="conditional" readonly="yes" >
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" name="reversionStatus" picsize="2" properties="conditional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" name="isPrintEntireHierarchy" picsize="1" properties="conditional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" name="apptInd" picsize="1" properties="conditional" readonly="yes">
+				<dev.details.f presentation.only="Y"/>
+			</field>
+			<field controltype="text" datatype="text" name="MassTerminationRecord.massTermInd" picsize="1" properties="conditional" readonly="yes">
+				<dev.details.f />
+			</field>
+			
+	</group>
+	
+		<group name="SearchOptions">
+		<!-- test abansal21 -->
+		
+		<field name="searchType" picsize="2" readonly="no" label="" properties="optional" datatype="text" controltype="radio">
+				<default.value>
+					<fixed.default.value value="I" />
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description />
+				<error.codes />
+				<allowable.values ref="CommRateIndicator" />
+				<conditions>
+					<custom.cond function="searchType_changed()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			</group>
+			<group name="idGroup">
+			
+			
+			<field controltype="text" datatype="text" label="" name="masterAgentId" picsize="10" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				
+				<!--<dev.details.f/>
+				--><description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="" name="agentId" picsize="10" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				
+				<!-- <dev.details.f/> -->
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			</group>
+			<group name="KeyInfo">
+			<!-- Removed appointment record from the name -->
+			<field controltype="dropdown" datatype="text" label="Termination Actions" name="MassTerminationRecord.terminationAction" picsize="1" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes>
+				</error.codes>
+				<allowable.values ref="TerminationAction"/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+					<custom.cond function="termAction_Changed()" type="javascript" action="onchange"/>
+					<custom.cond function="onTermActionChange" type="java" action="onchange">
+					 <!-- <rerender>
+					 	<rerender.mainform/>
+					 	<rerender.messages/>
+					 </rerender> -->
+					</custom.cond>
+				</conditions>
+			</field>
+			<!-- Removed appointment record from the name -->
+			<field name="MassTerminationRecord.terminationReason" label="Termination Reason" readonly="no" properties="required" picsize="2" datatype="text" controltype="dropdown">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes>
+				</error.codes>
+				<allowable.values ref="TerminationReason" />
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Terminate Downline" name="terminateDownlineSw" picsize="3" properties="conditional" readonly="no">
+				
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				
+				<dev.details.f presentation.only="Y" />
+				<description/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="date" datatype="date" label="Termination Date" name="MassTerminationRecord.terminationDate" picsize="8" properties="required" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond action="onchange" function="enableButton()" type="javascript"/>
+				</conditions>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Recoup Immediately" name="recoupSw" picsize="3" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		
+		<group name="ReversionRule">
+			<field controltype="dropdown" datatype="text" label="Compensation Reverts To " name="MassTerminationRecord.revertToInd" picsize="1" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description>This field is required when the user enters a termination date.</description>
+				<error.codes>
+				</error.codes>
+				<allowable.values ref="CompRevertTo"/>
+				<conditions>
+				<custom.cond function="compensationRevertsTo_Changed()" type="javascript" action="onchange"></custom.cond>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Revert to Producer ID" name="MassTerminationRecord.revertToAgentId" picsize="10" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="Revert to Profile" name="MassTerminationRecord.revertToAgentProfile" picsize="3" properties="conditional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="checkbox" datatype="boolean" label="Override existing reversion" name="reversionOverrideSw" picsize="3" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y" />
+				<description/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="enableButton()" type="javascript" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+		
+		<group name="ProducerIdsIndex" occurrence="99">
+		    <field controltype="checkbox" datatype="boolean" label="" name="MassTermIndex.lastChangeOperator" picsize="1" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="onCheckboxChanged" type="java" action="onchange"/>
+				</conditions>
+			</field>
+			<field controltype="text" datatype="text" label="Company" name="MassTermIndex.company" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="Producer ID" name="MassTermIndex.producerId" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			<field controltype="text" datatype="text" label="Status" name="MassTermIndex.status" picsize="10" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f/>
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+		
+			<field controltype="text" datatype="currency" label="Advance Balance" name="MassTermIndex.advanceBalance" picsize="9.2" properties="optional" readonly="yes">
+				<default.value>
+					<fixed.default.value value=""/>
+				</default.value>
+				<dev.details.f />
+				<description/>
+				<error.codes/>
+				<allowable.values/>
+				<conditions/>
+			</field>
+			
+		</group>
+		<group name="Select">
+			<field controltype="checkbox" datatype="boolean" label="Select ALL" name="selectAll" picsize="1" properties="optional" readonly="no">
+				<default.value>
+					<fixed.default.value value=" "/>
+				</default.value>
+				<dev.details.f presentation.only="Y"/>
+				<description/>
+				<allowable.values/>
+				<conditions>
+					<custom.cond function="selectAllChanged" type="java" action="onchange"/>
+				</conditions>
+			</field>
+		</group>
+	</data>
+	<presentation>
+		<pages>
+			<page delete="Y" dynamic.title="N" reset="Y" submit="Y" title="Mass Producer Termination" topOfPage="Y">
+				<standard.buttons>
+					<submit action="processSubmit()" onclick="submitCheck()" available="Y"/>
+					<cancel action="processCancel()"/>
+					<delete action="processDelete()" available="N"/>
+				</standard.buttons>
+				<pgroup name="hidden" layout="1col">
+					<pfield name="downlineStatus" hide="Y"></pfield>
+					<pfield name="recoupStatus" hide="Y"></pfield>
+					<pfield name="reversionStatus" hide="Y"></pfield>
+					<pfield name="isPrintEntireHierarchy" hide="Y"></pfield>
+					<pfield name="apptInd" hide="Y"></pfield>
+					<pfield name="MassTerminationRecord.massTermInd" hide="Y"></pfield>
+				</pgroup>
+				
+			
+				<pgroup layout="9col" width="75%" heading="N" >
+							<pgroup layout="1col" name="SearchOptions" align="left" heading="N">
+								<pfield name="searchType" radios.in.cell="1" vertical="Y"/>
+							</pgroup>
+							<pgroup layout="1col" name="idGroup" align="left" heading="N">
+								<blank/>
+								<next.field/>
+								<pfield name="masterAgentId"/>
+								<pfield name="agentId"/>
+							</pgroup>
+							<pgroup layout="1col" align="left">
+								<blank/>
+								<blank/>
+							</pgroup>
+							<pgroup layout="1col" align="left">
+								<blank/>
+								<blank/>
+							</pgroup>
+							<pgroup layout="2col" align="center" heading="N">
+								<blank/>
+								<blank/>
+							</pgroup>
+							<pgroup layout="1col" align="left">
+								<button name="Search" label="Search" type="other" action="processSearch()">
+									<description />
+								</button>
+							</pgroup>
+							<pgroup layout="1col" align="left">
+								<blank/>
+								<blank/>
+							</pgroup>
+							<pgroup layout="1col" align="left">
+								<blank/>
+								<blank/>
+							</pgroup>
+				</pgroup>
+				<pgroup name="KeyInfo" layout="2col" label="Key Information" heading="Y" width="75%">
+				<!-- abansal21 removed appointment record from the name -->
+					<pfield name="MassTerminationRecord.terminationAction" align="left" colspan="1" row.col="1.1"/>
+					<blank row.col="1.2" />
+				</pgroup>
+				
+				<pgroup name="ReversionRule" layout="1col" label="Reversion Rule" heading="Y" width="75%">
+				</pgroup>
+				<pgroup layout="2col" name="Select"  align="center" width="75%">
+					<pfield name="selectAll" flip="Y" align="left" row.col="1.1"></pfield>
+					<button row.col="1.2" name="printEntireHierarchyBtn" label="Print Entire Hierarchy" type="other" action="processPrintEntireHierarchy()" align="right">
+						<description />
+					</button>
+				</pgroup>
+				
+				<pgroup layout="table" name="ProducerIdsIndex"  width="75%" align="center" table.pageable="Y" table.rows="10" >
+					<dev.details.pgroup selection="none" sort="Y" use.selection.event="Y"/>
+				</pgroup>
+								
+				
+			</page>
+		</pages>
+	</presentation>
+</pplususecase>

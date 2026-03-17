@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  Modifications: ENH1280, ENH1312  -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="AGT_STATE_TAX_EXEMPT">
+
+	<resultMap id="AGT_STATE_TAX_EXEMPT_Result" type="AGT_STATE_TAX_EXEMPT">
+		<result property="companyCode" column="COMPANY_CODE" />
+		<result property="agentId" column="AGENT_ID" />
+		<result property="stateCode" column="STATE_CODE" />
+		<result property="stateExempt" column="STATE_EXEMPT_INDICATOR" />
+		<result property="overridePercent" column="OVERRIDE_PERCENT" />
+		<result property="exemptionTerminationDate" column="EXEMPTION_TERM_DATE" />
+	</resultMap>
+	
+	<select id="selectListFromAgemtStateTaxExempt" resultMap="AGT_STATE_TAX_EXEMPT_Result" parameterType="AGT_STATE_TAX_EXEMPT">
+		SELECT DISTINCT
+			AGT_STATE_TAX_EXEMPT.STATE_CODE,
+			AGT_STATE_TAX_EXEMPT.STATE_EXEMPT_INDICATOR,
+			AGT_STATE_TAX_EXEMPT.OVERRIDE_PERCENT,
+			AGT_STATE_TAX_EXEMPT.EXEMPTION_TERM_DATE
+		FROM ${schema}.AGT_STATE_TAX_EXEMPT as AGT_STATE_TAX_EXEMPT
+		<where>
+		    <if test="companyCode != null and companyCode != ''">
+        	 	AND AGT_STATE_TAX_EXEMPT.COMPANY_CODE = #{companyCode}
+    		</if>
+    	    <if test="agentId != null and agentId != ''">
+        	 	AND AGT_STATE_TAX_EXEMPT.AGENT_ID = #{agentId}
+    		</if>
+    	</where>
+    	
+	</select>
+	
+	<select id="selectRecordFromAgentStateTaxExempt" resultMap="AGT_STATE_TAX_EXEMPT_Result" parameterType="AGT_STATE_TAX_EXEMPT">
+		SELECT 
+			COMPANY_CODE,
+			AGENT_ID,
+			STATE_CODE,
+			STATE_EXEMPT_INDICATOR,
+			OVERRIDE_PERCENT,
+			EXEMPTION_TERM_DATE
+		FROM ${schema}.AGT_STATE_TAX_EXEMPT as AGT_STATE_TAX_EXEMPT
+		WHERE AGENT_ID = #{agentId} and COMPANY_CODE = #{companyCode}
+	</select>
+	
+</mapper>
+			

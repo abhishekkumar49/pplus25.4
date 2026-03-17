@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modifications: T0199 -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="TOB3O">
+
+	<resultMap id="TOB3OResult" type="TOB3O">
+        <result property="companyCode" column="COMPANY_CODE" typeHandler="StringUpperCaseHandler" />
+        <result property="tableSubset" column="TABLE_SUBSET" typeHandler="StringUpperCaseHandler" />
+        <result property="statCompCode" column="STAT_COMP_CODE" typeHandler="HighValueStringHandler" />
+        <result property="numberOfLives" column="NUMBER_OF_LIVES" />
+        <result property="effectiveDate" column="EFFECTIVE_DATE" />
+        <result property="issueAge" column="ISSUE_AGE" />
+        <result property="duration" column="DURATION" />
+        <result property="businessType" column="BUSINESS_TYPE" typeHandler="HighValueStringHandler" />
+        <result property="insuredSex" column="INSURED_SEX" typeHandler="HighValueStringHandler" />
+        <result property="trxType" column="TRX_TYPE" typeHandler="HighValueStringHandler" />
+        <result property="premiumClassCode" column="PREMIUM_CLASS_CODE" typeHandler="HighValueStringHandler" />
+        <result property="specialClassCode" column="SPECIAL_CLASS_CODE" typeHandler="HighValueStringHandler" />
+        <result property="fundNumber" column="FUND_NUMBER" />
+        <result property="commRteVarCdes" column="COMM_RTE_VAR_CDES" typeHandler="HighValueStringHandler" />
+        <result property="ccpaAmount" column="CCPA_AMOUNT" />
+        <result property="userArea" column="USER_AREA" typeHandler="StringUpperCaseHandler" />
+        <result property="legendCode" column="LEGEND_CODE" typeHandler="StringUpperCaseHandler" />
+        <result property="entryDef" column="ENTRY_DEF" typeHandler="StringUpperCaseHandler" />
+        <result property="commRateAmount" column="COMM_RATE_AMOUNT" />
+        <result property="commRateCode" column="COMM_RATE_CODE" typeHandler="HighValueStringHandler" />
+        <result property="commRteVarCdeA" column="COMM_RTE_VAR_CDE_A" typeHandler="HighValueStringHandler" />
+        <result property="commRteVarCdeB" column="COMM_RTE_VAR_CDE_B" typeHandler="HighValueStringHandler" />
+        <result property="commRteVarCdeC" column="COMM_RTE_VAR_CDE_C" typeHandler="HighValueStringHandler" />
+    </resultMap>
+
+    <select id="selectListByTableSubsetFromTOB3O" parameterType="TOB3O" resultMap="TOB3OResult">
+        SELECT TOB3O.COMPANY_CODE,
+               TOB3O.TABLE_SUBSET,
+               TOB3O.STAT_COMP_CODE,
+               TOB3O.NUMBER_OF_LIVES,
+               TOB3O.EFFECTIVE_DATE,
+               TOB3O.ISSUE_AGE,
+               TOB3O.DURATION,
+               TOB3O.BUSINESS_TYPE,
+               TOB3O.INSURED_SEX,
+               TOB3O.TRX_TYPE,
+               TOB3O.PREMIUM_CLASS_CODE,
+               TOB3O.SPECIAL_CLASS_CODE,
+               TOB3O.FUND_NUMBER,
+               TOB3O.COMM_RTE_VAR_CDES,
+               TOB3O.CCPA_AMOUNT,
+               TOB3O.USER_AREA,
+               TOB3O.LEGEND_CODE,
+               TOB3O.ENTRY_DEF,
+               TOB3O.COMM_RATE_AMOUNT,
+               TOB3O.COMM_RATE_CODE,
+               TOB3O.COMM_RTE_VAR_CDE_A,
+               TOB3O.COMM_RTE_VAR_CDE_B,
+               TOB3O.COMM_RTE_VAR_CDE_C
+               
+         FROM ${schema}.TOB3O TOB3O
+          
+        <where>
+        	<foreach item="item" collection="tableSubsetList" open="(" separator="OR" close=")"> 
+       			TABLE_SUBSET = #{item} 
+  			</foreach>
+  			
+            <if test="companyCode != null">
+              	AND COMPANY_CODE = #{companyCode}
+            </if>
+            
+            <if test="statCompCode != null">
+              	AND (STAT_COMP_CODE = #{statCompCode,typeHandler=HighValueStringHandler} 
+              	OR STAT_COMP_CODE = #{wildCard_3,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="numberOfLives != null">
+                AND(NUMBER_OF_LIVES >= #{numberOfLives} 
+              	OR NUMBER_OF_LIVES = 99999)
+            </if>
+
+            <if test="effectiveDate != null">
+               	AND <![CDATA[EFFECTIVE_DATE <= #{effectiveDate}]]>
+            </if>
+            
+            <if test="issueAge != null">
+               	AND (ISSUE_AGE >= #{issueAge}
+               	OR ISSUE_AGE = 999)
+            </if>
+            
+            <if test="duration != null">
+              	AND  (DURATION >= #{duration}
+              	OR DURATION = 99)
+            </if>
+            
+            <if test="businessType != null">
+             	AND   (BUSINESS_TYPE = #{businessType,typeHandler=HighValueStringHandler} 
+              	OR BUSINESS_TYPE = #{wildCard_1,typeHandler=HighValueStringHandler})
+            </if> 
+            
+            <if test="insuredSex != null">
+               	AND (INSURED_SEX = #{insuredSex,typeHandler=HighValueStringHandler} 
+              	OR INSURED_SEX = #{wildCard_1,typeHandler=HighValueStringHandler})
+            </if> 
+            
+            <if test="trxType != null">
+             	AND (TRX_TYPE = #{trxType,typeHandler=HighValueStringHandler} 
+                OR TRX_TYPE = #{wildCard_4,typeHandler=HighValueStringHandler})    
+            </if>
+            
+            <if test="premiumClassCode != null">
+              	AND (PREMIUM_CLASS_CODE = #{premiumClassCode,typeHandler=HighValueStringHandler} 
+              	OR PREMIUM_CLASS_CODE = #{wildCard_1,typeHandler=HighValueStringHandler})
+            </if>   
+            
+            <if test="specialClassCode != null">
+             	AND (SPECIAL_CLASS_CODE = #{specialClassCode,typeHandler=HighValueStringHandler} 
+              	OR SPECIAL_CLASS_CODE = #{wildCard_2,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="fundNumber != null">
+             	AND FUND_NUMBER = #{fundNumber}
+            </if>  
+            
+            <if test="commRteVarCdes != null">
+              	AND (COMM_RTE_VAR_CDES = #{commRteVarCdes,typeHandler=HighValueStringHandler} 
+              	OR COMM_RTE_VAR_CDES = #{wildCard_7,typeHandler=HighValueStringHandler})
+            </if>
+            
+            <if test="ccpaAmount != null">
+                AND (CCPA_AMOUNT >= #{ccpaAmount}
+              	OR CCPA_AMOUNT = 999999999.99)
+            </if>      
+        </where>
+            
+         ORDER BY TABLE_SUBSET       ASC, 
+                  STAT_COMP_CODE     ASC,
+                  NUMBER_OF_LIVES    ASC,                         
+                  EFFECTIVE_DATE     DESC,
+                  ISSUE_AGE          ASC,
+                  DURATION           ASC,
+                  BUSINESS_TYPE      ASC,
+                  INSURED_SEX        ASC,
+                  TRX_TYPE           ASC,
+                  PREMIUM_CLASS_CODE ASC,
+                  SPECIAL_CLASS_CODE ASC,
+                  FUND_NUMBER        ASC,
+                  COMM_RTE_VAR_CDES  ASC,                        
+                  CCPA_AMOUNT        ASC,
+                  USER_AREA          ASC
+    </select>
+    
+    <select id="selectRateOveerrideListByTableSubsetFromTOB3O" parameterType="TOB3O" resultMap="TOB3OResult">
+        SELECT TOB3O.COMPANY_CODE,
+               TOB3O.TABLE_SUBSET,
+               TOB3O.STAT_COMP_CODE,
+               TOB3O.NUMBER_OF_LIVES,
+               TOB3O.EFFECTIVE_DATE,
+               TOB3O.ISSUE_AGE,
+               TOB3O.DURATION,
+               TOB3O.BUSINESS_TYPE,
+               TOB3O.INSURED_SEX,
+               TOB3O.TRX_TYPE,
+               TOB3O.PREMIUM_CLASS_CODE,
+               TOB3O.SPECIAL_CLASS_CODE,
+               TOB3O.FUND_NUMBER,
+               TOB3O.COMM_RTE_VAR_CDES,
+               TOB3O.CCPA_AMOUNT,
+               TOB3O.USER_AREA,
+               TOB3O.LEGEND_CODE,
+               TOB3O.ENTRY_DEF,
+               TOB3O.COMM_RATE_AMOUNT,
+               TOB3O.COMM_RATE_CODE,
+               TOB3O.COMM_RTE_VAR_CDE_A,
+               TOB3O.COMM_RTE_VAR_CDE_B,
+               TOB3O.COMM_RTE_VAR_CDE_C
+               
+         FROM ${schema}.TOB3O TOB3O
+          
+        <where>
+        	<foreach item="item" collection="tableSubsetList" open="(" separator="OR" close=")">
+       			TABLE_SUBSET = #{item}
+  			</foreach>
+            <if test="companyCode != null">
+              	AND COMPANY_CODE = #{companyCode}
+            </if>
+            <if test="effectiveDate != null">
+               	AND <![CDATA[EFFECTIVE_DATE <= #{effectiveDate}]]>
+            </if>
+        </where>
+            
+         ORDER BY TABLE_SUBSET       ASC, 
+                  STAT_COMP_CODE     ASC,
+                  NUMBER_OF_LIVES    ASC,                         
+                  EFFECTIVE_DATE     DESC,
+                  ISSUE_AGE          ASC,
+                  DURATION           ASC,
+                  BUSINESS_TYPE      ASC,
+                  INSURED_SEX        ASC,
+                  TRX_TYPE           ASC,
+                  PREMIUM_CLASS_CODE ASC,
+                  SPECIAL_CLASS_CODE ASC,
+                  FUND_NUMBER        ASC,
+                  COMM_RTE_VAR_CDES  ASC,                        
+                  CCPA_AMOUNT        ASC,
+                  USER_AREA          ASC
+    </select>
+</mapper>
